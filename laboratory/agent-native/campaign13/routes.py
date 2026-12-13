@@ -1,6 +1,6 @@
 """Only tested product positions can be activated. Never deserialize a Manifest here."""
 
-import re, time
+import math, re, time
 from dataclasses import dataclass, asdict
 from vision import unique
 
@@ -109,7 +109,7 @@ def observed_choices(nodes, kind):
             ),
             "ROW_UNKNOWN",
         )
-        if target.checked not in (0, 1) or not target.enabled:
+        if target.checked not in (0, 1):
             raise ValueError("CHECK_UNKNOWN")
         if not any(n.name == r.group for n in nodes):
             raise ValueError("GROUP_UNKNOWN")
@@ -117,12 +117,42 @@ def observed_choices(nodes, kind):
     return rows
 
 
-def duration(value):
-    m = re.fullmatch(r"([0-9]+)(ms|s)", str(value))
+TIMES = dict(
+    retry="10s",
+    readiness_timeout="120s",
+    menu_settle="2s",
+    menu_timeout="5s",
+    submenu_settle="1s",
+    shelf_timeout="4s",
+    view_timeout="12s",
+    settings_settle="400ms",
+    screenshot_settle="500ms",
+    history_timeout="15s",
+    output_timeout="3s",
+    poll_interval="160ms",
+    action_delay="0s",
+    ui_settle="200ms",
+)
+OPTIONAL = {
+    "screenshot_settle",
+    "menu_settle",
+    "submenu_settle",
+    "action_delay",
+    "settings_settle",
+    "ui_settle",
+}
+
+
+def seconds(value):
+    return duration(value, True) if str(value).endswith("s") else float(value)
+
+
+def duration(value, allow_zero=False):
+    m = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)(ms|s)", str(value))
     if not m:
         raise ValueError("DURATION_UNITS")
-    ms = int(m[1]) * (1000 if m[2] == "s" else 1)
-    if ms <= 0:
+    ms = float(m[1]) * (1000 if m[2] == "s" else 1)
+    if not math.isfinite(ms) or (ms == 0 and not allow_zero):
         raise ValueError("DURATION_RANGE")
     return ms / 1000
 
@@ -130,9 +160,7 @@ def duration(value):
 def timing(args, setup, replay=None):
     values = {}
     sources = {}
-    for k, default in dict(
-        retry="10s", readiness_timeout="120s", max_retries=2
-    ).items():
+    for k, default in dict(TIMES, max_retries=2).items():
         for src, v in [
             ("flag", getattr(args, k, None)),
             ("replay", (replay or {}).get(k)),
@@ -146,8 +174,10 @@ def timing(args, setup, replay=None):
     n = values["max_retries"]
     if type(n) != int or n < 0:
         raise ValueError("RETRY_BUDGET")
-    duration(values["retry"])
-    duration(values["readiness_timeout"])
+    for k in TIMES:
+        if k in OPTIONAL and str(values[k]) == "0":
+            values[k] = "0s"
+        duration(values[k], k in OPTIONAL)
     return dict(**values, sources=sources)
 
 
@@ -160,6 +190,7 @@ class Transitions:
         self.limit = duration(policy["readiness_timeout"])
         self.retries = policy["max_retries"]
         self.last = None
+        self.poll = duration(policy.get("poll_interval", "160ms"))
 
     def ready(self, key, observe):
         # The actual enabled menu leaf is authoritative. Never initiate sign-in.
@@ -205,7 +236,7 @@ class Transitions:
                         raise ValueError("SETTING_TIMEOUT")
                     if status != "pending":
                         break
-                    self.wait(min(0.5, end - self.clock()))
+                    self.wait(min(self.poll, max(0, end - self.clock())))
                 if status not in ("settled", "failed-retryable"):
                     raise ValueError("WRITE_UNCERTAIN")
                 actual = self.ui.read(reopen=True)

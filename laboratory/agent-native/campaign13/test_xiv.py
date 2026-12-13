@@ -51,11 +51,11 @@ class Site(unittest.TestCase):
 
     def test_title(self):
         for t in (
-            "ReDown Lab | CATALOG",
-            "ReDown Lab | CATALOG | MACHINE VISION - Google Chrome",
+            "Bungle Research Lab | CATALOG",
+            "Bungle Research Lab | CATALOG | MACHINE VISION - Google Chrome",
         ):
             self.assertIsNone(vision.parse(t).fixture)
-        t = "ReDown Lab | EXPANDED | IMG-0032257BF3 | 0/4 | LOADING - Chromium"
+        t = "Bungle Research Lab | EXPANDED | IMG-0032257BF3 | 0/4 | LOADING - Chromium"
         self.assertEqual(vision.parse(t).position, 0)
         for bad in [
             t.replace("0/4", "9/4"),
@@ -166,7 +166,7 @@ class Cases(unittest.TestCase):
             plan = research.dispatch(research.command(arguments + " --preview"))
             self.assertIsNone(plan["durationBudget"])
             self.assertEqual(plan["timing"]["sources"]["retry"], "flag")
-            self.assertEqual(plan["kit"], "0.1.13")
+            self.assertEqual(plan["kit"], "0.1.14")
         for bad in ["0s", "-1s", "100", "1000", "infs", "NaNs"]:
             with self.assertRaises(ValueError):
                 routes.duration(bad)
@@ -227,7 +227,7 @@ class Cases(unittest.TestCase):
 
     def test_fresh_row_scroll(self):
         n = windows14.Node
-        fake = Mock()
+        fake = Mock(times={"view_timeout": 12})
         fake.nodes.side_effect = [
             [n("document", "", (5, 5, 300, 300)), n("check", "", (30, y, 40, y + 10))]
             for y in [500, 350, 205]
@@ -266,11 +266,59 @@ class Cases(unittest.TestCase):
             tx.apply({"general"}, {"general"})
             self.assertEqual(ui.clicks, [("general", 0), ("redown", 0)])
 
+    def test_late_history_match(self):
+        a = dict(kind="screenshot", stem="Screenshot", routes=["redown"], start=stamp())
+        row = dict(
+            kind="screenshot",
+            started=a["start"]["epochMs"],
+            operationId="first",
+            outputs=[dict(name="Screenshot-first-1.png", destination="redown")],
+        )
+        other = dict(
+            row,
+            operationId="other",
+            outputs=[dict(name="Screenshot-other-1.png", destination="general")],
+        )
+        self.assertIs(windows14.attributed([other, row], a), row)
+        with self.assertRaisesRegex(ValueError, "OUTSIDE_ACTIVITY"):
+            windows14.attributed([row, dict(row, operationId="ambiguous")], a)
+
+    def test_nested_menu_ignores_old_popup(self):
+        ui = Mock(times={"menu_settle": 0, "submenu_settle": 0, "menu_timeout": 1})
+        ui.xy.return_value = (100, 100)
+        ui.poll.side_effect = lambda fn, timeout: fn()
+
+        def item(label, x):
+            return windows14.Node(
+                "item", label, (x, 100, x + 100, 120), popup=(x, 100, x + 100, 240)
+            )
+
+        rows = [item("ReDown", 90)]
+        ui.nodes.side_effect = lambda scope: rows.copy()
+
+        def click(name, *args, **kw):
+            if name == "leaf":
+                kw["before_click"]()
+            else:
+                rows.append(
+                    {
+                        "resource": item("ReDown", 100),
+                        "ReDown": item("Local", 200),
+                        "Local": item("ReDown Folder", 300),
+                    }[name]
+                )
+
+        ui.point.side_effect = click
+        commit = Mock()
+        windows14.Physical.native_photo(ui, {}, "redown", list(routes.ROUTES), commit)
+        commit.assert_called_once()
+        self.assertEqual(ui.point.call_args.args[1], (350, 110))
+
     def test_slow_settle(self):
         ui = Settings()
         ui.settlement = lambda: "pending" if ui.clock.t < 12 else "settled"
         ui.tx().apply({"redown"}, {"general"})
-        self.assertEqual(ui.clicks[-1][1], 12)
+        self.assertAlmostEqual(ui.clicks[-1][1], 12)
 
     def test_no_blind_toggle(self):
         for status, count in [
@@ -309,35 +357,44 @@ class Cases(unittest.TestCase):
             self.assertEqual(windows14.Physical.provider(ui, "general"), "ready")
 
     def test_menu_observed_projection_and_closed_failed_probe(self):
-        ui = Mock()
+        ui = Mock(times={"menu_settle": 0, "menu_timeout": 1})
+        ui.xy.return_value = (20, 20)
         ui.poll.side_effect = lambda fn, timeout: fn()
-
-        def click(name, *args, **kw):
-            if kw.get("before_click"):
-                kw["before_click"]()
-
-        ui.point.side_effect = click
-        ui.nodes.return_value = [
-            windows14.Node("item", "Save to Local · ReDown Folder", (20, 20, 60, 60))
-        ]
         commit = Mock()
-        windows14.Physical.native_photo(ui, {}, "redown", list(routes.ROUTES), commit)
-        commit.assert_called_once()
-        ui.nodes.return_value = [
-            windows14.Node(
-                "item", "Save to Local · ReDown Folder", (20, 20, 60, 60), enabled=False
-            )
-        ]
-        with self.assertRaisesRegex(ValueError, "MENU_MISSING"):
-            windows14.Physical.native_photo(
-                ui, {}, "redown", list(routes.ROUTES), commit
-            )
-        commit.assert_called_once()
+        for enabled in (True, False):
+            popup = []
+            ui.nodes.side_effect = lambda scope: list(popup)
+
+            def click(name, *args, **kw):
+                if name == "resource":
+                    popup.append(
+                        windows14.Node(
+                            "item",
+                            "Save to Local · ReDown Folder",
+                            (20, 20, 60, 60),
+                            enabled=enabled,
+                            popup=(20, 20, 60, 60),
+                        )
+                    )
+                if kw.get("before_click"):
+                    kw["before_click"]()
+
+            ui.point.side_effect = click
+            if enabled:
+                windows14.Physical.native_photo(
+                    ui, {}, "redown", list(routes.ROUTES), commit
+                )
+            else:
+                with self.assertRaisesRegex(ValueError, "MENU_MISSING"):
+                    windows14.Physical.native_photo(
+                        ui, {}, "redown", list(routes.ROUTES), commit
+                    )
+            commit.assert_called_once()
         ui.key.assert_called_with("dismiss-menu", "esc")
 
     def test_provider_only_deadline(self):
         p = research.dispatch(["plan", "--journey", "J33", "--readiness-timeout=300s"])
-        self.assertGreater(p["cases"][0]["timeout"], 300)
+        self.assertIsNone(p["cases"][0]["timeout"])
         with self.assertRaisesRegex(ValueError, "CONFLICTING_PLAN"):
             research.dispatch(["daily", "--all", "--preview"])
 
@@ -402,7 +459,9 @@ class Proof(unittest.TestCase):
             self.assertEqual(saved["visual"], status)
             self.assertEqual(saved["dimensions"], [200, 200])
             self.assertEqual(saved["sha256"], result["sha256"])
-        (self.root / "new.crdownload").touch()
+        (self.root / "unrelated.crdownload").touch()
+        self.local.snapshot("Screenshot")
+        (self.root / "Screenshot-new.crdownload").touch()
         with self.assertRaisesRegex(ValueError, "DOWNLOAD_PENDING"):
             self.local.snapshot("Screenshot")
 
@@ -660,6 +719,8 @@ class RunLifecycle(unittest.TestCase):
             )
             if i == 2:
                 data["cases"] = [*template["cases"][:-1], dict(id="J03", status="FAIL")]
+            if i == 5:
+                data["cases"] = [dict(id="SWEEP", status="REVIEW_PENDING")]
             if i == 6:
                 data["series"] = "b" * 64
             path = self.root / f"{i}.json"
@@ -694,7 +755,8 @@ class RunLifecycle(unittest.TestCase):
         path = self.root / "restore.json"
         old = dict(run="prior", resolved=False, pending={"outputId": "unknown"})
         path.write_text(json.dumps(old))
-        result = research.dispatch(["daily"])
+        with patch("photos.verify", side_effect=ValueError("SITE_UNREACHABLE")):
+            result = research.dispatch(["daily"])
         self.assertEqual(result["restoration"], "RESTORE_PENDING")
         self.assertEqual(
             research.dispatch(["recover", "--review", "prior"])["blocker"],
@@ -718,6 +780,8 @@ class RunLifecycle(unittest.TestCase):
         p = research.dispatch(
             [
                 "plan",
+                "--profile",
+                "rounded",
                 "--count",
                 "1041",
                 "--campaigns",
@@ -752,7 +816,7 @@ class RunLifecycle(unittest.TestCase):
         os = Mock()
         os.title.return_value = vision.State(None, 0, 0, "CATALOG", False)
         os.nodes.return_value = [
-            windows14.Node("document", "ReDown Lab | CATALOG", (1, 2, 3, 4))
+            windows14.Node("document", "Bungle Research Lab | CATALOG", (1, 2, 3, 4))
         ]
         with patch("windows14.observer", return_value=os), patch(
             "desktop.foreground", return_value=(1, 2, 3, ())

@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 LAB = "laboratory/agent-native/"
 HERE = LAB + "campaign13/"
-OUT = ROOT / LAB / "evidence/autonomous-research"
+OUT = ROOT / LAB / "evidence/minimal-changes"
 
 
 def git(*args):
@@ -50,7 +50,7 @@ def build(destination, rev="HEAD"):
     for n in [
         LAB + "campaign11/physical.py",
         LAB + "evidence/campaign-xiii/quiet.json",
-        LAB + "AUTONOMOUS-RESEARCH-REQUEST.md",
+        LAB + "MINIMAL-CHANGES-REQUEST.md",
         "tests/fixtures/images/picture.png",
         "redown-mini/build.mjs",
         "redown-mini/package.py",

@@ -33,7 +33,6 @@ BUILD = "0.1.11"
 IDENTITY = "ajppphdiamdobknpamcheohmdbdbeoal"
 
 
-
 @contextlib.contextmanager
 def lock(name="run"):
     CONTROL.mkdir(mode=0o700, exist_ok=True)
@@ -88,8 +87,18 @@ def parser():
     ]:
         sub.add_parser(name)
     q = sub.add_parser("inspect")
-    q.add_argument("--delay", type=float, default=10)
-    q.add_argument("--timeout", type=int, default=10)
+    q.add_argument(
+        "--delay",
+        type=plan14.seconds,
+        default=10,
+        help="startup delay, seconds or ms (default 10s, zero allowed)",
+    )
+    q.add_argument(
+        "--timeout",
+        type=plan14.seconds,
+        default=10,
+        help="handoff timeout, seconds or ms (default 10s)",
+    )
     q = sub.add_parser("export")
     q.add_argument("report", type=Path, nargs="?")
     q.add_argument("--out", type=Path)
@@ -103,8 +112,8 @@ def parser():
             q.add_argument("--resolved", action="store_true")
         group = q.add_mutually_exclusive_group()
         group.add_argument("--all", action="store_true")
-        group.add_argument("--profile", choices=[*PROFILES, "rounded"])
-        group.add_argument("--journey", action="append", choices=REGISTRY)
+        group.add_argument("--profile", choices=[*PROFILES, "rounded", "rotation"])
+        group.add_argument("--journey", action="append", choices=[*REGISTRY, "SWEEP"])
         group.add_argument("--custom", type=Path)
         group.add_argument("--remaining", type=Path)
         group.add_argument(
@@ -123,10 +132,20 @@ def parser():
             help="compatibility flag, the owner controls recording",
         )
         q.add_argument(
-            "--navigation", choices=["manual", "automatic"], default="manual"
+            "--navigation", choices=["manual", "automatic"], default="automatic"
         )
-        q.add_argument("--delay", type=float, default=10)
-        q.add_argument("--timeout", type=int, default=10)
+        q.add_argument(
+            "--delay",
+            type=plan14.seconds,
+            default=10,
+            help="startup delay, seconds or ms (default 10s, zero allowed)",
+        )
+        q.add_argument(
+            "--timeout",
+            type=plan14.seconds,
+            default=10,
+            help="handoff timeout, seconds or ms (default 10s)",
+        )
         q.add_argument("--website")
         q.add_argument("--approve-stress", action="store_true")
         q.add_argument("--seed", type=int, default=13)
@@ -731,7 +750,8 @@ def dispatch(argv, notify=lambda _: None, token=None):
     if c == "help":
         return {
             "usage": parser().format_help(),
-            "rounded": "run --campaigns 1 --max-seconds 330 | inspect | export [REPORT] [--targeted]",
+            "rotation": "run | run --count 5 --campaigns 1",
+            "rounded": "run --profile rounded --campaigns 1 | inspect | export [REPORT] [--targeted]",
             "acquisition": "acquire --sequential --count 2 --kind all --route general --retry=1000ms [--preview]",
             "daily": "daily --route general --readiness-timeout=120s --max-retries=2",
             "full": "run --all --retry=10s --readiness-timeout=120s --max-retries=2",
@@ -881,11 +901,11 @@ def dispatch(argv, notify=lambda _: None, token=None):
         if c == "session":
             ev.validate_session(data)
         else:
-            if data.get("kit") not in ("0.1.12", plan14.KIT) and [
+            if data.get("kit") not in ("0.1.12", "0.1.13", plan14.KIT) and [
                 x["id"] for x in data["cases"]
             ] != [x["id"] for x in data["plan"]["cases"]]:
                 raise ValueError("CASE_MISMATCH")
-            if data.get("kit") in ("0.1.12", plan14.KIT):
+            if data.get("kit") in ("0.1.12", "0.1.13", plan14.KIT):
                 daily14.validate(data, a.path)
             for name, h in data["artifacts"].items():
                 if Path(name).name != name or ev.digest(a.path.parent / name) != h:

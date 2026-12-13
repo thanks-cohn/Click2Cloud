@@ -87,6 +87,8 @@ class Local:
             if not d.exists():
                 continue
             for f in d.iterdir():
+                if not f.name.startswith(stem + "-"):
+                    continue
                 if f.name.endswith(".crdownload"):
                     raise ValueError("DOWNLOAD_PENDING")
                 if not NAME.fullmatch(f.name):

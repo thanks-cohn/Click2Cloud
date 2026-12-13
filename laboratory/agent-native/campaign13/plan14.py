@@ -4,15 +4,16 @@ import json, math
 from pathlib import Path
 from journeys import REGISTRY, PROFILES
 from photos import PROFILE, PIN, ASSETS
-from routes import route, timing, duration
+from routes import route, timing, seconds, TIMES, OPTIONAL
 from evidence import digest
 
-KIT = "0.1.13"
+KIT = "0.1.14"
 MIB = 1024**2
 KINDS = ["original", "thumbnail", "screenshot"]
 DAILY = ["J00", "J36", "J38", "J28", "J07", "J03"]
-READS = {"J00", "J28", "J33", "J36", "J38", "J15", "J32"}
+READS = {"J06", "J00", "J28", "J33", "J36", "J38", "J15", "J32"}
 ACTIONS = {
+    "SWEEP": ["original", "screenshot"],
     "J03": ["screenshot"],
     "J04": ["screenshot"],
     "J05": ["screenshot"],
@@ -23,11 +24,21 @@ ACTIONS = {
 
 
 def add_flags(q):
-    q.add_argument("--retry")
-    q.add_argument("--readiness-timeout")
-    q.add_argument("--max-retries", type=int)
+    for key, default in TIMES.items():
+        q.add_argument(
+            "--" + key.replace("_", "-"),
+            help=f"{key.replace('_',' ')} in ms or s (default {default}"
+            + (", zero allowed)" if key in OPTIONAL else ")"),
+        )
+    q.add_argument(
+        "--max-retries", type=int, help="safe retries after first attempt (default 2)"
+    )
     q.add_argument("--route", action="append")
-    q.add_argument("--count", type=int)
+    q.add_argument(
+        "--count",
+        type=int,
+        help="images per applicable journey (default 5), one pass unless timed",
+    )
     q.add_argument("--kind", choices=KINDS + ["all"])
     q.add_argument("--format", choices=["all", "jpeg", "png", "webp"])
     q.add_argument("--sequential", action="store_true")
@@ -35,13 +46,15 @@ def add_flags(q):
     q.add_argument("--match-start", action="store_true")
     q.add_argument("--preview", action="store_true")
     q.add_argument("--daily", action="store_true")
-    q.add_argument("--campaigns", type=int)
+    q.add_argument(
+        "--campaigns", type=int, help="catalog passes, no implicit time limit"
+    )
     q.add_argument("--cap", type=int, help="legacy flag, ignored")
     q.add_argument("--approve-volume", action="store_true")
     q.add_argument(
         "--max-seconds",
-        type=int,
-        help="repeat until active seconds expire, optionally capped by --campaigns",
+        type=seconds,
+        help="active seconds (also accepts ms or s), default continuous rotation 7200s",
     )
     q.add_argument("--reserve-mib", type=int, default=192)
     q.add_argument("--disk-mib", type=int)
@@ -74,7 +87,7 @@ def plan(a, cfg, receipt):
         else (
             "daily"
             if a.daily or a.command == "daily"
-            else a.profile or ("selected" if a.journey or a.tag else "rounded")
+            else a.profile or ("selected" if a.journey or a.tag else "rotation")
         )
     )
     if (
@@ -85,20 +98,31 @@ def plan(a, cfg, receipt):
         profile = "acquire"
     if old:
         profile = old["profile"]
-    count = (
-        a.count
-        if a.count is not None
-        else old.get("count", 12 if profile == "rounded" else 2)
-    )
+    count = a.count if a.count is not None else old.get("count", 5)
     seconds = a.max_seconds if a.max_seconds is not None else old.get("durationBudget")
     campaigns = a.campaigns
+    if (
+        profile == "rotation"
+        and a.command != "recover"
+        and not old
+        and campaigns is None
+        and seconds is None
+        and a.count is None
+    ):
+        seconds = 7200
     if campaigns is None:
         campaigns = old.get("campaigns", None if seconds is not None else 1)
     if a.command == "recover":
         campaigns = 1
     if campaigns is None and seconds is None:
         campaigns = 1
-    if not math.isfinite(a.delay) or a.delay < 0 or a.timeout <= 0:
+    if (
+        not math.isfinite(a.delay)
+        or a.delay < 0
+        or not math.isfinite(a.timeout)
+        or a.timeout <= 0
+        or (seconds is not None and not math.isfinite(seconds))
+    ):
         raise ValueError("INVALID_TIME")
     if (
         count <= 0
@@ -139,6 +163,9 @@ def plan(a, cfg, receipt):
         ids = a.journey
     elif a.tag:
         ids = [k for k, r in REGISTRY.items() if r["tier"] == a.tag]
+    elif profile == "rotation":
+        ids = ["SWEEP", "J07", "J03", "J04", "J05", "J06", "J08"]
+        ids += [j for j in REGISTRY if j not in ids]
     elif profile == "rounded":
         ids = ["ROUND"]
     elif profile == "daily":
@@ -154,6 +181,7 @@ def plan(a, cfg, receipt):
     cases = []
     for j in ids:
         titles = {
+            "SWEEP": "Original saves and individual screenshots",
             "ROUND": "Rounded Campaign",
             "A14": "Sequential acquisition",
             "RESTORE": "Baseline recovery",
@@ -169,14 +197,25 @@ def plan(a, cfg, receipt):
             None if kinds or j in READS or j == "RESTORE" else "NO_PHYSICAL_HANDLER"
         )
         steps = [dict(routes=keys, kinds=kinds)] if kinds or j == "J33" else []
-        files = count * sum(4 if t == "screenshot" else 1 for t in kinds)
+        width = len(keys) or 4
+        files = count * sum(
+            (
+                width
+                if j == "SWEEP" or (j in ("J07", "J08", "J14") and t != "screenshot")
+                else 4 if t == "screenshot" else 1
+            )
+            for t in kinds
+        )
+        if j == "ROUND" and len(kinds) == 3:
+            extra = max(0, count - 2)
+            files -= 5 * (extra // 2) + extra % 2
         cases.append(
             dict(
                 id=j,
                 title=titles.get(j) or REGISTRY[j]["title"],
                 steps=steps,
                 prerequisite=reason,
-                timeout=math.ceil(duration(policy["readiness_timeout"])) + 45,
+                timeout=None,
                 maxFiles=files,
             )
         )

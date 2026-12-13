@@ -1,5 +1,5 @@
 {
-  "revision": "3175e4142a7769fef17d4e58fbdebb2c469d565c",
+  "revision": "b596c0b054c6ab96e2ea759d45a7d87fdf6fc8bb",
   "release": {
     "algorithm": "SHA-256",
     "inventory_version": "2.0.0",
@@ -65,11 +65,11 @@
       {
         "path": "machine-vision-checksums.json",
         "size_bytes": 1279,
-        "sha256": "dec95640304b808f81526d4dee3ed7fbbfa33544c48a974f84bee3b152764725"
+        "sha256": "404f92405e02b89d6c7952682ff4202e087c715cf8cf4c047a0aeb50d9010e70"
       }
     ]
   },
-  "releaseSha256": "f5252329f8cf21b42a5d63ebf62091736f864d42de9819ae202f4917de3f6e67",
+  "releaseSha256": "75457260472b703eb88c10c8adb20232d09c031ecffc8b7339f666c89c1cfe89",
   "core": [
     {
       "path": "styles.css",
@@ -93,13 +93,13 @@
     },
     {
       "path": "app.js",
-      "size_bytes": 23936,
-      "sha256": "c35541d1cc5f82d8d0bc65121e888e60a3170b07238f900f0a6fdd5b125c15e4"
+      "size_bytes": 23954,
+      "sha256": "928de866ff3c5b8c4272eca8b6c7670191e5194c0e1567bf0face8fd4e4ccdfa"
     },
     {
       "path": "index.html",
-      "size_bytes": 4463,
-      "sha256": "611a4238163e9c2ea88d543f4364f2acab3e705c72284327d58239e8e3d97919"
+      "size_bytes": 4476,
+      "sha256": "e9cb8d1f0f2efb77f9939b238a39838e1e1fbb72bc1ad5d6073f37c12ed2c2bf"
     },
     {
       "path": "experiments.js",
@@ -118,8 +118,8 @@
     },
     {
       "path": "MACHINE-VISION.md",
-      "size_bytes": 3447,
-      "sha256": "589aaa564b3d2d37be5891a7ac219d21df86b219ee5d0e0101a18c3d80a13fdf"
+      "size_bytes": 3465,
+      "sha256": "e5fcd00e9c8b3d0cb0b18fbf8bff0a90e70ec27f001a305572ec8a6c4be211c0"
     },
     {
       "path": "search-worker.js",

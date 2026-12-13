@@ -90,7 +90,7 @@ def merge(paths):
         if data["day"] != datetime.fromisoformat(data["start"]).date().isoformat():
             raise ValueError("DAY_MISMATCH")
         if any(
-            c["id"] not in {*REGISTRY, "A14", "RESTORE", "ROUND"}
+            c["id"] not in {*REGISTRY, "A14", "RESTORE", "ROUND", "SWEEP"}
             or c["status"]
             not in {
                 "PASS",
@@ -256,10 +256,11 @@ def validate(report, path):
     jsonschema.validate(
         report, json.loads((HERE / "acquisition.schema.json").read_bytes())
     )
-    if (
-        report["plan"]["site"] != PROFILE
-        or report["plan"]["release"] != PIN["releaseSha256"]
-    ):
+    site, release = PROFILE, PIN["releaseSha256"]
+    if report["kit"] in ("0.1.12", "0.1.13"):
+        site = dict(PROFILE, revision="3175e4142a7769fef17d4e58fbdebb2c469d565c")
+        release = "f5252329f8cf21b42a5d63ebf62091736f864d42de9819ae202f4917de3f6e67"
+    if report["plan"]["site"] != site or report["plan"]["release"] != release:
         raise ValueError("PIN_MISMATCH")
     if report["counts"] != Counter(c["status"] for c in report["cases"]):
         raise ValueError("TOTALS")
@@ -308,9 +309,32 @@ def validate(report, path):
                 (kind, targets)
                 for i in range(p["count"])
                 for kind, targets in workload(
-                    entry["steps"][0]["kinds"], result["menu"], result["screens"], p, i
+                    entry["steps"][0]["kinds"],
+                    result["menu"],
+                    result["screens"],
+                    p,
+                    i,
+                    entry["id"] if report["kit"] == KIT else None,
                 )
             ]
+            if report["kit"] == KIT:
+                ids_seen = result.get("images", [])
+                expected_ids = [
+                    photo
+                    for i, photo in enumerate(ids_seen)
+                    for _ in workload(
+                        entry["steps"][0]["kinds"],
+                        result["menu"],
+                        result["screens"],
+                        p,
+                        i,
+                        entry["id"],
+                    )
+                ]
+                if len(set(ids_seen)) != p["count"] or expected_ids != [
+                    a["id"] for a in observed
+                ]:
+                    raise ValueError("IMAGE_MISMATCH")
             if len(planned) != len(observed) or any(
                 k != a["kind"] or (t != ["manifest"] and t != a["routes"])
                 for (k, t), a in zip(planned, observed)
@@ -390,7 +414,7 @@ def validate(report, path):
                 ):
                     raise ValueError("SCREENSHOT_PROOF")
                 if (
-                    report["kit"] == KIT
+                    report["kit"] in ("0.1.13", KIT)
                     and o["provider"] == "local"
                     and not o.get("dimensions")
                 ):
@@ -418,6 +442,8 @@ def export(lab, a):
         end=r["end"]["utc"],
         activeSeconds=r["activeSeconds"],
         activeBudgetSeconds=r["plan"]["durationBudget"],
+        startupDelay=r["plan"]["delay"],
+        handoffTimeout=r["plan"]["timeout"],
         pausedSeconds=r.get("pausedSeconds", 0),
         overrunSeconds=r.get("overrunSeconds", 0),
         host=dict(
@@ -425,6 +451,7 @@ def export(lab, a):
             resolution=r.get("resolution"),
             dpi=r.get("dpi"),
         ),
+        unresolvedOperations=r.get("unresolvedOperations", r["totals"]["pending"]),
         baselineConfirmed=r.get("baselineConfirmed", False),
         originalExpansion=r.get("expanded"),
         blocker=r["blocker"],
@@ -450,6 +477,11 @@ def export(lab, a):
                     "menu",
                     "screens",
                     "completedPhotos",
+                    "images",
+                    "cursor",
+                    "notification",
+                    "offCode",
+                    "remaining",
                 )
                 if k in c
             }

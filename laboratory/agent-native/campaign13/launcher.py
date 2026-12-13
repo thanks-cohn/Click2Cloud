@@ -14,8 +14,9 @@ from routes import ROUTES
 import photos
 
 WORK = {
+    "Research rotation": "rotation",
     "Rounded Campaign": "rounded",
-    "Two-photo Local A14": "a14",
+    "Local A14": "a14",
     "Standard — Full Campaign": "standard",
     "All Journeys": "all",
     "Smoke Test": "smoke",
@@ -69,7 +70,7 @@ class Launcher:
             font=("TkDefaultFont", 19, "bold"),
         )
         label(
-            "KIT  0.1.13     /     MINI  0.1.11     /     Photo v2     /     Hold F8 to stop, even when minimized",
+            "KIT  0.1.14     /     MINI  0.1.11     /     Photo v2     /     Hold F8 to stop, even when minimized",
             1,
             span=2,
             foreground="#006654",
@@ -91,7 +92,7 @@ class Launcher:
         self.work = combo("Campaign workload", 2, 1, list(WORK))
         self.work.bind("<<ComboboxSelected>>", self.workload)
         self.nav = combo(
-            "Website navigation", 4, 0, ["Navigate manually", "Navigate automatically"]
+            "Website navigation", 4, 0, ["Navigate automatically", "Navigate manually"]
         )
         label("Startup delay (seconds)", 4, 1)
         self.delay = tk.Entry(frame, relief="solid", bd=1, font=("TkDefaultFont", 11))
@@ -123,16 +124,18 @@ class Launcher:
         self.site_note = ttk.Label(frame)
         limits = ttk.Frame(frame)
         limits.grid(row=8, column=0, columnspan=2, sticky="ew", pady=(9, 0))
+        self.count = tk.StringVar(value="5")
         self.campaigns = tk.StringVar(value="")
-        self.seconds = tk.StringVar(value="330")
+        self.seconds = tk.StringVar(value="7200")
         self.timeout = tk.StringVar(value="10")
         for text, var in [
-            ("Campaign cap", self.campaigns),
+            ("Images", self.count),
+            ("Passes", self.campaigns),
             ("Active seconds", self.seconds),
-            ("Handoff seconds", self.timeout),
+            ("Handoff s", self.timeout),
         ]:
             ttk.Label(limits, text=text).pack(side="left")
-            ttk.Entry(limits, width=7, textvariable=var).pack(side="left", padx=(4, 12))
+            ttk.Entry(limits, width=6, textvariable=var).pack(side="left", padx=(3, 6))
         ttk.Button(limits, text="Inspect", command=self.inspect).pack(side="left")
         ttk.Button(limits, text="Export JSON", command=self.export).pack(
             side="left", padx=5
@@ -141,7 +144,6 @@ class Launcher:
         bar = ttk.Frame(frame)
         bar.grid(row=9, column=0, columnspan=2, sticky="ew", pady=9)
         self.route = tk.StringVar(value="general")
-        self.count = tk.StringVar(value="2")
         self.kind = tk.StringVar(value="all")
         self.bind_witness = tk.BooleanVar()
         self.witness_note = tk.StringVar(
@@ -578,7 +580,7 @@ class Launcher:
             "--website",
             self.site_id(),
             "--navigation",
-            ["manual", "automatic"][self.nav.current()],
+            ["automatic", "manual"][self.nav.current()],
             "--delay",
             "10" if self.delay.get() in ["", self.placeholder] else self.delay.get(),
         ]
@@ -586,7 +588,9 @@ class Launcher:
             argv[2] = "photo-v2"
             if p == "a14":
                 argv[0] = "acquire"
-                argv += ["--count", "2", "--kind", "all"]
+                argv += ["--kind", "all"]
+        if argv[2] == "photo-v2" and p != "custom":
+            argv += ["--count", self.count.get()]
         argv += self.limits()
         if self.mode.current():
             argv += ["--connection-mode", "fresh-connection"]
@@ -715,7 +719,7 @@ class Launcher:
                     raise ValueError("TRUST_REQUIRED")
                 self.running = True
                 self.status.config(
-                    text="Focus the Chrome catalog · hold F8 to stop · F9 pauses or resumes"
+                    text="Preparing Chrome and Bungle · hold F8 to stop · F9 pauses or resumes"
                 )
                 if plan["minimize"]:
                     self.root.iconify()

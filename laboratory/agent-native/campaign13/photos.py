@@ -90,7 +90,11 @@ def verify(log, guard=lambda: None, client=None):
         url = (
             PUBLIC
             + ("" if name == "index.html" else name)
-            + ("?v=photo-v2" if name in VERSIONED else "")
+            + (
+                "?v=photo-v2-bungle"
+                if name == "app.js"
+                else "?v=photo-v2" if name in VERSIONED else ""
+            )
         )
         started = stamp()
         try:

@@ -4,7 +4,7 @@ import hashlib, json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REV = "3175e4142a7769fef17d4e58fbdebb2c469d565c"
+REV = "b596c0b054c6ab96e2ea759d45a7d87fdf6fc8bb"
 
 
 def entry(path, name):
@@ -22,6 +22,7 @@ def build(site):
         )
     }
     assert len(pinned) == 7
+    pinned.pop("machine-vision-checksums.json")  # superseded by Bungle
     names = [
         "inventory.json",
         "catalog.json",
@@ -69,6 +70,7 @@ def build(site):
     sample = [
         next(r for r in rows if r["format"] == fmt) for fmt in ("jpeg", "png", "webp")
     ]
+    sample.append([r for r in rows if r["format"] == "png"][1])
     sample.insert(1, [r for r in rows if r["format"] == "jpeg"][1])
     (HERE / "photo-control.json").write_text(json.dumps(sample, indent=1) + "\n")
 

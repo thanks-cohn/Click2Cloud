@@ -61,7 +61,7 @@ def children(node):
 # Native Linux accessibility counterpart of UIA. Read-only. Desktop owns all input.
 from Xlib import display, X
 from windows14 import Node
-from vision import parse, unique
+from vision import parse, unique, center
 
 ROLES = {
     "document web": "document",
@@ -72,6 +72,9 @@ ROLES = {
     "check box": "check",
     "page tab": "tab",
     "menu item": "item",
+    "check menu item": "item",
+    "radio menu item": "item",
+    "popup menu": "menu",
     "menu": "menu",
     "image": "image",
     "link": "link",
@@ -113,7 +116,7 @@ class Observer:
         result = []
         self.focused = []
 
-        def visit(obj, inside=False):
+        def visit(obj, inside=False, popup=()):
             kind = string(role, obj)
             r = ROLES.get(kind, kind)
             label = string(name, obj)
@@ -123,11 +126,11 @@ class Observer:
                 if has(6):
                     return  # defunct
                 if r == "document":
-                    if scope == "menu":
+                    if scope in ("menu", "chrome"):
                         return
                     if scope in ("page", "panel"):
                         inside = (
-                            label.startswith("ReDown Lab |")
+                            label.startswith("Bungle Research Lab |")
                             if scope == "page"
                             else label == "ReDown"
                         )
@@ -137,11 +140,13 @@ class Observer:
                     self.focused.append(r)
                 if (
                     inside
-                    or scope == "window"
+                    or scope in ("window", "chrome")
                     or scope == "menu"
                     and r in ("item", "menu")
                 ):
                     box = rect(obj)
+                    if scope == "menu" and r == "menu" and not label:
+                        popup = box
                     # Chromium ATK reports the last device pixel, inclusive.
                     if (
                         r == "document"
@@ -164,12 +169,13 @@ class Observer:
                             has(8) and has(24),
                             off,
                             has(23),
+                            popup,
                         )
                     )
             finally:
                 unref(state)
             for ch in children(obj):
-                visit(ch, inside)
+                visit(ch, inside, popup)
 
         root = desktop(0)
         found = False
@@ -181,8 +187,14 @@ class Observer:
                     s = states(frame)
                     active = contains(s, 1)
                     unref(s)
-                    if active or scope == "menu":
-                        found |= bool(active)
+                    if scope == "menu":
+                        # AT-SPI makes a new unnamed frame per Chrome popup. Only
+                        # inspect live native menu windows from this process.
+                        box = rect(frame)
+                        if not string(name, frame) and self.popup_at(*center(box)):
+                            visit(frame, popup=box)
+                    elif active:
+                        found = True
                         visit(frame)
         finally:
             unref(root)
@@ -195,6 +207,24 @@ class Observer:
             )
         return result
 
+    def popup_at(self, x, y):
+        root = self.server.screen().root
+        child = root.translate_coords(root, x, y).child
+        if not child:
+            return False
+        atom = self.server.intern_atom
+        proc = child.get_full_property(atom("_NET_WM_PID"), X.AnyPropertyType)
+        types = child.get_full_property(atom("_NET_WM_WINDOW_TYPE"), X.AnyPropertyType)
+        return bool(
+            proc
+            and proc.value[0] == self.pid
+            and types
+            and any(
+                atom("_NET_WM_WINDOW_TYPE_" + kind) in types.value
+                for kind in ("MENU", "POPUP_MENU", "DROPDOWN_MENU")
+            )
+        )
+
     def key_safe(self):
         self.nodes("window")
         if not self.focused or set(self.focused) & {"edit", "menu", "item"}:
@@ -206,6 +236,8 @@ class Observer:
         root = self.server.screen().root
         child = root.translate_coords(root, x, y).child
         if not child:
+            raise ValueError("OCCLUDED")
+        if scope == "menu" and not self.popup_at(x, y):
             raise ValueError("OCCLUDED")
         if scope != "menu" and child != root.translate_coords(self.window, 0, 0).child:
             raise ValueError("OCCLUDED")

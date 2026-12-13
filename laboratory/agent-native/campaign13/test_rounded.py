@@ -44,7 +44,14 @@ class Fixture:
     def provider(self, key):
         return "ready"
 
-    def read(self):
+    def toggle(self, key, previous):
+        assert (key in self.values) == previous
+        self.values ^= {key}
+
+    def settlement(self):
+        return "settled"
+
+    def read(self, reopen=False):
         return self.values.copy()
 
     def close(self):
@@ -192,6 +199,14 @@ def exercise(
         result = research.dispatch(
             [
                 "run" if mixed else "acquire",
+                "--poll-interval",
+                "2ms",
+                "--retry",
+                "5ms",
+                "--ui-settle",
+                "0",
+                "--screenshot-settle",
+                "0",
                 "--delay",
                 "0",
                 "--downloads",
@@ -199,6 +214,11 @@ def exercise(
                 "--count",
                 str(count),
                 *(["--campaigns", str(campaigns)] if campaigns else []),
+                *(
+                    ["--profile", "rounded"]
+                    if mixed and not any(k in flags for k in ("--profile", "--journey"))
+                    else []
+                ),
                 *flags,
             ]
         )
@@ -238,6 +258,112 @@ def exercise(
 
 
 class Campaign(unittest.TestCase):
+    def test_sweep_recovery_and_thumbnails(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            prior = dict(
+                run="old",
+                resolved=False,
+                transition="readback",
+                baseline=["general"],
+                observed=["redown", "general-cloud"],
+            )
+            (root / "restore.json").write_text(json.dumps(prior))
+            data = exercise(
+                root,
+                count=5,
+                flags=["--profile", "rotation", "--max-files", "48"],
+                expected_blocker="FILE_LIMIT",
+            )
+            self.assertEqual(data["restoration"], "VERIFIED")
+            self.assertEqual(data["observed"], ["general"])
+            self.assertEqual(
+                json.loads(
+                    (root / "reports" / data["run"] / "prior-restore.json").read_bytes()
+                ),
+                prior,
+            )
+            self.assertEqual(data["totals"]["pending"], 0)
+            sweep = data["actions"][:40]
+            self.assertEqual(len({a["id"] for a in sweep}), 5)
+            for i in range(0, 40, 8):
+                block = sweep[i : i + 8]
+                self.assertEqual(len({a["id"] for a in block}), 1)
+                self.assertEqual(
+                    [(a["kind"], a["routes"]) for a in block],
+                    [
+                        (kind, [key])
+                        for kind in ("original", "screenshot")
+                        for key in acquire.ROUTES
+                    ],
+                )
+            self.assertEqual(
+                [a["routes"] for a in data["actions"][44:]],
+                [[k] for k in acquire.ROUTES],
+            )
+            self.assertEqual({a["kind"] for a in data["actions"][44:]}, {"thumbnail"})
+            self.assertEqual(len(data["cases"][1]["remaining"]), 32)
+            self.assertEqual(data["cases"][0]["status"], "REVIEW_PENDING")
+            self.assertEqual(
+                json.loads((root / "restore.json").read_bytes())["selection"],
+                ["general"],
+            )
+
+    def test_interrupted_singleton_and_prior_pending(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            prior = dict(
+                run="old",
+                resolved=False,
+                pending=dict(
+                    actionId="unknown", stem="Screenshot", routes=["redown-folder"]
+                ),
+            )
+            (root / "restore.json").write_text(json.dumps(prior))
+            data = exercise(
+                root,
+                count=1,
+                flags=["--profile", "rotation", "--max-files", "6"],
+                expected_blocker="FILE_LIMIT",
+            )
+            self.assertEqual(len(data["actions"]), 6)
+            marker = json.loads((root / "restore.json").read_bytes())
+            self.assertFalse(marker["resolved"])
+            self.assertEqual(marker["selection"], ["general-cloud", "redown"])
+            self.assertEqual(marker["pending"], prior["pending"])
+            self.assertEqual(data["restoration"], "RESTORE_PENDING")
+            self.assertEqual(len(data["cases"][0]["remaining"]), 2)
+
+    def test_implicit_limits(self):
+        p = research.dispatch(["plan"])
+        self.assertEqual(
+            [p["count"], p["navigation"], p["durationBudget"], p["campaigns"]],
+            [5, "automatic", 7200, None],
+        )
+        self.assertEqual([len(p["cases"]), p["cases"][0]["maxFiles"]], [43, 40])
+        one = research.dispatch(
+            ["plan", "--journey", "SWEEP", "--count", "3", "--campaigns", "1"]
+        )
+        self.assertEqual([case["maxFiles"] for case in one["cases"]], [24])
+        self.assertIsNone(one["durationBudget"])
+        for flags in (["--count", "3"], ["--campaigns", "1"]):
+            self.assertIsNone(research.dispatch(["plan", *flags])["durationBudget"])
+        p = research.dispatch(
+            [
+                "plan",
+                "--menu-timeout",
+                "500ms",
+                "--menu-settle",
+                "0",
+                "--max-seconds",
+                "0.5s",
+                "--timeout",
+                "250ms",
+            ]
+        )
+        self.assertEqual((p["durationBudget"], p["timeout"]), (0.5, 0.25))
+        self.assertEqual(p["timing"]["menu_settle"], "0s")
+
     def test_mixed_and_repeated(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
@@ -290,10 +416,10 @@ class Campaign(unittest.TestCase):
             raw = exercise(Path(d), mixed=False, count=2, campaigns=2)
             self.assertEqual(raw["counts"], {"PARTIAL": 1, "PASS": 1})
             self.assertEqual(raw["totals"]["pending"], 0)
-            self.assertEqual(raw["resources"]["files"], 9)
+            self.assertEqual(raw["resources"]["files"], 11)
             self.assertEqual(raw["coverage"]["native"], ["general", "redown"])
-            self.assertEqual(raw["actions"][2]["outputs"][0]["visual"], "NOT_CHECKED")
-            self.assertEqual(raw["actions"][3]["kind"], "original")
+            self.assertEqual(raw["actions"][1]["outputs"][0]["visual"], "NOT_CHECKED")
+            self.assertEqual(raw["actions"][2]["kind"], "original")
 
     def test_time_only_continues_past_failed_journey_and_exports(self):
         with tempfile.TemporaryDirectory() as d:
@@ -306,7 +432,7 @@ class Campaign(unittest.TestCase):
             self.assertEqual(raw["endReason"], "ACTIVE_LIMIT")
             self.assertGreaterEqual(len(raw["campaigns"]), 2)
             self.assertEqual(raw["cases"][0]["status"], "BLOCKED")
-            self.assertEqual(raw["cases"][1]["status"], "PASS")
+            self.assertEqual(raw["cases"][1]["status"], "REVIEW_PENDING")
             self.assertEqual(raw["totals"]["pending"], 0)
 
     def test_local_a14(self):
@@ -341,16 +467,16 @@ class Campaign(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as d, patch.object(Fixture, "history", lost):
             root = Path(d)
-            raw = exercise(root, expected_blocker="OUTPUT_UNVERIFIED")
-            self.assertEqual(len(raw["actions"]), 1)
+            raw = exercise(root, count=1, expected_blocker="RESTORE_PENDING")
+            self.assertEqual(len(raw["actions"]), 3)
             self.assertEqual(raw["restoration"], "RESTORE_PENDING")
             pending = json.loads((root / "restore.json").read_bytes())
             self.assertFalse(pending["resolved"])
             self.assertEqual(
-                pending["pending"]["actionId"], raw["actions"][0]["actionId"]
+                pending["outstanding"][0]["actionId"], raw["actions"][0]["actionId"]
             )
             data = json.loads((root / "controlled-research.json").read_bytes())
-            self.assertEqual(data["pending"], 1)
+            self.assertEqual(data["pending"], 3)
             self.assertEqual(data["recorder"]["status"], "PARTIAL")
 
     def test_known_rejection_continues(self):

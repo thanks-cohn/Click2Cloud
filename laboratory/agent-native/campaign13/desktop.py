@@ -1,5 +1,9 @@
 import ctypes
 import os
+import shutil
+import subprocess
+import psutil
+from pathlib import Path
 import re
 import sys
 import time
@@ -8,10 +12,195 @@ from sites import allowed, HERE
 sys.path.insert(0, str(HERE.parent / "campaign11"))
 from physical import unique_anchor
 
+CHROME = (
+    "chrome",
+    "chrome.exe",
+    "chromium",
+    "chromium.exe",
+    "google-chrome",
+    "chromium-browser",
+    "chrome-for-testing",
+)
 
-def foreground():
-    import psutil
 
+def browser_windows(processes):
+    """Top-level browser windows only. Do not activate transient dialogs."""
+    candidates = []
+    if sys.platform == "win32":
+        from ctypes import wintypes as w
+
+        user = ctypes.windll.user32
+
+        @ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+        def visit(hwnd, _):
+            name = ctypes.create_unicode_buffer(512)
+            pid = w.DWORD()
+            user.GetWindowThreadProcessId(w.HWND(hwnd), ctypes.byref(pid))
+            if pid.value in processes and user.IsWindowVisible(w.HWND(hwnd)):
+                user.GetClassNameW(w.HWND(hwnd), name, len(name))
+                if name.value == "Chrome_WidgetWin_1":
+                    user.GetWindowTextW(w.HWND(hwnd), name, len(name))
+                    if name.value:
+                        candidates.append((hwnd, pid.value, name.value))
+            return True
+
+        user.EnumWindows(visit, 0)
+    else:
+        from Xlib import display, X
+
+        d = display.Display()
+        try:
+
+            def prop(win, name):
+                return win.get_full_property(d.intern_atom(name), X.AnyPropertyType)
+
+            windows = prop(d.screen().root, "_NET_CLIENT_LIST")
+            for handle in windows.value if windows else ():
+                win = d.create_resource_object("window", handle)
+                pid = prop(win, "_NET_WM_PID")
+                if (
+                    pid
+                    and pid.value[0] in processes
+                    and any(
+                        re.search(r"chrom(e|ium)", s, re.I)
+                        for s in win.get_wm_class() or ()
+                    )
+                ):
+                    name = prop(win, "_NET_WM_NAME")
+                    if name:
+                        candidates.append(
+                            (
+                                int(handle),
+                                int(pid.value[0]),
+                                bytes(name.value).decode(errors="replace"),
+                            )
+                        )
+        finally:
+            d.close()
+    return candidates
+
+
+def activate(handle):
+    if sys.platform == "win32":
+        from ctypes import wintypes
+
+        user = ctypes.windll.user32
+        hwnd = wintypes.HWND(handle)
+        if user.IsIconic(hwnd):
+            user.ShowWindow(hwnd, 9)
+        user.SetForegroundWindow(hwnd)
+    else:
+        from Xlib import display, X, protocol
+
+        d = display.Display()
+        try:
+            d.screen().root.send_event(
+                protocol.event.ClientMessage(
+                    window=handle,
+                    client_type=d.intern_atom("_NET_ACTIVE_WINDOW"),
+                    data=(32, [2, X.CurrentTime, 0, 0, 0]),
+                ),
+                event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask,
+            )
+            d.sync()
+        finally:
+            d.close()
+
+
+def chrome_window(session, log):
+    """Reuse the prepared browser. Launch only once when it isn't running."""
+    browsers = {}
+    for proc in psutil.process_iter(["name"]):
+        if (proc.info["name"] or "").lower() not in CHROME:
+            continue
+        try:
+            args = proc.cmdline()
+            if args and not any(arg.startswith("--type=") for arg in args):
+                browsers[proc.pid] = args
+        except psutil.NoSuchProcess:
+            continue
+    if not browsers:
+        if not session.get("launching"):
+            session.pop("navigating", None)
+            exe = os.getenv("REDOWN_CHROME") or session.get("exe")
+            if not exe and sys.platform == "win32":
+                exe = next(
+                    (
+                        str(path)
+                        for folder in (
+                            "PROGRAMFILES",
+                            "PROGRAMFILES(X86)",
+                            "LOCALAPPDATA",
+                        )
+                        if (
+                            path := Path(os.getenv(folder, ""))
+                            / "Google/Chrome/Application/chrome.exe"
+                        ).is_file()
+                    ),
+                    None,
+                )
+            exe = (
+                exe
+                or shutil.which("google-chrome")
+                or shutil.which("chromium")
+                or shutil.which("chromium-browser")
+            )
+            if not exe:
+                raise ValueError("CHROME_NOT_FOUND")
+            args = [exe, "--force-renderer-accessibility"]
+            for option in ("user-data-dir", "profile-directory"):
+                value = session.get(option)
+                if value:
+                    args.append("--" + option + "=" + value)
+            subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            session["launching"] = True
+            log("chrome-launch")
+        raise ValueError("NO_WINDOW")
+    candidates = browser_windows(browsers)
+    if session.get("user-data-dir"):
+        candidates = [
+            c
+            for c in candidates
+            if "--user-data-dir=" + session["user-data-dir"] in browsers[c[1]]
+        ]
+    if session.get("profile-directory"):
+        candidates = [
+            c
+            for c in candidates
+            if "--profile-directory=" + session["profile-directory"] in browsers[c[1]]
+        ]
+    if session.get("pid") in browsers:
+        candidates = [c for c in candidates if c[1] == session["pid"]]
+    if not candidates:
+        raise ValueError("NO_WINDOW")
+    try:
+        active = foreground()[0]
+    except ValueError:
+        active = None
+    chosen = next((c for c in candidates if c[0] == session.get("handle")), None)
+    if not chosen:
+        bungle = [c for c in candidates if c[2].startswith("Bungle Research Lab |")]
+        choices = bungle or candidates
+        chosen = next((c for c in choices if c[0] == active), None)
+        if not chosen and len(choices) != 1:
+            raise ValueError("CHROME_AMBIGUOUS")
+        chosen = chosen or choices[0]
+    handle, pid, _ = chosen
+    if active != handle:
+        activate(handle)
+        log("chrome-activate", handle=handle)
+    if foreground()[:2] != (handle, pid):
+        raise ValueError("FOCUS_CHANGED")
+    session.update(handle=handle, pid=pid, launching=False, exe=browsers[pid][0])
+    for arg in browsers[pid]:
+        if arg.startswith(("--user-data-dir=", "--profile-directory=")):
+            k, v = arg[2:].split("=", 1)
+            if session.get(k) and session[k] != v:
+                raise ValueError("PROFILE_CHANGED")
+            session[k] = v
+
+
+def foreground(popup_owner=None):
     if sys.platform == "win32":
         from ctypes import wintypes
 
@@ -19,6 +208,18 @@ def foreground():
         user.GetForegroundWindow.restype = wintypes.HWND
         handle = user.GetForegroundWindow()
         pid = wintypes.DWORD()
+        if popup_owner and handle and handle != popup_owner[0]:
+            popup = wintypes.HWND(handle)
+            user.GetWindowThreadProcessId(popup, ctypes.byref(pid))
+            name = ctypes.create_unicode_buffer(64)
+            user.GetClassNameW(popup, name, len(name))
+            user.GetAncestor.restype = wintypes.HWND
+            if (
+                pid.value == popup_owner[1]
+                and name.value in ("#32768", "Chrome_WidgetWin_2")
+                and user.GetAncestor(popup, 3) == popup_owner[0]
+            ):
+                handle = popup_owner[0]
         rect = wintypes.RECT()
         if (
             not handle
@@ -65,15 +266,7 @@ def foreground():
         finally:
             server.close()
     process = psutil.Process(pid)
-    if process.name().lower() not in [
-        "chrome",
-        "chrome.exe",
-        "chromium",
-        "chromium.exe",
-        "google-chrome",
-        "chromium-browser",
-        "chrome-for-testing",
-    ]:
+    if process.name().lower() not in CHROME:
         raise ValueError("NOT_CHROME")
     return handle, pid, process.create_time(), bounds
 
@@ -99,10 +292,15 @@ class Desktop:
         self.guard()
         if time.monotonic() > self.deadline:
             raise TimeoutError("CASE_TIMEOUT")
-        if foreground() != self.target or self.size != self.gui.size():
+        active = (
+            foreground(self.target) if getattr(self, "in_menu", False) else foreground()
+        )
+        if active != self.target or self.size != self.gui.size():
             raise ValueError("FOCUS_CHANGED")
 
     def boundary(self, kind, fn, **fields):
+        if getattr(self, "action_delay", 0):
+            self.wait(self.action_delay)
         self.focus()
         start = self.stream.log("attempt", kind=kind, journey=self.journey, **fields)
         success = False
@@ -116,7 +314,10 @@ class Desktop:
                 success=success,
                 journey=self.journey,
             )
-        self.focus()
+        if getattr(self, "in_menu", False):
+            self.poll(lambda: True, self.times["menu_timeout"])
+        else:
+            self.focus()
 
     def address(self):
         original = self.clip.paste()
@@ -124,7 +325,7 @@ class Desktop:
         try:
             self.clip.copy("")
             self.boundary("address-copy", lambda: self.gui.hotkey("ctrl", "c"))
-            time.sleep(0.08)
+            getattr(self, "wait", time.sleep)(getattr(self, "tick", 0.08))
             value = self.clip.paste()
         finally:
             self.clip.copy(original)
@@ -135,12 +336,18 @@ class Desktop:
 
     def navigate(self):
         self.boundary("new-tab", lambda: self.gui.hotkey("ctrl", "t"))
-        time.sleep(0.35)
-        self.boundary(
-            "navigate", lambda: self.gui.write(self.site["url"], interval=0.015)
-        )
-        self.boundary("open", lambda: self.gui.press("enter"))
-        time.sleep(2)
+        wait = getattr(self, "wait", time.sleep)
+        wait(getattr(self, "settle", 0.35))
+        original = self.clip.paste()
+        try:
+            self.boundary("address-focus", lambda: self.gui.hotkey("ctrl", "l"))
+            self.clip.copy(self.site["url"])
+            self.boundary("navigate", lambda: self.gui.hotkey("ctrl", "v"))
+            self.boundary("open", lambda: self.gui.press("enter"))
+        finally:
+            self.clip.copy(original)
+        if not hasattr(self, "tick"):
+            wait(2)
 
     def anchor(self, name):
         from PIL import ImageGrab, Image
@@ -229,7 +436,7 @@ class Desktop:
 
     def settings(self):
         self.ready()
-        self.key("settings", "ctrl+shift+8")
+        self.key("settings", "ctrl+shift+h")
         time.sleep(0.7)
         self.panel = self.anchor("settings")
 

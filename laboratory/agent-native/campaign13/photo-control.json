@@ -555,5 +555,150 @@
    "IMG-19BCF0CB83",
    "IMG-1DAD771AEE"
   ]
+ },
+ {
+  "id": "IMG-2985D7650C",
+  "title": "Person in close view",
+  "category": "Images",
+  "subject": "people",
+  "primary_object": "person",
+  "description": "Person in close view.",
+  "format": "png",
+  "mime": "image/png",
+  "width": 1024,
+  "height": 699,
+  "mapped_url": "https://open-images-dataset.s3.amazonaws.com/validation/2985d7650c4f857c.jpg",
+  "url": "photo-variants/2985d7650c4f857c.png",
+  "source_image_id": "2985d7650c4f857c",
+  "original_source_url": "https://c5.staticflickr.com/4/3912/15008972342_bb3bb0f112_o.jpg",
+  "source_url": "https://www.flickr.com/photos/filipbossuyt/15008972342",
+  "original_source_title": "9062 stefanidi",
+  "source": "Open Images / filip bossuyt",
+  "attribution": {
+   "creator": "filip bossuyt",
+   "profile": "https://www.flickr.com/people/filipbossuyt/",
+   "image_page": "https://www.flickr.com/photos/filipbossuyt/15008972342"
+  },
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "size_bytes": 631827,
+  "sha256": "40f3ad97f7d4ddcab483eab0f5475b4ff329405879e6e05d2a79b011132b8e84",
+  "filename": "2985d7650c4f857c.png",
+  "tags": [
+   "people",
+   "person",
+   "photograph",
+   "landscape"
+  ],
+  "availability": "verified",
+  "scenarios": [
+   "thumbnail-original",
+   "linked-image",
+   "scroll",
+   "related-preview",
+   "semantic-verification"
+  ],
+  "verified_reference_caption": "In this image it seems like a person performing gymnastics and there is an object in the foreground. It is dark and there are people in the background.",
+  "source_captions": [
+   {
+    "dataset_id": "open_image",
+    "image_id": "2985d7650c4f857c",
+    "annotator_id": 122,
+    "caption": "In this image it seems like a person performing gymnastics and there is an object in the foreground. It is dark and there are people in the background."
+   }
+  ],
+  "expected_visible_objects": [
+   "person"
+  ],
+  "object_annotations": [
+   {
+    "label": "person",
+    "visible_boxes": [
+     [
+      0,
+      0.17943107,
+      1,
+      1
+     ]
+    ],
+    "counts_verified": null,
+    "verified_color": null,
+    "evidence": [
+     "Open Images human boxes",
+     "Open Images verified positive image labels",
+     "Localized Narratives human caption",
+     "YOLOv5n detection corroboration"
+    ]
+   }
+  ],
+  "verified_counts": {},
+  "colors": [],
+  "scene_characteristics": [],
+  "spatial_relationships": [],
+  "visual_complexity": "low",
+  "semantic_verification_status": "human-sources-and-detector",
+  "detector_evidence": {
+   "skateboard": [
+    {
+     "confidence": 0.452,
+     "box": [
+      0.2667,
+      0.4364,
+      0.4244,
+      0.6254
+     ]
+    }
+   ],
+   "person": [
+    {
+     "confidence": 0.361,
+     "box": [
+      0.2381,
+      0.1519,
+      0.8314,
+      0.7715
+     ]
+    },
+    {
+     "confidence": 0.296,
+     "box": [
+      0.0022,
+      0.9379,
+      0.038,
+      1
+     ]
+    }
+   ]
+  },
+  "perceptual_hash": "190c642663e7d99b",
+  "difference_hash": "cd3372d0d9b2d252",
+  "thumbnail": "photo-thumbs/2985d7650c4f857c.webp",
+  "thumbnail_sha256": "c00bbc2e4b58051433e02a5fef0d00bf59d5ba4fc18564b7ab6792429b79aea1",
+  "thumbnail_size_bytes": 7944,
+  "source_original_width": 1024,
+  "source_original_height": 699,
+  "source_mirror_sha256": "ee506a82db6d6da8b0ae80d6b50907633e414e05b5a4357c1f3f8db65498ba34",
+  "source_mirror_size_bytes": 101940,
+  "split": "training",
+  "activities": [],
+  "count_evidence": {},
+  "related_ids": [
+   "IMG-B186A4C56F",
+   "IMG-0BEDA88626",
+   "IMG-0D6A5F35C4",
+   "IMG-0EA4E62B8C",
+   "IMG-115618B978",
+   "IMG-12527A39A5",
+   "IMG-1B8D1D161B",
+   "IMG-226E69267D",
+   "IMG-232299E70B",
+   "IMG-28931759CA",
+   "IMG-2AE47FA15F",
+   "IMG-2ED3157776",
+   "IMG-2F8519BEF8",
+   "IMG-30B588E4BE",
+   "IMG-318C434653",
+   "IMG-32E7BF6B6A"
+  ]
  }
 ]

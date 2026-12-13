@@ -21,7 +21,7 @@ class State:
 
 def parse(title):
     m = re.fullmatch(
-        r"ReDown Lab \| (?:CATALOG|EXPANDED \| ("
+        r"Bungle Research Lab \| (?:CATALOG|EXPANDED \| ("
         + ID
         + r") \| (\d{1,4})/(\d{1,4}) \| (READY|LOADING|UNAVAILABLE))( \| MACHINE VISION)?(?: (?:-|–) (?:Google Chrome(?: for Testing)?|Chromium))?",
         title,

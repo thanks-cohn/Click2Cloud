@@ -4,7 +4,8 @@ import ctypes, sys, time, re
 from ctypes import wintypes
 from dataclasses import dataclass
 from PIL import ImageGrab
-from desktop import Desktop
+from desktop import Desktop, chrome_window
+from routes import duration, Abort, error, TIMES, OPTIONAL
 from vision import (
     marker_mask,
     unique,
@@ -27,6 +28,7 @@ class Node:
     enabled: bool = True
     offscreen: bool = False
     selected: bool = False
+    popup: tuple = ()
 
 
 ROLES = {
@@ -94,15 +96,23 @@ class Observer:
                 title = doc.CurrentName or ""
                 if (
                     scope == "page"
-                    and title.startswith("ReDown Lab |")
+                    and title.startswith("Bungle Research Lab |")
                     or scope == "panel"
                     and title == "ReDown"
                 ) and not doc.CurrentIsOffscreen:
                     choices.append(doc)
             root = unique(choices, "DOCUMENT_MISSING")
             tree = 5
+        if scope == "chrome":
+            cond = self.u.CreateOrCondition(
+                self.u.CreatePropertyCondition(30003, 50019),
+                self.u.CreatePropertyCondition(30003, 50000),
+            )
         if scope == "menu":
-            cond = self.u.CreatePropertyCondition(30003, 50013)
+            cond = self.u.CreateOrCondition(
+                self.u.CreatePropertyCondition(30003, 50013),
+                self.u.CreatePropertyCondition(30003, 50011),
+            )
         roots = [root]
         if scope == "menu":
             others = self.u.GetRootElement().FindAll(
@@ -113,12 +123,21 @@ class Observer:
                 if (
                     other.CurrentNativeWindowHandle != self.hwnd
                     and not other.CurrentIsOffscreen
-                    and other.CurrentControlType != 50032
+                    and (
+                        other.CurrentControlType == 50011
+                        or other.CurrentClassName == "Chrome_WidgetWin_2"
+                        or self.user.GetWindow(
+                            wintypes.HWND(other.CurrentNativeWindowHandle), 4
+                        )
+                        == self.hwnd
+                    )
                 ):
                     roots.append(other)
         result = []
         for root in roots:
-            hits = root.FindAllBuildCache(tree, cond, self.cache)
+            hits = root.FindAllBuildCache(
+                5 if scope == "menu" else tree, cond, self.cache
+            )
             for i in range(hits.Length):
                 e = hits.GetElement(i)
                 role = ROLES.get(e.CachedControlType, "other")
@@ -129,6 +148,25 @@ class Observer:
                     else None
                 )
                 selected = e.GetCachedPropertyValue(30079) if role == "tab" else False
+                popup = ()
+                if scope in ("menu", "chrome"):
+                    # Ignore page ARIA menus and page buttons impersonating browser UI.
+                    parent = e
+                    in_page = False
+                    while parent and parent.CurrentNativeWindowHandle != self.hwnd:
+                        if parent.CurrentControlType == 50030:
+                            in_page = True
+                            break
+                        if (
+                            scope == "menu"
+                            and parent.CurrentControlType == 50011
+                            and not popup
+                        ):
+                            box = parent.CurrentBoundingRectangle
+                            popup = (box.left, box.top, box.right, box.bottom)
+                        parent = self.u.ControlViewWalker.GetParentElement(parent)
+                    if in_page or (scope == "menu" and not popup):
+                        continue
                 result.append(
                     Node(
                         role,
@@ -138,6 +176,7 @@ class Observer:
                         bool(e.CachedIsEnabled),
                         bool(e.CachedIsOffscreen),
                         bool(selected),
+                        popup,
                     )
                 )
         return result
@@ -145,7 +184,8 @@ class Observer:
     def key_safe(self):
         e = self.u.GetFocusedElement()
         if (
-            e.CurrentControlType in (50004, 50011, 50012, 50013, 50003)
+            e.CurrentProcessId != self.pid
+            or e.CurrentControlType in (50004, 50011, 50012, 50013, 50003)
             or not e.CurrentHasKeyboardFocus
         ):
             raise ValueError("FOCUS_UNKNOWN")
@@ -172,51 +212,113 @@ def find(nodes, name, role=None):
 
 
 class Physical(Desktop):
-    def __init__(self, site, folder, stream, guard, wait):
+    def __init__(self, site, folder, stream, guard, wait, plan=None, session=None):
         prepare()
+        self.log, self.wait = stream.log, wait
+        self.session = session if session is not None else {}
+        self.automatic = bool(plan and plan["navigation"] == "automatic")
+        self.times = {
+            k: duration((plan or {}).get("timing", {}).get(k, v), k in OPTIONAL)
+            for k, v in TIMES.items()
+        }
+        self.tick = self.times["poll_interval"]
+        self.action_delay = self.times["action_delay"]
+        self.settle = self.times["ui_settle"]
+        self.in_menu = False
+        guard()
+        if self.automatic:
+            chrome_window(self.session, self.log)
         super().__init__(site, folder, stream, guard)
-        self.wait = wait
+        self.gui.PAUSE = min(0.035, self.tick, self.settle)
         self.os = observer(self.target)
         self.capabilities = capabilities()
-        for name in ("input", "capture", "clipboard"):
+        for name in ("input", "clipboard"):
             if not self.capabilities.get(name):
                 raise ValueError(name.upper() + "_UNAVAILABLE")
-        self.log = stream.log
+        self.orienting = True
+        if self.automatic:
+            try:
+                self.os.title()
+            except ValueError:
+                tabs = [
+                    n
+                    for n in self.nodes("chrome")
+                    if n.role == "tab"
+                    and n.name.startswith("Bungle Research Lab |")
+                    and not n.offscreen
+                ]
+                if tabs:
+                    self.control(unique(tabs, "TAB_AMBIGUOUS"))
+                elif not self.session.get("navigating"):
+                    self.session["navigating"] = True
+                    self.navigate()
         self.os.title()
+        self.orienting = False
+        self.session["navigating"] = False
         self.viewport()
         self.address()
         self._in_panel = self.visible()
+        self.shelf_key = self.session.get("shelf_key")
+        if self.automatic:
+            self.catalog()
+
+    def catalog(self):
+        self.escape(filtered=True)
+        self.clear_search()
+        for name in ("Images", "All formats"):
+            n = self.poll(lambda: find(self.nodes(), name, "button"))
+            if n.checked != 1:
+                self.control(n)
+        self.poll(self.base)
 
     def focus(self):
         super().focus()
-        if hasattr(self, "os"):
+        if hasattr(self, "os") and not self.orienting:
             self.os.title()
 
-    def poll(self, fn, timeout=12):
+    def poll(self, fn, timeout=None):
+        timeout = self.times["view_timeout"] if timeout is None else timeout
         end = time.monotonic() + timeout
         while True:
-            self.focus()
             try:
+                self.focus()
                 return fn()
-            except ValueError as ex:
+            except (Abort, MemoryError):
+                raise
+            except Exception as ex:
+                left = end - time.monotonic()
                 if (
-                    str(ex)
-                    not in {
-                        "CONTROL_UNKNOWN",
-                        "DOCUMENT_MISSING",
-                        "NO_VIEWER",
-                        "NO_READY_LIGHT",
-                        "NO_ORIGINAL",
-                        "PHOTO_NOT_READY",
-                        "CARD_NOT_READY",
-                        "LOADING",
-                        "MENU_MISSING",
-                        "HISTORY_UNKNOWN",
-                    }
-                    or time.monotonic() >= end
+                    type(ex).__name__ == "FailSafeException"
+                    or left <= 0
+                    or (
+                        isinstance(ex, ValueError)
+                        and str(ex)
+                        not in {
+                            "CONTROL_UNKNOWN",
+                            "DOCUMENT_MISSING",
+                            "NO_VIEWER",
+                            "NO_READY_LIGHT",
+                            "NO_ORIGINAL",
+                            "PHOTO_NOT_READY",
+                            "CARD_NOT_READY",
+                            "LOADING",
+                            "MENU_MISSING",
+                            "MENU_CHANGED",
+                            "MENU_AMBIGUOUS",
+                            "HISTORY_UNKNOWN",
+                            "CATALOG_COUNT",
+                            "CHROME_ACCESSIBILITY_UNAVAILABLE",
+                            "FOCUS_CHANGED",
+                            "NO_WINDOW",
+                            "ROW_UNKNOWN",
+                            "GROUP_UNKNOWN",
+                            "WRONG_CARD",
+                        }
+                        and not self.in_menu
+                    )
                 ):
                     raise
-            self.wait(0.16)
+                self.wait(min(self.tick, left))
 
     def nodes(self, scope="page"):
         self.focus()
@@ -252,7 +354,10 @@ class Physical(Desktop):
     ):
         x, y = xy
         if (
-            not inside(self.target[3], (x, y, x + 1, y + 1))
+            (
+                not (self.in_menu and "item" in roles)
+                and not inside(self.target[3], (x, y, x + 1, y + 1))
+            )
             or not 1 < x < self.size[0] - 1
             or not 1 < y < self.size[1] - 1
         ):
@@ -267,7 +372,7 @@ class Physical(Desktop):
             if before_click:
                 before_click()
             if hover:
-                self.gui.moveTo(x, y, duration=0.22)
+                self.gui.moveTo(x, y)
             else:
                 self.gui.click(x, y, button=button)
 
@@ -279,7 +384,8 @@ class Physical(Desktop):
             target=name,
             button=button,
         )
-        self.wait(0.20)
+        if not self.in_menu:
+            self.wait(self.settle)
 
     def control(self, n):
         if n.offscreen or not n.enabled:
@@ -293,11 +399,11 @@ class Physical(Desktop):
         self.boundary(
             "scroll", lambda: self.gui.scroll(amount, x=x, y=y), x=x, y=y, amount=amount
         )
-        self.wait(0.32)
+        self.wait(self.settle)
 
     def show(self, scope, select):
         previous = None
-        until = time.monotonic() + 15
+        until = time.monotonic() + self.times["view_timeout"]
         while time.monotonic() < until:
             nodes = self.nodes(scope)
             doc = unique(n.box for n in nodes if n.role == "document")
@@ -320,7 +426,7 @@ class Physical(Desktop):
             if not target.offscreen and inside(doc, target.box, 2):
                 return target
             if target.box == previous:
-                self.wait(0.2)
+                self.wait(self.settle)
                 self.log("scroll-stalled", **diagnostic([target]))
             previous = target.box
             self.scroll(doc, 3 if target.box[1] < doc[1] else -3)
@@ -338,7 +444,7 @@ class Physical(Desktop):
             if not find(self.panel_nodes(), name, "tab").selected:
                 raise ValueError("LOADING")
 
-        self.poll(check)
+        self.poll(check, self.times["shelf_timeout"])
 
     def visible(self):
         return any(
@@ -346,37 +452,69 @@ class Physical(Desktop):
             for n in self.nodes("window")
         )
 
+    def toolbar(self):
+        return [
+            n
+            for n in self.nodes("chrome")
+            if n.role == "button"
+            and re.fullmatch(r"(?:Open )?ReDown(?:\n.*| - pinned)?", n.name, re.S)
+            and n.enabled
+            and not n.offscreen
+        ]
+
     def open(self):
+        if self.shelf_key is None and not self.visible():
+            # The pinned button lets Settings report the actual Chrome assignment
+            # before we try a chord that might belong to another extension.
+            choices = self.toolbar()
+            if len(choices) == 1:
+                self.control(choices[0])
+                self.poll(
+                    lambda: find(self.panel_nodes(), "Settings", "tab"),
+                    self.times["shelf_timeout"],
+                )
         if not self.visible():
-            self.key("settings", "ctrl+shift+8")
-            try:
-                self.poll(lambda: find(self.panel_nodes(), "Settings", "tab"), 4)
-            except ValueError as ex:
-                if str(ex) not in ("DOCUMENT_MISSING", "CONTROL_UNKNOWN"):
-                    raise
-                self.log("shortcut", dispatched="Ctrl+Shift+8", shelf="unobserved")
-                raise ValueError("SHELF_NOT_OPEN_CHECK_CTRL_SHIFT_8") from ex
+            if self.shelf_key is not False:
+                self.key("settings", "ctrl+shift+h")
+                try:
+                    self.poll(
+                        lambda: find(self.panel_nodes(), "Settings", "tab"),
+                        self.times["shelf_timeout"],
+                    )
+                    self.log("shortcut", dispatched="Ctrl+Shift+H", shelf="open")
+                except ValueError:
+                    if not self.visible():
+                        self.session["shelf_key"] = self.shelf_key = False
+                        self.log(
+                            "shortcut", dispatched="Ctrl+Shift+H", shelf="unobserved"
+                        )
+            if not self.visible():
+                choices = self.toolbar()
+                self.log("toolbar-fallback", **diagnostic(choices))
+                self.control(unique(choices, "PIN_REDOWN_OR_ASSIGN_CTRL_SHIFT_H"))
+                self.poll(
+                    lambda: find(self.panel_nodes(), "Settings", "tab"),
+                    self.times["shelf_timeout"],
+                )
         self._in_panel = True
 
     def close(self):
-        if not self.visible():
-            self._in_panel = False
-            return
-        self.key("close-shelf", "ctrl+shift+8")
-
         def closed():
             if self.visible():
                 raise ValueError("LOADING")
 
-        try:
-            self.poll(closed, 2)
-        except ValueError as e:
-            if str(e) != "LOADING":
-                raise
-            # Open-only Chrome. Never guess at a close button.
+        if self.visible() and self.shelf_key and not self.session.get("native_close"):
+            self.key("close-shelf", "ctrl+shift+h")
+            try:
+                self.poll(closed, self.times["shelf_timeout"])
+                self.log("shortcut", dispatched="Ctrl+Shift+H", shelf="closed")
+            except ValueError:
+                if self.visible():
+                    self.log("shortcut", dispatched="Ctrl+Shift+H", shelf="still-open")
+        if self.visible():
             choices = [
                 n
-                for n in self.nodes("window")
+                for n in self.nodes("chrome")
                 if n.name in ("Close side panel", "Close side panel panel")
                 and n.role == "button"
             ]
@@ -387,7 +525,8 @@ class Physical(Desktop):
                     "CLOSE_CONTROL_UNKNOWN",
                 )
             )
-            self.poll(closed)
+            self.poll(closed, self.times["shelf_timeout"])
+            self.session["native_close"] = True
         self._in_panel = False
 
     def expansion(self, desired=None):
@@ -430,14 +569,24 @@ class Physical(Desktop):
             )
             menu = observed_choices(nodes, "menu")
             return dict(
-                menu=sorted(k for k, n in menu.items() if n.checked),
+                menu=sorted(k for k, n in menu.items() if n.checked and n.enabled),
+                shelfBinding=next(
+                    (n[11:] for n in names if n.startswith("Settings · ")), "unknown"
+                ),
                 rates="default" if defaults else "custom or unknown",
                 build="0.1.11",
-                shortcut="Alt+Q" if any("Alt+Q" in n for n in names) else None,
+                shortcut=(
+                    "Alt+Q" if any("Binding 1 · Alt+Q" in n for n in names) else None
+                ),
                 menuReady=any("Chrome acknowledged" in n for n in names),
             )
 
-        state = self.poll(inspect)
+        state = self.poll(inspect, self.times["shelf_timeout"])
+        self.session["shelf_key"] = self.shelf_key = (
+            state["shelfBinding"].casefold() == "ctrl+shift+h"
+            and self.shelf_key is not False
+        )
+        state["shelfFallback"] = self.shelf_key is False
         self.log("settings", **state)
         return state
 
@@ -464,6 +613,7 @@ class Physical(Desktop):
                 )
                 return set()
             rows = observed_choices(nodes, "screenshot")
+            self.available = {k for k, n in rows.items() if n.enabled}
             self.mode = (
                 "paused"
                 if any(n.name == "Resume imported rules" for n in nodes)
@@ -479,8 +629,8 @@ class Physical(Desktop):
             )
             return {k for k, n in rows.items() if n.checked}
 
-        a = self.poll(observe)
-        self.wait(0.4)
+        a = self.poll(observe, self.times["shelf_timeout"])
+        self.wait(self.times["settings_settle"])
         if a != observe():
             raise ValueError("UNSTABLE_READ")
         self.log(
@@ -495,6 +645,8 @@ class Physical(Desktop):
     def toggle(self, key, previous):
         self.show("panel", lambda nodes: observed_choices(nodes, "screenshot")[key])
         row = observed_choices(self.panel_nodes(), "screenshot")[key]
+        if not row.enabled:
+            raise ValueError("CONTROL_DISABLED")
         if row.checked != previous:
             raise ValueError("SETTINGS_CHANGED")
         if row.offscreen:
@@ -507,10 +659,6 @@ class Physical(Desktop):
         nodes = self.panel_nodes()
         if any(re.match(r"Loading\b", n.name) for n in nodes):
             return "pending"
-        if any(n.name == "Dismiss notification" for n in nodes) and not any(
-            n.name == "Destination updated." for n in nodes
-        ):
-            return "uncertain"
         return "settled"
 
     def provider(self, key):
@@ -556,7 +704,10 @@ class Physical(Desktop):
         self.tab("History")
         # Pre-existing panels may have been left on a later History page.
         nodes = self.panel_nodes()
+        deadline = time.monotonic() + timeout
         while any(re.fullmatch(r"Page (?!1 )\d+ of \d+", n.name) for n in nodes):
+            if time.monotonic() >= deadline:
+                raise ValueError("HISTORY_PAGE_STALE")
             self.control(self.show("panel", lambda ns: find(ns, "Prev", "button")))
             newer = self.panel_nodes()
             if newer == nodes:
@@ -566,6 +717,7 @@ class Physical(Desktop):
         def read():
             nodes = self.panel_nodes()
             records = receipts(nodes)
+            self.records = records
             if previous is None:
                 if not records and not any(
                     n.name == "No recorded saves." for n in nodes
@@ -575,16 +727,20 @@ class Physical(Desktop):
             added = set(records) - previous
             if not added:
                 raise ValueError("LOADING")
+            row = attributed([records[k] for k in added], self.expected_action)
             if len(added) > 1:
-                raise ValueError("OUTSIDE_ACTIVITY")
-            row = records[added.pop()]
+                self.log(
+                    "history-match",
+                    operationId=row["operationId"],
+                    candidates=len(added),
+                )
             if row["state"] not in {"complete", "partial", "failed", "rejected"}:
                 raise ValueError("LOADING")
             # A terminal failure can lack per-output proof. The runner
             # records incomplete evidence without treating it as a new write.
             return row
 
-        return self.poll(read, timeout)
+        return self.poll(read, max(0, deadline - time.monotonic()))
 
     def feedback(self):
         allowed = {
@@ -638,9 +794,7 @@ class Physical(Desktop):
         field = find(self.nodes(), "Search resources", "edit")
         self.control(field)
         self.key("select-query", "ctrl+a")
-        self.boundary(
-            "search", lambda: self.gui.write(row["id"].lower(), interval=0.02)
-        )
+        self.boundary("search", lambda: self.gui.write(row["id"].lower(), interval=0))
         self.key("submit-query", "enter")
 
         def ready():
@@ -662,7 +816,7 @@ class Physical(Desktop):
         buttons = [n for n in self.nodes() if n.role == "button" and n.name == "Clear"]
         if buttons:
             self.control(unique(buttons))
-            self.wait(0.3)
+            self.wait(self.settle)
 
     def card(self, row):
         name = row["title"] + ", " + row["id"]
@@ -722,7 +876,7 @@ class Physical(Desktop):
 
     def stable(self, check):
         a = self.poll(check)
-        self.wait(0.25)
+        self.wait(self.settle)
         if a != check():
             raise ValueError("STALE_FRAME")
         return a
@@ -789,7 +943,12 @@ class Physical(Desktop):
         if self.os.title().fixture:
             self.os.key_safe()
             self.key("catalog", "esc")
-            self.wait(0.4)
+
+            def returned():
+                if self.os.title().fixture:
+                    raise ValueError("LOADING")
+
+            self.poll(returned)
             if not filtered:
                 self.base()
 
@@ -806,43 +965,66 @@ class Physical(Desktop):
             ["ReDown", grouped],
             ["ReDown", leaf.group, leaf.label],
         ]
-        self.log("menu-path", path=planned)
+        start = time.monotonic()
+        xy = self.xy(geometry, "card" if "card" in geometry else "original")
+        self.log("menu-path", path=planned, point=xy)
         committed = False
+        prefix = []
+        parents = []
+        self.in_menu = True
 
         def commit():
             nonlocal committed
             before_leaf()
             committed = True
 
+        def visible():
+            return [
+                n
+                for n in self.nodes("menu")
+                if n.role in ("item", "menu") and n.popup and not n.offscreen
+            ]
+
+        def adjacent(box):
+            l, t, r, b = box
+            if not parents:
+                x, y = xy
+                return l - 32 <= x <= r + 32 and t - 32 <= y <= b + 32
+            x, y, u, v = parents[-1].box
+            return min(abs(l - u), abs(r - x)) <= v - y and t <= v and b >= y
+
+        previous = set()
+        clicked = False
         try:
-            self.point(
-                "resource",
-                self.xy(geometry, "card" if "card" in geometry else "original"),
-                "right",
-                ("image", "link", "button"),
-            )
-            # Chrome projects ready leaves only. Observe each level afresh,
-            # including the single-leaf layout after a provider disappears.
-            prefix = []
+            previous = {n.popup for n in self.poll(visible, self.times["menu_timeout"])}
+            stale = previous.copy()
+            clicked = True
+            self.point("resource", xy, "right", ("image", "link", "button"))
             while True:
                 labels = {
                     p[len(prefix)] for p in candidates if p[: len(prefix)] == prefix
                 }
+                self.wait(self.times["submenu_settle" if prefix else "menu_settle"])
 
                 def lookup():
-                    visible = [
+                    rows = visible()
+                    options = [
                         n
-                        for n in self.nodes("menu")
-                        if n.role in ("item", "menu") and not n.offscreen
+                        for n in rows
+                        if n.popup not in previous
+                        and n.name in labels
+                        and n.enabled
+                        and adjacent(n.popup)
                     ]
-                    rows = [n for n in visible if n.name in labels and n.enabled]
-                    if not rows:
+                    if not options:
                         self.log(
                             "menu-lookup",
                             expected=sorted(labels),
+                            level=len(prefix),
+                            elapsed=time.monotonic() - start,
                             **diagnostic(
                                 n
-                                for n in visible
+                                for n in rows
                                 if n.name.startswith(
                                     (
                                         "ReDown",
@@ -855,20 +1037,33 @@ class Physical(Desktop):
                             ),
                         )
                         raise ValueError("MENU_MISSING")
-                    return unique(rows, "MENU_AMBIGUOUS")
+                    return unique(set(options), "MENU_AMBIGUOUS")
 
-                n = self.poll(lookup, 1.5)
-                if lookup() != n:
-                    raise ValueError("MENU_CHANGED")
+                def stable():
+                    n = lookup()
+                    if lookup() != n:
+                        raise ValueError("MENU_CHANGED")
+                    return n
+
+                n = self.poll(stable, self.times["menu_timeout"])
                 prefix.append(n.name)
                 last = prefix in candidates
                 self.log(
                     "menu-observed",
                     path=prefix,
                     role=n.role,
+                    bounds=n.box,
+                    popup=n.popup,
                     enabled=n.enabled,
                     leaf=last,
+                    elapsed=time.monotonic() - start,
                 )
+                if not last:
+                    previous.update(
+                        row.popup
+                        for row in self.poll(visible, self.times["menu_timeout"])
+                    )
+                parents.append(n)
                 self.point(
                     "leaf" if last else n.name,
                     center(n.box),
@@ -879,17 +1074,34 @@ class Physical(Desktop):
                 )
                 if last:
                     break
+        except Exception as ex:
+            self.log(
+                "menu-failed",
+                path=prefix,
+                elapsed=time.monotonic() - start,
+                reason=error(ex),
+            )
+            raise
         finally:
-            # Dismiss a failed probe, never press Escape into an unrelated app.
-            if not committed:
-                for _ in range(3):
-                    if not any(
-                        n.role in ("item", "menu") and not n.offscreen
-                        for n in self.nodes("menu")
-                    ):
-                        break
-                    self.key("dismiss-menu", "esc")
-                    self.wait(0.08)
+            self.in_menu = False
+            if clicked and not committed:
+                try:
+                    for _ in range(3):
+                        if not any(
+                            n.popup not in stale
+                            and (
+                                adjacent(n.popup)
+                                or n.popup in {p.popup for p in parents}
+                            )
+                            for n in visible()
+                        ):
+                            break
+                        self.key("dismiss-menu", "esc")
+                        self.wait(self.tick)
+                except Abort:
+                    raise
+                except Exception as ex:
+                    self.log("dismiss-failed", reason=error(ex))
 
     def marker_evidence(self, geometry, action_id):
         # Only a binary control outline. Do not retain source or desktop RGB pixels.
@@ -1061,6 +1273,39 @@ def inspect():
             raise
         answer["reason"] = str(ex)
     return answer
+
+
+def attributed(rows, action):
+    """Use the operation identity, or the unique new route and source, never recency."""
+
+    def matches(r):
+        if action.get("operationId"):
+            return r["operationId"] == action["operationId"]
+        if (
+            r["kind"] != ("screenshot" if action["kind"] == "screenshot" else "native")
+            or r["started"] < action["start"]["epochMs"] - 1
+        ):
+            return False
+        outputs = r["outputs"]
+        if not outputs:
+            return len(rows) == 1 and r["state"] in ("failed", "rejected")
+        return (
+            action["routes"] == ["manifest"]
+            or all(o["destination"] in action["routes"] for o in outputs)
+        ) and all(o["name"].startswith(action["stem"] + "-") for o in outputs)
+
+    eligible = [r for r in rows if matches(r)]
+    if len(eligible) > 1 and action.get("sha256"):
+        exact = [
+            r
+            for r in eligible
+            if any(o["sourceSha256"] == action["sha256"] for o in r["outputs"])
+        ]
+        if len(exact) == 1:
+            eligible = exact
+    if not eligible:
+        raise ValueError("LOADING")
+    return unique(eligible, "OUTSIDE_ACTIVITY")
 
 
 def receipts(nodes):
