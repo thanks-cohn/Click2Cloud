@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ReDown",
   "description": "Save selected web files and visible-tab screenshots to Local or authorized Google Drive destinations.",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {
@@ -47,7 +47,7 @@
       }
     },
     "open.settings": {
-      "description": "Open ReDown Settings",
+      "description": "Toggle ReDown Settings",
       "suggested_key": {
         "default": "Ctrl+Shift+8",
         "mac": "MacCtrl+Shift+8"

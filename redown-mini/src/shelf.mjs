@@ -1,3 +1,4 @@
+import { disclosures } from './disclosures.mjs';
 import { mountRates } from './rate-ui.mjs';
 import { mountReports } from './reports.mjs';
 import { presenter } from './notifications.mjs';
@@ -5,6 +6,7 @@ import { apiVersion, commandRequest } from './api.mjs';
 import { manifestLimit } from './contract.mjs';
 
 const $ = id => document.getElementById(id);
+const expand = disclosures(document, chrome.storage);
 const panels = [...document.querySelectorAll('.manifest')];
 const notice = $('notice');
 const { notify, dismiss } = presenter(row => {
@@ -146,6 +148,9 @@ function renderActivity() {
     title.textContent = (row.kind === 'screenshot' ? 'Screenshot' : 'Right-click save') + ' · ' +
       row.state;
     item.append(title);
+    item.setAttribute('role', 'group');
+    item.setAttribute('aria-label', 'Operation ' + row.id + ' · ' + row.kind + ' · ' + row.state +
+      ' · ' + row.started + ' · ' + row.outputs.length + ' · ' + (row.code || 'OK'));
     const time = document.createElement('time');
     time.textContent = new Date(row.started).toLocaleString();
     item.append(time);
@@ -171,9 +176,16 @@ function renderActivity() {
         const digest = document.createElement('code');
         digest.textContent = output.bytes + ' bytes · Source SHA-256 ' + output.sha256;
         proof.append(summary, digest);
+        const identity = document.createElement('p');
+        identity.setAttribute('role', 'group');
+        identity.textContent = 'Output ID ' + output.id;
+        identity.setAttribute('aria-label', 'Output ' + output.id + ' · ' + output.position + ' · ' + output.state +
+          ' · ' + (output.actualBasename ?? output.filename.split('/').at(-1)) +
+          ' · ' + output.bytes + ' · ' + output.sha256 + ' · ' + (output.code || 'OK'));
+        proof.append(identity);
         if (output.objectId) {
           const object = document.createElement('p');
-          object.textContent = 'Drive object ' + output.objectId;
+          object.textContent = 'Drive object ' + output.objectId + ' · ' + output.id + ' · ' + (output.parentId || 'unknown');
           proof.append(object);
         }
         item.append(proof);
@@ -181,6 +193,7 @@ function renderActivity() {
     }
     list.append(item);
   }
+  expand();
 }
 
 function renderProviders() {
@@ -240,6 +253,7 @@ async function refresh() {
   renderLoading();
   $('debug-mode').checked = state.debug;
   $('advanced-tools').hidden = !state.debug;
+  expand();
   reports.show(state.debug);
   reports.render('refresh');
   if (!state.debug) clearConsole();

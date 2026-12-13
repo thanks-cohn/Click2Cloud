@@ -281,7 +281,7 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     if (surface === 'console' && operation === 'help') return help().filter(row => consoleOperations.includes(row.id));
     const result = await implementation[operation](params);
     if (surface !== 'console') return result;
-    const redactRows = rows => rows.map(row => ({ ...row, outputs: row.outputs.map(({ filename, actualBasename, objectId, sha256, ...value }) => value) }));
+    const redactRows = rows => rows.map(row => ({ ...row, outputs: row.outputs.map(({ filename, actualBasename, objectId, parentId, sha256, ...value }) => value) }));
     if (operation === 'status') return { ...result, operations: redactRows(result.operations) };
     if (operation === 'operations.list') return redactRows(result);
     if (operation === 'diagnostics') return { ...result, outputs: result.outputs.map(({ requestedBasename, candidate, ...row }) => {

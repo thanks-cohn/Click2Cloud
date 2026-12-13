@@ -508,7 +508,7 @@ export function createOperations(storage, downloads, { extensionId, google, outc
       outputs: row.outputs.map(output => ({
         id: output.id, index: output.index, contributors: output.contributors, filename: output.filename,
         bytes: output.bytes, sha256: output.sha256, state: output.state, code: output.code, downloadId: output.downloadId,
-        objectId: output.objectId ?? null,
+        objectId: output.objectId ?? null, parentId: output.authority?.parentId ?? null,
         provider: output.provider ?? 'local', position: output.position ?? 'legacy',
         actualBasename: output.observedBasename ?? (typeof output.observedPath === 'string' ? basename(output.observedPath).slice(0, 256) : null),
         targetMatches: output.targetMatches ?? null,
