@@ -275,7 +275,9 @@ def validate(report, path):
 
     p = report["plan"]
     ids = [c["id"] for c in report["campaigns"]]
-    if len(ids) != len(set(ids)) or len(ids) > p["campaigns"]:
+    if len(ids) != len(set(ids)) or (
+        p["campaigns"] is not None and len(ids) > p["campaigns"]
+    ):
         raise ValueError("CAMPAIGN_ID")
     expected = [(cid, c["id"]) for cid in ids for c in p["cases"]]
     if [(r["campaignId"], r["id"]) for r in report["cases"]] != expected:
@@ -344,7 +346,7 @@ def validate(report, path):
             != any(o.get("verification") == "REVIEW_PENDING" for o in a["outputs"])
         ):
             raise ValueError("MISSING_PROOF")
-        if a.get("vision") and a.get("markerMask") not in report["artifacts"]:
+        if a.get("markerMask") and a["markerMask"] not in report["artifacts"]:
             raise ValueError("MISSING_MARKER")
         if proofs.get(a["actionId"]) != a:
             raise ValueError("MISSING_PROOF")
@@ -366,8 +368,33 @@ def validate(report, path):
                 raise ValueError("AMBIGUOUS")
             known.add(key)
             if a["kind"] == "screenshot":
-                if "pixels" not in o or o["mime"] != "image/png":
-                    raise ValueError("MISSING_PIXELS")
+                receipt = next(
+                    (
+                        i
+                        for i in a["receipt"]["outputs"]
+                        if i["outputId"] == o["outputId"]
+                    ),
+                    None,
+                )
+                if (
+                    not receipt
+                    or o["mime"] != "image/png"
+                    or o["bytes"] <= 0
+                    or (o["destination"], o["name"], o["bytes"], o["sha256"])
+                    != (
+                        receipt["destination"],
+                        receipt["name"],
+                        receipt["bytes"],
+                        receipt["sourceSha256"],
+                    )
+                ):
+                    raise ValueError("SCREENSHOT_PROOF")
+                if (
+                    report["kit"] == KIT
+                    and o["provider"] == "local"
+                    and not o.get("dimensions")
+                ):
+                    raise ValueError("PNG_DIMENSIONS")
             elif (o["bytes"], o["sha256"], o["mime"]) != (
                 a["bytes"],
                 a["sha256"],
@@ -401,8 +428,13 @@ def export(lab, a):
         baselineConfirmed=r.get("baselineConfirmed", False),
         originalExpansion=r.get("expanded"),
         blocker=r["blocker"],
+        endReason=r.get("endReason") or r["blocker"] or "PLAN_COMPLETE",
         cleanup=r.get("cleanup", "not needed"),
         coverage=r["coverage"],
+        totals=r["totals"],
+        counts=r["counts"],
+        counters=r["counters"],
+        diagnostics=r["diagnostics"],
         campaigns=r["campaigns"],
         cases=[
             {
@@ -414,6 +446,9 @@ def export(lab, a):
                     "status",
                     "reason",
                     "missing",
+                    "failures",
+                    "menu",
+                    "screens",
                     "completedPhotos",
                 )
                 if k in c
@@ -470,6 +505,9 @@ def export(lab, a):
             "operationId",
             "verdict",
             "history",
+            "visual",
+            "feedback",
+            "feedbackError",
             "reason",
             "mime",
             "bytes",
@@ -478,6 +516,19 @@ def export(lab, a):
         item = {k: act[k] for k in fields if k in act}
         item["sourceSha256"] = item.pop("sha256", None)
         item["outputs"] = []
+        receipt = act.get("receipt", {})
+        item["receiptCode"] = receipt.get("code")
+        item["receipts"] = [
+            {
+                k: v
+                for k, v in o.items()
+                if k
+                in ("outputId", "destination", "bytes", "state", "sourceSha256", "code")
+                or a.targeted
+                and k in ("objectId", "parentId", "name")
+            }
+            for o in receipt.get("outputs", [])
+        ]
         for k in ("start", "end", "returned"):
             if k in act:
                 item[k] = act[k]["utc"]
@@ -494,6 +545,9 @@ def export(lab, a):
                     "verification",
                     "method",
                     "pixels",
+                    "visual",
+                    "dimensions",
+                    "mime",
                     "sha256",
                     "sourceSha256",
                 )
@@ -518,6 +572,8 @@ def export(lab, a):
             if matched:
                 out["recorderSequence"] = row["sequence"]
                 result["recorder"]["matched"] += 1
+            if o["provider"] == "local":
+                out["name"] = o["name"]
             if a.targeted and o["provider"] == "google":
                 out.update(
                     name=o["name"],

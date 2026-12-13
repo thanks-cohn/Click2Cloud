@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory() as tmp:
     view.issue(["status"])
     view.setup()
     root.update()
-    assert view.campaigns.get() == "1" and view.seconds.get() == "330"
+    assert view.campaigns.get() == "" and view.seconds.get() == "330"
     for child in root.winfo_children():
         if isinstance(child, tk.Toplevel):
             child.destroy()

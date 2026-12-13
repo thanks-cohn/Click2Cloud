@@ -7,7 +7,7 @@ from photos import PROFILE, PIN, ASSETS
 from routes import route, timing, duration
 from evidence import digest
 
-KIT = "0.1.12"
+KIT = "0.1.13"
 MIB = 1024**2
 KINDS = ["original", "thumbnail", "screenshot"]
 DAILY = ["J00", "J36", "J38", "J28", "J07", "J03"]
@@ -18,6 +18,7 @@ ACTIONS = {
     "J05": ["screenshot"],
     "J07": KINDS[:2],
     "J08": KINDS,
+    "J14": KINDS,
 }
 
 
@@ -38,7 +39,9 @@ def add_flags(q):
     q.add_argument("--cap", type=int, help="legacy flag, ignored")
     q.add_argument("--approve-volume", action="store_true")
     q.add_argument(
-        "--max-seconds", type=int, help="active session seconds, default 330"
+        "--max-seconds",
+        type=int,
+        help="repeat until active seconds expire, optionally capped by --campaigns",
     )
     q.add_argument("--reserve-mib", type=int, default=192)
     q.add_argument("--disk-mib", type=int)
@@ -60,7 +63,7 @@ def plan(a, cfg, receipt):
     if a.replay or a.remaining:
         data = json.loads((a.replay or a.remaining).read_bytes())
         old = data if a.replay else data["plan"]
-        if old.get("kit") != KIT or old["site"] != PROFILE:
+        if old.get("kit") not in ("0.1.12", KIT) or old["site"] != PROFILE:
             raise ValueError("REPLAY_VERSION")
         if a.remaining and data["restoration"] == "RESTORE_PENDING":
             raise ValueError("RESTORE_PENDING")
@@ -87,14 +90,19 @@ def plan(a, cfg, receipt):
         if a.count is not None
         else old.get("count", 12 if profile == "rounded" else 2)
     )
-    campaigns = a.campaigns if a.campaigns is not None else old.get("campaigns", 1)
-    seconds = (
-        a.max_seconds if a.max_seconds is not None else old.get("durationBudget", 330)
-    )
+    seconds = a.max_seconds if a.max_seconds is not None else old.get("durationBudget")
+    campaigns = a.campaigns
+    if campaigns is None:
+        campaigns = old.get("campaigns", None if seconds is not None else 1)
+    if a.command == "recover":
+        campaigns = 1
+    if campaigns is None and seconds is None:
+        campaigns = 1
     if not math.isfinite(a.delay) or a.delay < 0 or a.timeout <= 0:
         raise ValueError("INVALID_TIME")
     if (
-        min(count, campaigns, seconds) <= 0
+        count <= 0
+        or any(v is not None and v <= 0 for v in (campaigns, seconds))
         or a.reserve_mib < 0
         or any(x is not None and x <= 0 for x in [a.disk_mib, a.requests, a.max_files])
     ):
@@ -133,7 +141,7 @@ def plan(a, cfg, receipt):
         ids = [k for k, r in REGISTRY.items() if r["tier"] == a.tag]
     elif profile == "rounded":
         ids = ["ROUND"]
-    elif profile in ("standard", "daily"):
+    elif profile == "daily":
         ids = list(DAILY)
         if any(route(k).provider == "google" for k in keys):
             ids.append("J04")
@@ -172,7 +180,7 @@ def plan(a, cfg, receipt):
                 maxFiles=files,
             )
         )
-    files = sum(c["maxFiles"] for c in cases) * campaigns
+    files = sum(c["maxFiles"] for c in cases) * (campaigns or 1)
     return dict(
         schemaVersion=1,
         kit=KIT,
@@ -193,6 +201,7 @@ def plan(a, cfg, receipt):
         clean=a.clean or old.get("clean", False),
         cases=cases,
         files=files,
+        estimateScope="session" if campaigns else "campaign",
         maxBytes=files * 32 * MIB,
         requestEstimate=len(ASSETS) + 1,
         requestLimit=a.requests,

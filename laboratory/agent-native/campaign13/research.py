@@ -21,6 +21,7 @@ import evidence as ev
 import sites
 from desktop import Desktop, recovery
 from journeys import REGISTRY, PROFILES
+from routes import Abort, error
 
 HERE = sites.HERE
 HOME = Path(os.getenv("REDOWN_LAB", HERE / "private")).resolve()
@@ -31,13 +32,6 @@ CONTROL = Path(tempfile.gettempdir()) / (
 BUILD = "0.1.11"
 IDENTITY = "ajppphdiamdobknpamcheohmdbdbeoal"
 
-
-class Abort(Exception):
-    pass
-
-
-def error(e):
-    return str(e) if re.fullmatch("[A-Z][A-Z0-9_]{1,80}", str(e)) else type(e).__name__
 
 
 @contextlib.contextmanager
@@ -887,11 +881,11 @@ def dispatch(argv, notify=lambda _: None, token=None):
         if c == "session":
             ev.validate_session(data)
         else:
-            if data.get("kit") != plan14.KIT and [x["id"] for x in data["cases"]] != [
-                x["id"] for x in data["plan"]["cases"]
-            ]:
+            if data.get("kit") not in ("0.1.12", plan14.KIT) and [
+                x["id"] for x in data["cases"]
+            ] != [x["id"] for x in data["plan"]["cases"]]:
                 raise ValueError("CASE_MISMATCH")
-            if data.get("kit") == plan14.KIT:
+            if data.get("kit") in ("0.1.12", plan14.KIT):
                 daily14.validate(data, a.path)
             for name, h in data["artifacts"].items():
                 if Path(name).name != name or ev.digest(a.path.parent / name) != h:

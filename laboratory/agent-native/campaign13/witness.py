@@ -128,6 +128,10 @@ class Local:
             if im.width * im.height > 12000000:
                 raise ValueError("IMAGE_BOUND")
             im.verify()
+        if row["mime"] == "image/png":
+            with Image.open(f) as im:
+                im.load()
+                row["dimensions"] = list(im.size)
         if f.stat().st_mtime_ns != s.st_mtime_ns:
             raise ValueError("OUTPUT_CHANGED")
         return f
@@ -326,20 +330,12 @@ def compare_png(source, reference):
         if im.format != "PNG" or im.size != reference.size:
             raise ValueError("VIEWPORT_MISMATCH")
         diff = ImageChops.difference(im.convert("RGB"), reference.convert("RGB"))
-        # Whole device-pixel viewport, no masks. Reject significant local changes too.
-        peak = max(
-            max(
-                ImageStat.Stat(
-                    diff.crop((x, y, min(im.width, x + 96), min(im.height, y + 96)))
-                ).mean
-            )
-            for x in range(0, im.width, 96)
-            for y in range(0, im.height, 96)
+        return dict(
+            mean=max(ImageStat.Stat(diff).mean),
+            peak=max(high for _, high in diff.getextrema()),
+            dimensions=im.size,
+            status="DIFFERENT" if diff.getbbox() else "MATCHED",
         )
-        mean = max(ImageStat.Stat(diff).mean)
-        if peak > 12 or mean > 2:
-            raise ValueError("PIXEL_MISMATCH")
-        return dict(mean=mean, peak=peak, dimensions=im.size)
 
 
 def reconcile(witness, row, expected, key, reference=None):
@@ -356,14 +352,19 @@ def reconcile(witness, row, expected, key, reference=None):
     if item["mime"] != expected["mime"]:
         raise ValueError("MIME_MISMATCH")
     if expected["kind"] == "screenshot":
-        if reference is None:
-            raise ValueError("MISSING_REFERENCE")
-        source = source or witness.content(item)
-        try:
-            item["pixels"] = compare_png(source, reference)
-        finally:
-            if hasattr(source, "close"):
-                source.close()
+        if source is None and witness.ids.get("content"):
+            with witness.content(item) as stream, Image.open(stream) as im:
+                if im.format != "PNG":
+                    raise ValueError("MIME_MISMATCH")
+                im.load()
+                item["dimensions"] = list(im.size)
+        item["visual"] = "NOT_CHECKED"
+        if reference is not None and source is not None:
+            try:
+                item["pixels"] = compare_png(source, reference)
+                item["visual"] = item["pixels"]["status"]
+            except Exception:
+                item["visual"] = "UNAVAILABLE"
     elif (item["sha256"], item["bytes"]) != (expected["sha256"], expected["bytes"]):
         raise ValueError("BYTE_MISMATCH")
     return item

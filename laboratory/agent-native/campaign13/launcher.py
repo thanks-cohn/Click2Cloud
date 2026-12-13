@@ -69,7 +69,7 @@ class Launcher:
             font=("TkDefaultFont", 19, "bold"),
         )
         label(
-            "KIT  0.1.12     /     MINI  0.1.11     /     Photo v2     /     Hold F8 to stop, even when minimized",
+            "KIT  0.1.13     /     MINI  0.1.11     /     Photo v2     /     Hold F8 to stop, even when minimized",
             1,
             span=2,
             foreground="#006654",
@@ -123,11 +123,11 @@ class Launcher:
         self.site_note = ttk.Label(frame)
         limits = ttk.Frame(frame)
         limits.grid(row=8, column=0, columnspan=2, sticky="ew", pady=(9, 0))
-        self.campaigns = tk.StringVar(value="1")
+        self.campaigns = tk.StringVar(value="")
         self.seconds = tk.StringVar(value="330")
         self.timeout = tk.StringVar(value="10")
         for text, var in [
-            ("Campaigns", self.campaigns),
+            ("Campaign cap", self.campaigns),
             ("Active seconds", self.seconds),
             ("Handoff seconds", self.timeout),
         ]:
@@ -464,14 +464,12 @@ class Launcher:
         )
 
     def limits(self):
-        return [
-            "--campaigns",
-            self.campaigns.get(),
-            "--max-seconds",
-            self.seconds.get(),
-            "--timeout",
-            self.timeout.get(),
-        ]
+        flags = ["--timeout", self.timeout.get()]
+        if self.campaigns.get().strip():
+            flags += ["--campaigns", self.campaigns.get()]
+        if self.seconds.get().strip():
+            flags += ["--max-seconds", self.seconds.get()]
+        return flags
 
     def inspect(self):
         self.issue(
@@ -706,7 +704,7 @@ class Launcher:
                         + str(plan["requestEstimate"])
                     )
                 self.log(
-                    f"{len(plan['cases'])} selected · estimate {plan['files']} files / {plan['maxBytes'] // 1048576} MiB · {plan['durationBudget']} s budget"
+                    f"{len(plan['cases'])} selected · estimate {plan['files']} files / {plan['maxBytes'] // 1048576} MiB · per {plan.get('estimateScope', 'session')} · {plan['durationBudget'] or 'no'} s limit"
                 )
                 for c in plan["cases"]:
                     if c["prerequisite"]:

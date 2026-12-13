@@ -164,9 +164,9 @@ class Cases(unittest.TestCase):
             "acquire --sequential --kind original --route general-cloud --retry=1000ms",
         ):
             plan = research.dispatch(research.command(arguments + " --preview"))
-            self.assertGreater(plan["durationBudget"], 120)
+            self.assertIsNone(plan["durationBudget"])
             self.assertEqual(plan["timing"]["sources"]["retry"], "flag")
-            self.assertEqual(plan["kit"], "0.1.12")
+            self.assertEqual(plan["kit"], "0.1.13")
         for bad in ["0s", "-1s", "100", "1000", "infs", "NaNs"]:
             with self.assertRaises(ValueError):
                 routes.duration(bad)
@@ -258,13 +258,13 @@ class Cases(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "INACTIVE_ROUTE"):
             routes.route("other", dict(routes.ROUTES, other=future))
 
-    def test_cooldown(self):
+    def test_no_delay_between_distinct_changes(self):
         for delay, n in [("10s", 10), ("1000ms", 1)]:
             ui = Settings()
             tx = ui.tx(retry=delay)
             self.assertEqual(tx.apply({"redown"}, {"general"}), {"general"})
             tx.apply({"general"}, {"general"})
-            self.assertEqual(ui.clicks, [("general", 0), ("redown", n)])
+            self.assertEqual(ui.clicks, [("general", 0), ("redown", 0)])
 
     def test_slow_settle(self):
         ui = Settings()
@@ -288,21 +288,52 @@ class Cases(unittest.TestCase):
 
     def test_readiness(self):
         ui = Settings()
-        observe = Mock(side_effect=["pending"] * 10 + ["ready"])
-        ui.tx().ready("general-cloud", observe)
-        self.assertEqual(ui.clock.t, 100)
-        with self.assertRaisesRegex(ValueError, "TIMEOUT"):
-            ui.tx().ready("redown-folder", lambda k: "pending")
-        prepare = Mock()
-        with self.assertRaises(ValueError):
-            ui.tx(max_retries=1).ready(
-                "redown-folder", lambda k: "failed-retryable", prepare
+        observe = Mock(side_effect=["unknown", "pending", "ready", "not-authorized"])
+        for status in ("unknown", "pending", "ready", "not-authorized"):
+            self.assertEqual(ui.tx().ready("general-cloud", observe), status)
+        self.assertEqual(ui.clock.t, 0)
+
+    def test_x11_provider_labels_are_scoped(self):
+        ui = Mock()
+        for label, expected in [
+            ("NOT CONNECTED", "not-authorized"),
+            ("CONNECTED", "ready"),
+            ("CONNECTING", "pending"),
+            ("", "unknown"),
+        ]:
+            ui.panel_nodes.return_value = [
+                windows14.Node("text", name, (0, 0, 10, 10))
+                for name in ("Google Drive", label, "Local", "AVAILABLE")
+            ]
+            self.assertEqual(windows14.Physical.provider(ui, "general-cloud"), expected)
+            self.assertEqual(windows14.Physical.provider(ui, "general"), "ready")
+
+    def test_menu_observed_projection_and_closed_failed_probe(self):
+        ui = Mock()
+        ui.poll.side_effect = lambda fn, timeout: fn()
+
+        def click(name, *args, **kw):
+            if kw.get("before_click"):
+                kw["before_click"]()
+
+        ui.point.side_effect = click
+        ui.nodes.return_value = [
+            windows14.Node("item", "Save to Local · ReDown Folder", (20, 20, 60, 60))
+        ]
+        commit = Mock()
+        windows14.Physical.native_photo(ui, {}, "redown", list(routes.ROUTES), commit)
+        commit.assert_called_once()
+        ui.nodes.return_value = [
+            windows14.Node(
+                "item", "Save to Local · ReDown Folder", (20, 20, 60, 60), enabled=False
             )
-        self.assertEqual(prepare.call_count, 2)
-        tx = ui.tx()
-        tx.wait = Mock(side_effect=ValueError("STOPPED"))
-        with self.assertRaisesRegex(ValueError, "STOPPED"):
-            tx.ready("general-cloud", lambda k: "pending")
+        ]
+        with self.assertRaisesRegex(ValueError, "MENU_MISSING"):
+            windows14.Physical.native_photo(
+                ui, {}, "redown", list(routes.ROUTES), commit
+            )
+        commit.assert_called_once()
+        ui.key.assert_called_with("dismiss-menu", "esc")
 
     def test_provider_only_deadline(self):
         p = research.dispatch(["plan", "--journey", "J33", "--readiness-timeout=300s"])
@@ -362,9 +393,15 @@ class Proof(unittest.TestCase):
             witness.reconcile(self.local, item, exp, "redown", ref)
         result = witness.reconcile(self.local, item, exp, "general", ref)
         self.assertEqual(result["pixels"]["peak"], 0)
-        for other in [Image.new("RGB", (200, 200)), Image.new("RGB", (100, 200))]:
-            with self.assertRaises(ValueError):
-                witness.compare_png(path, other)
+        for other, status in [
+            (None, "NOT_CHECKED"),
+            (Image.new("RGB", (200, 200)), "DIFFERENT"),
+            (Image.new("RGB", (100, 200)), "UNAVAILABLE"),
+        ]:
+            saved = witness.reconcile(self.local, item, exp, "general", other)
+            self.assertEqual(saved["visual"], status)
+            self.assertEqual(saved["dimensions"], [200, 200])
+            self.assertEqual(saved["sha256"], result["sha256"])
         (self.root / "new.crdownload").touch()
         with self.assertRaisesRegex(ValueError, "DOWNLOAD_PENDING"):
             self.local.snapshot("Screenshot")

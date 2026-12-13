@@ -81,6 +81,9 @@ class Fixture:
         self.fixture = row["id"]
         return {}
 
+    def viewer(self, *args):
+        return {}
+
     def feedback(self):
         return []
 
@@ -195,8 +198,7 @@ def exercise(
                 str(local),
                 "--count",
                 str(count),
-                "--campaigns",
-                str(campaigns),
+                *(["--campaigns", str(campaigns)] if campaigns else []),
                 *flags,
             ]
         )
@@ -255,6 +257,57 @@ class Campaign(unittest.TestCase):
             self.assertEqual(
                 data["coverage"]["screenshots"], ["general-cloud", "redown"]
             )
+
+    def test_owner_field_pattern_and_continuation(self):
+        def settings(self):
+            return dict(menu=list(acquire.ROUTES), menuReady=False, shortcut="Alt+Q")
+
+        def provider(self, key):
+            return (
+                "not-authorized"
+                if "cloud" in key or key == "redown-folder"
+                else "unknown"
+            )
+
+        calls = 0
+
+        def search(self, row):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise RuntimeError("temporary fixture lookup failure")
+            self.row = row
+
+        with (
+            tempfile.TemporaryDirectory() as d,
+            patch.object(Fixture, "settings", settings),
+            patch.object(Fixture, "provider", provider),
+            patch.object(Fixture, "search", search),
+            patch.object(Fixture, "feedback", side_effect=RuntimeError()),
+            patch.object(Fixture, "reference", side_effect=AssertionError()),
+            patch.object(Fixture, "marker_evidence", side_effect=AssertionError()),
+        ):
+            raw = exercise(Path(d), mixed=False, count=2, campaigns=2)
+            self.assertEqual(raw["counts"], {"PARTIAL": 1, "PASS": 1})
+            self.assertEqual(raw["totals"]["pending"], 0)
+            self.assertEqual(raw["resources"]["files"], 9)
+            self.assertEqual(raw["coverage"]["native"], ["general", "redown"])
+            self.assertEqual(raw["actions"][2]["outputs"][0]["visual"], "NOT_CHECKED")
+            self.assertEqual(raw["actions"][3]["kind"], "original")
+
+    def test_time_only_continues_past_failed_journey_and_exports(self):
+        with tempfile.TemporaryDirectory() as d:
+            raw = exercise(
+                Path(d),
+                count=1,
+                campaigns=None,
+                flags=["--max-seconds", "2", "--journey", "J15", "--journey", "J07"],
+            )
+            self.assertEqual(raw["endReason"], "ACTIVE_LIMIT")
+            self.assertGreaterEqual(len(raw["campaigns"]), 2)
+            self.assertEqual(raw["cases"][0]["status"], "BLOCKED")
+            self.assertEqual(raw["cases"][1]["status"], "PASS")
+            self.assertEqual(raw["totals"]["pending"], 0)
 
     def test_local_a14(self):
         with tempfile.TemporaryDirectory() as d:

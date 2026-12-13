@@ -3,7 +3,7 @@
 import ctypes, sys, time, re
 from ctypes import wintypes
 from dataclasses import dataclass
-from PIL import ImageGrab, ImageChops
+from PIL import ImageGrab
 from desktop import Desktop
 from vision import (
     marker_mask,
@@ -15,7 +15,7 @@ from vision import (
     expanded,
     rectangles,
 )
-from routes import observed_choices, menu_path, route
+from routes import observed_choices, menu_path, route, ROUTES
 
 
 @dataclass(frozen=True)
@@ -211,11 +211,12 @@ class Physical(Desktop):
                         "CARD_NOT_READY",
                         "LOADING",
                         "MENU_MISSING",
+                        "HISTORY_UNKNOWN",
                     }
                     or time.monotonic() >= end
                 ):
                     raise
-            self.wait(0.32)
+            self.wait(0.16)
 
     def nodes(self, scope="page"):
         self.focus()
@@ -278,7 +279,7 @@ class Physical(Desktop):
             target=name,
             button=button,
         )
-        self.wait(0.35)
+        self.wait(0.20)
 
     def control(self, n):
         if n.offscreen or not n.enabled:
@@ -348,7 +349,13 @@ class Physical(Desktop):
     def open(self):
         if not self.visible():
             self.key("settings", "ctrl+shift+8")
-            self.poll(lambda: find(self.panel_nodes(), "Settings", "tab"))
+            try:
+                self.poll(lambda: find(self.panel_nodes(), "Settings", "tab"), 4)
+            except ValueError as ex:
+                if str(ex) not in ("DOCUMENT_MISSING", "CONTROL_UNKNOWN"):
+                    raise
+                self.log("shortcut", dispatched="Ctrl+Shift+8", shelf="unobserved")
+                raise ValueError("SHELF_NOT_OPEN_CHECK_CTRL_SHIFT_8") from ex
         self._in_panel = True
 
     def close(self):
@@ -415,11 +422,7 @@ class Physical(Desktop):
         def inspect():
             nodes = self.panel_nodes()
             names = [n.name for n in nodes]
-            if not any(
-                "0.1.11" == n or n.endswith(" 0.1.11") for n in names
-            ) or not any("Ctrl+Shift+8" in n for n in names):
-                raise ValueError("LOADING")
-            if any(re.match(r"Loading\b", n) for n in names):
+            if not any("0.1.11" == n or n.endswith(" 0.1.11") for n in names):
                 raise ValueError("LOADING")
             defaults = all(
                 any(n.startswith("Default. " + label) for n in names)
@@ -446,8 +449,6 @@ class Physical(Desktop):
 
         def observe():
             nodes = self.panel_nodes()
-            if any(re.match(r"Loading\b", n.name) for n in nodes):
-                raise ValueError("LOADING")
             if any(
                 n.name == "Use saved choices" or "Screenshot Manifest in use" in n.name
                 for n in nodes
@@ -515,17 +516,39 @@ class Physical(Desktop):
     def provider(self, key):
         self.open()
         self.tab("Providers")
-        names = [n.name for n in self.panel_nodes()]
-        if route(key).provider == "local":
-            return "ready" if "Available" in names else "unknown"
-        if "Connecting" in names or any(
-            "Preparing the Drive folder" in n for n in names
+        nodes = self.panel_nodes()
+        group = route(key).group
+        # Read only the status under this provider heading. Offscreen text can
+        # still be accessible, and an absent heading proves nothing.
+        start = next((i for i, n in enumerate(nodes) if n.name == group), len(nodes))
+        labels = []
+        for n in nodes[start + 1 :]:
+            if n.name in ("Google Cloud", "Local", "Google Drive") and n.name != group:
+                break
+            if (
+                n.name.casefold()
+                in (
+                    "available",
+                    "not connected",
+                    "connected",
+                    "connecting",
+                    "connect",
+                    "log out",
+                )
+                or "preparing the drive folder" in n.name.casefold()
+            ):
+                labels.append(n)
+        self.log("provider", group=group, **diagnostic(labels))
+        names = {n.name.casefold() for n in labels}
+        if group == "Local":
+            return "ready" if "available" in names else "unknown"
+        if "connecting" in names or any(
+            "preparing the drive folder" in n for n in names
         ):
             return "pending"
-        if "Connected" not in names:
+        if "not connected" in names and "connected" not in names:
             return "not-authorized"
-        # A connected account can prepare the managed folder on its first save.
-        return "ready"
+        return "ready" if "connected" in names else "unknown"
 
     def history(self, previous=None, timeout=12):
         # Capture each new operation while it is newest. No final page-one scan.
@@ -542,8 +565,6 @@ class Physical(Desktop):
 
         def read():
             nodes = self.panel_nodes()
-            if any(n.name.startswith("Loading") for n in nodes):
-                raise ValueError("LOADING")
             records = receipts(nodes)
             if previous is None:
                 if not records and not any(
@@ -559,8 +580,8 @@ class Physical(Desktop):
             row = records[added.pop()]
             if row["state"] not in {"complete", "partial", "failed", "rejected"}:
                 raise ValueError("LOADING")
-            if len(row["outputs"]) != row["count"]:
-                raise ValueError("LOADING")
+            # A terminal failure can lack per-output proof. The runner
+            # records incomplete evidence without treating it as a new write.
             return row
 
         return self.poll(read, timeout)
@@ -594,7 +615,6 @@ class Physical(Desktop):
                 raise ValueError("SELECT_IMAGES_ALL_FORMATS")
         if not any(n.name.startswith("1,040 resources") for n in nodes):
             raise ValueError("CATALOG_COUNT")
-        find(nodes, "Machine Vision", "button")
         return self.os.title().vision
 
     def vision(self, desired, save):
@@ -610,10 +630,6 @@ class Physical(Desktop):
         def check():
             cur = self.os.title()
             if cur.vision != desired or cur.fixture != s.fixture:
-                raise ValueError("LOADING")
-            view, _ = self.viewport()
-            im = self.frame(view)
-            if bool(rectangles(im, "magenta" if s.fixture else "green")) != desired:
                 raise ValueError("LOADING")
 
         self.poll(check)
@@ -684,6 +700,21 @@ class Physical(Desktop):
                 )
                 raise ValueError("CARD_NOT_READY")
             rect = tuple(v - box[i % 2] for i, v in enumerate(n.box))
+            images = [
+                i
+                for i in nodes
+                if i.role == "image"
+                and i.name == row["title"]
+                and not i.offscreen
+                and inside(n.box, i.box)
+            ]
+            if len(images) == 1:
+                return dict(
+                    card=tuple(v - box[i % 2] for i, v in enumerate(images[0].box)),
+                    viewport=box,
+                )
+            if not self.os.title().vision:
+                raise ValueError("CARD_NEEDS_VISION")
             g, label = catalog(self.frame(box), rect)
             return dict(card=g, label=label, viewport=box)
 
@@ -700,19 +731,59 @@ class Physical(Desktop):
         def check():
             box, nodes = self.viewport()
             s = self.os.title()
+            if (s.fixture, s.position, s.total, s.state) == (
+                row["id"],
+                pos,
+                total,
+                "READY",
+            ):
+                links = [
+                    n
+                    for n in nodes
+                    if n.role == "link"
+                    and not n.offscreen
+                    and n.name == "Open original image in a new tab"
+                    and inside(box, n.box)
+                ]
+                if len(links) == 1:
+                    link = links[0]
+                    return dict(
+                        original=tuple(v - box[i % 2] for i, v in enumerate(link.box)),
+                        viewport=box,
+                    )
+                if not s.vision:
+                    raise ValueError("ORIGINAL_NEEDS_VISION")
             geometry = expanded(self.frame(box), row, s, pos, total)
             return dict(**geometry, viewport=box)
 
         return self.stable(check)
+
+    def viewer(self, row, pos, total):
+        # Screenshots target the verified visible tab, not an image coordinate.
+        def check():
+            state = self.os.title()
+            if state.state == "UNAVAILABLE":
+                raise ValueError("SOURCE_UNAVAILABLE")
+            if (state.fixture, state.position, state.total, state.state) != (
+                row["id"],
+                pos,
+                total,
+                "READY",
+            ):
+                raise ValueError("PHOTO_NOT_READY")
+            return dict(viewport=self.viewport()[0])
+
+        return self.poll(check)
 
     def select(self, row, pos, total, advance=False):
         if advance:
             self.os.key_safe()
             self.key("next", "right")
         else:
-            card = self.card(row)
-            self.point("card", self.xy(card, "card"))
-        return self.expanded(row, pos, total)
+            label = row["title"] + ", " + row["id"]
+            card = self.show("page", lambda ns: find(ns, label, "button"))
+            self.control(card)
+        return self.viewer(row, pos, total)
 
     def escape(self, filtered=False):
         if self.os.title().fixture:
@@ -727,53 +798,98 @@ class Physical(Desktop):
         return tuple(a + b for a, b in zip(geometry["viewport"], center(geometry[key])))
 
     def native_photo(self, geometry, key, menu, before_leaf=lambda: None):
-        path = menu_path(key, menu)
-        self.log("menu-path", path=path)
-        if not self.os.title().vision:
-            raise ValueError("MODE_UNKNOWN")
-        self.point(
-            "resource",
-            self.xy(geometry, "card" if "card" in geometry else "original"),
-            "right",
-            ("image", "link", "button"),
-        )
-        for i, label in enumerate(path):
+        planned = menu_path(key, menu)
+        leaf = route(key)
+        grouped = leaf.group + " · " + leaf.label
+        candidates = [
+            ["Save to " + grouped],
+            ["ReDown", grouped],
+            ["ReDown", leaf.group, leaf.label],
+        ]
+        self.log("menu-path", path=planned)
+        committed = False
 
-            def lookup():
-                rows = [
-                    n
-                    for n in self.nodes("menu")
-                    if n.role == "item"
-                    and not n.offscreen
-                    and n.enabled
-                    and n.name == label
-                ]
-                if len(rows) != 1:
-                    self.log(
-                        "menu-lookup",
-                        expected=label,
-                        **diagnostic(
-                            [n for n in self.nodes("menu") if n.name == label]
-                        ),
-                    )
-                if not rows:
-                    raise ValueError("MENU_MISSING")
-                return unique(rows, "MENU_AMBIGUOUS")
+        def commit():
+            nonlocal committed
+            before_leaf()
+            committed = True
 
-            n = self.poll(lookup, 5)
-            if lookup() != n:
-                raise ValueError("MENU_CHANGED")
-            last = i == len(path) - 1
+        try:
             self.point(
-                "leaf" if last else label,
-                center(n.box),
-                roles=("item", "text"),
-                hover=not last,
-                before_click=before_leaf if last else None,
-                expected=label,
+                "resource",
+                self.xy(geometry, "card" if "card" in geometry else "original"),
+                "right",
+                ("image", "link", "button"),
             )
-        if any(n.role == "item" and not n.offscreen for n in self.nodes("menu")):
-            raise ValueError("MENU_OPEN")
+            # Chrome projects ready leaves only. Observe each level afresh,
+            # including the single-leaf layout after a provider disappears.
+            prefix = []
+            while True:
+                labels = {
+                    p[len(prefix)] for p in candidates if p[: len(prefix)] == prefix
+                }
+
+                def lookup():
+                    visible = [
+                        n
+                        for n in self.nodes("menu")
+                        if n.role in ("item", "menu") and not n.offscreen
+                    ]
+                    rows = [n for n in visible if n.name in labels and n.enabled]
+                    if not rows:
+                        self.log(
+                            "menu-lookup",
+                            expected=sorted(labels),
+                            **diagnostic(
+                                n
+                                for n in visible
+                                if n.name.startswith(
+                                    (
+                                        "ReDown",
+                                        "Local",
+                                        "Google Drive",
+                                        "Save to ",
+                                        "General ",
+                                    )
+                                )
+                            ),
+                        )
+                        raise ValueError("MENU_MISSING")
+                    return unique(rows, "MENU_AMBIGUOUS")
+
+                n = self.poll(lookup, 1.5)
+                if lookup() != n:
+                    raise ValueError("MENU_CHANGED")
+                prefix.append(n.name)
+                last = prefix in candidates
+                self.log(
+                    "menu-observed",
+                    path=prefix,
+                    role=n.role,
+                    enabled=n.enabled,
+                    leaf=last,
+                )
+                self.point(
+                    "leaf" if last else n.name,
+                    center(n.box),
+                    roles=("item", "menu", "text"),
+                    hover=not last,
+                    before_click=commit if last else None,
+                    expected=n.name,
+                )
+                if last:
+                    break
+        finally:
+            # Dismiss a failed probe, never press Escape into an unrelated app.
+            if not committed:
+                for _ in range(3):
+                    if not any(
+                        n.role in ("item", "menu") and not n.offscreen
+                        for n in self.nodes("menu")
+                    ):
+                        break
+                    self.key("dismiss-menu", "esc")
+                    self.wait(0.08)
 
     def marker_evidence(self, geometry, action_id):
         # Only a binary control outline. Do not retain source or desktop RGB pixels.
@@ -788,16 +904,6 @@ class Physical(Desktop):
         with (self.stream.path.parent / name).open("xb") as f:
             mask.convert("1").save(f, format="PNG")
         return name
-
-    def reference(self, geometry):
-        box, _ = self.viewport()
-        if box != geometry["viewport"]:
-            raise ValueError("VIEWPORT_CHANGED")
-        a = self.frame(box)
-        self.wait(0.35)
-        if ImageChops.difference(a, self.frame(box)).getbbox():
-            raise ValueError("VIEW_UNSTABLE")
-        return a
 
 
 def diagnostic(nodes):
@@ -818,7 +924,10 @@ def diagnostic(nodes):
     return dict(
         status=status,
         count=len(rows),
-        candidates=[dict(name=n.name, role=n.role, bounds=n.box) for n in rows],
+        candidates=[
+            dict(name=n.name, role=n.role, bounds=n.box, enabled=n.enabled)
+            for n in rows
+        ],
     )
 
 

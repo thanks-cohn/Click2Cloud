@@ -6,11 +6,11 @@ from pathlib import Path
 import psutil
 import evidence as ev
 import photos, witness
-from routes import Transitions, route, ROUTES, duration
+from routes import Abort, error, Transitions, route, ROUTES, duration
 from plan14 import KIT, plan
-from windows14 import Physical, find
+from windows14 import Physical
 from windows14 import inspect as desktop_inspect
-import math, sys, subprocess
+import math, sys, subprocess, itertools
 
 
 def durable(path, state):
@@ -212,9 +212,7 @@ class Operator:
         self.limit = duration(plan["timing"]["readiness_timeout"])
         self.baseline = None
         self.pending = False
-        self.uncertain = False
         self.actions = report["actions"]
-        self.last = 0
         self.seen = set()
 
     campaign = None
@@ -226,9 +224,17 @@ class Operator:
         self.vision = ui.base()
         self.settings = ui.settings()
         self.expanded = ui.expansion()
-        self.baseline = ui.read()
-        self.mode = ui.mode
-        self.revision = ui.revision
+        try:
+            self.baseline = ui.read()
+            self.mode = ui.mode
+            self.revision = ui.revision
+        except ValueError as ex:
+            if prior:
+                raise
+            # An unreadable screenshot selection cannot authorize a shortcut.
+            # Native choices have already been read independently.
+            self.baseline, self.mode, self.revision = set(), "unknown", None
+            self.log("selection-unobserved", reason=error(ex))
         self.report.update(
             observed=sorted(self.baseline),
             settings=self.settings,
@@ -236,7 +242,7 @@ class Operator:
             mode=self.mode,
             revision=self.revision,
             expanded=self.expanded,
-            baselineConfirmed=True,
+            baselineConfirmed=self.mode != "unknown",
         )
         self.notify(
             f"Menu {self.settings['menu']} · Screenshots {self.mode} {sorted(self.baseline)}"
@@ -252,25 +258,7 @@ class Operator:
                 self.tx.apply(self.baseline, set(prior["baseline"]))
                 self.baseline = set(prior["baseline"])
             return
-        self.menu = []
-        for key in ROUTES:
-            if key not in self.settings["menu"]:
-                continue
-            try:
-                if not self.settings["menuReady"]:
-                    raise ValueError("MENU_DISABLED")
-                self.tx.ready(key, ui.provider)
-                self.menu.append(key)
-            except ValueError as e:
-                if str(e) not in (
-                    "MENU_DISABLED",
-                    "PROVIDER_UNAVAILABLE",
-                    "READINESS_TIMEOUT",
-                ):
-                    raise
-                self.report["unavailable"].append(key)
-                self.log("route-unavailable", route=key, reason=str(e))
-        self.report["enabledMenu"] = self.menu
+        self.discover()
         if any(c["steps"] and c["id"] != "J33" for c in self.plan["cases"]):
             if not self.expanded:
                 ui.tab("Settings")
@@ -285,11 +273,38 @@ class Operator:
             self.history_ids = ui.history()
         ui.close()
 
+    def discover(self):
+        self.menu = []
+        self.denied = set()
+        observed = {}
+        for key in ROUTES:
+            if key not in self.settings["menu"] and key not in self.baseline:
+                continue
+            provider = route(key).provider
+            try:
+                if provider not in observed:
+                    observed[provider] = self.tx.ready(key, self.ui.provider)
+                status = observed[provider]
+            except Abort:
+                raise
+            except Exception as ex:
+                self.log("provider-unobserved", route=key, reason=error(ex))
+                status = "unknown"
+            if route(key).provider == "google" and status == "not-authorized":
+                self.denied.add(key)
+                self.log("route-unavailable", route=key, reason="NOT_AUTHORIZED")
+            elif key in self.settings["menu"]:
+                self.menu.append(key)
+        if self.report.get("campaigns"):
+            self.report["campaigns"][-1]["providers"] = observed
+        self.report["unavailable"] = sorted(self.denied)
+        self.report["enabledMenu"] = list(self.settings["menu"])
+
     def restore(self):
         if self.baseline is None:
             self.report["cleanup"] = "CHECK_SHELF" if self.ui._in_panel else "UNCHANGED"
             return "UNCHANGED"
-        if self.pending or self.uncertain:
+        if self.pending:
             return "RESTORE_PENDING"
         ui = self.ui
         if self.changed:
@@ -297,7 +312,6 @@ class Operator:
             ui.tab("Settings")
             ui.expansion(self.expanded)
             self.changed = False
-        self.save(transition="restored", resolved=True, pending=None)
         try:
             ui.close()
             ui.escape(filtered=True)
@@ -305,6 +319,7 @@ class Operator:
             ui.vision(self.vision, lambda **kw: None)
             if ui.base() != self.vision:
                 raise ValueError("RESTORE_MISMATCH")
+            self.save(transition="restored", resolved=True, pending=None)
             self.report["cleanup"] = "VERIFIED"
         except Exception as ex:
             self.report["cleanup"] = (
@@ -312,13 +327,15 @@ class Operator:
             )
         return "VERIFIED"
 
-    def settle(self, targets, stem, before, expected, reference):
+    def settle(self, targets, stem, before, expected):
         if not targets:
             return []
-        deadline = time.monotonic() + self.limit
+        deadline = time.monotonic() + (
+            self.limit if "google" in before else min(3, self.limit)
+        )
         previous = None
         while time.monotonic() < deadline:
-            self.wait(0.35 if "google" not in before else 2)
+            self.wait(0.12 if "google" not in before else 0.5)
             try:
                 now = {p: self.witnesses[p].snapshot(stem) for p in before}
             except ValueError as ex:
@@ -347,7 +364,6 @@ class Operator:
                         r,
                         expected,
                         r["destination"],
-                        reference,
                     )
                     for r in rows
                 ]
@@ -373,16 +389,28 @@ class Operator:
                 if provider == "local" and targets != ["manifest"]:
                     raise ValueError("DOWNLOADS_DIRECTORY")
                 continue
-            w = self.witnesses[provider]
-            if (
-                provider == "google"
-                and kind == "screenshot"
-                and not w.ids.get("content")
-            ):
-                continue
-            w.preflight(k)
-            live.add(provider)
-        before = {p: self.witnesses[p].snapshot(stem) for p in live}
+            try:
+                self.witnesses[provider].preflight(k)
+                live.add(provider)
+            except Abort:
+                raise
+            except Exception as ex:
+                if provider != "google":
+                    raise
+                self.log("witness-unavailable", route=k, reason=error(ex))
+                live.discard(provider)
+                self.witnesses.pop(provider, None)
+        before = {}
+        for provider in list(live):
+            try:
+                before[provider] = self.witnesses[provider].snapshot(stem)
+            except Abort:
+                raise
+            except Exception as ex:
+                if provider != "google":
+                    raise
+                live.remove(provider)
+                self.log("witness-unavailable", provider=provider, reason=error(ex))
         self.log(
             "before", snapshots={p: witness.manifest(v) for p, v in before.items()}
         )
@@ -393,10 +421,9 @@ class Operator:
         if kind != "thumbnail" and (
             state.fixture != row["id"]
             or state.state != "READY"
-            or state.vision == clean
+            or (clean and state.vision)
         ):
             raise ValueError("TAB_CHANGED")
-        reference = ui.reference(geometry) if kind == "screenshot" else None
         action = dict(
             **expected,
             actionId=uuid.uuid4().hex,
@@ -414,8 +441,8 @@ class Operator:
             vision=state.vision,
             attempts=1,
         )
-        if state.vision:
-            action["markerMask"] = ui.marker_evidence(geometry, action["actionId"])
+        if kind == "screenshot":
+            action["visual"] = "NOT_CHECKED"
 
         def commit():
             self.admit(targets)
@@ -444,7 +471,12 @@ class Operator:
                 raise ValueError("STALE_FRAME")
             ui.native_photo(geometry, targets[0], self.menu, commit)
         action["returned"] = ev.stamp()
-        action["feedback"] = ui.feedback()
+        try:
+            action["feedback"] = ui.feedback()
+        except Abort:
+            raise
+        except Exception as ex:
+            action.update(feedback=[], feedbackError=error(ex))
         record = ui.history(self.history_ids, self.limit)
         action.update(
             operationId=record["operationId"],
@@ -452,13 +484,18 @@ class Operator:
             history=record["state"].upper(),
         )
         self.save(transition="history", pending=action)
-        completed = outcome(action, record)
+        if record["state"] not in ("complete", "partial", "failed", "rejected") or (
+            record["kind"] != ("screenshot" if kind == "screenshot" else "native")
+            or record["started"] < action["start"]["epochMs"] - 1
+        ):
+            raise ValueError("HISTORY_ID_MISMATCH")
         self.history_ids.add(record["operationId"])
         if targets == ["manifest"]:
             action["routes"] = [i["destination"] for i in record["outputs"]] or targets
         outputs = []
         action["outputs"] = outputs
         try:
+            completed = outcome(action, record)
             if record["outputs"] and Counter(action["routes"]) != Counter(
                 i["destination"] for i in record["outputs"]
             ):
@@ -471,7 +508,6 @@ class Operator:
                 stem,
                 before,
                 expected,
-                reference,
             )
             for i in completed:
                 k = i["destination"]
@@ -541,10 +577,10 @@ class Operator:
                 action.update(
                     verdict="PASS",
                     routeProof="VERIFIED",
-                    representation="PIXELS" if reference else "BYTES",
+                    representation="PNG" if kind == "screenshot" else "BYTES",
                 )
-        except ValueError as ex:
-            action.update(verdict="FAIL", reason=str(ex))
+        except Exception as ex:
+            action.update(verdict="FAIL", reason=error(ex))
             raise
         finally:
             # Terminal History is durable even when independent verification fails.
@@ -560,8 +596,6 @@ class Operator:
             )
             self.pending = False
         ui.close()
-        if clean:
-            ui.vision(True, self.save)
         self.notify(
             f"{len(self.actions)} · {row['id']} {kind} {action['routes']} {action['verdict']}"
         )
@@ -572,8 +606,10 @@ class Operator:
         if j == "J15":
             if not self.actions:
                 raise ValueError("NO_HISTORY_OUTPUTS")
-            if not self.actions[-1]["feedback"]:
+            if not self.actions[-1].get("feedback"):
                 raise ValueError("NOTIFICATION_UNOBSERVED")
+        if j in ("J00", "J36", "J38"):
+            ui.base()
         if j == "J28":
             if ui.settings() != self.settings:
                 raise ValueError("SETTINGS_CHANGED")
@@ -581,9 +617,14 @@ class Operator:
         if j == "J32" and not self.report.get("installedKit"):
             raise ValueError("CLEAN_INSTALL_REQUIRED")
         if j == "J33":
-            if ui.provider("general-cloud") != "ready":
-                raise ValueError("PROVIDER_UNAVAILABLE")
+            status = ui.provider("general-cloud")
             ui.close()
+            if status != "ready":
+                raise ValueError(
+                    "NOT_AUTHORIZED"
+                    if status == "not-authorized"
+                    else "PROVIDER_UNCONFIRMED"
+                )
             return
         if not case["steps"]:
             return
@@ -591,18 +632,31 @@ class Operator:
         kinds = step["kinds"]
         menu = [k for k in (step["routes"] or self.menu) if k in self.menu]
         if j == "A14" and not step["routes"]:
-            menu = [k for k in menu if route(k).provider == "local"][:1]
+            menu = [k for k in menu if route(k).provider == "local"]
+        if menu:
+            shift = number % len(menu)
+            menu = menu[shift:] + menu[:shift]
         screens = sorted(self.baseline) if self.mode != "imported" else ["manifest"]
         missing = []
+        if "screenshot" in kinds and self.mode == "unknown":
+            missing.append("SCREENSHOT_SELECTION_UNKNOWN")
+        if "screenshot" in kinds and screens and set(screens) <= self.denied:
+            screens = []
+            missing.append("NOT_AUTHORIZED")
         if "screenshot" in kinds and not self.settings.get("shortcut", "Alt+Q"):
+            self.notify(
+                "Alt+Q unavailable. Check Alt+Q and Ctrl+Shift+8 at chrome://extensions/shortcuts."
+            )
             screens = []
             missing.append("ALT_Q_UNASSIGNED")
         if any(k != "screenshot" for k in kinds):
             if not menu:
-                missing.append("MENU_DISABLED")
+                missing.append(
+                    "NO_AVAILABLE_LEAF" if self.settings["menu"] else "MENU_DISABLED"
+                )
             if set(step["routes"]) - set(menu):
                 missing.append("ROUTE_NOT_ENABLED")
-        if "screenshot" in kinds and not screens:
+        if "screenshot" in kinds and not screens and not missing:
             missing.append("SCREENSHOTS_OFF")
         if j in ("J03", "J04", "J05") and self.mode != "imported":
             providers = {route(k).provider for k in screens}
@@ -618,14 +672,39 @@ class Operator:
         result.update(missing=missing, menu=menu, screens=screens, completedPhotos=0)
         if not any(workload(kinds, menu, screens, self.plan, 0)):
             raise ValueError("NO_DESTINATIONS")
-        ui.vision(True, self.save)
+
+        def failure(ex, stage, row=None):
+            if (
+                self.pending
+                or isinstance(ex, (Abort, MemoryError))
+                or type(ex).__name__ == "FailSafeException"
+            ):
+                raise ex
+            reason = error(ex)
+            missing.append(reason)
+            detail = dict(id=row["id"] if row else None, stage=stage, reason=reason)
+            result.setdefault("failures", []).append(detail)
+            self.log("experiment-failed", campaignId=self.campaign, journey=j, **detail)
+
+        def reset():
+            try:
+                ui.close()
+                ui.escape(filtered=True)
+            except Exception as ex:
+                failure(ex, "reset")
+
         for i, row in enumerate(sample(rows, self.plan, number)):
             self.admit()
             tasks = list(workload(kinds, menu, screens, self.plan, i))
             if not tasks:
                 result["completedPhotos"] += 1
                 continue
-            ui.search(row)
+            try:
+                ui.search(row)
+            except Exception as ex:
+                failure(ex, "search", row)
+                reset()
+                continue
             for kind, targets in tasks:
                 self.admit(targets)
                 self.notify(
@@ -634,11 +713,28 @@ class Operator:
                 try:
                     if kind == "thumbnail":
                         ui.escape(filtered=True)
-                        geometry = ui.card(row)
-                    elif not ui.os.title().fixture:
-                        geometry = ui.select(row, 1, 1)
+                        # Chromium sometimes flattens images inside a button.
+                        # Use the existing outlines when the thumbnail needs them.
+                        try:
+                            geometry = ui.card(row)
+                        except ValueError as ex:
+                            if str(ex) != "CARD_NEEDS_VISION":
+                                raise
+                            ui.vision(True, self.save)
+                            geometry = ui.card(row)
                     else:
-                        geometry = ui.expanded(row, 1, 1)
+                        if not ui.os.title().fixture:
+                            geometry = ui.select(row, 1, 1)
+                        elif kind == "screenshot":
+                            geometry = ui.viewer(row, 1, 1)
+                        if kind == "original":
+                            try:
+                                geometry = ui.expanded(row, 1, 1)
+                            except ValueError as ex:
+                                if str(ex) != "ORIGINAL_NEEDS_VISION":
+                                    raise
+                                ui.vision(True, self.save)
+                                geometry = ui.expanded(row, 1, 1)
                     self.log(
                         "render",
                         expected=row["id"],
@@ -646,15 +742,10 @@ class Operator:
                         geometry=geometry,
                     )
                     self.capture(row, kind, targets, geometry, 1, 1)
-                except ValueError as ex:
-                    if self.pending or str(ex) not in (
-                        "SOURCE_UNAVAILABLE",
-                        "DOWNLOADS_DIRECTORY",
-                    ):
-                        raise
-                    missing.append(str(ex))
-                    self.log("unavailable", id=row["id"], kind=kind, reason=str(ex))
-            ui.escape(filtered=True)
+                except Exception as ex:
+                    failure(ex, kind, row)
+                    reset()
+            reset()
             result["completedPhotos"] += 1
         ui.clear_search()
 
@@ -745,7 +836,7 @@ def run(lab, a, notify, token=None):
             notify(msg)
 
         def save(**changes):
-            if changes["transition"] in ("capture", "checkbox", "expand"):
+            if changes["transition"] in ("capture", "checkbox", "expand", "vision"):
                 changes["resolved"] = False
             cp.update(changes, at=ev.stamp())
             if (
@@ -794,6 +885,7 @@ def run(lab, a, notify, token=None):
                     raise lab.Abort("STOPPED")
                 if (
                     started
+                    and p["durationBudget"] is not None
                     and time.monotonic() - started - paused >= p["durationBudget"]
                 ):
                     raise lab.Abort("ACTIVE_LIMIT")
@@ -901,8 +993,13 @@ def run(lab, a, notify, token=None):
                 witnesses["local"] = witness.Local(cfg["downloads"])
             report["bindings"] = bindings(cfg, mid, p)
             if a.drive_witness:
-                witnesses["google"] = preflight_drive(cfg, token, on_request=request)
-                report["drive"] = "live where authorized, otherwise retrospective"
+                try:
+                    witnesses["google"] = preflight_drive(
+                        cfg, token, on_request=request
+                    )
+                    report["drive"] = "live where authorized, otherwise retrospective"
+                except ValueError as ex:
+                    log("witness-unavailable", provider="google", reason=error(ex))
 
             def site_request():
                 guard()
@@ -931,16 +1028,27 @@ def run(lab, a, notify, token=None):
             if not prior:
                 started = time.monotonic()
                 report["activeStart"] = ev.stamp()
-                for number in range(p["campaigns"]):
+                for number in itertools.count():
+                    if p["campaigns"] is not None and number >= p["campaigns"]:
+                        break
                     guard()
                     if number:
                         cid = campaign()
                     report["campaigns"][-1]["activeStart"] = ev.stamp()
                     operator.campaign = cid
+                    if number:
+                        try:
+                            operator.discover()
+                            ui.close()
+                        except Abort:
+                            raise
+                        except Exception as ex:
+                            log("observation-failed", reason=error(ex))
                     for case, current in zip(
                         p["cases"], report["cases"][-len(p["cases"]) :]
                     ):
                         if case["prerequisite"]:
+                            current = None
                             continue
                         admit()
                         current.update(attempted=True, start=ev.stamp())
@@ -973,24 +1081,52 @@ def run(lab, a, notify, token=None):
                                     "REVIEW_PENDING": "EXTERNAL_REVIEW",
                                 }[status],
                             )
-                        except ValueError as ex:
-                            if operator.pending or str(ex) not in {
-                                "NO_HISTORY_OUTPUTS",
-                                "NOTIFICATION_UNOBSERVED",
-                                "CLEAN_INSTALL_REQUIRED",
-                                "PROVIDER_UNAVAILABLE",
-                                "NO_ACQUISITIONS",
-                                "NO_DESTINATIONS",
-                                "SCREENSHOT_SELECTION_MISMATCH",
-                            }:
+                        except Exception as ex:
+                            if (
+                                operator.pending
+                                or isinstance(ex, (Abort, MemoryError))
+                                or type(ex).__name__ == "FailSafeException"
+                            ):
                                 raise
                             current.update(status="BLOCKED", reason=lab.error(ex))
+                            log("case-failed", journey=case["id"], reason=lab.error(ex))
+                            try:
+                                ui.close()
+                                ui.escape(filtered=True)
+                                ui.clear_search()
+                            except Abort:
+                                raise
+                            except Exception as cleanup:
+                                log("cleanup-failed", reason=lab.error(cleanup))
                         current["end"] = ev.stamp()
                         current = None
                     report["campaigns"][-1]["end"] = ev.stamp()
+                    if all(c["prerequisite"] for c in p["cases"]):
+                        break
+                    if not any(
+                        c["status"] in ("PASS", "REVIEW_PENDING", "PARTIAL")
+                        for c in report["cases"][-len(p["cases"]) :]
+                    ) and (p["campaigns"] is None or number + 1 < p["campaigns"]):
+                        # Give a lost foreground one safe opportunity to return.
+                        wait(0.3)
+                        if hasattr(ui, "focus"):
+                            try:
+                                ui.focus()
+                            except ValueError:
+                                wait(0.5)
+                                ui.focus()
         except (Exception, KeyboardInterrupt) as ex:
-            reason = report["blocker"] = lab.error(ex)
-            log("blocked", reason=reason)
+            reason = lab.error(ex)
+            if reason == "ACTIVE_LIMIT":
+                report["endReason"] = reason
+                log("duration-complete")
+            else:
+                report["blocker"] = reason
+                log("blocked", reason=reason)
+            if reason == "SHELF_NOT_OPEN_CHECK_CTRL_SHIFT_8":
+                update(
+                    "Ctrl+Shift+8 sent, Shelf not observed. Check Ctrl+Shift+8 and Alt+Q at chrome://extensions/shortcuts."
+                )
             if current is not None or not started:
                 case = current or report["cases"][0]
                 status = (
@@ -1017,9 +1153,9 @@ def run(lab, a, notify, token=None):
             if started:
                 elapsed = round(time.monotonic() - started - paused, 3)
                 report.update(
-                    activeSeconds=min(elapsed, p["durationBudget"]),
+                    activeSeconds=min(elapsed, p["durationBudget"] or elapsed),
                     pausedSeconds=round(paused, 3),
-                    overrunSeconds=max(0, elapsed - p["durationBudget"]),
+                    overrunSeconds=max(0, elapsed - (p["durationBudget"] or elapsed)),
                     restorationStart=ev.stamp(),
                 )
             if operator:

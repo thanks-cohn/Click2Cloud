@@ -4,6 +4,15 @@ import re, time
 from dataclasses import dataclass, asdict
 from vision import unique
 
+
+class Abort(Exception):
+    """Explicit session stop or resource limit."""
+
+
+def error(e):
+    return str(e) if re.fullmatch("[A-Z][A-Z0-9_]{1,80}", str(e)) else type(e).__name__
+
+
 VERSION = 1
 PROVIDERS = {
     "local": dict(
@@ -152,32 +161,11 @@ class Transitions:
         self.retries = policy["max_retries"]
         self.last = None
 
-    def ready(self, key, observe, prepare=None):
-        end = self.clock() + self.limit
-        attempts = 0
-        while True:
-            status = observe(key)
-            self.log(
-                "readiness",
-                route=key,
-                observed=status,
-                attempts=attempts,
-                remaining=end - self.clock(),
-            )
-            if self.clock() > end:
-                raise ValueError("READINESS_TIMEOUT")
-            if status == "ready":
-                return
-            if status == "failed-retryable" and prepare and attempts <= self.retries:
-                if observe(key) == "failed-retryable":
-                    self.save(transition="prepare", target=key)
-                    prepare(key)
-                    attempts += 1
-            elif status != "pending":
-                raise ValueError("PROVIDER_UNAVAILABLE")
-            if self.clock() >= end:
-                raise ValueError("READINESS_TIMEOUT")
-            self.wait(min(self.interval, end - self.clock()))
+    def ready(self, key, observe):
+        # The actual enabled menu leaf is authoritative. Never initiate sign-in.
+        status = observe(key)
+        self.log("readiness", route=key, observed=status)
+        return status
 
     def apply(self, current, desired):
         current = set(current)
@@ -185,7 +173,7 @@ class Transitions:
         for k in sorted(desired - current) + sorted(current - desired):
             for attempt in range(self.retries + 1):
                 start = self.clock()
-                if self.last is not None:
+                if attempt and self.last is not None:
                     self.wait(max(0, self.last + self.interval - start))
                 if self.ui.read() != current:
                     raise ValueError("SETTINGS_CHANGED")
