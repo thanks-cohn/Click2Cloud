@@ -1,3 +1,11 @@
+# Campaign XV — ACTIVE owner instruction
+
+Execute [Campaign XV — Minimal, robust Windows observation and functional acquisition](laboratory/agent-native/CAMPAIGN-XV-REQUEST.md) on `codex/campaign-xv-robust-multimodal-observation`. This is the current work order on this branch. Repair the existing Windows observation machinery first; do not add mandatory Playwright, OCR or new dependencies. Preserve Mini 0.1.10, the existing site pin and all historical evidence. Deliver research kit 0.1.12 and truthful verification.
+
+The following prior instruction is historical context only and is superseded where it conflicts with XV.
+
+---
+
 # Campaign XII.3 — ACTIVE owner instruction: make ReDown work
 
 Execute [the current work order](laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md) on `redown-mini-google-only`, continuing the existing branch and its 0.1.8 runtime checkpoint `7ce82ff02417884507d79301d228b54e630e4553`.
