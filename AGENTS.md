@@ -1,5 +1,5 @@
-# Simplify4GUI — sole active work order
+# Autonomous Research — sole active work order
 
-Execute [the complete Simplify4GUI request](laboratory/agent-native/SIMPLIFY4GUI-REQUEST.md) on `simplify4gui`, from Campaign XIV publication `657a37f9532e62bcf383b0e70b3c732ca9b2f084`.
+Execute [the complete Autonomous Research request](laboratory/agent-native/AUTONOMOUS-RESEARCH-REQUEST.md) on `autonomous-research`, from tested Simplify4GUI publication `c716c16894e772b49da7515b75ee9756c68c3797` (Mini 0.1.11 / kit 0.1.12).
 
-Remove self-imposed admission and qualification gates, including tests enforcing superseded restrictions. Follow the owner-selected workflow and deliver practical working increments. Preserve actual platform authorization, truthful verification, working functionality and real pending-operation protection. Do not introduce excluded recognition systems or new approval procedures. Earlier orders are historical and available in Git; none are active on this branch.
+Deliver kit 0.1.13: Start once, run as many meaningful campaigns as practical, attempt all feasible functionality, continue independent experiments after failures, and export cumulative evidence. Fix the observed provider exclusion and screenshot verification failure boundaries first. Do not conflate unknown with unauthorized, saved with verified, or external review with unresolved writes. Preserve existing physical operation, owner choices, authorization, truthful evidence and actual pending-write protection. Remove obsolete restrictions and tests enforcing them. Earlier work orders are historical, not active. Implement and publish a usable candidate, not another plan or qualification requirement.
