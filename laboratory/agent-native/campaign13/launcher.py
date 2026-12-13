@@ -14,6 +14,8 @@ from routes import ROUTES
 import photos
 
 WORK = {
+    "Rounded Campaign": "rounded",
+    "Two-photo Local A14": "a14",
     "Standard — Full Campaign": "standard",
     "All Journeys": "all",
     "Smoke Test": "smoke",
@@ -33,8 +35,8 @@ class Launcher:
         self.trusted = None
         self.running = False
         root.title("ReDown Mini  ·  Research Console")
-        root.geometry("840x760")
-        root.minsize(720, 635)
+        root.geometry(f"900x{min(760, root.winfo_screenheight()-80)}")
+        root.minsize(720, 560)
         style = ttk.Style()
         style.theme_use("clam")
         style.configure(
@@ -49,7 +51,7 @@ class Launcher:
         )
         style.map("Run.TButton", background=[("active", "#004b41")])
         style.configure("TCombobox", padding=6)
-        frame = ttk.Frame(root, padding=20)
+        frame = ttk.Frame(root, padding=13)
         frame.pack(fill="both", expand=True)
         for i in [0, 1]:
             frame.columnconfigure(i, weight=1, uniform="controls")
@@ -67,7 +69,7 @@ class Launcher:
             font=("TkDefaultFont", 19, "bold"),
         )
         label(
-            "KIT  0.1.11     /     MINI  0.1.10     •     Photo v2     /     Dedicated profile only",
+            "KIT  0.1.12     /     MINI  0.1.11     /     Photo v2     /     Hold F8 to stop, even when minimized",
             1,
             span=2,
             foreground="#006654",
@@ -84,7 +86,7 @@ class Launcher:
             "Connection mode",
             2,
             0,
-            ["Already Connected", "Fresh Connection / Full Qualification"],
+            ["Already Connected", "Fresh Connection"],
         )
         self.work = combo("Campaign workload", 2, 1, list(WORK))
         self.work.bind("<<ComboboxSelected>>", self.workload)
@@ -94,7 +96,7 @@ class Launcher:
         label("Startup delay (seconds)", 4, 1)
         self.delay = tk.Entry(frame, relief="solid", bd=1, font=("TkDefaultFont", 11))
         self.delay.grid(row=5, column=1, sticky="nsew", padx=(0, 10))
-        self.placeholder = "Example: 30"
+        self.placeholder = "10"
         self.delay.bind("<FocusIn>", self.focus_delay)
         self.delay.bind("<FocusOut>", self.blur_delay)
         self.blur_delay()
@@ -118,7 +120,23 @@ class Launcher:
             ("Setup", self.setup),
         ]:
             ttk.Button(buttons, text=name, command=fn).pack(side="left", padx=(0, 5))
-        self.site_note = label("", 8, span=2, foreground="#465963")
+        self.site_note = ttk.Label(frame)
+        limits = ttk.Frame(frame)
+        limits.grid(row=8, column=0, columnspan=2, sticky="ew", pady=(9, 0))
+        self.campaigns = tk.StringVar(value="1")
+        self.seconds = tk.StringVar(value="330")
+        self.timeout = tk.StringVar(value="10")
+        for text, var in [
+            ("Campaigns", self.campaigns),
+            ("Active seconds", self.seconds),
+            ("Handoff seconds", self.timeout),
+        ]:
+            ttk.Label(limits, text=text).pack(side="left")
+            ttk.Entry(limits, width=7, textvariable=var).pack(side="left", padx=(4, 12))
+        ttk.Button(limits, text="Inspect", command=self.inspect).pack(side="left")
+        ttk.Button(limits, text="Export JSON", command=self.export).pack(
+            side="left", padx=5
+        )
         self.reload()
         bar = ttk.Frame(frame)
         bar.grid(row=9, column=0, columnspan=2, sticky="ew", pady=9)
@@ -130,7 +148,7 @@ class Launcher:
             value="Needs operator" if lab.config().get("witness") else "Not configured"
         )
         self.run = ttk.Button(
-            bar, text="Run Campaign", style="Run.TButton", command=self.start
+            bar, text="Start", style="Run.TButton", command=self.start
         )
         self.run.pack(side="left")
         ttk.Button(
@@ -144,7 +162,13 @@ class Launcher:
             side="left"
         )
         ttk.Button(bar, text="Acquire", command=self.acquire_dialog).pack(side="left")
-        self.status = label("Idle", 10, span=2, foreground="#006654", wraplength=710)
+        self.status = label(
+            "F8 Stop · F9 Pause / resume · Manual recorder defaults to 4 h, 8 reports, 20,000 events",
+            10,
+            span=2,
+            foreground="#006654",
+            wraplength=710,
+        )
         if (lab.HOME / "restore.json").exists():
             prior = json.loads((lab.HOME / "restore.json").read_bytes())
             if not prior["resolved"]:
@@ -262,9 +286,10 @@ class Launcher:
             (
                 self.delay.get()
                 if self.delay.get() not in ("", self.placeholder)
-                else "30"
+                else "10"
             ),
         ]
+        args += self.limits()
         if command == "acquire":
             args += ["--kind", self.kind.get(), "--sequential"]
         if self.bind_witness.get():
@@ -283,11 +308,14 @@ class Launcher:
                 self.kind,
                 ["all", "original", "thumbnail", "screenshot"],
             ),
-            ("Count", self.count, ["2", "5", "10"]),
+            ("Count", self.count, []),
         ]:
             ttk.Label(dialog, text=title).pack(anchor="w", padx=15, pady=4)
             ttk.Combobox(
-                dialog, textvariable=var, values=values, state="readonly"
+                dialog,
+                textvariable=var,
+                values=values,
+                state="readonly" if values else "normal",
             ).pack(fill="x", padx=15)
         ttk.Checkbutton(
             dialog,
@@ -295,7 +323,7 @@ class Launcher:
             variable=self.bind_witness,
         ).pack(padx=15, pady=8)
         ttk.Label(
-            dialog, text="For 5 or 10, supply --smoke REPORT in the console."
+            dialog, text="Destination applies to native saves. Alt+Q uses the Shelf."
         ).pack(padx=15)
         ttk.Button(
             dialog, text="Preview", command=lambda: self.quick("acquire", ["--preview"])
@@ -311,47 +339,23 @@ class Launcher:
             return
         data = lab.config()
         window = tk.Toplevel(self.root)
-        window.title("Setup · Starting Extension State")
+        window.title("Setup · Research")
         pages = ttk.Notebook(window)
         pages.pack(fill="both", expand=True, padx=14, pady=12)
         state, policy, drive = [ttk.Frame(pages, padding=12) for _ in range(3)]
         for page, name in [
-            (state, "Starting Extension State"),
+            (state, "Downloads"),
             (policy, "Timing"),
             (drive, "Independent Drive verification"),
         ]:
             pages.add(page, text=name)
+        from acquire import downloads
+
         ttk.Label(
-            state, text="Saved screenshot destinations · separate from Right Click +"
-        ).pack(anchor="w")
-        self.declared = {}
-        for provider in dict.fromkeys(r.provider for r in ROUTES.values()):
-            box = ttk.LabelFrame(
-                state,
-                text=next(r.group for r in ROUTES.values() if r.provider == provider),
-                padding=6,
-            )
-            box.pack(fill="x", pady=6)
-            for k, r in ROUTES.items():
-                if r.provider != provider or not r.enabled:
-                    continue
-                var = self.declared[k] = tk.BooleanVar(
-                    value=k in data.get("routes", [])
-                )
-                ttk.Checkbutton(
-                    box, text=r.label + "   ·   " + r.subtitle, variable=var
-                ).pack(anchor="w")
-        mode = tk.StringVar(value=data.get("mode", "unknown"))
-        ttk.Label(
-            state, text="Routing mode · saved, paused imported rules, imported, unknown"
-        ).pack(anchor="w")
-        ttk.Combobox(
             state,
-            textvariable=mode,
-            state="readonly",
-            values=["unknown", "saved", "paused", "imported"],
+            text="Use Chrome’s actual download folder. The lab reads routes from the Shelf.",
         ).pack(anchor="w")
-        folder = tk.StringVar(value=data.get("downloads", ""))
+        folder = tk.StringVar(value=data.get("downloads", str(downloads())))
         ttk.Button(
             state,
             text="Choose dedicated Downloads directory",
@@ -360,12 +364,6 @@ class Launcher:
             ),
         ).pack(anchor="w", pady=5)
         ttk.Label(state, textvariable=folder, wraplength=470).pack(anchor="w")
-        confirm = tk.BooleanVar()
-        ttk.Checkbutton(
-            state,
-            text="Confirm these choices, assigned shortcuts and isolated test profile",
-            variable=confirm,
-        ).pack(anchor="w")
 
         def entry(parent, title, value):
             var = tk.StringVar(value=value)
@@ -378,7 +376,7 @@ class Launcher:
             for k, title, value in [
                 ("retry", "Retry interval (ms or s)", "10s"),
                 ("readiness_timeout", "Readiness timeout (ms or s)", "120s"),
-                ("max_retries", "Retries after first attempt (0–5)", 2),
+                ("max_retries", "Retries after a confirmed failed setting change", 2),
             ]
         }
         chrome = entry(policy, "Installed Chrome version", data.get("chrome", ""))
@@ -396,11 +394,6 @@ class Launcher:
                 ("probe", "Existing ReDown test file ID for visibility"),
             ]
         }
-        capacity = entry(
-            drive,
-            "Available Drive quota in MiB",
-            data.get("driveFreeBytes", 0) // 1048576,
-        )
         exclusive = tk.BooleanVar(value=w.get("exclusive", False))
         content = tk.BooleanVar(value=w.get("content", False))
         ttk.Checkbutton(
@@ -429,23 +422,11 @@ class Launcher:
             command=lambda: self.reconcile_dialog(window),
         ).pack(anchor="w")
 
-        def save(align=False):
-            if (
-                not confirm.get()
-                or not folder.get()
-                or not lab.Path(folder.get()).is_dir()
-            ):
+        def save():
+            if not folder.get() or not lab.Path(folder.get()).is_dir():
                 return messagebox.showerror(
-                    "Setup",
-                    "Confirm the dedicated directory and starting state.",
-                    parent=window,
+                    "Setup", "Choose your Chrome download folder.", parent=window
                 )
-            if align and not messagebox.askyesno(
-                "Match starting state",
-                "Allow physical changes to match the declared screenshot choices and retain this baseline?",
-                parent=window,
-            ):
-                return
             try:
                 timing = {k: v.get() for k, v in fields.items()}
                 timing["max_retries"] = int(timing["max_retries"])
@@ -457,43 +438,71 @@ class Launcher:
                     version=lab.BUILD,
                     dedicated=True,
                     confirmed=True,
-                    mode=mode.get(),
+                    mode="unknown",
                     chrome=chrome.get(),
                     downloads=folder.get(),
-                    routes=[k for k, v in self.declared.items() if v.get()],
+                    routes=[],
                     timing=timing,
                     drive=bool(grant),
-                    driveFreeBytes=int(capacity.get()) * 1048576,
                     witness=grant,
-                    qualification=bool(self.mode.current()),
                 )
                 path = lab.HOME / "installation.json"
                 with lab.lock():
                     lab.HOME.mkdir(mode=0o700, exist_ok=True, parents=True)
                     (lab.HOME / "anchors").mkdir(exist_ok=True)
-                    (lab.Path(folder.get()) / ".redown-test").touch(exist_ok=True)
+
                     lab.ev.write(path, record)
                 lab.dispatch(["setup", str(path)])
-                self.log(
-                    "Confirmed baseline " + str(record["routes"]) + " · " + mode.get()
-                )
+                self.log("Saved download folder and optional preferences")
                 self.witness_note.set("Needs operator" if grant else "Not configured")
                 window.destroy()
-                if align:
-                    self.issue(["run", "--journey", "J00", "--match-start"])
             except Exception as e:
                 messagebox.showerror("Setup", lab.error(e), parent=window)
 
-        ttk.Button(window, text="Confirm Setup", command=save).pack(
+        ttk.Button(window, text="Save", command=save).pack(
             side="left", padx=14, pady=10
         )
-        ttk.Button(
-            window, text="Match starting state", command=lambda: save(True)
-        ).pack(side="right", padx=14, pady=10)
+
+    def limits(self):
+        return [
+            "--campaigns",
+            self.campaigns.get(),
+            "--max-seconds",
+            self.seconds.get(),
+            "--timeout",
+            self.timeout.get(),
+        ]
+
+    def inspect(self):
+        self.issue(
+            [
+                "inspect",
+                "--delay",
+                self.delay.get() or "10",
+                "--timeout",
+                self.timeout.get(),
+            ]
+        )
+
+    def export(self):
+        path = filedialog.askopenfilename(
+            title="Select a session report.json",
+            initialdir=lab.RUNS,
+            filetypes=[("Lab report", "report.json"), ("JSON", "*.json")],
+        )
+        if not path:
+            return
+        dest = filedialog.asksaveasfilename(
+            title="Export redacted JSON",
+            initialfile=lab.Path(path).parent.name + "-research.json",
+            defaultextension=".json",
+        )
+        if dest:
+            self.issue(["export", path, "--out", dest])
 
     def reconcile_dialog(self, window):
         report = filedialog.askopenfilename(
-            parent=window, title="Select private XIV report.json"
+            parent=window, title="Select private report.json"
         )
         if report:
             session = filedialog.askopenfilename(
@@ -509,7 +518,7 @@ class Launcher:
                 "custom": "Run Custom Journey",
                 "selected": "Run Selected Journeys",
                 "all": "Run All Journeys",
-            }.get(profile, "Run Campaign"),
+            }.get(profile, "Start"),
             state="disabled" if profile == "custom" and not self.trusted else "normal",
         )
         if profile == "custom":
@@ -573,10 +582,16 @@ class Launcher:
             "--navigation",
             ["manual", "automatic"][self.nav.current()],
             "--delay",
-            "30" if self.delay.get() in ["", self.placeholder] else self.delay.get(),
+            "10" if self.delay.get() in ["", self.placeholder] else self.delay.get(),
         ]
+        if p in ("rounded", "a14"):
+            argv[2] = "photo-v2"
+            if p == "a14":
+                argv[0] = "acquire"
+                argv += ["--count", "2", "--kind", "all"]
+        argv += self.limits()
         if self.mode.current():
-            argv += ["--connection-mode", "fresh-connection", "--qualification"]
+            argv += ["--connection-mode", "fresh-connection"]
         if not self.minimize.get():
             argv += ["--no-minimize"]
         if p == "selected":
@@ -593,16 +608,10 @@ class Launcher:
                 "--trust",
                 self.trusted["sha256"],
             ]
-        else:
+        elif p != "a14":
             argv += ["--profile", p]
         if self.bind_witness.get() and self.site_id() == "photo-v2":
             argv.append("--drive-witness")
-        if p == "stress":
-            if not messagebox.askyesno(
-                "Stress budget", "Allow the bounded stress workload on this test setup?"
-            ):
-                return
-            argv.append("--approve-stress")
         self.issue(argv)
 
     def enter(self, event=None):
@@ -643,9 +652,10 @@ class Launcher:
                 return
             if argv[0] == "gui":
                 raise ValueError("NESTED_GUI")
-            if argv[0] in ["calibrate", "controlled"]:
+            if argv[0] in ["inspect", "calibrate", "controlled"]:
                 if self.running:
                     raise ValueError("RUN_LOCKED")
+                self.running = True
                 self.root.iconify()
 
                 def capture():
@@ -696,7 +706,7 @@ class Launcher:
                         + str(plan["requestEstimate"])
                     )
                 self.log(
-                    f"{len(plan['cases'])} selected · ≤ {plan['files']} files · ≤ {plan['maxBytes'] // 1048576} MiB · {plan['durationBudget']} s budget"
+                    f"{len(plan['cases'])} selected · estimate {plan['files']} files / {plan['maxBytes'] // 1048576} MiB · {plan['durationBudget']} s budget"
                 )
                 for c in plan["cases"]:
                     if c["prerequisite"]:
@@ -707,7 +717,7 @@ class Launcher:
                     raise ValueError("TRUST_REQUIRED")
                 self.running = True
                 self.status.config(
-                    text="Click the Chrome window where ReDown is already connected."
+                    text="Focus the Chrome catalog · hold F8 to stop · F9 pauses or resumes"
                 )
                 if plan["minimize"]:
                     self.root.iconify()
@@ -737,7 +747,7 @@ class Launcher:
                 ):
                     self.trusted = result
                     self.run.config(state="normal")
-            self.log(json.dumps(result, ensure_ascii=False, indent=1)[:32000])
+            self.log(json.dumps(result, ensure_ascii=False, indent=1))
         except (Exception, SystemExit) as e:
             if argv[0] == "witness":
                 self.witness_note.set("Unavailable · " + lab.error(e))
@@ -750,10 +760,14 @@ class Launcher:
                 self.running = False
                 self.root.deiconify()
                 self.status.config(
-                    text=str(
-                        msg.get("restoration")
-                        if msg.get("restoration") == "RESTORE_PENDING"
-                        else msg.get("blocker") or msg.get("counts", msg)
+                    text=(
+                        "Inspection complete"
+                        if "shelf" in msg
+                        else str(
+                            msg.get("restoration")
+                            if msg.get("restoration") == "RESTORE_PENDING"
+                            else msg.get("blocker") or msg.get("counts", msg)
+                        )
                     )
                 )
                 self.log(json.dumps(msg, indent=2))

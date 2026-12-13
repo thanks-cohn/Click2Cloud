@@ -1,6 +1,6 @@
 # Click2Cloud — V3+1 /scaffold Chrome Product
 
-**Mini branch** · [Install ReDown 0.1.9](redown-mini/README.md) · [Campaign XII.3 verification and remaining issues](laboratory/agent-native/campaign12/XII.3.md). The reference below describes Regular.
+**Simplify4GUI** · [Mini 0.1.11 and Research Kit 0.1.12](laboratory/agent-native/campaign13/README.md) · [Packages and evidence](laboratory/agent-native/evidence/simplify4gui/). The reference below describes Regular.
 
 [Current Version and engineering qualification](laboratory/agent-native/CURRENT-VERSION.md) links the local research checkpoint, package proof, and Reconstruction Reference.
 

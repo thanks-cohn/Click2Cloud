@@ -1,6 +1,8 @@
 # Current Version
 
-**Mini 0.1.10 · Campaign XIII partial candidate** · [Owner runbook](campaign13/README.md) · [Knowledge](campaign13/KNOWLEDGE.md) · [Coverage](campaign13/coverage.tsv) · [Evidence](evidence/campaign-xiii/)
+**Mini 0.1.11 · Research Kit 0.1.12** · [Owner runbook](campaign13/README.md) · [Packages and evidence](evidence/simplify4gui/)
+
+**Historical Mini 0.1.10 · Campaign XIII partial candidate** · [Archive](evidence/campaign-xiii/) · [Knowledge](campaign13/KNOWLEDGE.md) · [Coverage](campaign13/coverage.tsv) · [Evidence](evidence/campaign-xiii/)
 
 ## Preserved Mini baseline
 

@@ -120,7 +120,7 @@ class Frontends(unittest.TestCase):
             r.command(r'load "C:\Research\Δ Journey.py"'),
             ["load", r"C:\Research\Δ Journey.py"],
         )
-        for delay in ["-1", "nan", "inf", "3601", "word"]:
+        for delay in ["-1", "nan", "inf", "word"]:
             with self.assertRaises(ValueError):
                 r.dispatch(["plan", "--delay", delay])
         with r.lock():

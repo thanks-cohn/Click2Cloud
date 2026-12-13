@@ -1,0 +1,262 @@
+"""Offline integration. This fixture never opens Chrome or contacts a provider."""
+
+import base64, json, subprocess, tempfile, unittest
+from pathlib import Path
+from unittest.mock import patch
+from PIL import Image
+import acquire, photos, research, vision, windows14
+from test_xiv import SAMPLE, blob, sha
+import io
+
+
+class Fixture:
+    mode = "saved"
+    revision = 1
+    _in_panel = False
+    expanded_mode = False
+    size = (1280, 768)
+    capabilities = {"simulated": True}
+    dpi = 96
+    fixture = None
+    journey = "handoff"
+
+    def __init__(self, process, stream, mixed, stop):
+        self.os = self
+        self.process = process
+        self.stream = stream
+        self.mixed = mixed
+        self.stop = stop
+        self.values = {"redown", "general-cloud"} if mixed else {"general"}
+
+    def base(self):
+        return False
+
+    def settings(self):
+        return dict(
+            menu=list(acquire.ROUTES) if self.mixed else ["general"], menuReady=True
+        )
+
+    def expansion(self, desired=None):
+        if desired is not None:
+            self.expanded_mode = desired
+        return self.expanded_mode
+
+    def provider(self, key):
+        return "ready"
+
+    def read(self):
+        return self.values.copy()
+
+    def close(self):
+        pass
+
+    def open(self):
+        pass
+
+    def clear_search(self):
+        pass
+
+    def tab(self, *args):
+        pass
+
+    def vision(self, *args):
+        pass
+
+    def key_safe(self):
+        pass
+
+    def search(self, row):
+        self.row = row
+
+    def escape(self, **kw):
+        self.fixture = None
+
+    def card(self, row):
+        return {}
+
+    def expanded(self, *args):
+        return {}
+
+    def select(self, row, *args):
+        self.fixture = row["id"]
+        return {}
+
+    def feedback(self):
+        return []
+
+    def title(self):
+        return vision.State(self.fixture, 1, 1, "READY", True)
+
+    def marker_evidence(self, geom, aid):
+        name = "marker-" + aid + ".png"
+        (self.stream.path.parent / name).write_bytes(blob("PNG"))
+        return name
+
+    def reference(self, g):
+        return Image.open(io.BytesIO(blob("PNG")))
+
+    def send(self, request):
+        self.process.stdin.write(json.dumps(request) + "\n")
+        self.process.stdin.flush()
+        return json.loads(self.process.stdout.readline())
+
+    def effect(self, kind, fmt, routes):
+        data = (
+            "data:image/"
+            + fmt.lower()
+            + ";base64,"
+            + base64.b64encode(blob(fmt)).decode()
+        )
+        name = "Screenshot" if kind == "screenshot" else self.row["source_image_id"]
+        self.record = self.send(
+            dict(kind=kind, name=name + "." + fmt.lower(), routes=routes, data=data)
+        )
+        if self.stop:
+            research.dispatch(["stop"])
+
+    def native_photo(self, geometry, key, menu, commit):
+        commit()
+        self.effect(
+            "native", self.row["format"].upper() if self.fixture else "WEBP", [key]
+        )
+
+    def key(self, *args):
+        self.effect("screenshot", "PNG", sorted(self.values))
+
+    def history(self, previous=None, timeout=12):
+        if previous is None:
+            return set()
+        r = self.record
+        labels = [
+            f'Operation {r["id"]} · {r["kind"]} · {r["state"]} · {r["started"]} · {len(r["outputs"])} · OK'
+        ]
+        for o in r["outputs"]:
+            labels.append(
+                f'Output {o["id"]} · {o["position"]} · {o["state"]} · {Path(o["filename"]).name} · {o["bytes"]} · {o["sha256"]} · OK'
+            )
+            if o["objectId"]:
+                labels.append(
+                    f'Drive object {o["objectId"]} · {o["id"]} · {o["parentId"]}'
+                )
+        return windows14.receipts(
+            [windows14.Node("group", n, (1, 2, 3, 4)) for n in labels]
+        )[r["id"]]
+
+
+def exercise(folder, mixed=True, stop=False, count=3, campaigns=1):
+    local = folder / "downloads"
+    local.mkdir()
+    rows = []
+    for s in SAMPLE:
+        b = blob(s["format"].upper())
+        row = dict(
+            s,
+            sha256=sha(b),
+            size_bytes=len(b),
+            thumbnail_sha256=sha(blob("WEBP")),
+            thumbnail_size_bytes=len(blob("WEBP")),
+        )
+        if row["format"] == "jpeg":
+            row.update(source_mirror_sha256=sha(b))
+        rows.append(row)
+    with (
+        subprocess.Popen(
+            ["node", str(photos.HERE / "paired-control.mjs"), str(local)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        ) as proc,
+        patch.object(research, "HOME", folder),
+        patch.object(research, "RUNS", folder / "reports"),
+        patch.object(research, "CONTROL", folder / "control"),
+        patch("photos.verify", return_value=rows),
+        patch("desktop.control_keys", return_value=(False, False)),
+        patch(
+            "acquire.Physical",
+            side_effect=lambda site, anchors, stream, *args: Fixture(
+                proc, stream, mixed, stop
+            ),
+        ),
+    ):
+        result = research.dispatch(
+            [
+                "run" if mixed else "acquire",
+                "--delay",
+                "0",
+                "--downloads",
+                str(local),
+                "--count",
+                str(count),
+                "--campaigns",
+                str(campaigns),
+            ]
+        )
+        proc.stdin.write('{"stop":true}\n')
+        proc.stdin.close()
+        session = folder / "controlled-recorder.json"
+        session.write_text(proc.stdout.readline())
+        proc.stdout.close()
+        path = Path(result["report"])
+        raw = json.loads(path.read_bytes())
+        raw["tier"] = "controlled"
+        research.ev.write(path, raw)
+        if result["blocker"] and result["blocker"] != "STOPPED":
+            raise AssertionError(result)
+        research.dispatch(
+            [
+                "export",
+                str(path),
+                "--session",
+                str(session),
+                "--out",
+                str(folder / "controlled-research.json"),
+            ]
+        )
+        research.dispatch(
+            [
+                "export",
+                str(path),
+                "--session",
+                str(session),
+                "--targeted",
+                "--out",
+                str(folder / "private.json"),
+            ]
+        )
+        return raw
+
+
+class Campaign(unittest.TestCase):
+    def test_mixed_and_repeated(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            raw = exercise(root, campaigns=2)
+            self.assertEqual(raw["counts"], {"REVIEW_PENDING": 2})
+            self.assertEqual(len(set(a["campaignId"] for a in raw["actions"])), 2)
+            self.assertEqual(raw["restoration"], "VERIFIED")
+            self.assertFalse(
+                (root / "restore.json").exists()
+                and not json.loads((root / "restore.json").read_bytes())["resolved"]
+            )
+            data = json.loads((root / "controlled-research.json").read_bytes())
+            self.assertEqual(data["recorder"]["status"], "MATCHED")
+            self.assertNotIn("test-parent", str(data))
+            self.assertIn("test-parent", (root / "private.json").read_text())
+            self.assertEqual(len(data["coverage"]["native"]), 4)
+            self.assertEqual(
+                data["coverage"]["screenshots"], ["general-cloud", "redown"]
+            )
+
+    def test_local_a14(self):
+        with tempfile.TemporaryDirectory() as d:
+            raw = exercise(Path(d), False, count=2)
+            self.assertEqual(raw["counts"], {"PASS": 1})
+            self.assertEqual(raw["resources"]["files"], 6)
+
+    def test_stop_settles(self):
+        with tempfile.TemporaryDirectory() as d:
+            raw = exercise(Path(d), stop=True)
+            self.assertEqual(raw["blocker"], "STOPPED")
+            self.assertEqual(raw["restoration"], "VERIFIED")
+            self.assertEqual(len(raw["actions"]), 1)
+            self.assertEqual(raw["actions"][0]["verdict"], "PASS")

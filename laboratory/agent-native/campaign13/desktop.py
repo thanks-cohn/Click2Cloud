@@ -31,35 +31,34 @@ def foreground():
         pid = pid.value
         bounds = (rect.left, rect.top, rect.right, rect.bottom)
     else:
-        if (
-            sys.platform != "linux"
-            or os.getenv("WAYLAND_DISPLAY")
-            or os.getenv("XDG_SESSION_TYPE") == "wayland"
-            or not os.getenv("DISPLAY")
-        ):
-            raise ValueError("X11_REQUIRED")
+        if sys.platform != "linux" or not os.getenv("DISPLAY"):
+            raise ValueError("X_DISPLAY_UNAVAILABLE")
         from Xlib import display, X
 
         server = display.Display()
         try:
             root = server.screen().root
-            handle = int(
-                root.get_full_property(
-                    server.intern_atom("_NET_ACTIVE_WINDOW"), X.AnyPropertyType
-                ).value[0]
+            active = root.get_full_property(
+                server.intern_atom("_NET_ACTIVE_WINDOW"), X.AnyPropertyType
             )
+            if not active or not active.value[0]:
+                raise ValueError("NO_WINDOW")
+            handle = int(active.value[0])
             win = server.create_resource_object("window", handle)
-            if win.get_wm_class()[-1].lower() not in [
-                "chromium",
-                "google-chrome",
-                "google-chrome-for-testing",
-            ]:
+            klass = win.get_wm_class() or ()
+            if not any(re.search(r"chrom(e|ium)", name, re.I) for name in klass):
                 raise ValueError("NOT_CHROME")
-            pid = int(
-                win.get_full_property(
-                    server.intern_atom("_NET_WM_PID"), X.AnyPropertyType
-                ).value[0]
+            prop = win.get_full_property(
+                server.intern_atom("_NET_WM_PID"), X.AnyPropertyType
             )
+            if not prop:
+                raise ValueError("PID_UNAVAILABLE")
+            pid = int(prop.value[0])
+            focused = server.get_input_focus().focus
+            while getattr(focused, "id", None) not in (handle, root.id, None):
+                focused = focused.query_tree().parent
+            if getattr(focused, "id", None) != handle:
+                raise ValueError("FOCUS_CHANGED")
             size = win.get_geometry()
             pos = root.translate_coords(win, 0, 0)
             bounds = (pos.x, pos.y, pos.x + size.width, pos.y + size.height)
@@ -72,6 +71,8 @@ def foreground():
         "chromium",
         "chromium.exe",
         "google-chrome",
+        "chromium-browser",
+        "chrome-for-testing",
     ]:
         raise ValueError("NOT_CHROME")
     return handle, pid, process.create_time(), bounds
@@ -119,8 +120,6 @@ class Desktop:
 
     def address(self):
         original = self.clip.paste()
-        if len(original) > 16384:
-            raise ValueError("CLIPBOARD_TOO_LARGE")
         self.boundary("address-focus", lambda: self.gui.hotkey("ctrl", "l"))
         try:
             self.clip.copy("")
@@ -329,3 +328,26 @@ def calibrate(site, folder, stream, name, rect, delay):
         crop.save(out, "PNG")
     d.anchor(name)
     return {"name": name, "unique": True}
+
+
+def control_keys():
+    """Read F8 and F9 without taking focus, grabbing the keyboard or recording keystrokes."""
+    if sys.platform == "win32":
+        return tuple(
+            bool(ctypes.windll.user32.GetAsyncKeyState(k) & 0x8000)
+            for k in (0x77, 0x78)
+        )
+    if sys.platform == "linux" and os.getenv("DISPLAY"):
+        from Xlib import display, XK
+
+        server = display.Display()
+        try:
+            keys = server.query_keymap()
+            codes = (
+                server.keysym_to_keycode(XK.string_to_keysym(name))
+                for name in ("F8", "F9")
+            )
+            return tuple(bool(keys[key // 8] & (1 << (key % 8))) for key in codes)
+        finally:
+            server.close()
+    return False, False

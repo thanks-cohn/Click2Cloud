@@ -9,15 +9,15 @@ PROVIDERS = {
     "local": dict(
         group="Local",
         witness="local-sha256",
-        authorization="dedicated .redown-test directory",
-        readiness="available, marked, writable",
+        authorization="selected Chrome download directory",
+        readiness="available and writable",
         parent="canonical subdirectory",
         limitations="no external downloads or junctions",
     ),
     "google": dict(
         group="Google Drive",
         witness="drive-v3",
-        authorization="owner-approved separate read-only test grant",
+        authorization="extension login, optional independent read-only witness",
         readiness="connected, writable parent, visible probe, exclusive slot",
         parent="verified My Drive root or redown ID",
         limitations="metadata cannot verify pixels",
@@ -109,11 +109,11 @@ def observed_choices(nodes, kind):
 
 
 def duration(value):
-    m = re.fullmatch(r"([0-9]{1,6})(ms|s)", str(value))
+    m = re.fullmatch(r"([0-9]+)(ms|s)", str(value))
     if not m:
         raise ValueError("DURATION_UNITS")
     ms = int(m[1]) * (1000 if m[2] == "s" else 1)
-    if not 250 <= ms <= 600000:
+    if ms <= 0:
         raise ValueError("DURATION_RANGE")
     return ms / 1000
 
@@ -135,12 +135,10 @@ def timing(args, setup, replay=None):
                 sources[k] = src
                 break
     n = values["max_retries"]
-    if (
-        type(n) != int
-        or not 0 <= n <= 5
-        or duration(values["retry"]) > duration(values["readiness_timeout"])
-    ):
+    if type(n) != int or n < 0:
         raise ValueError("RETRY_BUDGET")
+    duration(values["retry"])
+    duration(values["readiness_timeout"])
     return dict(**values, sources=sources)
 
 

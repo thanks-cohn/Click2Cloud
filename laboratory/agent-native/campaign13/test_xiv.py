@@ -166,16 +166,15 @@ class Cases(unittest.TestCase):
             plan = research.dispatch(research.command(arguments + " --preview"))
             self.assertGreater(plan["durationBudget"], 120)
             self.assertEqual(plan["timing"]["sources"]["retry"], "flag")
-            self.assertEqual(plan["kit"], "0.1.11")
-        for bad in ["0s", "-1s", "100", "1000", "infs", "1ms", "1000000ms", "NaNs"]:
+            self.assertEqual(plan["kit"], "0.1.12")
+        for bad in ["0s", "-1s", "100", "1000", "infs", "NaNs"]:
             with self.assertRaises(ValueError):
                 routes.duration(bad)
         for flags in [
-            "--retry=10s --readiness-timeout=1s",
             "--max-retries=-1",
-            "--max-seconds=60",
-            "--disk-mib=1",
-            "--count=1040",
+            "--max-seconds=0",
+            "--disk-mib=-1",
+            "--count=0",
             "--route new",
             "--delay nan",
         ]:
@@ -202,7 +201,7 @@ class Cases(unittest.TestCase):
             f.write_text(
                 json.dumps(dict(plan=plan, run="r", restoration="RESTORE_PENDING"))
             )
-            with self.assertRaisesRegex(ValueError, "REVIEW_REQUIRED"):
+            with self.assertRaisesRegex(ValueError, "RESTORE_PENDING"):
                 research.dispatch(["plan", "--remaining", str(f), "--review", "r"])
 
     def test_distinct_rows(self):
@@ -565,94 +564,6 @@ class Proof(unittest.TestCase):
                 self.local.snapshot("Screenshot"), Future().snapshot("Screenshot")
             )
 
-    def test_smoke_two_complete(self):
-        samples = [
-            dict(
-                row,
-                sha256=sha(blob("JPEG")),
-                source_mirror_sha256=sha(blob("JPEG")),
-                size_bytes=len(blob("JPEG")),
-                thumbnail_sha256=sha(blob("WEBP")),
-                thumbnail_size_bytes=len(blob("WEBP")),
-            )
-            for row in SAMPLE[:2]
-        ]
-
-        class UI(Settings):
-            journey = "A14"
-            fixture = None
-            index = -1
-
-            def settings(self):
-                return dict(menu=["general"], menuReady=True)
-
-            def base(self):
-                return False
-
-            def select(self, r, pos, total, advance=False):
-                self.fixture = r["id"]
-                self.index = pos - 1
-                return {}
-
-            def escape(self, **kw):
-                self.fixture = None
-
-            def marker_evidence(self, geometry, action_id):
-                return "controlled-mask"
-
-            def title(self):
-                return vision.State(self.fixture, self.index + 1, 2, "READY", True)
-
-            def native_photo(self, geometry, key, menu):
-                sid = samples[self.index]["source_image_id"]
-                (
-                    self.root
-                    / (
-                        sid
-                        + "-"
-                        + str(uuid.uuid4())
-                        + "-1."
-                        + ("jpg" if self.fixture else "webp")
-                    )
-                ).write_bytes(blob("JPEG" if self.fixture else "WEBP"))
-
-            def key(self, *args):
-                (
-                    self.root / ("Screenshot-" + str(uuid.uuid4()) + "-1.png")
-                ).write_bytes(blob("PNG"))
-
-        ui = UI()
-        ui.os = ui
-        ui.root = self.root
-        for fn in ["focus", "key_safe", "vision", "close", "address", "history"]:
-            setattr(ui, fn, Mock())
-        ui.feedback = Mock(return_value=[])
-        ui.provider = Mock(return_value="ready")
-        ui.card = ui.expanded = Mock(return_value={})
-        ui.reference = Mock(return_value=Image.open(io.BytesIO(blob("PNG"))))
-        plan = research.dispatch(["acquire", "--preview"])
-        plan.update(mode="saved", baseline=["redown"])
-        report = dict(actions=[])
-        op = acquire.Operator(
-            ui,
-            plan,
-            report,
-            Mock(),
-            Mock(),
-            ui.clock.wait,
-            Mock(),
-            {"local": self.local},
-        )
-        op.tx.clock = ui.clock.now
-        op.start()
-        op.step(plan["cases"][0]["steps"][0], samples)
-        self.assertEqual(len(report["actions"]), 6)
-        self.assertTrue(all(x["verdict"] == "PASS" for x in report["actions"]))
-        self.assertEqual(op.restore(), "VERIFIED")
-        self.assertEqual(ui.values, {"redown"})
-        op.pending = True
-        self.assertEqual(op.restore(), "RESTORE_PENDING")
-
 
 class RunLifecycle(unittest.TestCase):
     def setUp(self):
@@ -683,7 +594,7 @@ class RunLifecycle(unittest.TestCase):
         research.dispatch(["setup", str(path)])
 
     def test_dated_summaries_keep_failures_and_gaps(self):
-        # Synthetic summaries only. Same-day failures interrupt the streak.
+        # Same-day failures are retained in a merged report.
         template = dict(
             version=2,
             profile="daily",
@@ -701,16 +612,6 @@ class RunLifecycle(unittest.TestCase):
             workload=dict(count=2, routes=["general"]),
             cases=[dict(id=j, status="PASS") for j in daily14.DAILY],
         )
-        self.assertTrue(daily14.baseline(template))
-        for patch_ in (
-            dict(pending=1),
-            dict(interrupted=True),
-            dict(package=None),
-            dict(verified=5),
-            dict(restoration="RESTORE_PENDING"),
-            dict(cases=template["cases"][:-1]),
-        ):
-            self.assertFalse(daily14.baseline(dict(template, **patch_)))
         paths = []
         for i, day in enumerate((1, 2, 2, 3, 5, 6, 7)):
             date = f"2026-12-{day:02d}"
@@ -730,52 +631,6 @@ class RunLifecycle(unittest.TestCase):
         merged = daily14.merge(paths + [paths[0]])
         self.assertEqual(merged["runs"], 7)
         self.assertEqual(merged["firstFailure"]["J03"][-1], "2026-12-02")
-        a, b = merged["dailyBaselines"].values()
-        self.assertEqual(
-            (a["completedDays"], a["lastStreak"], a["longestStreak"]), (4, 2, 2)
-        )
-        self.assertEqual(b["completedDays"], 1)
-
-    def test_smoke_cannot_cross_targets_or_packages(self):
-        p = research.dispatch(
-            ["acquire", "--route", "general-cloud", "--kind", "original", "--preview"]
-        )
-        cfg = dict(self.data, witness=dict(account="test", root="parent"))
-        binding = acquire.bindings(cfg, "host", p)
-        f = self.root / "report.json"
-        f.write_text(
-            json.dumps(
-                dict(
-                    machine="host",
-                    tier="physical",
-                    plan=p,
-                    installedKit={"manifest": "a"},
-                    restoration="VERIFIED",
-                    blocker=None,
-                    bindings=binding,
-                    actions=[
-                        dict(
-                            kind="original",
-                            routes=["general-cloud"],
-                            verdict="PASS",
-                            id=r["id"],
-                        )
-                        for r in SAMPLE[:2]
-                    ],
-                )
-            )
-        )
-        args = (Mock(), argparse.Namespace(smoke=[f]), dict(p, count=5), "host")
-        acquire.approve_smoke(*args, binding, "a")
-        for ids in (
-            dict(account="another", root="parent"),
-            dict(account="test", root="another"),
-        ):
-            changed = acquire.bindings(dict(cfg, witness=ids), "host", p)
-            with self.assertRaisesRegex(ValueError, "SMOKE_MISMATCH"):
-                acquire.approve_smoke(*args, changed, "a")
-        with self.assertRaisesRegex(ValueError, "SMOKE_MISMATCH"):
-            acquire.approve_smoke(*args, binding, "b")
 
     def test_missing_action_cannot_be_reported_as_pass(self):
         with patch("photos.verify", side_effect=ValueError("SITE_UNREACHABLE")):
@@ -810,30 +665,85 @@ class RunLifecycle(unittest.TestCase):
         )
         self.assertEqual(json.loads(path.read_bytes()), old)
 
-    def test_align_or_block(self):
-        ui = Settings()
-        ui.base = Mock(return_value=False)
-        ui.settings = Mock(return_value={})
-        ui.close = ui.escape = ui.focus = ui.vision = Mock()
-        p = research.dispatch(["plan"])
-        p["baseline"] = ["general"]
-        op = acquire.Operator(
-            ui, p, {"actions": []}, Mock(), Mock(), ui.clock.wait, Mock(), {}
-        )
-        op.tx.clock = ui.clock.now
-        with self.assertRaisesRegex(ValueError, "START_MISMATCH"):
-            op.start()
-        self.assertFalse(ui.clicks)
-        p["alignment"] = True
-        op.start()
-        self.assertEqual(ui.values, {"general"})
-        op.switch({"redown"})
-        self.assertEqual(op.restore(), "VERIFIED")
-        self.assertEqual(ui.values, {"general"})
-        self.assertEqual(op.report["observed"], ["redown"])
+    def test_no_false_pending(self):
+        ui = Mock(_in_panel=False)
+        ui.settings.side_effect = ValueError("CONTROL_UNKNOWN")
+        with patch("acquire.Physical", return_value=ui), patch(
+            "photos.verify", return_value=SAMPLE
+        ):
+            r = research.dispatch(["run", "--delay", "0", "--timeout", "1"])
+        self.assertEqual(r["restoration"], "UNCHANGED")
+        self.assertFalse((self.root / "restore.json").exists())
+        ui.close.assert_not_called()
+        self.assertTrue(research.dispatch(["validate", r["report"]])["valid"])
 
-    def test_gate_before_input(self):
-        with patch("acquire.Physical") as driver:
-            result = research.dispatch(["acquire", "--count", "5", "--delay", "0"])
-            self.assertEqual(result["blocker"], "VERIFIED_SMOKE_REQUIRED")
-            driver.assert_not_called()
+    def test_round_limits(self):
+        p = research.dispatch(
+            [
+                "plan",
+                "--count",
+                "1041",
+                "--campaigns",
+                "3",
+                "--max-seconds",
+                "90000",
+                "--disk-mib",
+                "1",
+            ]
+        )
+        self.assertEqual(
+            (p["campaigns"], p["count"], p["durationBudget"]), (3, 1041, 90000)
+        )
+        self.assertEqual(
+            research.dispatch(["plan", "--max-seconds", "1"])["durationBudget"], 1
+        )
+        self.assertEqual((p["delay"], p["timeout"]), (10, 10))
+        menu = list(routes.ROUTES)
+        rows = [
+            r
+            for i in range(2)
+            for r in acquire.workload(
+                ["original", "thumbnail", "screenshot"], menu, ["redown-folder"], p, i
+            )
+        ]
+        self.assertEqual({r[0] for k, r in rows if k != "screenshot"}, set(menu))
+        self.assertEqual(
+            [r for k, r in rows if k == "screenshot"], [["redown-folder"]] * 2
+        )
+
+    def test_inspect_no_input(self):
+        os = Mock()
+        os.title.return_value = vision.State(None, 0, 0, "CATALOG", False)
+        os.nodes.return_value = [
+            windows14.Node("document", "ReDown Lab | CATALOG", (1, 2, 3, 4))
+        ]
+        with patch("windows14.observer", return_value=os), patch(
+            "desktop.foreground", return_value=(1, 2, 3, ())
+        ), patch("windows14.capabilities", return_value={}), patch("windows14.prepare"):
+            self.assertEqual(
+                research.dispatch(["inspect", "--delay", "0"])["shelf"], "closed"
+            )
+        self.assertEqual([v[0] for v in os.method_calls], ["title", "nodes"])
+
+    def test_receipt_not_toast(self):
+        action = dict(kind="screenshot", start=stamp(), stem="Screenshot")
+        record = dict(
+            kind="screenshot",
+            state="pending",
+            started=stamp()["epochMs"],
+            outputs=[],
+            count=0,
+        )
+        with self.assertRaisesRegex(ValueError, "OUTPUT_UNVERIFIED"):
+            acquire.outcome(action, record)
+        record.update(state="failed")
+        self.assertEqual(acquire.outcome(action, record), [])
+
+    def test_linux_observer(self):
+        import sys
+
+        with patch.dict(sys.modules, linux14=Mock()), patch(
+            "windows14.sys.platform", "linux"
+        ):
+            windows14.observer(("target",))
+            sys.modules["linux14"].Observer.assert_called_once_with(("target",))

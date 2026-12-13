@@ -1,90 +1,119 @@
-# ReDown Mini research kit 0.1.11
+# ReDown Mini 0.1.11 · Research Kit 0.1.12
 
-**Campaign XIV Windows candidate. Physical qualification is open.** The extension stays at 0.1.10. The kit can plan all 42 inherited journeys and run the photo-v2 acquisition workflow. A Full Journey Suite run does **not** complete all qualification. It retains every exclusion, unstarted case and missing witness in the report.
+Use the **research-kit.zip** for both the Shelf and the laboratory. The separate **unpacked.zip** is the same extension alone. These are unsigned development builds. The previous releases and their evidence remain in Git. The Windows and live Drive paths still need physical confirmation. The X11 checks used Debian and Chromium with controlled data.
 
-Start here for operation. See [the audit and unresolved work](AUDIT.md), [all 17 requirements](requirements14.json), [42 journeys](coverage.tsv), [source and event lookup](knowledge.json), [the research notes](KNOWLEDGE.md) and [the controlling request](../CAMPAIGN-XIV-REQUEST.md). The repository folder remains named campaign13 so the original launchers, fixtures and cross-references still work. [Historical XIII commands](XIII.md) apply only to that revision and its original ZIP. Keep the old installation, evidence and private configuration separate.
+## One campaign
 
-## Clean install or upgrade
+1. Launch the console with **launch.cmd** or **sh launch.sh**. Installation and environment reuse are below.
+2. In a dedicated, unlocked Chrome profile, load Mini and open [the photo catalog](https://thanks-cohn.github.io/ReDown-Research-Site/). Use **Images → All formats**, clear any search and close the viewer. Maximize Chrome on the primary screen, with room for the Shelf. Use the English controls. Keep the desktop visible and let the lab use the mouse, keyboard and text clipboard during the run.
+3. In **Providers** connect to Google normally if you want Drive. In **Settings → Right Click +** enable the leaves to exercise. For full coverage choose Local General Downloads, Local ReDown Folder, Google General Cloud and Google ReDown Folder. In **Screenshots** choose your destinations independently. One Alt+Q can create several files. You can use just Local. Disable Chrome's per-download location prompt in the test profile. **Setup** is only needed to override the detected Downloads folder or change optional settings.
+4. To collect both reports, enable **Debug Mode** in Settings, then choose **Recording Sessions → Start Recording** yourself. Close the Shelf. Select **Rounded Campaign** and click **Start** once. Return focus to the Chrome catalog during the startup delay. Leave the pointer away from screen corners. Startup delay and handoff timeout each default to 10 seconds. **Inspect** is an optional read-only handoff. It reports visible controls, with unavailable or hidden state marked unknown.
+5. Hold **F8** to stop. **F9** pauses or resumes on a new press. Both work with the console minimized when the desktop exposes function keys. Hold until the command is observed. The console buttons and commands `pause`, `resume` and `stop` use the same session. Let a pending save settle. A PyAutoGUI failsafe corner, focus change or screen lock can interrupt cleanup. The lab never unlocks a session.
+6. When the console returns, click **Export JSON**, select the session's `report.json` and choose a new filename. In the Shelf select **Stop Recording**, choose the session and **Export JSON**. Keep this original recorder file private. The two files can be correlated offline using the commands below.
 
-1. Check the ZIP with `certutil -hashfile redown-mini-0.1.11-research-kit.zip SHA256` against the published checksum. Extract into a **new** short writable directory such as `C:\Lab14`. Do not overlay XIII, move Chrome credentials or copy a different computer's private directory. Keep at least 320 MiB free before installation, plus space for the planned test. Close the launcher and return to the untouched previous folder for rollback after reconciling pending state.
-2. Use Windows 10/11 x64, Python including Tk, venv and the py launcher. The target is CPython 3.14.7. From CMD in the extraction root run `launch.cmd preflight`. First launch verifies the kit and installs pinned dependencies into .venv with pip caching off. Check the reported toolkit, then run `.venv\Scripts\python.exe -m pip check`. A successful bootstrap does not verify input, Chrome, the account or the site. Linux users can run `sh launch.sh preflight` and the controlled checks. The new accessibility observer requires Windows. The old X11 driver remains in the XIII path.
-3. Use an isolated, already authorized **test** Chrome 116+ profile and test content only. Keep the existing Mini 0.1.10 if installed. If genuinely needed, use Developer mode → Load unpacked → redown-mini/src in the extracted folder. Check ID `ajppphdiamdobknpamcheohmdbdbeoal` and version. Do not load Regular or a second copy. Respect installation policy. Assign Alt+Q, Ctrl+Shift+Y and Ctrl+Shift+8 at chrome://extensions/shortcuts. Pin the extension for visible badge observations. No automatic Connect, sign-out or consent.
-4. Choose an isolated local Downloads root for this test installation, turn off Save As prompts and keep other transfers idle. Use a different directory per machine. File IDs and before/after snapshots delimit runs within it. For stronger isolation choose a fresh root in Chrome and Setup between runs. Use a plain-text or empty clipboard, one primary display and an unlocked interactive desktop. Use English Chrome, an unoccluded window, default Concurrency policies and the intended enabled Right Click + items. Leave the Shelf closed. No remote input, private tabs, lock screen, simultaneous user input or mixed test traffic. Keep the same window, scaling and profile through restoration.
-5. Run `launch.cmd` and open **Setup → Starting Extension State**. Mark the actual saved screenshot destinations, routing mode and dedicated directory. The confirmation distinguishes unknown from intentionally all off. Saved means no active imported rules. Paused means the existing Shelf says “Resume imported rules”. Active imported rules or unknown states block ordinary runs. Keep previews, rule changes and Undo experiments in disposable profiles. Timing and Drive have separate pages. Confirm the installed Chrome version. Setup writes a .redown-test marker and private JSON. CLI alternative after review is `launch.cmd setup private\installation.json`. A migrated XIII declaration requires confirmation. Use one extraction per dedicated profile or set REDOWN_LAB to a separate absolute private path before launching.
-6. Open [the research catalog](https://thanks-cohn.github.io/ReDown-Research-Site/) in the dedicated window. Select Images, All formats, clear search, return to the top and wait for 1,040 resources. Close the viewer. Check that Machine Vision can expose green markers and Windows can read controls. The initial preference is recorded. Run `launch.cmd pin` to check live raw bytes before a pilot. If a pin fails, check network and deployment. A controlled reload of the correct site is reasonable for stale browser content. Stop on persistent disagreement. Never substitute downloaded reference files.
+**Ctrl+Shift+8** opens Settings, or closes the current window's Shelf from any tab on Chrome with both panel events and close support (142+). The toolbar remains a toggle. On older Chrome (minimum 116), use the native close button if the shortcut only opens. Check both shortcuts at `chrome://extensions/shortcuts`. **Expand All (Development)** is at the end of Settings, even with Debug Mode off. It remembers its state. **Collapse All (Development)** restores individual disclosure control. The lab temporarily expands for History when necessary and restores that preference. It leaves route choices and recorder consent to you.
 
-## First two photos
+## Windows 11 · Command Prompt
 
-The CMD lines below are independent commands. In the GUI Research Console omit `launch.cmd`. Direct CLI starts after the preflight and delay. The default delay is 30 seconds. Focus the designated Chrome tab during handoff. The tool will not steal focus. Use the Preview button in Acquire, or append `--preview`. Verify planned routes, count, file budget and timing before running. Capture creates real files.
-
-```cmd
-launch.cmd acquire --sequential --count 2 --kind all --route general --preview
-launch.cmd acquire --sequential --count 2 --kind all --route general
-launch.cmd acquire --sequential --count 2 --kind original --route general --format png
-launch.cmd acquire --sequential --count 2 --kind original --route general --format webp
-launch.cmd acquire --sequential --count 2 --kind thumbnail --route general
-launch.cmd acquire --sequential --count 2 --kind screenshot --route redown --clean
-```
-
-Start with the first two commands. Inspect six independently observed outputs, the History joins and restoration before widening coverage. The first two unfiltered records are external JPEGs. Verify local variants separately. The original and thumbnail commands use the native menu. The screenshot command uses Alt+Q and an independent visible-tab pixel reference. Clean mode physically disables markers for the capture and restores them when safe. No resource crops or OCR setup are required by the Windows path. Inaccessible controls, unreadable labels or missing markers block the run.
-
-| Alias | Provider | Expected parent | Native label |
-|---|---|---|---|
-| general | Local | Downloads root | General Downloads |
-| redown | Local | Downloads/ReDown | ReDown Folder |
-| general-cloud | Google Drive | My Drive root | General Cloud |
-| redown-folder | Google Drive | My Drive/redown | ReDown Folder |
-
-The Setup checkboxes declare a baseline. They do not enable menu items. A mismatch is reported before acquisition. Correct the declaration or deliberately choose **Match starting state** to authorize alignment. CLI equivalent is `run --journey J00 --match-start`. The confirmed baseline becomes the restore target. Switching uses the Screenshots card only, one changed row at a time. The Shelf persists each change automatically. There is no Save button. Repeat --route for an explicitly planned multi-output screenshot. Only one native leaf is clicked per save. No menu, rate, imported rule, account or provider fallback is applied.
-
-## Drive read-only witness
-
-Local requires no cloud configuration. An existing ReDown login and a chat connector are insufficient to establish independent file visibility on the test machine.
-
-* Use a dedicated test account. With an organization-approved separate OAuth client and manual consent, request `https://www.googleapis.com/auth/drive.metadata.readonly` for native validation. This allows reading metadata across the authorized Drive, including names. A separate drive.file grant may not see ReDown files. For screenshot comparisons only, explicitly approve `https://www.googleapis.com/auth/drive.readonly` and select content verification. That scope can read **all** files visible to the account. Do not use a personal or production account. The kit has no OAuth broker or renewal service.
-* In that client's read-only interface obtain the permission ID from Drive v3 about.get with fields=user(permissionId), root ID from files.get(root), and the existing managed redown folder ID if testing it. Confirm its parent. Select one existing ReDown UUID-named test output with a SHA-256 checksum for the visibility probe. If absent, create a dedicated test output manually outside measured work. Enter only these IDs, available MiB and exclusive-slot consent under Setup → Independent Drive verification. Never enter tokens in Setup fields, command flags, scripts, manifests, exports or chat.
-* Use **Test saved Drive visibility** or `launch.cmd witness`. Enter a fresh separate read-only access token in the hidden prompt. The test checks identity, parent and probe visibility. The result includes a pseudonymous account and mode. Use the witness checkbox or --drive-witness for each cloud run. One token may serve the whole run in memory. On expiry or denial reconcile outstanding writes, obtain a fresh grant from the approved client and recheck visibility. Close the launcher to release its process, clear witness IDs in Setup to disconnect locally and revoke the independent client in Google Account permissions. Leave the extension login intact.
-* Serialize shared parent tests across computers. Reserve an exclusive slot through final listings and recorder reconciliation. No local lock coordinates other machines. Overlapping or unrelated writes invalidate attribution. Use separate verified accounts for parallel work. A grant lacking visibility, an expired token, a missing checksum, blocked readback or a partial listing leaves proof open.
+Use a new extraction folder and the ZIP and SHA256SUMS from the same delivery. Compare the printed SHA-256 with the research-kit entry before extracting. Change the paths for your machine.
 
 ```cmd
-launch.cmd acquire --sequential --count 2 --kind original --route general-cloud --retry=1000ms --drive-witness
-launch.cmd acquire --sequential --count 2 --kind all --route redown-folder --drive-witness
-launch.cmd acquire --sequential --count 2 --kind all --route general-cloud --drive-witness
-launch.cmd acquire --sequential --count 2 --kind all --route redown
+set "LAB=%USERPROFILE%\ReDownLab-0.1.12"
+set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.12-research-kit.zip"
+certutil -hashfile "%ZIP%" SHA256
+mkdir "%LAB%" && tar -xf "%ZIP%" -C "%LAB%"
+cd /d "%LAB%" && call launch.cmd
 ```
 
-## Daily, full, recovery and evidence
+To reuse XIII or XIV, run the following **before** the first launch, replacing the example path. Use the private directory for this same test machine and profile, especially if recovery is outstanding. Back it up locally first. An active compatible venv is also detected. Keep these variables in the same CMD window when issuing commands.
 
 ```cmd
-launch.cmd daily --route general
-launch.cmd daily --route general-cloud --drive-witness
-launch.cmd plan --all --retry=10s --readiness-timeout=120s --max-retries=2
-launch.cmd run --all --retry=10s --readiness-timeout=120s --max-retries=2
-launch.cmd run --journey J03 --journey J07 --route general
-launch.cmd lookup J04
-launch.cmd lookup "section 17"
+set "OLD=C:\ReDownLab-XIII"
+set "REDOWN_PYTHON=%OLD%\.venv\Scripts\python.exe"
+set "REDOWN_LAB=%OLD%\private"
+cd /d "%LAB%" && call launch.cmd
 ```
 
-Daily uses J00, J36, J38, J28, J07 and J03 for Local or J04 for Drive. The two-photo baseline uses the same inputs on 4, 8 and 16 GB systems. Repeat manually once daily for five days at approved nonoverlapping times. No scheduler, elevation, wake or background job is installed. Use **Daily** on a supervised interactive desktop. Aim for three consecutive independently verified days on each 8 and 16 GB machine and a comparable 4 GB baseline if storage permits. Restart an affected streak after material changes. Missing mandatory journeys still block qualification. Full Journey Suite lists every inherited case. Add --drive-witness for cloud evidence. Disruptive tests require separate consent and preparation. See [the actual coverage and intervention table](AUDIT.md).
+Without a venv the launcher uses `py -3` or `python` to make one. Use Python 3.10 or newer with Tcl/Tk and pip. The Windows adapter uses comtypes, UI Automation and Win32. There is no need to replace a working Python 3.14 environment. On a small display keep the window stable. If controls are reported offscreen, maximize Chrome and check scaling before retrying.
 
-Use the report path printed at completion. Replace RUN, SESSION and FILE below with actual paths or IDs. Preserve the whole run directory. Replaying a plan deliberately creates new files.
+## Linux · Shell
 
-```cmd
-launch.cmd validate private\reports\RUN\report.json
-launch.cmd acquire --count 5 --route general --kind all --smoke private\reports\RUN\report.json
-launch.cmd run --remaining private\reports\RUN\report.json --review RUN
-launch.cmd run --replay private\reports\RUN\plan.json --preview
-launch.cmd reconcile private\reports\RUN\report.json SESSION.json
-launch.cmd sanitize private\reports\RUN\report.json
-launch.cmd merge FILE1.json FILE2.json
-launch.cmd blind private\reports\RUN\report.json
-launch.cmd score private\reports\RUN\report.json observations.json
+Use a graphical session with Python 3.10+, venv, pip, Tk, AT-SPI2, X11 input (XTEST), a working Pillow screen grab and either xclip or xsel. Use your distribution's normal package manager **only for missing components**. Example package names follow.
+
+| System | Command for prerequisites |
+| --- | --- |
+| Debian / Ubuntu | `sudo apt install python3-venv python3-tk at-spi2-core xclip unzip` |
+| Fedora | `sudo dnf install python3 python3-pip python3-tkinter at-spi2-core xclip unzip` |
+| Garuda / Arch | `sudo pacman -S --needed python python-pip tk at-spi2-core xclip unzip` |
+
+From the folder with both ZIPs, manifest.json, build-receipt.json and SHA256SUMS, verify and extract into a fresh directory. If using only the kit, compare its `sha256sum` to the corresponding line instead.
+
+```sh
+sha256sum -c SHA256SUMS
+LAB="$HOME/ReDownLab-0.1.12"
+mkdir "$LAB" && unzip -q redown-mini-0.1.12-research-kit.zip -d "$LAB"
+cd "$LAB" && sh launch.sh
 ```
 
-A larger run must match the smoke report's machine, package manifest, site, variant filter, destination and screenshot marker mode. A different Downloads directory, Drive account or parent needs a new two-photo check. Use the same dedicated directory for a smoke and its follow-up. Do not use an older package's smoke to qualify this build.
+For optional reuse, set these before launch or activate a compatible existing venv.
 
-Merge accepts sanitized summaries. The days field counts UTC dates seen, including blocked attempts. Use dailyBaselines for completed two-photo days, grouped by installation and comparable workload. A changed package, account, destination, scaling, timing or settings baseline starts a separate series. Multiple passes on one day count once. A failed or incomplete daily run in the same series interrupts that day. Missing dates break the streak. Version 1 summaries retain their case counts only. Inspect the originals for failures on other series or hosts before accepting a day. No rollup certifies a release.
+```sh
+export REDOWN_PYTHON="$HOME/ReDownLab-XIII/.venv/bin/python"
+export REDOWN_LAB="$HOME/ReDownLab-XIII/private"
+cd "$LAB" && sh launch.sh
+```
 
-Pause, Resume and Stop use the existing lock and control files. The mouse-corner fail-safe remains enabled. Pause consumes the deadline. If the window changes or an outcome is uncertain, stop and inspect private/restore.json, the case journal, History and both actual targets. **RESTORE_PENDING** blocks new physical runs. Resolve any outstanding deliveries first. Close menus and the Shelf, return to the verified catalog and use `recover --review RUN` with the ID from restore.json. Add --resolved only after independently reviewing an outstanding output. Recovery rereads configuration and restores the approved choices and preference. It never repeats a save. A route, mode, revision or focus conflict requires manual review. A machine interruption can leave only a checkpoint. Preserve it even if the final report is missing.
+Both launchers check the packaged files and install missing Python imports in the chosen environment via pip. With a suitable existing checkout you can instead run the launcher inside `laboratory/agent-native/campaign13`. Keep the extension sources byte-identical to the build receipt. No Node installation is needed to run a campaign.
 
-The recorder remains owner-controlled. If authorized, start it manually before the test, stop after settlement and export complete JSON via the existing Shelf. Keep owner recordings separate. Use reconcile for exact IDs, parent and digest. This also writes the private J24 comparison with input hashes, recorder sequences and independent clock candidates. Treat ambiguous or unmatched candidates as unresolved. The inherited attach command is for XIII evidence. Store only sanitized summaries off-machine after reviewing them. Inspect the dedicated test files by UUID against outputs before any manual cleanup. Nothing is auto-deleted or uploaded.
+### Session and accessibility
+
+```sh
+echo "$XDG_SESSION_TYPE"
+plasmashell --version
+sh launch.sh inspect --delay 10 --timeout 10
+```
+
+The Plasma command applies to KDE. Focus the Chrome catalog during the delay. If Chrome's document is unavailable, enable desktop accessibility and restart the test browser normally with renderer accessibility enabled, for example `google-chrome --force-renderer-accessibility` or `chromium --force-renderer-accessibility`. On an existing X11 session you can also use `--ozone-platform=x11`. Use the executable installed on your system. The Linux adapter reads Chrome's accessible controls through the system AT-SPI library. It uses Xlib for the foreground window, PyAutoGUI for input and Pillow for capture. No browser driver is needed.
+
+A Wayland label alone does not disable the CLI, GUI or research. XWayland may expose only part of the desktop. Missing focus, XTEST, accessible bounds, clipboard or capture prevents the affected input. Check that screen size, scaling and foreground window agree and that xclip or xsel is on PATH. Full native Wayland automation remains unverified.
+
+On Garuda or another distro, prefer an existing native X11 session if these capabilities are missing. Log out and choose that session in the login screen's session menu. [Plasma 6.8 removed the native X11 session](https://blogs.kde.org/2025/11/26/going-all-in-on-a-wayland-future/). An optional alternative is a current distro-supported Xfce or Cinnamon X11 session alongside Plasma, selected at login. Leave KDE, updates, permissions and the current desktop intact.
+
+## Load or update the extension
+
+In the dedicated profile, visit `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted kit's `redown-mini/src` directory (or the root of the standalone unpacked ZIP). Verify version **0.1.11** and ID **ajppphdiamdobknpamcheohmdbdbeoal**. Regular and Mini have the same identity. Use separate profiles. A managed browser can disallow unpacked extensions. Use a profile and host where this is permitted.
+
+For an existing unpacked Mini, finish outstanding saves and export recordings first. Back up its entire source folder. With Chrome closed, place the new extension files at the same loaded path, reopen Chrome and choose **Reload**. Keep the research kit in its own directory. To roll back, finish pending work, restore the previous source folder at that path, reload, and run its matching kit. Keep private state on the original machine. Never uninstall to refresh or copy account credentials. Isolate test Downloads and serialize runs sharing a Drive destination.
+
+## Workload and evidence
+
+These are console commands. Prefix each with `call launch.cmd` in CMD or `sh launch.sh` in a shell. The first command is the default. The second offers up to two hours across repetitions. The third is optional A14 and uses the first enabled Local leaf and the actual screenshot choices. With one Local screenshot destination it produces six files.
+
+```text
+run --campaigns 1 --max-seconds 330
+run --campaigns 24 --max-seconds 7200 --count 12
+acquire --count 2 --kind all
+```
+
+Campaigns and photos per campaign accept positive counts. The active budget spans the entire session. Startup, pause and restoration are separate. At the time or count limit no new save is admitted. Pending settlement can extend elapsed time. A short workload can finish early. Rounded rotates through JPEG, PNG and WebP from the photo-v2 catalog pinned at 3175e4142a7769fef17d4e58fbdebb2c469d565c. With the default 12 photos and all routes ready it attempts 12 originals, 7 thumbnails and 7 screenshots. Each native action chooses one leaf. Screenshots follow the actual selection or active rules. Coverage, skips, failures and incomplete attempts remain in the report.
+
+Use `--downloads "PATH"` for a custom Chrome download directory. Optional `--max-files`, `--disk-mib`, `--reserve-mib` (default 192 MiB available RAM and free disk) and `--requests` bound admission. File and byte totals use completed receipts plus separate local artifact sizes. Unknown rules fan-out and a last file can exceed an estimate. Request counts cover the lab's own site and witness HTTP calls. Browser and provider traffic is separate. Plan for screenshot sizes, existing files and cloud space. Watch available RAM on 4 GB systems.
+
+Machine-local evidence defaults to `private/reports/RUN/`. The redacted export includes timestamps, IDs, coverage, results, file evidence and artifact hashes. Supply the raw report path to select a run or omit it to export the latest. Choose a fresh output name. These examples use local filenames for the owner's manual recorder export.
+
+```text
+export --session recorder.json --out research.json
+export --session recorder.json --targeted --out drive-review.json
+validate private/reports/RUN/report.json
+reconcile private/reports/RUN/report.json recorder.json
+```
+
+The browser recorder defaults to four hours and eight retained sessions. Export prior sessions before reaching capacity. Detail decreases after 16,000 events, with a 20,000-event session limit. For long research, export completed sessions and manually start another as needed. Missing, reduced or partial recorder coverage does not interrupt the lab. Export without `--session` if recording stopped or a file is unavailable. Look at the recorder's state, gaps and warnings before relying on any pair.
+
+Local verification checks new files and bytes, with a screen reference for screenshots. A terminal cloud receipt is **REVIEW_PENDING** until independently checked. Source SHA-256 describes what Mini sent. **MATCHED** means corroboration by the recorder. The default retrospective mode needs no additional token. A separately configured independent read-only witness is optional with `--drive-witness`. No kit command automatically uploads reports or invokes a connector.
+
+Keep the targeted export private. It includes available Drive object, requested parent, provider parent, operation and output IDs, filenames, sizes, source evidence and run times. For authorized review use exact object IDs in the right account. Check the parent, size and available checksums, allow for delayed visibility, and never infer missing IDs, bytes or pixels from names or time alone. Later presence cannot establish pre-run absence or exact causality.
+
+**Recovery** applies only to an unresolved `private/restore.json`. Inspect History and the actual destinations first. Do not retry uncertain writes. Return to the unfiltered catalog, then use `recover --review RUN` for pending preference recovery. Add `--resolved` only after independently resolving any outstanding write. A routine review-pending receipt requires no recovery. A cleanup warning may simply require closing the Shelf, clearing search or returning Machine Vision to its recorded state.
+
+Maintainers can reproduce both ZIPs with `python package14.py NEW_DIRECTORY SOURCE_COMMIT` from this directory in the repository. Use the source commit in manifest.json. The packager reads tracked Git blobs including the existing XIII test library, checks the extension receipt and refuses to overwrite different release bytes.

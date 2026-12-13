@@ -3,16 +3,9 @@
 from pathlib import Path
 import sys
 import hashlib
-import shutil
+import subprocess, importlib.util
 import json
 
-if sys.version_info < (3, 11):
-    raise SystemExit("Python 3.11 or newer required")
-if (
-    not Path(".venv/.redown-0.1.11").exists()
-    and shutil.disk_usage(".").free < 320 * 1024**2
-):
-    raise SystemExit("Reserve at least 320 MiB before creating the lab environment.")
 manifest = Path("kit.json")
 if manifest.is_file():
     for name, expected in json.loads(manifest.read_bytes())["files"].items():
@@ -23,5 +16,30 @@ if manifest.is_file():
             or hashlib.sha256(file.read_bytes()).hexdigest() != expected
         ):
             raise SystemExit("Kit integrity check failed: " + name)
-elif Path("laboratory").exists():
-    raise SystemExit("Missing kit.json. Re-extract the full archive.")
+
+if sys.version_info < (3, 10):
+    raise SystemExit("Use Python 3.10 or newer.")
+modules = {
+    "PIL": "Pillow>=10",
+    "psutil": "psutil>=5.9",
+    "jsonschema": "jsonschema>=4.18",
+    "pyperclip": "pyperclip>=1.8",
+    "pyautogui": "PyAutoGUI>=0.9.54",
+}
+if sys.platform == "win32":
+    modules["comtypes"] = "comtypes>=1.4"
+if sys.platform == "linux":
+    modules["Xlib"] = "python-xlib>=0.33"
+missing = [pkg for mod, pkg in modules.items() if not importlib.util.find_spec(mod)]
+if missing:
+    subprocess.check_call(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "--disable-pip-version-check",
+            *missing,
+        ],
+        stdout=sys.stderr,
+    )

@@ -12,9 +12,16 @@ import uuid
 from pathlib import Path
 
 
+def stream_digest(f):
+    value = hashlib.sha256()
+    for chunk in iter(lambda: f.read(1024 * 1024), b""):
+        value.update(chunk)
+    return value.hexdigest()
+
+
 def digest(path):
     with Path(path).open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+        return stream_digest(f)
 
 
 def stamp():
@@ -73,8 +80,6 @@ class Files:
 
     def __init__(self, root, stream):
         self.root = Path(root).resolve(strict=True)
-        if not (self.root / ".redown-test").is_file():
-            raise ValueError("UNMARKED_DOWNLOADS")
         self.stream = stream
         self.stop = threading.Event()
         self.seen = set(self.paths())
@@ -116,9 +121,11 @@ class Files:
                             first=first,
                             name=path.name,
                             bytes=stat.st_size,
-                            destination="general"
-                            if path.parent == self.root
-                            else path.parent.name.lower(),
+                            destination=(
+                                "general"
+                                if path.parent == self.root
+                                else path.parent.name.lower()
+                            ),
                             sha256=sha,
                         )
                     )
@@ -209,11 +216,11 @@ def compare(actions, events, window=250):
         dict(
             action=a["sequence"],
             possible=c,
-            association="unmatched"
-            if not c
-            else "candidate"
-            if len(c) == 1 and counts[c[0]] == 1
-            else "ambiguous",
+            association=(
+                "unmatched"
+                if not c
+                else "candidate" if len(c) == 1 and counts[c[0]] == 1 else "ambiguous"
+            ),
         )
         for a, c in zip(external, candidates)
     ]
@@ -230,11 +237,14 @@ def compare(actions, events, window=250):
         unmatchedInternal=[e["sequence"] for e in inputs if not counts[e["sequence"]]],
         externalClock=diagnostics(actions),
         internalClock=diagnostics(events),
-        latencyMs={
-            str(p): durations[int((len(durations) - 1) * p / 100)] for p in [50, 95, 99]
-        }
-        if durations
-        else {},
+        latencyMs=(
+            {
+                str(p): durations[int((len(durations) - 1) * p / 100)]
+                for p in [50, 95, 99]
+            }
+            if durations
+            else {}
+        ),
         peakDecodedBytes=max((e.get("decodedBytes", 0) for e in events), default=0),
         codes=dict(collections.Counter(e["code"] for e in events if e.get("code"))),
     )

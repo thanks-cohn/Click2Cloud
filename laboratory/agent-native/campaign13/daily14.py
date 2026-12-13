@@ -1,6 +1,7 @@
 """Offline daily summaries. Export by rebuilding a small allowlist, never copying traces."""
 
 import json, re, hashlib
+import witness
 from collections import Counter
 from pathlib import Path
 from datetime import datetime
@@ -76,40 +77,8 @@ def summary(r):
     )
 
 
-def baseline(data):
-    # A comparable two-photo day requires the complete safe suite, including
-    # two native actions and one capture per photo for each selected route.
-    if (
-        data["version"] != 2
-        or data["profile"] != "daily"
-        or not data["physical"]
-        or data["pending"]
-        or data["interrupted"]
-        or data["restoration"] != "VERIFIED"
-        or not data["package"]
-        or data["elapsedMs"] < 0
-        or data["workload"]["count"] != 2
-    ):
-        return False
-    targets = data["workload"]["routes"]
-    providers = {route(k).provider for k in targets}
-    expected = list(DAILY)
-    if "google" in providers:
-        expected.append("J04")
-    if "local" not in providers:
-        expected.remove("J03")
-    return (
-        bool(targets)
-        and len(targets) == len(set(targets))
-        and data["verified"] == 6 * len(targets)
-        and [c["id"] for c in data["cases"]] == expected
-        and all(c["status"] == "PASS" for c in data["cases"])
-    )
-
-
 def merge(paths):
     runs = {}
-    series = {}
     for path in paths:
         data = json.loads(path.read_bytes())
         if (
@@ -121,8 +90,17 @@ def merge(paths):
         if data["day"] != datetime.fromisoformat(data["start"]).date().isoformat():
             raise ValueError("DAY_MISMATCH")
         if any(
-            c["id"] not in {*REGISTRY, "A14", "RESTORE"}
-            or c["status"] not in {"PASS", "BLOCKED", "FAIL", "SKIPPED", "NOT_RUN"}
+            c["id"] not in {*REGISTRY, "A14", "RESTORE", "ROUND"}
+            or c["status"]
+            not in {
+                "PASS",
+                "BLOCKED",
+                "FAIL",
+                "SKIPPED",
+                "NOT_RUN",
+                "PARTIAL",
+                "REVIEW_PENDING",
+            }
             for c in data["cases"]
         ):
             raise ValueError("UNKNOWN_CASE")
@@ -133,38 +111,12 @@ def merge(paths):
     stats = {}
     first = {}
     for key, data in sorted(runs.items(), key=lambda p: p[1]["start"]):
-        if data["version"] == 2 and data["profile"] == "daily":
-            sid = data["series"]
-            if not re.fullmatch("[a-f0-9]{64}", sid):
-                raise ValueError("SERIES")
-            day = data["day"]
-            table = series.setdefault(data["machine"] + "/" + sid, {})
-            table[day] = table.get(day, True) and baseline(data)
         for case in data["cases"]:
             name = "/".join([data["machine"], data["day"], case["id"]])
             stats.setdefault(name, Counter())[case["status"]] += 1
             if case["status"] == "FAIL":
                 first.setdefault(case["id"], [data["kit"], data["hash"], data["day"]])
-    streaks = {}
-    for key, table in series.items():
-        previous = None
-        consecutive = longest = 0
-        for day, passed in sorted(table.items()):
-            ordinal = datetime.fromisoformat(day).toordinal()
-            if not passed or previous != ordinal - 1:
-                consecutive = 0
-            consecutive += int(passed)
-            longest = max(longest, consecutive)
-            previous = ordinal
-        streaks[key] = dict(
-            completedDays=sum(table.values()),
-            lastStreak=consecutive,
-            longestStreak=longest,
-            byDay=table,
-        )
     return dict(
-        dailyBaselines=streaks,
-        interpretation="UTC dates include blocked attempts. Baselines are per workload. Review original evidence before qualification.",
         runs=len(runs),
         days=len({r["day"] for r in runs.values()}),
         byMachineDayJourney=stats,
@@ -319,34 +271,54 @@ def validate(report, path):
     )
     if report["totals"] != expected_totals:
         raise ValueError("TOTALS")
-    by_case = {c["id"]: c for c in report["cases"]}
+    from acquire import workload
+
+    p = report["plan"]
+    ids = [c["id"] for c in report["campaigns"]]
+    if len(ids) != len(set(ids)) or len(ids) > p["campaigns"]:
+        raise ValueError("CAMPAIGN_ID")
+    expected = [(cid, c["id"]) for cid in ids for c in p["cases"]]
+    if [(r["campaignId"], r["id"]) for r in report["cases"]] != expected:
+        raise ValueError("CASE_MISMATCH")
+    by_case = {key: [] for key in expected}
     seen = set()
     for action in report["actions"]:
-        if action["journey"] not in by_case or action["actionId"] in seen:
+        key = (action["campaignId"], action["journey"])
+        if key not in by_case or action["actionId"] in seen:
             raise ValueError("UNPLANNED_ACTION")
         seen.add(action["actionId"])
-    for entry in report["plan"]["cases"]:
-        result = by_case[entry["id"]]
-        if result["status"] != "PASS":
+        by_case[key].append(action)
+    for key, result in zip(expected, report["cases"]):
+        if result["status"] not in ("PASS", "REVIEW_PENDING"):
             continue
+        entry = next(c for c in p["cases"] if c["id"] == result["id"])
         if entry["prerequisite"] or not result["attempted"]:
             raise ValueError("UNATTEMPTED")
-        expected = [
-            (k, sorted(step["routes"]), n + 1)
-            for step in entry["steps"]
-            for n in range(report["plan"]["count"])
-            for k in step["kinds"]
-        ]
-        observed = [a for a in report["actions"] if a["journey"] == entry["id"]]
-        if (
-            [(a["kind"], sorted(a["routes"]), a["position"]) for a in observed]
-            != expected
-            or any(a["verdict"] != "PASS" for a in observed)
-            or (
-                expected and len({a["id"] for a in observed}) != report["plan"]["count"]
-            )
-        ):
-            raise ValueError("INCOMPLETE_CASE")
+        observed = by_case[key]
+        if entry["maxFiles"]:
+            if (
+                not observed
+                or result.get("completedPhotos") != p["count"]
+                or result.get("missing")
+            ):
+                raise ValueError("INCOMPLETE_CASE")
+            planned = [
+                (kind, targets)
+                for i in range(p["count"])
+                for kind, targets in workload(
+                    entry["steps"][0]["kinds"], result["menu"], result["screens"], p, i
+                )
+            ]
+            if len(planned) != len(observed) or any(
+                k != a["kind"] or (t != ["manifest"] and t != a["routes"])
+                for (k, t), a in zip(planned, observed)
+            ):
+                raise ValueError("INCOMPLETE_CASE")
+            verdicts = {a["verdict"] for a in observed}
+            if not verdicts <= {"PASS", "REVIEW_PENDING"} or (
+                "REVIEW_PENDING" in verdicts
+            ) != (result["status"] == "REVIEW_PENDING"):
+                raise ValueError("INCOMPLETE_CASE")
     if report["plan"] != json.loads((path.parent / "plan.json").read_bytes()):
         raise ValueError("PLAN_CHANGED")
     if not {"actions.jsonl", "files.jsonl", "plan.json"} <= set(report["artifacts"]):
@@ -359,12 +331,19 @@ def validate(report, path):
             validator.validate(row)
             if row["sequence"] != n or row["run"] != report["run"]:
                 raise ValueError("STREAM_GAP")
-            if row["phase"] == "verified":
+            if row["phase"] in ("verified", "terminal"):
                 proofs[row["action"]["actionId"]] = row["action"]
     known = set()
     for a in report["actions"]:
-        if a["verdict"] != "PASS":
+        if a["verdict"] not in ("PASS", "REVIEW_PENDING"):
             continue
+        if (
+            a.get("history") != "COMPLETE"
+            or not a.get("outputs")
+            or (a["verdict"] == "REVIEW_PENDING")
+            != any(o.get("verification") == "REVIEW_PENDING" for o in a["outputs"])
+        ):
+            raise ValueError("MISSING_PROOF")
         if a.get("vision") and a.get("markerMask") not in report["artifacts"]:
             raise ValueError("MISSING_MARKER")
         if proofs.get(a["actionId"]) != a:
@@ -372,6 +351,16 @@ def validate(report, path):
         if sorted(a["routes"]) != sorted(o["destination"] for o in a["outputs"]):
             raise ValueError("ROUTE_MISMATCH")
         for o in a["outputs"]:
+            if o["outputId"].rsplit("-", 1)[0] != a["operationId"]:
+                raise ValueError("RECEIPT_MISMATCH")
+            if o.get("verification") == "REVIEW_PENDING":
+                if (
+                    route(o["destination"]).provider != "google"
+                    or not o.get("sourceSha256")
+                    or "sha256" in o
+                ):
+                    raise ValueError("CLOUD_PROOF")
+                continue
             key = o["provider"], o["objectId"]
             if key in known or o["provider"] != route(o["destination"]).provider:
                 raise ValueError("AMBIGUOUS")
@@ -385,3 +374,187 @@ def validate(report, path):
                 a["mime"],
             ):
                 raise ValueError("BYTE_MISMATCH")
+
+
+def export(lab, a):
+    """Build a shareable view from explicit fields. Private Drive keys are opt-in."""
+    path = a.report or next(
+        iter(sorted(lab.RUNS.glob("*/report.json"), reverse=True)), None
+    )
+    if not path:
+        raise ValueError("NO_REPORT")
+    lab.dispatch(["validate", str(path)])
+    r = json.loads(path.read_bytes())
+    result = summary(r)
+    result.update(
+        tier=r["tier"],
+        end=r["end"]["utc"],
+        activeSeconds=r["activeSeconds"],
+        blocker=r["blocker"],
+        cleanup=r.get("cleanup", "not needed"),
+        coverage=r["coverage"],
+        campaigns=r["campaigns"],
+        cases=[
+            {
+                k: c[k]
+                for k in (
+                    "id",
+                    "campaignId",
+                    "attempted",
+                    "status",
+                    "reason",
+                    "missing",
+                    "completedPhotos",
+                )
+                if k in c
+            }
+            for c in r["cases"]
+        ],
+        settings=r.get("settings"),
+        observed=r.get("observed"),
+        mode=r.get("mode"),
+        resources=r["resources"],
+        unavailable=r["unavailable"],
+        artifacts=r["artifacts"],
+        reportSha256=ev.digest(path),
+        actions=[],
+        review="targeted private" if a.targeted else "redacted",
+        recorder=dict(
+            status="UNKNOWN",
+            warning="Owner recording is separate. Default 4 hours, 8 retained sessions, 20000 events, reduced detail after 16000.",
+        ),
+    )
+    events = {}
+    proofs = {}
+    if a.session:
+        data = json.loads(a.session.read_bytes())
+        rows = ev.validate_session(data)
+        session = data["session"]
+        if session["build"] != r["build"]:
+            raise ValueError("SESSION_MISMATCH")
+        for e in rows:
+            key = (e.get("operationId"), e.get("outputId"))
+            if e["phase"] == "output":
+                events[key] = e
+            if e["phase"] == "verified" and e["provider"] == "google":
+                proofs[key] = e
+        result["recorder"].update(
+            status="PARTIAL",
+            sessionId=session["sessionId"],
+            gaps=session["gaps"],
+            count=session["count"],
+            sha256=ev.digest(a.session),
+            matched=0,
+        )
+    total = 0
+    for act in r["actions"]:
+        fields = (
+            "campaignId",
+            "actionId",
+            "journey",
+            "id",
+            "kind",
+            "routes",
+            "operationId",
+            "verdict",
+            "history",
+            "reason",
+            "mime",
+            "bytes",
+            "sha256",
+        )
+        item = {k: act[k] for k in fields if k in act}
+        item["sourceSha256"] = item.pop("sha256", None)
+        item["outputs"] = []
+        for k in ("start", "end", "returned"):
+            if k in act:
+                item[k] = act[k]["utc"]
+        result["actions"].append(item)
+        for o in act.get("outputs", []):
+            total += 1
+            out = {
+                k: o[k]
+                for k in (
+                    "outputId",
+                    "destination",
+                    "provider",
+                    "bytes",
+                    "verification",
+                    "method",
+                    "pixels",
+                    "sha256",
+                    "sourceSha256",
+                )
+                if k in o
+            }
+            key = (act.get("operationId"), o["outputId"])
+            row = events.get(key)
+            matched = (
+                row
+                and row.get("state") == "complete"
+                and all(
+                    row.get(k) == o[k] for k in ("bytes", "provider", "destination")
+                )
+                and row.get("sha256") == o.get("sha256", o.get("sourceSha256"))
+                and (row.get("actual") or row.get("filename")) == o["name"]
+                and (
+                    o["provider"] != "google"
+                    or row.get("objectId") == o.get("objectId")
+                    and o.get("objectId")
+                )
+            )
+            if matched:
+                out["recorderSequence"] = row["sequence"]
+                result["recorder"]["matched"] += 1
+            if a.targeted and o["provider"] == "google":
+                out.update(
+                    name=o["name"],
+                    objectId=o.get("objectId"),
+                    parentId=o.get("parentId"),
+                )
+                proof = proofs.get(key)
+                if (
+                    matched
+                    and proof
+                    and proof.get("objectId") == out["objectId"]
+                    and proof.get("sha256") == row["sha256"]
+                    and proof.get("bytes") == o["bytes"]
+                ):
+                    out.update(
+                        reportedParentId=proof.get("parentId"),
+                        requestedParentId=row.get("parentId"),
+                    )
+            item["outputs"].append(out)
+    if a.session:
+        rec = result["recorder"]
+        if (
+            total
+            and total == rec["matched"]
+            and data["complete"]
+            and not session["gaps"]
+            and not session["pending"]
+            and not r["totals"]["pending"]
+        ):
+            try:
+                witness.correlate(
+                    data, [o for act in r["actions"] for o in act.get("outputs", [])]
+                )
+            except ValueError as ex:
+                rec["warning"] = lab.error(ex)
+            else:
+                rec.update(
+                    status="MATCHED",
+                    warning="Recorder corroboration only. Drive review remains independent.",
+                )
+    dest = a.out or path.parent / (
+        "drive-review.json" if a.targeted else "research.json"
+    )
+    if dest.exists():
+        raise ValueError("EXPORT_EXISTS")
+    ev.write(dest, result)
+    return dict(
+        file=str(dest),
+        sha256=ev.digest(dest),
+        actions=len(r["actions"]),
+        recorder=result["recorder"],
+    )

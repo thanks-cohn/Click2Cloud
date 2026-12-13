@@ -28,7 +28,7 @@ RUNS = HOME / "reports"
 CONTROL = Path(tempfile.gettempdir()) / (
     "redown-xiii-" + str(getattr(os, "getuid", lambda: "desktop")())
 )
-BUILD = "0.1.10"
+BUILD = "0.1.11"
 IDENTITY = "ajppphdiamdobknpamcheohmdbdbeoal"
 
 
@@ -93,6 +93,14 @@ def parser():
         "preflight",
     ]:
         sub.add_parser(name)
+    q = sub.add_parser("inspect")
+    q.add_argument("--delay", type=float, default=10)
+    q.add_argument("--timeout", type=int, default=10)
+    q = sub.add_parser("export")
+    q.add_argument("report", type=Path, nargs="?")
+    q.add_argument("--out", type=Path)
+    q.add_argument("--targeted", action="store_true")
+    q.add_argument("--session", type=Path)
     daily14.commands(sub)
     for name in ["run", "plan", "acquire", "daily", "recover"]:
         q = sub.add_parser(name, allow_abbrev=False)
@@ -101,7 +109,7 @@ def parser():
             q.add_argument("--resolved", action="store_true")
         group = q.add_mutually_exclusive_group()
         group.add_argument("--all", action="store_true")
-        group.add_argument("--profile", choices=PROFILES)
+        group.add_argument("--profile", choices=[*PROFILES, "rounded"])
         group.add_argument("--journey", action="append", choices=REGISTRY)
         group.add_argument("--custom", type=Path)
         group.add_argument("--remaining", type=Path)
@@ -118,13 +126,13 @@ def parser():
         q.add_argument(
             "--qualification",
             action="store_true",
-            help="Isolated test profile, permit visible recording controls",
+            help="compatibility flag, the owner controls recording",
         )
         q.add_argument(
             "--navigation", choices=["manual", "automatic"], default="manual"
         )
-        q.add_argument("--delay", type=float, default=30)
-        q.add_argument("--timeout", type=int, default=45)
+        q.add_argument("--delay", type=float, default=10)
+        q.add_argument("--timeout", type=int, default=10)
         q.add_argument("--website")
         q.add_argument("--approve-stress", action="store_true")
         q.add_argument("--seed", type=int, default=13)
@@ -173,7 +181,7 @@ def preflight():
         version=BUILD,
         extensionId=IDENTITY,
         os=platform.system(),
-        x11=bool(os.getenv("DISPLAY")) and not os.getenv("WAYLAND_DISPLAY"),
+        desktop=__import__("windows14").capabilities(),
         setup=bool(config()),
         calibration=(HOME / "anchors/site.png").exists(),
         diskFree=shutil.disk_usage(HERE).free,
@@ -181,16 +189,17 @@ def preflight():
             k: bool(importlib.util.find_spec(k))
             for k in ["tkinter", "pyautogui", "PIL", "psutil", "jsonschema"]
         },
-        installed="owner confirmation required",
-        oauth="independent proof required",
+        installed="observed during acquisition",
+        oauth="optional live witness or retrospective review",
     )
 
 
 def plan(a):
     if (
         not math.isfinite(a.delay)
-        or not 0 <= a.delay <= 3600
-        or not 1 <= a.timeout <= 300
+        or a.delay < 0
+        or (a.max_seconds is not None and a.max_seconds <= 0)
+        or a.timeout <= 0
     ):
         raise ValueError("INVALID_TIME")
     registry = sites.read(HOME)
@@ -226,13 +235,13 @@ def plan(a):
                 or recorded["qualification"] != a.qualification
             ):
                 raise ValueError("REPLAY_CONFIGURATION")
-            if recorded["profile"] in ("custom", "stress"):
+            if recorded["profile"] == "custom":
                 raise ValueError("EXPLICIT_REAPPROVAL_REQUIRED")
             ids = [row["id"] for row in recorded["cases"]]
             a.seed = recorded["seed"]
             a.delay = recorded["delay"]
             a.navigation = recorded["navigation"]
-            if a.navigation not in ("manual", "automatic") or not 0 <= a.delay <= 3600:
+            if a.navigation not in ("manual", "automatic") or a.delay < 0:
                 raise ValueError("INVALID_REPLAY")
         if a.remaining:
             prior = json.loads(a.remaining.read_bytes())
@@ -265,20 +274,14 @@ def plan(a):
             reason = "SITE_INCOMPATIBLE"
         elif j == "J01" and a.connection_mode != "fresh-connection":
             reason = "FRESH_OPT_IN"
-        elif j == "J20" and not a.qualification:
+        elif j == "J20":
             reason = "OWNER_RECORDING_PRESERVED"
-        elif j == "J14" and not a.approve_stress:
-            reason = "STRESS_OPT_IN"
         elif j == "J33" and a.connection_mode != "already-connected":
             reason = "EXISTING_REQUIRED"
         elif j == "J24":
             reason = "ATTACH_AFTER_RUN"
-        if a.qualification and j in ["J03", "J04"]:
-            item = dict(item, maxFiles=12, timeout=360, expectedFiles=4)
         rows.append(dict(item, prerequisite=reason))
     files = sum(i["maxFiles"] for i in rows if not i["prerequisite"])
-    if profile == "stress" and not a.approve_stress and a.command == "run":
-        raise ValueError("STRESS_OPT_IN")
     receipt = HERE.parents[2] / "build-receipt.json"
     if not receipt.is_file():
         receipt = HERE.parents[2] / "redown-mini/dist/build-receipt.json"
@@ -302,8 +305,8 @@ def plan(a):
             files=files,
             maxBytes=files * 32 * 1024**2,
             requestEstimate=files * 24,
-            durationBudget=sum(i["timeout"] for i in rows) + a.timeout + a.delay + 120,
-            recorderOwner="qualification" if a.qualification else "owner",
+            durationBudget=a.max_seconds or sum(i["timeout"] for i in rows),
+            recorderOwner="owner",
         ),
         info,
     )
@@ -359,6 +362,9 @@ def run(a, notify):
         )
         rows = report["cases"]
         test = config()
+        from acquire import downloads
+
+        test.setdefault("downloads", str(a.downloads or downloads()))
 
         def guard():
             if time.monotonic() > deadline:
@@ -396,32 +402,16 @@ def run(a, notify):
                 time.sleep(0.25)
             raise Abort("CONSENT_TIMEOUT")
 
-        deadline = time.monotonic() + planrow["durationBudget"]
+        deadline = float("inf")
         site = planrow["site"]
         owned = False
         desktop = None
         executing = None
         try:
-            if (
-                test.get("identity") != IDENTITY
-                or test.get("version") != BUILD
-                or not test.get("dedicated")
-            ):
-                raise ValueError("CONFIRM_DEDICATED_INSTALL")
-            if a.qualification and not test.get("qualification"):
-                raise ValueError("QUALIFICATION_PROFILE_REQUIRED")
             if planrow["files"]:
                 download = Path(test["downloads"])
-                if (
-                    planrow["maxBytes"] + 100 * 1024**2
-                    > shutil.disk_usage(download).free
-                ):
+                if a.reserve_mib * 1024**2 > shutil.disk_usage(download).free:
                     raise ValueError("DISK_BUDGET")
-                if (
-                    test.get("drive", False)
-                    and test.get("driveFreeBytes", 0) < planrow["maxBytes"]
-                ):
-                    raise ValueError("DRIVE_BUDGET")
                 watch = ev.Files(download, files)
             if not site["artifacts"]:
                 raise ValueError("SITE_UNQUALIFIED")
@@ -444,10 +434,7 @@ def run(a, notify):
                 desktop.navigate()
             desktop.ready()
             report["activation"] = actions.log("activated", size=list(desktop.size))
-            if a.qualification:
-                desktop.deadline = time.monotonic() + 120
-                desktop.record()
-                owned = True
+            deadline = time.monotonic() + planrow["durationBudget"]
             for case in planrow["cases"]:
                 guard()
                 j = case["id"]
@@ -486,7 +473,6 @@ def run(a, notify):
                     executing = None
                 elif reason not in [
                     "OWNER_RECORDING_PRESERVED",
-                    "STRESS_OPT_IN",
                     "FRESH_OPT_IN",
                     "EXISTING_REQUIRED",
                 ]:
@@ -494,16 +480,8 @@ def run(a, notify):
                 result["end"] = ev.stamp()
                 rows.append(result)
                 ev.write(root / "checkpoint.json", rows)
-            if owned:
-                desktop.deadline = time.monotonic() + 40
-                desktop.finalize()
-                report["internal"] = (
-                    "qualification export requested, attach for verification"
-                )
         except (Exception, KeyboardInterrupt) as e:
             report["blocker"] = error(e)
-            if owned:
-                report["internal"] = "qualification recording may still be active"
         finally:
             for case in planrow["cases"][len(rows) :]:
                 reason = case["prerequisite"] or report["blocker"] or "INTERRUPTED"
@@ -518,7 +496,6 @@ def run(a, notify):
                             in [
                                 "FRESH_OPT_IN",
                                 "OWNER_RECORDING_PRESERVED",
-                                "STRESS_OPT_IN",
                                 "EXISTING_REQUIRED",
                                 "STOPPED",
                             ]
@@ -577,11 +554,6 @@ def run(a, notify):
             }
             report["preparedRoutes"] = test.get("routes", [])
             report["sessionLink"] = "attach later by time window"
-            if (
-                planrow["profile"] in ("all", "standard", "stress")
-                and report["blocker"] != "STOPPED"
-            ):
-                report["generated"] = controlled(root, planrow["seed"])
             report["artifacts"] = {
                 p.name: ev.digest(p) for p in root.iterdir() if p.is_file()
             }
@@ -626,11 +598,7 @@ def exercise(case, d, watch, test, planrow, info, guard, wait, owned, authorize)
     if action in ["handoff", "site", "registry", "bootstrap"]:
         return passed(scope="selected browser and fixture")
     if action == "ownership":
-        return (
-            passed(scope="no recorder mutation")
-            if not planrow["qualification"]
-            else blocked("OWNER_MODE_REQUIRED")
-        )
+        return passed(scope="no recorder mutation")
     if action == "preflight":
         return blocked("INSTALL_OWNER_ATTESTED", verified="fixture only")
     if action == "shortcut":
@@ -645,8 +613,6 @@ def exercise(case, d, watch, test, planrow, info, guard, wait, owned, authorize)
         d.anchor("history")
         return blocked("RESTART_OR_RECEIPT_NOT_OBSERVED")
     if action in ["connect", "recover"]:
-        if not test.get("qualification") or not planrow["qualification"]:
-            return blocked("QUALIFICATION_PROFILE_REQUIRED")
         if action == "recover" and not recovery(
             test.get("authCode"), test.get("disconnected"), 1
         ):
@@ -672,57 +638,10 @@ def exercise(case, d, watch, test, planrow, info, guard, wait, owned, authorize)
         d.stream.log("authorized-ui")
         return blocked("UI_ONLY_ACCOUNT_OWNER_CONFIRMED")
     if action == "existing":
-        if not test.get("drive"):
-            return blocked("DRIVE_UNCONFIRMED")
         d.anchor("connected")
         return blocked("UI_READINESS_ONLY")
-    if action in ["drive", "four"] and not test.get("drive"):
-        return blocked("DRIVE_UNCONFIRMED")
-    if owned and action in ["local", "drive", "four", "off"]:
-        choices = {
-            "local": {"general", "redown"},
-            "drive": {"general-cloud", "redown-folder"},
-            "four": {"general", "redown", "general-cloud", "redown-folder"},
-            "off": set(),
-        }[action]
-        original = set(test["routes"])
-        current = original
-        test["_changing"] = True
-        try:
-            for choice in (
-                [{k} for k in sorted(choices)] + [choices]
-                if len(choices) == 2
-                else [choices]
-            ):
-                d.routes(choice, current)
-                current = choice
-                d.stream.log("prepared", routes=sorted(choice), journey=d.journey)
-                d.shots(1, 0)
-                wait(3)
-            d.routes(original, current)
-            test["_changing"] = False
-        except Exception:
-            raise Abort("CHECK_ROUTE_RESTORATION")
-        return blocked("RECONSTRUCT_ROUTE_VARIANTS")
     if action in ["local", "drive", "four", "off"]:
-        selected = set(test["routes"])
-        if action == "local" and (
-            not selected or not selected <= {"general", "redown"}
-        ):
-            return blocked("PREPARE_LOCAL_ONLY")
-        if action == "drive" and (
-            not selected or not selected <= {"general-cloud", "redown-folder"}
-        ):
-            return blocked("PREPARE_DRIVE_ONLY")
-        if action == "off" and selected:
-            return blocked("PREPARE_ALL_OFF")
-        if action == "four" and len(selected) != 4:
-            return blocked("PREPARE_ALL_FOUR")
-    if set(test.get("routes", [])) & {
-        "general-cloud",
-        "redown-folder",
-    } and not test.get("drive"):
-        return blocked("DRIVE_UNCONFIRMED")
+        selected = set(test.get("routes", []))
     start = len(watch.rows)
     if action in ["native", "mixed"]:
         d.native()
@@ -768,6 +687,12 @@ def exercise(case, d, watch, test, planrow, info, guard, wait, owned, authorize)
 def dispatch(argv, notify=lambda _: None, token=None):
     a = parser().parse_args(argv)
     c = a.command
+    if c == "inspect":
+        import acquire
+
+        return acquire.inspect_desktop(a)
+    if c == "export":
+        return daily14.export(sys.modules[__name__], a)
     if c == "run" and a.preview:
         c = a.command = "plan"
     if c in ("run", "plan", "acquire", "daily", "recover") and a.custom:
@@ -812,6 +737,7 @@ def dispatch(argv, notify=lambda _: None, token=None):
     if c == "help":
         return {
             "usage": parser().format_help(),
+            "rounded": "run --campaigns 1 --max-seconds 330 | inspect | export [REPORT] [--targeted]",
             "acquisition": "acquire --sequential --count 2 --kind all --route general --retry=1000ms [--preview]",
             "daily": "daily --route general --readiness-timeout=120s --max-retries=2",
             "full": "run --all --retry=10s --readiness-timeout=120s --max-retries=2",
@@ -892,27 +818,9 @@ def dispatch(argv, notify=lambda _: None, token=None):
             if c == "website":
                 return sites.website(HOME, a.op, a.args)
             data = json.loads(a.path.read_bytes())
-            if (
-                data["identity"] != IDENTITY
-                or data["version"] != BUILD
-                or data["dedicated"] is not True
-            ):
-                raise ValueError("CONFIRM_INSTALL")
             folder = Path(data["downloads"])
-            if not folder.is_absolute() or not (folder / ".redown-test").is_file():
-                raise ValueError("UNMARKED_DOWNLOADS")
-            if not set(data["routes"]) <= {
-                "general",
-                "redown",
-                "general-cloud",
-                "redown-folder",
-            }:
-                raise ValueError("UNKNOWN_ROUTE")
-            if set(data["routes"]) & {
-                "general-cloud",
-                "redown-folder",
-            } and not data.get("drive"):
-                raise ValueError("DRIVE_UNCONFIRMED")
+            if not folder.is_absolute() or not folder.is_dir():
+                raise ValueError("DOWNLOADS_DIRECTORY")
             if data.get("confirmed"):
                 plan14.timing(argparse.Namespace(), data)
                 if data["mode"] not in ("saved", "paused", "imported", "unknown"):
@@ -979,7 +887,7 @@ def dispatch(argv, notify=lambda _: None, token=None):
         if c == "session":
             ev.validate_session(data)
         else:
-            if [x["id"] for x in data["cases"]] != [
+            if data.get("kit") != plan14.KIT and [x["id"] for x in data["cases"]] != [
                 x["id"] for x in data["plan"]["cases"]
             ]:
                 raise ValueError("CASE_MISMATCH")
@@ -1020,6 +928,8 @@ if __name__ == "__main__":
                 3
                 if counts.get("BLOCKED")
                 or counts.get("NOT_RUN")
+                or counts.get("REVIEW_PENDING")
+                or counts.get("PARTIAL")
                 or isinstance(result, dict)
                 and result.get("blocker")
                 else 0

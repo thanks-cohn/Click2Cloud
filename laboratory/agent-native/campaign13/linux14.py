@@ -1,0 +1,225 @@
+import ctypes as c
+
+lib = c.CDLL("libatspi.so.0")
+P, I = c.c_void_p, c.c_int
+
+
+def bind(name, result, *args):
+    f = getattr(lib, name)
+    f.restype, f.argtypes = result, args
+    return f
+
+
+init = bind("atspi_init", I)
+desktop = bind("atspi_get_desktop", P, I)
+unref = bind("g_object_unref", None, P)
+free = bind("g_free", None, P)
+child = bind("atspi_accessible_get_child_at_index", P, P, I, P)
+count = bind("atspi_accessible_get_child_count", I, P, P)
+role = bind("atspi_accessible_get_role_name", P, P, P)
+name = bind("atspi_accessible_get_name", P, P, P)
+pid = bind("atspi_accessible_get_process_id", I, P, P)
+states = bind("atspi_accessible_get_state_set", P, P)
+contains = bind("atspi_state_set_contains", I, P, I)
+component = bind("atspi_accessible_get_component_iface", P, P)
+extent = bind("atspi_component_get_extents", P, P, I, P)
+
+
+def string(fn, node):
+    val = fn(node, None)
+    if not val:
+        return ""
+    try:
+        return c.string_at(val).decode(errors="replace").strip()
+    finally:
+        free(val)
+
+
+def rect(node):
+    comp = component(node)
+    if not comp:
+        return (0,) * 4
+    val = extent(comp, 0, None)
+    unref(comp)
+    if not val:
+        return (0,) * 4
+    x, y, w, h = (I * 4).from_address(val)
+    free(val)
+    return x, y, x + w, y + h
+
+
+def children(node):
+    for i in range(count(node, None)):
+        obj = child(node, i, None)
+        if obj:
+            try:
+                yield obj
+            finally:
+                unref(obj)
+
+
+# Native Linux accessibility counterpart of UIA. Read-only. Desktop owns all input.
+from Xlib import display, X
+from windows14 import Node
+from vision import parse, unique
+
+ROLES = {
+    "document web": "document",
+    "document frame": "document",
+    "button": "button",
+    "push button": "button",
+    "toggle button": "button",
+    "check box": "check",
+    "page tab": "tab",
+    "menu item": "item",
+    "menu": "menu",
+    "image": "image",
+    "link": "link",
+    "entry": "edit",
+    "static": "text",
+    "text": "text",
+    "grouping": "group",
+}
+
+
+class Observer:
+    def __init__(self, target):
+        self.handle, self.pid, _, self.bounds = target
+        self.server = display.Display()
+        self.window = self.server.create_resource_object("window", self.handle)
+        self.dpi = (
+            round(
+                25.4
+                * self.server.screen().width_in_pixels
+                / self.server.screen().width_in_mms
+            )
+            if self.server.screen().width_in_mms
+            else None
+        )
+        if init() not in (0, 1):
+            raise ValueError("ACCESSIBILITY_UNAVAILABLE")
+
+    def title(self):
+        value = self.window.get_full_property(
+            self.server.intern_atom("_NET_WM_NAME"), X.AnyPropertyType
+        )
+        return parse(
+            bytes(value.value).decode() if value else self.window.get_wm_name() or ""
+        )
+
+    def nodes(self, scope="page"):
+        # Reacquire by process and active frame for every observation. Never
+        # invoke accessible actions. A stale or hidden node cannot be targeted.
+        result = []
+        self.focused = []
+
+        def visit(obj, inside=False):
+            kind = string(role, obj)
+            r = ROLES.get(kind, kind)
+            label = string(name, obj)
+            state = states(obj)
+            try:
+                has = lambda i: bool(contains(state, i))
+                if has(6):
+                    return  # defunct
+                if r == "document":
+                    if scope == "menu":
+                        return
+                    if scope in ("page", "panel"):
+                        inside = (
+                            label.startswith("ReDown Lab |")
+                            if scope == "page"
+                            else label == "ReDown"
+                        )
+                        if not inside:
+                            return
+                if has(12):
+                    self.focused.append(r)
+                if (
+                    inside
+                    or scope == "window"
+                    or scope == "menu"
+                    and r in ("item", "menu")
+                ):
+                    box = rect(obj)
+                    # Chromium ATK reports the last device pixel, inclusive.
+                    if (
+                        r == "document"
+                        and box[2] == self.bounds[2] - 1
+                        and box[3] == self.bounds[3] - 1
+                    ):
+                        box = (*box[:2], box[2] + 1, box[3] + 1)
+                    off = (
+                        not has(25)
+                        or not has(30)
+                        or box[0] >= box[2]
+                        or box[1] >= box[3]
+                    )
+                    result.append(
+                        Node(
+                            r,
+                            label,
+                            box,
+                            int(has(4) or has(20)),
+                            has(8) and has(24),
+                            off,
+                            has(23),
+                        )
+                    )
+            finally:
+                unref(state)
+            for ch in children(obj):
+                visit(ch, inside)
+
+        root = desktop(0)
+        found = False
+        try:
+            for app in children(root):
+                if pid(app, None) != self.pid:
+                    continue
+                for frame in children(app):
+                    s = states(frame)
+                    active = contains(s, 1)
+                    unref(s)
+                    if active or scope == "menu":
+                        found |= bool(active)
+                        visit(frame)
+        finally:
+            unref(root)
+        if not found and scope != "menu":
+            raise ValueError("CHROME_ACCESSIBILITY_UNAVAILABLE")
+        if scope in ("page", "panel"):
+            unique(
+                [n for n in result if n.role == "document" and not n.offscreen],
+                "DOCUMENT_MISSING",
+            )
+        return result
+
+    def key_safe(self):
+        self.nodes("window")
+        if not self.focused or set(self.focused) & {"edit", "menu", "item"}:
+            raise ValueError("FOCUS_UNKNOWN")
+
+    def hit(self, x, y, roles, expected=None):
+        # Check the top X window and fresh accessible bounds, including popups.
+        scope = "menu" if "item" in roles and expected else "window"
+        root = self.server.screen().root
+        child = root.translate_coords(root, x, y).child
+        if not child:
+            raise ValueError("OCCLUDED")
+        if scope != "menu" and child != root.translate_coords(self.window, 0, 0).child:
+            raise ValueError("OCCLUDED")
+
+        def matches(n):
+            l, t, r, b = n.box
+            return (
+                n.enabled
+                and not n.offscreen
+                and l <= x < r
+                and t <= y < b
+                and n.role in roles
+                and (expected is None or n.name == expected)
+            )
+
+        if not any(matches(n) for n in self.nodes(scope)):
+            raise ValueError("TARGET_CHANGED")

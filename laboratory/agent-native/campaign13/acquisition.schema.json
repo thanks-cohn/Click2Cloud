@@ -3,16 +3,16 @@
  "type":"object",
  "required":["kit","machine","physicalRAM","restoration","actions","totals","latencyMs","plan"],
  "properties":{
-   "kit":{"const":"0.1.11"},
+   "kit":{"const":"0.1.12"},
    "machine":{"pattern":"^[a-f0-9]{32}$"},
    "restoration":{"enum":["UNCHANGED","RESTORE_PENDING","VERIFIED"]},
-   "plan":{"type":"object","required":["timing","baseline","durationBudget","reserve","release","requestLimit","routes","confirmed","alignment","mode"],
+   "plan":{"type":"object","required":["timing","baseline","durationBudget","reserve","release","requestLimit","routes","mode"],
            "properties":{"timing":{"type":"object","required":["retry","readiness_timeout","max_retries","sources"]}}},
    "actions":{"type":"array","items":{
     "type":"object","required":["actionId","id","routes","start","observed","geometry","kind","verdict","semantic","history","attempts"],
     "properties":{"kind":{"enum":["original","thumbnail","screenshot"]},"id":{"pattern":"^IMG-[A-F0-9]{10}$"},
     "routes":{"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string"}},
-    "attempts":{"const":1},"verdict":{"enum":["PENDING","PASS","FAIL","BLOCKED"]}},
+    "attempts":{"const":1},"verdict":{"enum":["PENDING","REVIEW_PENDING","PASS","FAIL","BLOCKED"]}},
     "if":{"properties":{"verdict":{"const":"PASS"}}},
     "then":{"required":["outputs","end","returned","routeProof","representation"],"properties":{"history":{"const":"COMPLETE"},
       "outputs":{"type":"array","minItems":1,"items":{"type":"object","required":["provider","destination","objectId","parentId","outputId","sha256","bytes","mime","method","algorithm"],"properties":{"algorithm":{"const":"sha256"},"sha256":{"pattern":"^[a-f0-9]{64}$"}}}}}}

@@ -21,20 +21,20 @@ with tempfile.TemporaryDirectory() as tmp:
     view.issue(["status"])
     view.setup()
     root.update()
-    assert set(view.declared) == {"general", "redown", "general-cloud", "redown-folder"}
+    assert view.campaigns.get() == "1" and view.seconds.get() == "330"
     for child in root.winfo_children():
         if isinstance(child, tk.Toplevel):
             child.destroy()
     view.issue(["acquire", "--preview", "--retry=1000ms"])
     assert "1000ms" in view.console.get("1.0", "end")
     assert view.site_id() == "photo-v2"
-    view.work.current(5)
+    view.work.current(7)
     view.workload()
     assert "INPUT REQUIRED" in view.console.get("1.0", "end")
     assert view.run.instate(["disabled"])
     view.work.current(0)
     view.workload()
-    view.start(True)
+    view.issue(["run", "--all", "--requests", "1", "--delay", "0"])
     timeout = time.monotonic() + 10
     while view.running and time.monotonic() < timeout:
         root.update()
@@ -42,7 +42,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not view.running
     (report,) = list(Path(tmp).glob("reports/*/report.json"))
     launcher.lab.dispatch(["validate", str(report)])
-    assert "CONFIRM_DEDICATED_INSTALL" in report.read_text()
+    assert launcher.json.loads(report.read_text())["blocker"] in (
+        "REQUEST_LIMIT",
+        "SITE_UNREACHABLE",
+    )
     assert len(launcher.json.loads(report.read_text())["cases"]) == 42
     root.destroy()
     print("PASS · Tk defaults, custom trust interlock, All, blocked setup and report")

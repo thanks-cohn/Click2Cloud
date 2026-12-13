@@ -4,7 +4,7 @@ import hashlib, io, json, re, tempfile, urllib.error, urllib.parse, urllib.reque
 from pathlib import Path
 from typing import Protocol
 from PIL import Image, ImageChops, ImageStat
-from evidence import digest, stamp, validate_session
+from evidence import digest, stream_digest, stamp, validate_session
 from sites import NoRedirect
 from routes import ROUTES, route
 from vision import unique
@@ -32,7 +32,7 @@ def output(name):
 
 
 def snapshot(provider, items, start):
-    if len(items) > 2048 or len({r["objectId"] for r in items}) != len(items):
+    if len({r["objectId"] for r in items}) != len(items):
         raise ValueError("LISTING_AMBIGUOUS")
     return dict(
         version=VERSION,
@@ -64,8 +64,8 @@ class Local:
 
     def __init__(self, path):
         self.root = Path(path).resolve(strict=True)
-        if not (self.root / ".redown-test").is_file():
-            raise ValueError("UNMARKED_DOWNLOADS")
+        if not self.root.is_dir():
+            raise ValueError("DOWNLOADS_DIRECTORY")
 
     def preflight(self, key):
         r = route(key)
@@ -86,9 +86,7 @@ class Local:
             d = self.root / r.parent
             if not d.exists():
                 continue
-            for i, f in enumerate(d.iterdir()):
-                if i > 4096:
-                    raise ValueError("LISTING_BOUND")
+            for f in d.iterdir():
                 if f.name.endswith(".crdownload"):
                     raise ValueError("DOWNLOAD_PENDING")
                 if not NAME.fullmatch(f.name):
@@ -135,7 +133,7 @@ class Local:
         return f
 
 
-def client(token, limit=256):
+def client(token, limit=None, on_request=lambda: None):
     if not token:
         raise ValueError("GRANT_REQUIRED")
     opener = urllib.request.build_opener(NoRedirect)
@@ -143,8 +141,10 @@ def client(token, limit=256):
 
     def get(path, params, stream=False):
         nonlocal remaining
-        remaining -= 1
-        if remaining < 0:
+        on_request()
+        if remaining is not None:
+            remaining -= 1
+        if remaining is not None and remaining < 0:
             raise ValueError("REQUEST_LIMIT")
         url = (
             "https://www.googleapis.com/drive/v3/"
@@ -257,7 +257,8 @@ class Drive:
             pageSize=100,
             fields="nextPageToken,incompleteSearch,files(id,name,size,parents,mimeType,sha256Checksum,createdTime,modifiedTime)",
         )
-        for page in range(16):
+        seen = set()
+        while True:
             result = self.get("files", params)
             if result.get("incompleteSearch"):
                 raise ValueError("PARTIAL_LISTING")
@@ -288,8 +289,10 @@ class Drive:
                 )
             if not result.get("nextPageToken"):
                 return snapshot(self.provider, items, start)
+            if result["nextPageToken"] in seen:
+                raise ValueError("PARTIAL_LISTING")
+            seen.add(result["nextPageToken"])
             params["pageToken"] = result["nextPageToken"]
-        raise ValueError("PARTIAL_LISTING")
 
     def content(self, row):
         if not self.ids.get("content"):
@@ -297,7 +300,7 @@ class Drive:
         stream = self.get(
             "files/" + private_id(row["objectId"]), {"alt": "media"}, True
         )
-        if hashlib.file_digest(stream, "sha256").hexdigest() != row["sha256"]:
+        if stream_digest(stream) != row["sha256"]:
             stream.close()
             raise ValueError("READBACK_CHANGED")
         stream.seek(0)
@@ -391,6 +394,9 @@ def correlate(data, items):
     links = []
     for start in range(0, len(items), 128):
         for item in items[start : start + 128]:
+            retrospective = item.get("verification") == "REVIEW_PENDING"
+            if retrospective:
+                item = dict(item, sha256=item["sourceSha256"])
             oid = output(item["name"])
             key = (item["provider"], oid.rsplit("-", 1)[0], oid)
             e = outputs.get(key)
@@ -412,6 +418,9 @@ def correlate(data, items):
                 requested = e.get("parentId")
                 parent = item.get("parentId")
                 alias = requested == "root"
+                if retrospective and alias and parent == "root" and verified:
+                    parent = verified[0].get("parentId")
+                    item = dict(item, parentId=parent)
                 if (
                     not parent
                     or parent == "root"
@@ -440,6 +449,7 @@ def correlate(data, items):
                     output=e["outputId"],
                     sequence=e["sequence"],
                     providerProofs=[v["sequence"] for v in verified],
+                    externalReviewPending=retrospective,
                 )
             )
     if len({r["output"] for r in links}) != len(items):
