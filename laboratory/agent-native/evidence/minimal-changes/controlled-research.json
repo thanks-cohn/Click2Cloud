@@ -1,0 +1,2979 @@
+{
+  "version": 2,
+  "series": "c5c8663eeb0a325c8c80c6dd5bc6eb6b8106d46fe9294da133154ac7577b4104",
+  "package": "b56e38874645f7f86a291163b36988319faa8203742be8c18cc0d25be7c0a52c",
+  "workload": {
+    "routes": [],
+    "count": 5,
+    "format": "all",
+    "clean": false
+  },
+  "pending": 0,
+  "interrupted": true,
+  "physical": false,
+  "kit": "0.1.14",
+  "extension": "0.1.11",
+  "machine": "7e63916c5ee14cd78fa03908463a71a7",
+  "run": "20261213-204742-2b7ea8b6",
+  "day": "2026-12-13",
+  "start": "2026-12-13T20:47:42.053963+00:00",
+  "profile": "rotation",
+  "site": "b596c0b054c6ab96e2ea759d45a7d87fdf6fc8bb",
+  "hash": "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4",
+  "restoration": "VERIFIED",
+  "ramMiB": 9968,
+  "peakMiB": 30,
+  "elapsedMs": 1043,
+  "verified": 24,
+  "timing": {
+    "retry": "5ms",
+    "readiness_timeout": "120s",
+    "menu_settle": "2s",
+    "menu_timeout": "5s",
+    "submenu_settle": "1s",
+    "shelf_timeout": "4s",
+    "view_timeout": "12s",
+    "settings_settle": "400ms",
+    "screenshot_settle": "0s",
+    "history_timeout": "15s",
+    "output_timeout": "3s",
+    "poll_interval": "2ms",
+    "action_delay": "0s",
+    "ui_settle": "0s",
+    "max_retries": 2,
+    "sources": {
+      "retry": "flag",
+      "readiness_timeout": "default",
+      "menu_settle": "default",
+      "menu_timeout": "default",
+      "submenu_settle": "default",
+      "shelf_timeout": "default",
+      "view_timeout": "default",
+      "settings_settle": "default",
+      "screenshot_settle": "flag",
+      "history_timeout": "default",
+      "output_timeout": "default",
+      "poll_interval": "flag",
+      "action_delay": "default",
+      "ui_settle": "flag",
+      "max_retries": "default"
+    }
+  },
+  "cases": [
+    {
+      "id": "SWEEP",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": true,
+      "status": "REVIEW_PENDING",
+      "reason": "EXTERNAL_REVIEW",
+      "missing": [],
+      "menu": [
+        "general",
+        "redown",
+        "general-cloud",
+        "redown-folder"
+      ],
+      "screens": [
+        "general",
+        "redown",
+        "general-cloud",
+        "redown-folder"
+      ],
+      "completedPhotos": 5,
+      "images": [
+        "IMG-006389262F",
+        "IMG-2985D7650C",
+        "IMG-0471D3E80E",
+        "IMG-0032257BF3",
+        "IMG-0B8613DD5B"
+      ],
+      "cursor": 40
+    },
+    {
+      "id": "J07",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": true,
+      "status": "PARTIAL",
+      "reason": "FILE_LIMIT",
+      "missing": [],
+      "menu": [
+        "general",
+        "redown",
+        "general-cloud",
+        "redown-folder"
+      ],
+      "screens": [
+        "general"
+      ],
+      "completedPhotos": 1,
+      "images": [
+        "IMG-006389262F",
+        "IMG-2985D7650C",
+        "IMG-0471D3E80E",
+        "IMG-0032257BF3",
+        "IMG-0B8613DD5B"
+      ],
+      "cursor": 8,
+      "remaining": [
+        {
+          "id": "IMG-2985D7650C",
+          "kind": "original",
+          "routes": [
+            "general"
+          ]
+        },
+        {
+          "id": "IMG-2985D7650C",
+          "kind": "original",
+          "routes": [
+            "redown"
+          ]
+        },
+        {
+          "id": "IMG-2985D7650C",
+          "kind": "original",
+          "routes": [
+            "general-cloud"
+          ]
+        },
+        {
+          "id": "IMG-2985D7650C",
+          "kind": "original",
+          "routes": [
+            "redown-folder"
+          ]
+        },
+        {
+          "id": "IMG-2985D7650C",
+          "kind": "thumbnail",
+          "routes": [
+            "general"
+          ]
+        },
+        {
+          "id": "IMG-2985D7650C",
+          "kind": "thumbnail",
+          "routes": [
+            "redown"
+          ]
+        },
+        {
+          "id": "IMG-2985D7650C",
+          "kind": "thumbnail",
+          "routes": [
+            "general-cloud"
+          ]
+        },
+        {
+          "id": "IMG-2985D7650C",
+          "kind": "thumbnail",
+          "routes": [
+            "redown-folder"
+          ]
+        },
+        {
+          "id": "IMG-0471D3E80E",
+          "kind": "original",
+          "routes": [
+            "general"
+          ]
+        },
+        {
+          "id": "IMG-0471D3E80E",
+          "kind": "original",
+          "routes": [
+            "redown"
+          ]
+        },
+        {
+          "id": "IMG-0471D3E80E",
+          "kind": "original",
+          "routes": [
+            "general-cloud"
+          ]
+        },
+        {
+          "id": "IMG-0471D3E80E",
+          "kind": "original",
+          "routes": [
+            "redown-folder"
+          ]
+        },
+        {
+          "id": "IMG-0471D3E80E",
+          "kind": "thumbnail",
+          "routes": [
+            "general"
+          ]
+        },
+        {
+          "id": "IMG-0471D3E80E",
+          "kind": "thumbnail",
+          "routes": [
+            "redown"
+          ]
+        },
+        {
+          "id": "IMG-0471D3E80E",
+          "kind": "thumbnail",
+          "routes": [
+            "general-cloud"
+          ]
+        },
+        {
+          "id": "IMG-0471D3E80E",
+          "kind": "thumbnail",
+          "routes": [
+            "redown-folder"
+          ]
+        },
+        {
+          "id": "IMG-0032257BF3",
+          "kind": "original",
+          "routes": [
+            "general"
+          ]
+        },
+        {
+          "id": "IMG-0032257BF3",
+          "kind": "original",
+          "routes": [
+            "redown"
+          ]
+        },
+        {
+          "id": "IMG-0032257BF3",
+          "kind": "original",
+          "routes": [
+            "general-cloud"
+          ]
+        },
+        {
+          "id": "IMG-0032257BF3",
+          "kind": "original",
+          "routes": [
+            "redown-folder"
+          ]
+        },
+        {
+          "id": "IMG-0032257BF3",
+          "kind": "thumbnail",
+          "routes": [
+            "general"
+          ]
+        },
+        {
+          "id": "IMG-0032257BF3",
+          "kind": "thumbnail",
+          "routes": [
+            "redown"
+          ]
+        },
+        {
+          "id": "IMG-0032257BF3",
+          "kind": "thumbnail",
+          "routes": [
+            "general-cloud"
+          ]
+        },
+        {
+          "id": "IMG-0032257BF3",
+          "kind": "thumbnail",
+          "routes": [
+            "redown-folder"
+          ]
+        },
+        {
+          "id": "IMG-0B8613DD5B",
+          "kind": "original",
+          "routes": [
+            "general"
+          ]
+        },
+        {
+          "id": "IMG-0B8613DD5B",
+          "kind": "original",
+          "routes": [
+            "redown"
+          ]
+        },
+        {
+          "id": "IMG-0B8613DD5B",
+          "kind": "original",
+          "routes": [
+            "general-cloud"
+          ]
+        },
+        {
+          "id": "IMG-0B8613DD5B",
+          "kind": "original",
+          "routes": [
+            "redown-folder"
+          ]
+        },
+        {
+          "id": "IMG-0B8613DD5B",
+          "kind": "thumbnail",
+          "routes": [
+            "general"
+          ]
+        },
+        {
+          "id": "IMG-0B8613DD5B",
+          "kind": "thumbnail",
+          "routes": [
+            "redown"
+          ]
+        },
+        {
+          "id": "IMG-0B8613DD5B",
+          "kind": "thumbnail",
+          "routes": [
+            "general-cloud"
+          ]
+        },
+        {
+          "id": "IMG-0B8613DD5B",
+          "kind": "thumbnail",
+          "routes": [
+            "redown-folder"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "J03",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J04",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J05",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J06",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J08",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J00",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J01",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J02",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J09",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J10",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J11",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J12",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J13",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J14",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J15",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J16",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J17",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J18",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J19",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J20",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J21",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J22",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J23",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J24",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J25",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J26",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J27",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J28",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J29",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J30",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J31",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J32",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J33",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J34",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J35",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J36",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J37",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J38",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J39",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J40",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J41",
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    }
+  ],
+  "tier": "controlled",
+  "end": "2026-12-13T20:47:43.096675+00:00",
+  "activeSeconds": 1.018,
+  "activeBudgetSeconds": null,
+  "startupDelay": 0.0,
+  "handoffTimeout": 10,
+  "pausedSeconds": 0,
+  "overrunSeconds": 0,
+  "host": {
+    "platform": "Linux",
+    "resolution": [
+      1280,
+      768
+    ],
+    "dpi": 96
+  },
+  "unresolvedOperations": 0,
+  "baselineConfirmed": true,
+  "originalExpansion": false,
+  "blocker": "FILE_LIMIT",
+  "endReason": "FILE_LIMIT",
+  "cleanup": "VERIFIED",
+  "coverage": {
+    "kinds": {
+      "original": 24,
+      "screenshot": 20,
+      "thumbnail": 4
+    },
+    "formats": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ],
+    "native": [
+      "general",
+      "general-cloud",
+      "redown",
+      "redown-folder"
+    ],
+    "screenshots": [
+      "general",
+      "general-cloud",
+      "redown",
+      "redown-folder"
+    ],
+    "verdicts": {
+      "PASS": 24,
+      "REVIEW_PENDING": 24
+    },
+    "requestedCampaigns": 1,
+    "startedCampaigns": 1,
+    "nativeNotReached": [],
+    "formatsNotReached": []
+  },
+  "totals": {
+    "planned": 43,
+    "attempted": 2,
+    "verified": 0,
+    "pending": 0
+  },
+  "counts": {
+    "REVIEW_PENDING": 1,
+    "PARTIAL": 1,
+    "NOT_RUN": 41
+  },
+  "counters": {
+    "skipped": 41,
+    "duplicates": 0,
+    "mismatches": 0
+  },
+  "diagnostics": {
+    "contexts": 1,
+    "gaps": []
+  },
+  "campaigns": [
+    {
+      "id": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "start": {
+        "utc": "2026-12-13T20:47:42.053993+00:00",
+        "epochMs": 1797194862053.9927,
+        "monotonicNs": 1754056907823,
+        "uncertaintyNs": 264,
+        "precisionNs": 1.0
+      },
+      "providers": {
+        "local": "ready",
+        "google": "ready"
+      },
+      "activeStart": {
+        "utc": "2026-12-13T20:47:42.076229+00:00",
+        "epochMs": 1797194862076.2288,
+        "monotonicNs": 1754079144064,
+        "uncertaintyNs": 182,
+        "precisionNs": 1.0
+      },
+      "end": {
+        "utc": "2026-12-13T20:47:43.096675+00:00",
+        "epochMs": 1797194863096.6748,
+        "monotonicNs": 1755099590184,
+        "uncertaintyNs": 219,
+        "precisionNs": 1.0
+      }
+    }
+  ],
+  "settings": {
+    "menu": [
+      "general",
+      "redown",
+      "general-cloud",
+      "redown-folder"
+    ],
+    "menuReady": true
+  },
+  "observed": [
+    "general"
+  ],
+  "mode": "saved",
+  "resources": {
+    "requests": 0,
+    "files": 48,
+    "localBytes": 16590,
+    "reportedCloudBytes": 16590,
+    "artifactBytes": 397145,
+    "availableRAM": 9279643648,
+    "freeBytes": 7670321152
+  },
+  "unavailable": [],
+  "artifacts": {
+    "prior-restore.json": "9075ba220a5c2429e247edb788727f6964c2caef332fa968668ec8e0985f49c7",
+    "files.jsonl": "93ff0adb861087873b79663440beb5a9cdf23cc548637d21c1777a477661d018",
+    "plan.json": "2c577e2b46a2b1f4240368ff6ce57a0b0c228fa9b491bfd5b0fff8e63d758450",
+    "actions.jsonl": "5e533194a4f0d9b7954bf89386e40c70fbfb9aa6fe73b2d094260f13a151f9c1",
+    "checkpoint.json": "39787d7249da1ea47b78655020034adfb7b8792f3d71dc25f5297eb852ce30b6"
+  },
+  "reportSha256": "61e585d68941e94d3415c846c6c6219b8f10af28c4f6019f4c6dacbc5f9a7b33",
+  "actions": [
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "043f2ba3a63440539b1e423e8b9758e4",
+      "journey": "SWEEP",
+      "id": "IMG-006389262F",
+      "kind": "original",
+      "routes": [
+        "general"
+      ],
+      "operationId": "d1d83bea-7d50-424f-9a19-ece2a5c117f7",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "d1d83bea-7d50-424f-9a19-ece2a5c117f7-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 1349,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/jpeg",
+          "sha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 10,
+          "name": "006389262f7ba7f1-d1d83bea-7d50-424f-9a19-ece2a5c117f7-1.jpeg"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "d1d83bea-7d50-424f-9a19-ece2a5c117f7-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.078143+00:00",
+      "end": "2026-12-13T20:47:42.157458+00:00",
+      "returned": "2026-12-13T20:47:42.145181+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "6cfb1c600a1444479a91402a33a4b76d",
+      "journey": "SWEEP",
+      "id": "IMG-006389262F",
+      "kind": "original",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "620d9ab3-e67c-4d3c-90c0-cc7f8a8dc26c",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "620d9ab3-e67c-4d3c-90c0-cc7f8a8dc26c-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 1349,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/jpeg",
+          "sha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 20,
+          "name": "006389262f7ba7f1-620d9ab3-e67c-4d3c-90c0-cc7f8a8dc26c-1.jpeg"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "620d9ab3-e67c-4d3c-90c0-cc7f8a8dc26c-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.161747+00:00",
+      "end": "2026-12-13T20:47:42.176703+00:00",
+      "returned": "2026-12-13T20:47:42.168751+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "9f9597e9f4974f5e9b6b4ddd324f03a0",
+      "journey": "SWEEP",
+      "id": "IMG-006389262F",
+      "kind": "original",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "b324f7b2-d3a3-4eab-999d-d40b56862df9",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "b324f7b2-d3a3-4eab-999d-d40b56862df9-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 1349,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 27
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "b324f7b2-d3a3-4eab-999d-d40b56862df9-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.179969+00:00",
+      "end": "2026-12-13T20:47:42.186240+00:00",
+      "returned": "2026-12-13T20:47:42.184194+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "52a5c8eabef9401bb76d4edc4ce38ad8",
+      "journey": "SWEEP",
+      "id": "IMG-006389262F",
+      "kind": "original",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "78efb572-7bfb-4736-9a0f-4c80bd626b79",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "78efb572-7bfb-4736-9a0f-4c80bd626b79-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 1349,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 34
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "78efb572-7bfb-4736-9a0f-4c80bd626b79-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.190483+00:00",
+      "end": "2026-12-13T20:47:42.197197+00:00",
+      "returned": "2026-12-13T20:47:42.194554+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "9d4441209a2f4509a4df162270e62de8",
+      "journey": "SWEEP",
+      "id": "IMG-006389262F",
+      "kind": "screenshot",
+      "routes": [
+        "general"
+      ],
+      "operationId": "76edf274-3df2-40ef-8d2a-4ae3cca109c1",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "76edf274-3df2-40ef-8d2a-4ae3cca109c1-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 44,
+          "name": "Screenshot-76edf274-3df2-40ef-8d2a-4ae3cca109c1-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "76edf274-3df2-40ef-8d2a-4ae3cca109c1-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.201304+00:00",
+      "end": "2026-12-13T20:47:42.215085+00:00",
+      "returned": "2026-12-13T20:47:42.207171+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "b3cfb3cb6cde4b61a7c22ee96bd981fb",
+      "journey": "SWEEP",
+      "id": "IMG-006389262F",
+      "kind": "screenshot",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "1ebdb1dc-42c8-447b-8eda-dc6c9b6b0850",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "1ebdb1dc-42c8-447b-8eda-dc6c9b6b0850-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 54,
+          "name": "Screenshot-1ebdb1dc-42c8-447b-8eda-dc6c9b6b0850-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "1ebdb1dc-42c8-447b-8eda-dc6c9b6b0850-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.224607+00:00",
+      "end": "2026-12-13T20:47:42.246170+00:00",
+      "returned": "2026-12-13T20:47:42.237924+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "2e25bc1355364b978ed48cc13b16a927",
+      "journey": "SWEEP",
+      "id": "IMG-006389262F",
+      "kind": "screenshot",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "227df1ec-3568-40a3-98a1-4866b047f091",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "227df1ec-3568-40a3-98a1-4866b047f091-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 61
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "227df1ec-3568-40a3-98a1-4866b047f091-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.255615+00:00",
+      "end": "2026-12-13T20:47:42.261922+00:00",
+      "returned": "2026-12-13T20:47:42.259631+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "8e8a7643cccf4e219300578a39d4fcdb",
+      "journey": "SWEEP",
+      "id": "IMG-006389262F",
+      "kind": "screenshot",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "d50f0c1f-8f2e-4b21-afe1-8afdf34b6961",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "d50f0c1f-8f2e-4b21-afe1-8afdf34b6961-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 68
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "d50f0c1f-8f2e-4b21-afe1-8afdf34b6961-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.271277+00:00",
+      "end": "2026-12-13T20:47:42.277244+00:00",
+      "returned": "2026-12-13T20:47:42.275224+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "65e7ecd89f1a426d99be0c9303805503",
+      "journey": "SWEEP",
+      "id": "IMG-2985D7650C",
+      "kind": "original",
+      "routes": [
+        "general"
+      ],
+      "operationId": "ac15857e-b626-4fe6-848f-11b2b6bbcce2",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": 560,
+      "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+      "outputs": [
+        {
+          "outputId": "ac15857e-b626-4fe6-848f-11b2b6bbcce2-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 78,
+          "name": "2985d7650c4f857c-ac15857e-b626-4fe6-848f-11b2b6bbcce2-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "ac15857e-b626-4fe6-848f-11b2b6bbcce2-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.281071+00:00",
+      "end": "2026-12-13T20:47:42.295475+00:00",
+      "returned": "2026-12-13T20:47:42.286944+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "89e95a519b804deda775c82e2a508657",
+      "journey": "SWEEP",
+      "id": "IMG-2985D7650C",
+      "kind": "original",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "7c5a7432-93c7-467a-b083-43fc652aca43",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": 560,
+      "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+      "outputs": [
+        {
+          "outputId": "7c5a7432-93c7-467a-b083-43fc652aca43-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 88,
+          "name": "2985d7650c4f857c-7c5a7432-93c7-467a-b083-43fc652aca43-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "7c5a7432-93c7-467a-b083-43fc652aca43-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.299155+00:00",
+      "end": "2026-12-13T20:47:42.316824+00:00",
+      "returned": "2026-12-13T20:47:42.306445+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "9dc19726b06345ff80a7984b10cabc65",
+      "journey": "SWEEP",
+      "id": "IMG-2985D7650C",
+      "kind": "original",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "bb674aab-ba45-4445-9417-adaeb0e7ed4e",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": 560,
+      "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+      "outputs": [
+        {
+          "outputId": "bb674aab-ba45-4445-9417-adaeb0e7ed4e-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 95
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "bb674aab-ba45-4445-9417-adaeb0e7ed4e-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.319820+00:00",
+      "end": "2026-12-13T20:47:42.328649+00:00",
+      "returned": "2026-12-13T20:47:42.325079+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "70028cd6ef9f445d8f11963ea627fc72",
+      "journey": "SWEEP",
+      "id": "IMG-2985D7650C",
+      "kind": "original",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "84679c63-5b05-4bb5-92c8-eca7f9285ae4",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": 560,
+      "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+      "outputs": [
+        {
+          "outputId": "84679c63-5b05-4bb5-92c8-eca7f9285ae4-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 102
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "84679c63-5b05-4bb5-92c8-eca7f9285ae4-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.331968+00:00",
+      "end": "2026-12-13T20:47:42.341232+00:00",
+      "returned": "2026-12-13T20:47:42.338358+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "4a03bb62f5774833a00fa54b0005c744",
+      "journey": "SWEEP",
+      "id": "IMG-2985D7650C",
+      "kind": "screenshot",
+      "routes": [
+        "general"
+      ],
+      "operationId": "c90fbf82-0f68-4edf-bd20-b8100902b7fe",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "c90fbf82-0f68-4edf-bd20-b8100902b7fe-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 112,
+          "name": "Screenshot-c90fbf82-0f68-4edf-bd20-b8100902b7fe-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "c90fbf82-0f68-4edf-bd20-b8100902b7fe-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.356821+00:00",
+      "end": "2026-12-13T20:47:42.376077+00:00",
+      "returned": "2026-12-13T20:47:42.365185+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "67804adcb17a4734ba68bd1befeaaf39",
+      "journey": "SWEEP",
+      "id": "IMG-2985D7650C",
+      "kind": "screenshot",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "2f663753-9468-4538-a93e-f43de79e35a1",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "2f663753-9468-4538-a93e-f43de79e35a1-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 122,
+          "name": "Screenshot-2f663753-9468-4538-a93e-f43de79e35a1-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "2f663753-9468-4538-a93e-f43de79e35a1-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.384036+00:00",
+      "end": "2026-12-13T20:47:42.398207+00:00",
+      "returned": "2026-12-13T20:47:42.390067+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "e52e8a40a91447848b1a271f16c0778f",
+      "journey": "SWEEP",
+      "id": "IMG-2985D7650C",
+      "kind": "screenshot",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "ee2fe8f9-2c7d-4501-b474-f837017a3b3f",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "ee2fe8f9-2c7d-4501-b474-f837017a3b3f-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 129
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "ee2fe8f9-2c7d-4501-b474-f837017a3b3f-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.407260+00:00",
+      "end": "2026-12-13T20:47:42.415666+00:00",
+      "returned": "2026-12-13T20:47:42.412760+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "3fd7b3500fa648669855c9242f950b1e",
+      "journey": "SWEEP",
+      "id": "IMG-2985D7650C",
+      "kind": "screenshot",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "369b7cb5-17ca-4eb1-b2cf-686d09782711",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "369b7cb5-17ca-4eb1-b2cf-686d09782711-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 136
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "369b7cb5-17ca-4eb1-b2cf-686d09782711-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.424161+00:00",
+      "end": "2026-12-13T20:47:42.431442+00:00",
+      "returned": "2026-12-13T20:47:42.429541+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "5adc74784c3a4cdd8ca37f92fd308a38",
+      "journey": "SWEEP",
+      "id": "IMG-0471D3E80E",
+      "kind": "original",
+      "routes": [
+        "general"
+      ],
+      "operationId": "67d68903-371f-4dc8-b8c2-440a47c13909",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 164,
+      "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+      "outputs": [
+        {
+          "outputId": "67d68903-371f-4dc8-b8c2-440a47c13909-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 164,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/webp",
+          "sha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "recorderSequence": 146,
+          "name": "0471d3e80e3b5a37-67d68903-371f-4dc8-b8c2-440a47c13909-1.webp"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "67d68903-371f-4dc8-b8c2-440a47c13909-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 164,
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.435105+00:00",
+      "end": "2026-12-13T20:47:42.452183+00:00",
+      "returned": "2026-12-13T20:47:42.444040+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "d68afd384424424e970ad6d1c3ed73c5",
+      "journey": "SWEEP",
+      "id": "IMG-0471D3E80E",
+      "kind": "original",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "88bc47e5-4752-48ee-b345-1e36f277571a",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 164,
+      "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+      "outputs": [
+        {
+          "outputId": "88bc47e5-4752-48ee-b345-1e36f277571a-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 164,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/webp",
+          "sha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "recorderSequence": 156,
+          "name": "0471d3e80e3b5a37-88bc47e5-4752-48ee-b345-1e36f277571a-1.webp"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "88bc47e5-4752-48ee-b345-1e36f277571a-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 164,
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.454851+00:00",
+      "end": "2026-12-13T20:47:42.469671+00:00",
+      "returned": "2026-12-13T20:47:42.461937+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "cfa9de3933c943e38906918ca8186d09",
+      "journey": "SWEEP",
+      "id": "IMG-0471D3E80E",
+      "kind": "original",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "c0af9a6a-b3e2-46d5-b7a8-37dca0f6bee6",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 164,
+      "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+      "outputs": [
+        {
+          "outputId": "c0af9a6a-b3e2-46d5-b7a8-37dca0f6bee6-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 164,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "recorderSequence": 163
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "c0af9a6a-b3e2-46d5-b7a8-37dca0f6bee6-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 164,
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.471800+00:00",
+      "end": "2026-12-13T20:47:42.481708+00:00",
+      "returned": "2026-12-13T20:47:42.478534+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "c8cdf26c1bfa4bafbf6fe5172621fad6",
+      "journey": "SWEEP",
+      "id": "IMG-0471D3E80E",
+      "kind": "original",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "a9cc1813-7856-4043-ad88-377875e93b43",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 164,
+      "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+      "outputs": [
+        {
+          "outputId": "a9cc1813-7856-4043-ad88-377875e93b43-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 164,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "recorderSequence": 170
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "a9cc1813-7856-4043-ad88-377875e93b43-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 164,
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.484078+00:00",
+      "end": "2026-12-13T20:47:42.492247+00:00",
+      "returned": "2026-12-13T20:47:42.489917+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "bca38ddcddd0453ba56070ba7f39270a",
+      "journey": "SWEEP",
+      "id": "IMG-0471D3E80E",
+      "kind": "screenshot",
+      "routes": [
+        "general"
+      ],
+      "operationId": "b04f496b-ee35-42dc-a966-b6f898f3e33b",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "b04f496b-ee35-42dc-a966-b6f898f3e33b-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 180,
+          "name": "Screenshot-b04f496b-ee35-42dc-a966-b6f898f3e33b-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "b04f496b-ee35-42dc-a966-b6f898f3e33b-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.503664+00:00",
+      "end": "2026-12-13T20:47:42.519486+00:00",
+      "returned": "2026-12-13T20:47:42.510457+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "53a5c121a2bc4da9a884df6bccaa0cfe",
+      "journey": "SWEEP",
+      "id": "IMG-0471D3E80E",
+      "kind": "screenshot",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "3ae53353-cad5-4b5d-977e-1053c52b67cd",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "3ae53353-cad5-4b5d-977e-1053c52b67cd-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 190,
+          "name": "Screenshot-3ae53353-cad5-4b5d-977e-1053c52b67cd-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "3ae53353-cad5-4b5d-977e-1053c52b67cd-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.529259+00:00",
+      "end": "2026-12-13T20:47:42.546399+00:00",
+      "returned": "2026-12-13T20:47:42.536928+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "b5832d91774847b8b3e77f43a1444d6e",
+      "journey": "SWEEP",
+      "id": "IMG-0471D3E80E",
+      "kind": "screenshot",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "ec6b80a9-140f-46d8-b9e0-b524e96c8738",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "ec6b80a9-140f-46d8-b9e0-b524e96c8738-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 197
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "ec6b80a9-140f-46d8-b9e0-b524e96c8738-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.558005+00:00",
+      "end": "2026-12-13T20:47:42.569129+00:00",
+      "returned": "2026-12-13T20:47:42.565867+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "598be3a01efa419ab627a1bc72e24a4d",
+      "journey": "SWEEP",
+      "id": "IMG-0471D3E80E",
+      "kind": "screenshot",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "161f3298-da5d-4aad-9cab-fc655e26b403",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "161f3298-da5d-4aad-9cab-fc655e26b403-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 204
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "161f3298-da5d-4aad-9cab-fc655e26b403-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.577793+00:00",
+      "end": "2026-12-13T20:47:42.585663+00:00",
+      "returned": "2026-12-13T20:47:42.583458+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "f91247b10d514e1db06d0b6dc175f4cf",
+      "journey": "SWEEP",
+      "id": "IMG-0032257BF3",
+      "kind": "original",
+      "routes": [
+        "general"
+      ],
+      "operationId": "8757d680-0473-4a4b-8192-461901d9b1d7",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "8757d680-0473-4a4b-8192-461901d9b1d7-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 1349,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/jpeg",
+          "sha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 214,
+          "name": "0032257bf3cd56d0-8757d680-0473-4a4b-8192-461901d9b1d7-1.jpeg"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "8757d680-0473-4a4b-8192-461901d9b1d7-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.590251+00:00",
+      "end": "2026-12-13T20:47:42.607039+00:00",
+      "returned": "2026-12-13T20:47:42.598475+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "6584dec257cd4f3cb5b8f526c376271a",
+      "journey": "SWEEP",
+      "id": "IMG-0032257BF3",
+      "kind": "original",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "04de8c85-b368-4bbd-a91d-c0325022a6c5",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "04de8c85-b368-4bbd-a91d-c0325022a6c5-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 1349,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/jpeg",
+          "sha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 224,
+          "name": "0032257bf3cd56d0-04de8c85-b368-4bbd-a91d-c0325022a6c5-1.jpeg"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "04de8c85-b368-4bbd-a91d-c0325022a6c5-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.609993+00:00",
+      "end": "2026-12-13T20:47:42.625326+00:00",
+      "returned": "2026-12-13T20:47:42.616971+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "b1086f379c9c444cbd2e895c29227540",
+      "journey": "SWEEP",
+      "id": "IMG-0032257BF3",
+      "kind": "original",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "6fb5b1e7-5f4c-4168-8a1c-d4496d6720fe",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "6fb5b1e7-5f4c-4168-8a1c-d4496d6720fe-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 1349,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 231
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "6fb5b1e7-5f4c-4168-8a1c-d4496d6720fe-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.628383+00:00",
+      "end": "2026-12-13T20:47:42.637611+00:00",
+      "returned": "2026-12-13T20:47:42.635545+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "86c410e069184272a3d7c5dbf1aeef08",
+      "journey": "SWEEP",
+      "id": "IMG-0032257BF3",
+      "kind": "original",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "2c54149a-ed2f-471f-af28-7fa782ec0218",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "2c54149a-ed2f-471f-af28-7fa782ec0218-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 1349,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 238
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "2c54149a-ed2f-471f-af28-7fa782ec0218-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.640217+00:00",
+      "end": "2026-12-13T20:47:42.647593+00:00",
+      "returned": "2026-12-13T20:47:42.645476+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "627d2a8680bb40debb9ceeb5929ab3e3",
+      "journey": "SWEEP",
+      "id": "IMG-0032257BF3",
+      "kind": "screenshot",
+      "routes": [
+        "general"
+      ],
+      "operationId": "ef4dd4d0-9cbe-4ac7-8331-c7630851d0e3",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "ef4dd4d0-9cbe-4ac7-8331-c7630851d0e3-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 248,
+          "name": "Screenshot-ef4dd4d0-9cbe-4ac7-8331-c7630851d0e3-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "ef4dd4d0-9cbe-4ac7-8331-c7630851d0e3-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.658036+00:00",
+      "end": "2026-12-13T20:47:42.677439+00:00",
+      "returned": "2026-12-13T20:47:42.667122+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "5b9fd0be341a4ace8c42ae2a22cba112",
+      "journey": "SWEEP",
+      "id": "IMG-0032257BF3",
+      "kind": "screenshot",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "eabfbe94-141d-47f9-a4a6-59405063bbde",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "eabfbe94-141d-47f9-a4a6-59405063bbde-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 258,
+          "name": "Screenshot-eabfbe94-141d-47f9-a4a6-59405063bbde-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "eabfbe94-141d-47f9-a4a6-59405063bbde-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.694739+00:00",
+      "end": "2026-12-13T20:47:42.712291+00:00",
+      "returned": "2026-12-13T20:47:42.703613+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "d3d66a8f17cb4ffd9397b0061b2f2cdc",
+      "journey": "SWEEP",
+      "id": "IMG-0032257BF3",
+      "kind": "screenshot",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "80859649-ed21-42fd-9e4d-a148d1632d43",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "80859649-ed21-42fd-9e4d-a148d1632d43-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 265
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "80859649-ed21-42fd-9e4d-a148d1632d43-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.720820+00:00",
+      "end": "2026-12-13T20:47:42.732069+00:00",
+      "returned": "2026-12-13T20:47:42.727862+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "56b85695a7a645ec87635961c854ae9c",
+      "journey": "SWEEP",
+      "id": "IMG-0032257BF3",
+      "kind": "screenshot",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "8ca08b31-1e1a-43ab-ae0f-fdf735b870ba",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "8ca08b31-1e1a-43ab-ae0f-fdf735b870ba-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 272
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "8ca08b31-1e1a-43ab-ae0f-fdf735b870ba-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.742648+00:00",
+      "end": "2026-12-13T20:47:42.751690+00:00",
+      "returned": "2026-12-13T20:47:42.749226+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "210a8d096c76417baa5ff695e9a0e4a8",
+      "journey": "SWEEP",
+      "id": "IMG-0B8613DD5B",
+      "kind": "original",
+      "routes": [
+        "general"
+      ],
+      "operationId": "a40d75d6-722c-4178-841f-034880f9a6dc",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": 560,
+      "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+      "outputs": [
+        {
+          "outputId": "a40d75d6-722c-4178-841f-034880f9a6dc-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 282,
+          "name": "0b8613dd5b9d1700-a40d75d6-722c-4178-841f-034880f9a6dc-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "a40d75d6-722c-4178-841f-034880f9a6dc-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.756472+00:00",
+      "end": "2026-12-13T20:47:42.774072+00:00",
+      "returned": "2026-12-13T20:47:42.765205+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "19719ce2304a49bfb6a576809971fa76",
+      "journey": "SWEEP",
+      "id": "IMG-0B8613DD5B",
+      "kind": "original",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "0c27786d-074a-4c3a-81f4-1fdd3dd0cf24",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": 560,
+      "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+      "outputs": [
+        {
+          "outputId": "0c27786d-074a-4c3a-81f4-1fdd3dd0cf24-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 292,
+          "name": "0b8613dd5b9d1700-0c27786d-074a-4c3a-81f4-1fdd3dd0cf24-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "0c27786d-074a-4c3a-81f4-1fdd3dd0cf24-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.777644+00:00",
+      "end": "2026-12-13T20:47:42.797037+00:00",
+      "returned": "2026-12-13T20:47:42.787529+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "c489fb03b963482aa3daa4778fa42d66",
+      "journey": "SWEEP",
+      "id": "IMG-0B8613DD5B",
+      "kind": "original",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "9c442880-4627-4d5e-9586-72878e0badca",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": 560,
+      "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+      "outputs": [
+        {
+          "outputId": "9c442880-4627-4d5e-9586-72878e0badca-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 299
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "9c442880-4627-4d5e-9586-72878e0badca-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.803593+00:00",
+      "end": "2026-12-13T20:47:42.818923+00:00",
+      "returned": "2026-12-13T20:47:42.814393+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "f5c041b19fff4dfc96ed2a9c17e828ea",
+      "journey": "SWEEP",
+      "id": "IMG-0B8613DD5B",
+      "kind": "original",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "2eec6c4e-7f49-42db-a887-403b3aae4733",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": 560,
+      "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+      "outputs": [
+        {
+          "outputId": "2eec6c4e-7f49-42db-a887-403b3aae4733-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 306
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "2eec6c4e-7f49-42db-a887-403b3aae4733-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.821798+00:00",
+      "end": "2026-12-13T20:47:42.831578+00:00",
+      "returned": "2026-12-13T20:47:42.828663+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "cf4f5604a07b4fa29cf2a442b8bd4044",
+      "journey": "SWEEP",
+      "id": "IMG-0B8613DD5B",
+      "kind": "screenshot",
+      "routes": [
+        "general"
+      ],
+      "operationId": "07e76324-b6d8-41cb-bccd-131d97ddc437",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "07e76324-b6d8-41cb-bccd-131d97ddc437-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 316,
+          "name": "Screenshot-07e76324-b6d8-41cb-bccd-131d97ddc437-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "07e76324-b6d8-41cb-bccd-131d97ddc437-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.843533+00:00",
+      "end": "2026-12-13T20:47:42.866156+00:00",
+      "returned": "2026-12-13T20:47:42.856469+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "c087455566d44c0b9ea4376e864a86b0",
+      "journey": "SWEEP",
+      "id": "IMG-0B8613DD5B",
+      "kind": "screenshot",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "b467d2d1-423f-4703-843c-f989fe8b90d6",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "b467d2d1-423f-4703-843c-f989fe8b90d6-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 560,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            240,
+            180
+          ],
+          "mime": "image/png",
+          "sha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 326,
+          "name": "Screenshot-b467d2d1-423f-4703-843c-f989fe8b90d6-1.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "b467d2d1-423f-4703-843c-f989fe8b90d6-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.878162+00:00",
+      "end": "2026-12-13T20:47:42.898675+00:00",
+      "returned": "2026-12-13T20:47:42.887404+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "747173593f6f4d7282460e72b987f7ab",
+      "journey": "SWEEP",
+      "id": "IMG-0B8613DD5B",
+      "kind": "screenshot",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "719edbdd-0927-4109-9752-ea1642c2aa44",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "719edbdd-0927-4109-9752-ea1642c2aa44-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 333
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "719edbdd-0927-4109-9752-ea1642c2aa44-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.908824+00:00",
+      "end": "2026-12-13T20:47:42.918157+00:00",
+      "returned": "2026-12-13T20:47:42.915693+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "8c23bac9f2db446cbff1ae56daaca1d4",
+      "journey": "SWEEP",
+      "id": "IMG-0B8613DD5B",
+      "kind": "screenshot",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "a39b62b5-17d5-49a5-a35f-1593e88e2185",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "a39b62b5-17d5-49a5-a35f-1593e88e2185-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 560,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "recorderSequence": 340
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "a39b62b5-17d5-49a5-a35f-1593e88e2185-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 560,
+          "sourceSha256": "88e21912fd0ea84b3b6570901e33b9d2580138f82a0547134ea6b2499783b45d",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.928903+00:00",
+      "end": "2026-12-13T20:47:42.939743+00:00",
+      "returned": "2026-12-13T20:47:42.937606+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "2431667da76a430ba214269ca9757caa",
+      "journey": "J07",
+      "id": "IMG-006389262F",
+      "kind": "original",
+      "routes": [
+        "general"
+      ],
+      "operationId": "f89b13f9-9f65-4d4c-ad0f-84652d08d864",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "f89b13f9-9f65-4d4c-ad0f-84652d08d864-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 1349,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/jpeg",
+          "sha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 350,
+          "name": "006389262f7ba7f1-f89b13f9-9f65-4d4c-ad0f-84652d08d864-1.jpeg"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "f89b13f9-9f65-4d4c-ad0f-84652d08d864-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.950240+00:00",
+      "end": "2026-12-13T20:47:42.966891+00:00",
+      "returned": "2026-12-13T20:47:42.958641+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "c5560b2a69d4432eaa29a21e02e167b0",
+      "journey": "J07",
+      "id": "IMG-006389262F",
+      "kind": "original",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "c88a785e-1acb-49b2-9d3e-570674b73d7e",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "c88a785e-1acb-49b2-9d3e-570674b73d7e-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 1349,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/jpeg",
+          "sha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 360,
+          "name": "006389262f7ba7f1-c88a785e-1acb-49b2-9d3e-570674b73d7e-1.jpeg"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "c88a785e-1acb-49b2-9d3e-570674b73d7e-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.970173+00:00",
+      "end": "2026-12-13T20:47:42.991515+00:00",
+      "returned": "2026-12-13T20:47:42.981953+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "bd7c85a1ade84ff1b75e62d739d87a99",
+      "journey": "J07",
+      "id": "IMG-006389262F",
+      "kind": "original",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "c6aa5318-70da-4884-9dce-2d8aedb234e9",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "c6aa5318-70da-4884-9dce-2d8aedb234e9-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 1349,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 367
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "c6aa5318-70da-4884-9dce-2d8aedb234e9-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:42.994716+00:00",
+      "end": "2026-12-13T20:47:43.004420+00:00",
+      "returned": "2026-12-13T20:47:43.002049+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "505aa783710640c99d45f5b747224c29",
+      "journey": "J07",
+      "id": "IMG-006389262F",
+      "kind": "original",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "31d150b7-7588-43ff-8a88-cdc147e3e6bd",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 1349,
+      "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+      "outputs": [
+        {
+          "outputId": "31d150b7-7588-43ff-8a88-cdc147e3e6bd-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 1349,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "recorderSequence": 374
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "31d150b7-7588-43ff-8a88-cdc147e3e6bd-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 1349,
+          "sourceSha256": "f39c5128f8452ed85214779ef820b23505527ef51151dda4252d16286bfd2e83",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:43.007162+00:00",
+      "end": "2026-12-13T20:47:43.016852+00:00",
+      "returned": "2026-12-13T20:47:43.013761+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "39252122e8e442ac91cda0b85d3aca59",
+      "journey": "J07",
+      "id": "IMG-006389262F",
+      "kind": "thumbnail",
+      "routes": [
+        "general"
+      ],
+      "operationId": "adb8cfcc-79d1-4915-b51e-37462eb7315c",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 164,
+      "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+      "outputs": [
+        {
+          "outputId": "adb8cfcc-79d1-4915-b51e-37462eb7315c-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 164,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/webp",
+          "sha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "recorderSequence": 384,
+          "name": "006389262f7ba7f1-adb8cfcc-79d1-4915-b51e-37462eb7315c-1.webp"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "adb8cfcc-79d1-4915-b51e-37462eb7315c-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 164,
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:43.020008+00:00",
+      "end": "2026-12-13T20:47:43.038162+00:00",
+      "returned": "2026-12-13T20:47:43.030298+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "3d01623d07df4346be055a1824308bc1",
+      "journey": "J07",
+      "id": "IMG-006389262F",
+      "kind": "thumbnail",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "597fe25a-1241-4d8e-b085-affd496e8629",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 164,
+      "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+      "outputs": [
+        {
+          "outputId": "597fe25a-1241-4d8e-b085-affd496e8629-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 164,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/webp",
+          "sha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "recorderSequence": 394,
+          "name": "006389262f7ba7f1-597fe25a-1241-4d8e-b085-affd496e8629-1.webp"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "597fe25a-1241-4d8e-b085-affd496e8629-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 164,
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:43.042997+00:00",
+      "end": "2026-12-13T20:47:43.063045+00:00",
+      "returned": "2026-12-13T20:47:43.053999+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "ea77ce82be964a4181955fac6f0aedd3",
+      "journey": "J07",
+      "id": "IMG-006389262F",
+      "kind": "thumbnail",
+      "routes": [
+        "general-cloud"
+      ],
+      "operationId": "94ab229a-5119-4c4c-a9df-7175d66ef004",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 164,
+      "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+      "outputs": [
+        {
+          "outputId": "94ab229a-5119-4c4c-a9df-7175d66ef004-1",
+          "destination": "general-cloud",
+          "provider": "google",
+          "bytes": 164,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "recorderSequence": 401
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "94ab229a-5119-4c4c-a9df-7175d66ef004-1",
+          "destination": "general-cloud",
+          "state": "complete",
+          "bytes": 164,
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:43.066397+00:00",
+      "end": "2026-12-13T20:47:43.078052+00:00",
+      "returned": "2026-12-13T20:47:43.075925+00:00"
+    },
+    {
+      "campaignId": "7e7d68da8f6949b9ad1b8098f4f980f1",
+      "actionId": "39703620e84d41f0bb4f2094ab5d1986",
+      "journey": "J07",
+      "id": "IMG-006389262F",
+      "kind": "thumbnail",
+      "routes": [
+        "redown-folder"
+      ],
+      "operationId": "e59c280e-f06a-4528-be6f-c3d10d47f96c",
+      "verdict": "REVIEW_PENDING",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 164,
+      "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+      "outputs": [
+        {
+          "outputId": "e59c280e-f06a-4528-be6f-c3d10d47f96c-1",
+          "destination": "redown-folder",
+          "provider": "google",
+          "bytes": 164,
+          "verification": "REVIEW_PENDING",
+          "method": "extension-history",
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "recorderSequence": 408
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "e59c280e-f06a-4528-be6f-c3d10d47f96c-1",
+          "destination": "redown-folder",
+          "state": "complete",
+          "bytes": 164,
+          "sourceSha256": "92e3bfe642f1e4ababad9cb9bca333c9bdb3fc4e88ce02174483030684003886",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T20:47:43.080780+00:00",
+      "end": "2026-12-13T20:47:43.092109+00:00",
+      "returned": "2026-12-13T20:47:43.089729+00:00"
+    }
+  ],
+  "review": "redacted",
+  "recorder": {
+    "status": "MATCHED",
+    "warning": "Recorder corroboration only. Drive review remains independent.",
+    "sessionId": "9919fa73-f69a-4f55-83d8-0cf7afbeda51",
+    "gaps": 0,
+    "count": 411,
+    "state": "Completed",
+    "coverage": "essential",
+    "sha256": "647250edb8d7050eb4705310293691b90a2c0d1455c8c9414197fedce0b27c9a",
+    "matched": 48
+  }
+}

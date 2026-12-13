@@ -1,0 +1,1135 @@
+{
+  "browser": "Chromium 155.0.8059.79",
+  "display": "X11 1920x1080",
+  "site": "http://127.0.0.1:8765/",
+  "testImages": "Local technical fixtures",
+  "method": "Chromium Save image as…",
+  "installedMini": false,
+  "downloads": [
+    {
+      "name": "test (1).png",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    {
+      "name": "test (2).png",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    {
+      "name": "test.png",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    {
+      "name": "test.webp",
+      "bytes": 280,
+      "sha256": "c6f191607c62e8575db9536ab5980f7b83228fd91026e855fff186a70dda81be",
+      "fixtureSha256": "c6f191607c62e8575db9536ab5980f7b83228fd91026e855fff186a70dda81be"
+    }
+  ],
+  "coldAndTabRecovery": [
+    {
+      "sequence": 1,
+      "phase": "chrome-launch",
+      "utc": "2026-12-13T20:41:03.318156+00:00"
+    },
+    {
+      "sequence": 2,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:05.151674+00:00",
+      "kind": "new-tab"
+    },
+    {
+      "sequence": 3,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:05.188236+00:00",
+      "action": 2,
+      "success": true
+    },
+    {
+      "sequence": 4,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:05.435890+00:00",
+      "kind": "address-focus"
+    },
+    {
+      "sequence": 5,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:05.472047+00:00",
+      "action": 4,
+      "success": true
+    },
+    {
+      "sequence": 6,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:05.481225+00:00",
+      "kind": "navigate"
+    },
+    {
+      "sequence": 7,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:05.517601+00:00",
+      "action": 6,
+      "success": true
+    },
+    {
+      "sequence": 8,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:05.528676+00:00",
+      "kind": "open"
+    },
+    {
+      "sequence": 9,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:05.564469+00:00",
+      "action": 8,
+      "success": true
+    },
+    {
+      "sequence": 10,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:06.101075+00:00",
+      "kind": "address-focus"
+    },
+    {
+      "sequence": 11,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:06.137052+00:00",
+      "action": 10,
+      "success": true
+    },
+    {
+      "sequence": 12,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:06.145036+00:00",
+      "kind": "address-copy"
+    },
+    {
+      "sequence": 13,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:06.181240+00:00",
+      "action": 12,
+      "success": true
+    },
+    {
+      "sequence": 14,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:06.292701+00:00",
+      "kind": "address-restore"
+    },
+    {
+      "sequence": 15,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:06.329837+00:00",
+      "action": 14,
+      "success": true
+    },
+    {
+      "sequence": 16,
+      "phase": "address-verified",
+      "utc": "2026-12-13T20:41:06.332175+00:00"
+    },
+    {
+      "sequence": 17,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:07.335362+00:00",
+      "kind": "click",
+      "target": "Search resources",
+      "button": "left"
+    },
+    {
+      "sequence": 18,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:07.595634+00:00",
+      "action": 17,
+      "success": true
+    },
+    {
+      "sequence": 19,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:07.803307+00:00",
+      "kind": "select-query"
+    },
+    {
+      "sequence": 20,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:07.839525+00:00",
+      "action": 19,
+      "success": true
+    },
+    {
+      "sequence": 21,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:07.855692+00:00",
+      "kind": "search"
+    },
+    {
+      "sequence": 22,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:07.908938+00:00",
+      "action": 21,
+      "success": true
+    },
+    {
+      "sequence": 23,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:07.915389+00:00",
+      "kind": "submit-query"
+    },
+    {
+      "sequence": 24,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:07.950978+00:00",
+      "action": 23,
+      "success": true
+    },
+    {
+      "sequence": 25,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:08.415066+00:00",
+      "kind": "click",
+      "target": "One man in close view, IMG-00C710176E",
+      "button": "left"
+    },
+    {
+      "sequence": 26,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:08.580183+00:00",
+      "action": 25,
+      "success": true
+    },
+    {
+      "sequence": 27,
+      "phase": "menu-path",
+      "utc": "2026-12-13T20:41:09.390305+00:00",
+      "point": [
+        1630,
+        454
+      ],
+      "path": [
+        "Save to Local · ReDown Folder"
+      ]
+    },
+    {
+      "sequence": 28,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:09.407156+00:00",
+      "kind": "click",
+      "target": "resource",
+      "button": "right"
+    },
+    {
+      "sequence": 29,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:09.578672+00:00",
+      "action": 28,
+      "success": true
+    },
+    {
+      "sequence": 35,
+      "phase": "menu-failed",
+      "utc": "2026-12-13T20:41:10.358443+00:00",
+      "path": [],
+      "elapsed": 0.9680587269999705,
+      "reason": "MENU_MISSING"
+    },
+    {
+      "sequence": 36,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:10.375730+00:00",
+      "kind": "dismiss-menu"
+    },
+    {
+      "sequence": 37,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:10.411658+00:00",
+      "action": 36,
+      "success": true
+    },
+    {
+      "sequence": 38,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:10.540535+00:00",
+      "kind": "address-focus"
+    },
+    {
+      "sequence": 39,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:10.577350+00:00",
+      "action": 38,
+      "success": true
+    },
+    {
+      "sequence": 40,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:10.586521+00:00",
+      "kind": "address-copy"
+    },
+    {
+      "sequence": 41,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:10.622631+00:00",
+      "action": 40,
+      "success": true
+    },
+    {
+      "sequence": 42,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:10.735758+00:00",
+      "kind": "address-restore"
+    },
+    {
+      "sequence": 43,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:10.771276+00:00",
+      "action": 42,
+      "success": true
+    },
+    {
+      "sequence": 44,
+      "phase": "address-verified",
+      "utc": "2026-12-13T20:41:10.774129+00:00"
+    },
+    {
+      "sequence": 45,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:10.776558+00:00",
+      "kind": "test-close-tab"
+    },
+    {
+      "sequence": 46,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:10.813289+00:00",
+      "action": 45,
+      "success": true
+    },
+    {
+      "sequence": 47,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:11.472784+00:00",
+      "kind": "new-tab"
+    },
+    {
+      "sequence": 48,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:11.509395+00:00",
+      "action": 47,
+      "success": true
+    },
+    {
+      "sequence": 49,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:11.732069+00:00",
+      "kind": "address-focus"
+    },
+    {
+      "sequence": 50,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:11.768488+00:00",
+      "action": 49,
+      "success": true
+    },
+    {
+      "sequence": 51,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:11.779124+00:00",
+      "kind": "navigate"
+    },
+    {
+      "sequence": 52,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:11.815382+00:00",
+      "action": 51,
+      "success": true
+    },
+    {
+      "sequence": 53,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:11.821559+00:00",
+      "kind": "open"
+    },
+    {
+      "sequence": 54,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:11.857558+00:00",
+      "action": 53,
+      "success": true
+    },
+    {
+      "sequence": 55,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:12.193588+00:00",
+      "kind": "address-focus"
+    },
+    {
+      "sequence": 56,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:12.230713+00:00",
+      "action": 55,
+      "success": true
+    },
+    {
+      "sequence": 57,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:12.240635+00:00",
+      "kind": "address-copy"
+    },
+    {
+      "sequence": 58,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:12.277230+00:00",
+      "action": 57,
+      "success": true
+    },
+    {
+      "sequence": 59,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:12.391233+00:00",
+      "kind": "address-restore"
+    },
+    {
+      "sequence": 60,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:12.426826+00:00",
+      "action": 59,
+      "success": true
+    },
+    {
+      "sequence": 61,
+      "phase": "address-verified",
+      "utc": "2026-12-13T20:41:12.432009+00:00"
+    },
+    {
+      "sequence": 62,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:13.390791+00:00",
+      "kind": "click",
+      "target": "Search resources",
+      "button": "left"
+    },
+    {
+      "sequence": 63,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:13.579182+00:00",
+      "action": 62,
+      "success": true
+    },
+    {
+      "sequence": 64,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:13.785815+00:00",
+      "kind": "select-query"
+    },
+    {
+      "sequence": 65,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:13.822317+00:00",
+      "action": 64,
+      "success": true
+    },
+    {
+      "sequence": 66,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:13.827924+00:00",
+      "kind": "search"
+    },
+    {
+      "sequence": 67,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:13.880176+00:00",
+      "action": 66,
+      "success": true
+    },
+    {
+      "sequence": 68,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:13.884434+00:00",
+      "kind": "submit-query"
+    },
+    {
+      "sequence": 69,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:13.920031+00:00",
+      "action": 68,
+      "success": true
+    },
+    {
+      "sequence": 70,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:14.442734+00:00",
+      "kind": "click",
+      "target": "One man in close view, IMG-00C710176E",
+      "button": "left"
+    },
+    {
+      "sequence": 71,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:14.615544+00:00",
+      "action": 70,
+      "success": true
+    },
+    {
+      "sequence": 72,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:15.430281+00:00",
+      "kind": "click",
+      "target": "resource",
+      "button": "right"
+    },
+    {
+      "sequence": 73,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:15.568783+00:00",
+      "action": 72,
+      "success": true
+    },
+    {
+      "sequence": 74,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:15.895727+00:00",
+      "kind": "click",
+      "target": "native-Chromium-control",
+      "button": "left"
+    },
+    {
+      "sequence": 75,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:15.945839+00:00",
+      "action": 74,
+      "success": true
+    },
+    {
+      "sequence": 76,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:16.350145+00:00",
+      "kind": "catalog"
+    },
+    {
+      "sequence": 77,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:16.385852+00:00",
+      "action": 76,
+      "success": true
+    },
+    {
+      "sequence": 78,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:16.720879+00:00",
+      "kind": "click",
+      "target": "Clear",
+      "button": "left"
+    },
+    {
+      "sequence": 79,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:16.872066+00:00",
+      "action": 78,
+      "success": true
+    }
+  ],
+  "reuse": [
+    {
+      "sequence": 1,
+      "phase": "chrome-activate",
+      "utc": "2026-12-13T20:41:30.470588+00:00"
+    },
+    {
+      "sequence": 2,
+      "phase": "chrome-activate",
+      "utc": "2026-12-13T20:41:30.580863+00:00"
+    },
+    {
+      "sequence": 3,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:30.773870+00:00",
+      "kind": "click",
+      "target": "Bungle Research Lab | CATALOG - Memory usage - 53.4 MB",
+      "button": "left"
+    },
+    {
+      "sequence": 4,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:30.912121+00:00",
+      "action": 3,
+      "success": true
+    },
+    {
+      "sequence": 5,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:31.292261+00:00",
+      "kind": "address-focus"
+    },
+    {
+      "sequence": 6,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:31.330013+00:00",
+      "action": 5,
+      "success": true
+    },
+    {
+      "sequence": 7,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:31.343526+00:00",
+      "kind": "address-copy"
+    },
+    {
+      "sequence": 8,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:31.379570+00:00",
+      "action": 7,
+      "success": true
+    },
+    {
+      "sequence": 9,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:41:31.492933+00:00",
+      "kind": "address-restore"
+    },
+    {
+      "sequence": 10,
+      "phase": "returned",
+      "utc": "2026-12-13T20:41:31.528763+00:00",
+      "action": 9,
+      "success": true
+    },
+    {
+      "sequence": 11,
+      "phase": "address-verified",
+      "utc": "2026-12-13T20:41:31.531433+00:00"
+    }
+  ],
+  "standaloneShelf": [
+    {
+      "sequence": 1,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:09.831967+00:00",
+      "kind": "address-focus"
+    },
+    {
+      "sequence": 2,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:09.868546+00:00",
+      "action": 1,
+      "success": true
+    },
+    {
+      "sequence": 3,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:09.885812+00:00",
+      "kind": "address-copy"
+    },
+    {
+      "sequence": 4,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:09.922003+00:00",
+      "action": 3,
+      "success": true
+    },
+    {
+      "sequence": 5,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:10.046696+00:00",
+      "kind": "address-restore"
+    },
+    {
+      "sequence": 6,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:10.082290+00:00",
+      "action": 5,
+      "success": true
+    },
+    {
+      "sequence": 7,
+      "phase": "address-verified",
+      "utc": "2026-12-13T20:36:10.084729+00:00"
+    },
+    {
+      "sequence": 8,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:10.453782+00:00",
+      "kind": "click",
+      "target": "Settings",
+      "button": "left"
+    },
+    {
+      "sequence": 9,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:10.641924+00:00",
+      "action": 8,
+      "success": true
+    },
+    {
+      "sequence": 10,
+      "phase": "settings",
+      "utc": "2026-12-13T20:36:11.167233+00:00",
+      "menu": [
+        "redown"
+      ],
+      "shelfBinding": "Ctrl+Shift+8",
+      "shortcut": "Alt+Q"
+    },
+    {
+      "sequence": 11,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:11.615933+00:00",
+      "kind": "click",
+      "target": "Screenshots",
+      "button": "left"
+    },
+    {
+      "sequence": 12,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:11.824368+00:00",
+      "action": 11,
+      "success": true
+    },
+    {
+      "sequence": 13,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:12.820051+00:00",
+      "observed": [
+        "redown"
+      ],
+      "mode": "saved",
+      "reopen": false
+    },
+    {
+      "sequence": 14,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:13.827725+00:00",
+      "observed": [
+        "redown"
+      ],
+      "mode": "saved",
+      "reopen": false
+    },
+    {
+      "sequence": 15,
+      "phase": "setting-write",
+      "utc": "2026-12-13T20:36:13.827933+00:00",
+      "reason": "difference",
+      "route": "general",
+      "attempt": 1
+    },
+    {
+      "sequence": 16,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:14.079418+00:00",
+      "kind": "click",
+      "target": "screenshot-general",
+      "button": "left"
+    },
+    {
+      "sequence": 17,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:14.246391+00:00",
+      "action": 16,
+      "success": true
+    },
+    {
+      "sequence": 18,
+      "phase": "setting-status",
+      "utc": "2026-12-13T20:36:14.573301+00:00",
+      "elapsed": 0.12394047199995839,
+      "route": "general",
+      "observed": "settled"
+    },
+    {
+      "sequence": 19,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:14.576991+00:00",
+      "kind": "test-reopen"
+    },
+    {
+      "sequence": 20,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:14.613450+00:00",
+      "action": 19,
+      "success": true
+    },
+    {
+      "sequence": 21,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:15.396658+00:00",
+      "kind": "click",
+      "target": "Screenshots",
+      "button": "left"
+    },
+    {
+      "sequence": 22,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:15.547290+00:00",
+      "action": 21,
+      "success": true
+    },
+    {
+      "sequence": 23,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:16.541576+00:00",
+      "observed": [
+        "general",
+        "redown"
+      ],
+      "mode": "saved",
+      "reopen": true
+    },
+    {
+      "sequence": 24,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:17.674297+00:00",
+      "observed": [
+        "general",
+        "redown"
+      ],
+      "mode": "saved",
+      "reopen": false
+    },
+    {
+      "sequence": 25,
+      "phase": "setting-write",
+      "utc": "2026-12-13T20:36:17.674430+00:00",
+      "reason": "difference",
+      "route": "redown",
+      "attempt": 1
+    },
+    {
+      "sequence": 26,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:17.972274+00:00",
+      "kind": "click",
+      "target": "screenshot-redown",
+      "button": "left"
+    },
+    {
+      "sequence": 27,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:18.174459+00:00",
+      "action": 26,
+      "success": true
+    },
+    {
+      "sequence": 28,
+      "phase": "setting-status",
+      "utc": "2026-12-13T20:36:18.644943+00:00",
+      "elapsed": 0.2661326050001662,
+      "route": "redown",
+      "observed": "settled"
+    },
+    {
+      "sequence": 29,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:18.664773+00:00",
+      "kind": "test-reopen"
+    },
+    {
+      "sequence": 30,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:18.702339+00:00",
+      "action": 29,
+      "success": true
+    },
+    {
+      "sequence": 31,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:19.506963+00:00",
+      "kind": "click",
+      "target": "Screenshots",
+      "button": "left"
+    },
+    {
+      "sequence": 32,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:19.703371+00:00",
+      "action": 31,
+      "success": true
+    },
+    {
+      "sequence": 33,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:20.545613+00:00",
+      "observed": [
+        "general"
+      ],
+      "mode": "saved",
+      "reopen": true
+    },
+    {
+      "sequence": 34,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:20.548966+00:00",
+      "kind": "test-reopen"
+    },
+    {
+      "sequence": 35,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:20.587647+00:00",
+      "action": 34,
+      "success": true
+    },
+    {
+      "sequence": 36,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:21.318408+00:00",
+      "kind": "click",
+      "target": "Screenshots",
+      "button": "left"
+    },
+    {
+      "sequence": 37,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:21.489943+00:00",
+      "action": 36,
+      "success": true
+    },
+    {
+      "sequence": 38,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:22.562804+00:00",
+      "observed": [
+        "general"
+      ],
+      "mode": "saved",
+      "reopen": true
+    },
+    {
+      "sequence": 39,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:23.776329+00:00",
+      "observed": [
+        "general"
+      ],
+      "mode": "saved",
+      "reopen": false
+    },
+    {
+      "sequence": 40,
+      "phase": "setting-write",
+      "utc": "2026-12-13T20:36:23.776420+00:00",
+      "reason": "difference",
+      "route": "redown",
+      "attempt": 1
+    },
+    {
+      "sequence": 41,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:24.050724+00:00",
+      "kind": "click",
+      "target": "screenshot-redown",
+      "button": "left"
+    },
+    {
+      "sequence": 42,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:24.275660+00:00",
+      "action": 41,
+      "success": true
+    },
+    {
+      "sequence": 43,
+      "phase": "setting-status",
+      "utc": "2026-12-13T20:36:24.667817+00:00",
+      "elapsed": 0.18479710400015392,
+      "route": "redown",
+      "observed": "settled"
+    },
+    {
+      "sequence": 44,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:24.671666+00:00",
+      "kind": "test-reopen"
+    },
+    {
+      "sequence": 45,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:24.709285+00:00",
+      "action": 44,
+      "success": true
+    },
+    {
+      "sequence": 46,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:25.391688+00:00",
+      "kind": "click",
+      "target": "Screenshots",
+      "button": "left"
+    },
+    {
+      "sequence": 47,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:25.571278+00:00",
+      "action": 46,
+      "success": true
+    },
+    {
+      "sequence": 48,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:26.550476+00:00",
+      "observed": [
+        "general",
+        "redown"
+      ],
+      "mode": "saved",
+      "reopen": true
+    },
+    {
+      "sequence": 49,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:27.581471+00:00",
+      "observed": [
+        "general",
+        "redown"
+      ],
+      "mode": "saved",
+      "reopen": false
+    },
+    {
+      "sequence": 50,
+      "phase": "setting-write",
+      "utc": "2026-12-13T20:36:27.581695+00:00",
+      "reason": "difference",
+      "route": "general",
+      "attempt": 1
+    },
+    {
+      "sequence": 51,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:28.001651+00:00",
+      "kind": "click",
+      "target": "screenshot-general",
+      "button": "left"
+    },
+    {
+      "sequence": 52,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:28.242862+00:00",
+      "action": 51,
+      "success": true
+    },
+    {
+      "sequence": 53,
+      "phase": "setting-status",
+      "utc": "2026-12-13T20:36:28.563148+00:00",
+      "elapsed": 0.1161680680002064,
+      "route": "general",
+      "observed": "settled"
+    },
+    {
+      "sequence": 54,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:28.566731+00:00",
+      "kind": "test-reopen"
+    },
+    {
+      "sequence": 55,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:28.603726+00:00",
+      "action": 54,
+      "success": true
+    },
+    {
+      "sequence": 56,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:29.389177+00:00",
+      "kind": "click",
+      "target": "Screenshots",
+      "button": "left"
+    },
+    {
+      "sequence": 57,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:29.596324+00:00",
+      "action": 56,
+      "success": true
+    },
+    {
+      "sequence": 58,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:30.629718+00:00",
+      "observed": [
+        "redown"
+      ],
+      "mode": "saved",
+      "reopen": true
+    },
+    {
+      "sequence": 59,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:30.631859+00:00",
+      "kind": "test-reopen"
+    },
+    {
+      "sequence": 60,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:30.667931+00:00",
+      "action": 59,
+      "success": true
+    },
+    {
+      "sequence": 61,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:31.406593+00:00",
+      "kind": "click",
+      "target": "Screenshots",
+      "button": "left"
+    },
+    {
+      "sequence": 62,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:31.562309+00:00",
+      "action": 61,
+      "success": true
+    },
+    {
+      "sequence": 63,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:32.972849+00:00",
+      "observed": [
+        "redown"
+      ],
+      "mode": "saved",
+      "reopen": true
+    },
+    {
+      "sequence": 64,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:33.062186+00:00",
+      "kind": "test-reopen"
+    },
+    {
+      "sequence": 65,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:33.100635+00:00",
+      "action": 64,
+      "success": true
+    },
+    {
+      "sequence": 66,
+      "phase": "attempt",
+      "utc": "2026-12-13T20:36:33.823803+00:00",
+      "kind": "click",
+      "target": "Screenshots",
+      "button": "left"
+    },
+    {
+      "sequence": 67,
+      "phase": "returned",
+      "utc": "2026-12-13T20:36:34.082166+00:00",
+      "action": 66,
+      "success": true
+    },
+    {
+      "sequence": 68,
+      "phase": "selection",
+      "utc": "2026-12-13T20:36:35.070343+00:00",
+      "observed": [
+        "redown"
+      ],
+      "mode": "saved",
+      "reopen": true
+    }
+  ]
+}
