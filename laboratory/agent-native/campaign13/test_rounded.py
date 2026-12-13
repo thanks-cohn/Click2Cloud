@@ -143,7 +143,15 @@ class Fixture:
         )[r["id"]]
 
 
-def exercise(folder, mixed=True, stop=False, count=3, campaigns=1):
+def exercise(
+    folder,
+    mixed=True,
+    stop=False,
+    count=3,
+    campaigns=1,
+    flags=(),
+    expected_blocker=None,
+):
     local = folder / "downloads"
     local.mkdir()
     rows = []
@@ -189,6 +197,7 @@ def exercise(folder, mixed=True, stop=False, count=3, campaigns=1):
                 str(count),
                 "--campaigns",
                 str(campaigns),
+                *flags,
             ]
         )
         proc.stdin.write('{"stop":true}\n')
@@ -200,7 +209,7 @@ def exercise(folder, mixed=True, stop=False, count=3, campaigns=1):
         raw = json.loads(path.read_bytes())
         raw["tier"] = "controlled"
         research.ev.write(path, raw)
-        if result["blocker"] and result["blocker"] != "STOPPED":
+        if result["blocker"] != ("STOPPED" if stop else expected_blocker):
             raise AssertionError(result)
         research.dispatch(
             [
@@ -260,3 +269,59 @@ class Campaign(unittest.TestCase):
             self.assertEqual(raw["restoration"], "VERIFIED")
             self.assertEqual(len(raw["actions"]), 1)
             self.assertEqual(raw["actions"][0]["verdict"], "PASS")
+
+    def test_file_limit_preserves_receipts_and_restores(self):
+        with tempfile.TemporaryDirectory() as d:
+            raw = exercise(
+                Path(d), flags=["--max-files", "3"], expected_blocker="FILE_LIMIT"
+            )
+            self.assertEqual(raw["resources"]["files"], 2)
+            self.assertEqual(raw["restoration"], "VERIFIED")
+            self.assertEqual(raw["totals"]["pending"], 0)
+            self.assertEqual(raw["counts"], {"PARTIAL": 1})
+
+    def test_missing_terminal_result_preserves_write_and_exports(self):
+        def lost(self, previous=None, timeout=12):
+            if previous is None:
+                return set()
+            raise ValueError("OUTPUT_UNVERIFIED")
+
+        with tempfile.TemporaryDirectory() as d, patch.object(Fixture, "history", lost):
+            root = Path(d)
+            raw = exercise(root, expected_blocker="OUTPUT_UNVERIFIED")
+            self.assertEqual(len(raw["actions"]), 1)
+            self.assertEqual(raw["restoration"], "RESTORE_PENDING")
+            pending = json.loads((root / "restore.json").read_bytes())
+            self.assertFalse(pending["resolved"])
+            self.assertEqual(
+                pending["pending"]["actionId"], raw["actions"][0]["actionId"]
+            )
+            data = json.loads((root / "controlled-research.json").read_bytes())
+            self.assertEqual(data["pending"], 1)
+            self.assertEqual(data["recorder"]["status"], "PARTIAL")
+
+    def test_known_rejection_continues(self):
+        effect = Fixture.effect
+
+        def reject_first(self, kind, fmt, routes):
+            if hasattr(self, "record"):
+                return effect(self, kind, fmt, routes)
+            self.record = dict(
+                kind=kind,
+                id="rejected",
+                started=int(research.ev.stamp()["epochMs"]),
+                state="rejected",
+                outputs=[],
+            )
+
+        with (
+            tempfile.TemporaryDirectory() as d,
+            patch.object(Fixture, "effect", reject_first),
+        ):
+            raw = exercise(Path(d), count=1)
+            self.assertEqual(raw["counts"], {"FAIL": 1})
+            self.assertEqual(
+                [a["verdict"] for a in raw["actions"]],
+                ["FAIL", "REVIEW_PENDING", "REVIEW_PENDING"],
+            )
+            self.assertEqual(raw["restoration"], "VERIFIED")

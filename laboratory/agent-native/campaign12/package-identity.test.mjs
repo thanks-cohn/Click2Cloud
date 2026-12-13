@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -8,7 +10,12 @@ import { test } from 'node:test';
 const root = new URL('../../../redown-mini/', import.meta.url);
 
 test('packaged Mini retains the public OAuth identity and includes new runtime directories automatically', async () => {
-  const golden = JSON.parse(execFileSync('git', ['show', '92e7c980afa7925f8c452aa9ef1b15cee567154e:extension/manifest.json']));
+  // The research archive carries this Git blob so the same test runs outside a checkout.
+  const fixture = new URL('fixtures/regular-92e7c980.json', import.meta.url);
+  const bytes = existsSync(fixture) ? await readFile(fixture) :
+    execFileSync('git', ['show', '92e7c980afa7925f8c452aa9ef1b15cee567154e:extension/manifest.json']);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), '62be24b24fca7d5d2a730d5c58fd5314e586c8e7d9c40287ddb079c7a96dd1d3');
+  const golden = JSON.parse(bytes);
   const candidate = JSON.parse(await readFile(new URL('src/manifest.json', root)));
   assert.equal(candidate.key, golden.key);
   assert.deepEqual(candidate.oauth2, golden.oauth2);

@@ -52,8 +52,13 @@ def build(destination, rev="HEAD"):
         LAB + "evidence/campaign-xiii/quiet.json",
         LAB + "SIMPLIFY4GUI-REQUEST.md",
         "tests/fixtures/images/picture.png",
+        "redown-mini/build.mjs",
+        "redown-mini/package.py",
     ]:
         files[n] = blob(n)
+    files[LAB + "campaign12/fixtures/regular-92e7c980.json"] = git(
+        "show", "92e7c980afa7925f8c452aa9ef1b15cee567154e:extension/manifest.json"
+    )
     for n in ["launch.cmd", "launch.sh", "README.md"]:
         files[n] = files[HERE + n]
     receipt = files["build-receipt.json"] = blob(
