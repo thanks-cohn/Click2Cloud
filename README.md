@@ -1,6 +1,6 @@
 # Click2Cloud — V3+1 /scaffold Chrome Product
 
-**Simplify4GUI** · [Mini 0.1.11 and Research Kit 0.1.12](laboratory/agent-native/campaign13/README.md) · [Packages and evidence](laboratory/agent-native/evidence/simplify4gui/). The reference below describes Regular.
+**[Download Research Kit 0.1.13](laboratory/agent-native/evidence/autonomous-research/redown-mini-0.1.13-research-kit.zip)** · [Launch with Mini 0.1.11](laboratory/agent-native/campaign13/README.md) · [Verification and limitations](laboratory/agent-native/evidence/autonomous-research/) · [Previous kit](laboratory/agent-native/evidence/simplify4gui/). The reference below describes Regular.
 
 [Current Version and engineering qualification](laboratory/agent-native/CURRENT-VERSION.md) links the local research checkpoint, package proof, and Reconstruction Reference.
 

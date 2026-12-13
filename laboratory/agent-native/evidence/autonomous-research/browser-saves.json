@@ -1,0 +1,33 @@
+{
+  "method": "Chromium Save image as on loopback technical fixtures, no extension",
+  "saves": [
+    {
+      "campaign": "A",
+      "kind": "original",
+      "file": "03077178a0063394.jpg",
+      "bytes": 15098,
+      "sourceAndDownloadedSha256": "741677250fddba17298cfcfb8caf1d605efe62005522374bc86bc44c6f7420f0"
+    },
+    {
+      "campaign": "A",
+      "kind": "thumbnail",
+      "file": "b4f35c3cd42235f2.webp",
+      "bytes": 376,
+      "sourceAndDownloadedSha256": "ef9d3b259be77e570c22ebfa1d2112d480fb61fdad81204ecf670066a55618ec"
+    },
+    {
+      "campaign": "B",
+      "kind": "original",
+      "file": "a4af703fab3b7e24.webp",
+      "bytes": 2448,
+      "sourceAndDownloadedSha256": "8333ecd4e1ad89bda50ac28e38c5b520b296bd9cb2ececf7f23eb02e99110553"
+    },
+    {
+      "campaign": "B",
+      "kind": "original",
+      "file": "b4f35c3cd42235f2.png",
+      "bytes": 9124,
+      "sourceAndDownloadedSha256": "58dc04806d3c2bde44070aacc76aed258883cab4d518b32466d5dd2b82e27a46"
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "version": 2,
+  "series": "a50360b759777f6f12bc1066b31089c2fa7bf5089973cc93146202865bf4a95e",
+  "package": null,
+  "workload": {
+    "routes": [],
+    "count": 1,
+    "format": "all",
+    "clean": false
+  },
+  "pending": 0,
+  "interrupted": false,
+  "physical": false,
+  "kit": "0.1.13",
+  "extension": "0.1.11",
+  "machine": "80ae83b268e74bd8b849066bac8e2745",
+  "run": "20261213-131130-f9ebcd4f",
+  "day": "2026-12-13",
+  "start": "2026-12-13T13:11:30.728766+00:00",
+  "profile": "rounded",
+  "site": "3175e4142a7769fef17d4e58fbdebb2c469d565c",
+  "hash": "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4",
+  "restoration": "VERIFIED",
+  "ramMiB": 9968,
+  "peakMiB": 51,
+  "elapsedMs": 1261,
+  "verified": 3,
+  "timing": {
+    "retry": "10s",
+    "readiness_timeout": "120s",
+    "max_retries": 2,
+    "sources": {
+      "retry": "default",
+      "readiness_timeout": "default",
+      "max_retries": "default"
+    }
+  },
+  "cases": [
+    {
+      "id": "ROUND",
+      "campaignId": "79e5e5fe51fb486ab2c4238f34d449a3",
+      "attempted": true,
+      "status": "PASS",
+      "reason": "OBSERVED",
+      "missing": [],
+      "menu": [
+        "general"
+      ],
+      "screens": [
+        "general",
+        "redown"
+      ],
+      "completedPhotos": 1
+    }
+  ],
+  "tier": "controlled",
+  "end": "2026-12-13T13:11:31.990137+00:00",
+  "activeSeconds": 1.211,
+  "activeBudgetSeconds": 20,
+  "pausedSeconds": 0,
+  "overrunSeconds": 0,
+  "host": {
+    "platform": "Linux",
+    "resolution": [
+      1280,
+      768
+    ],
+    "dpi": 96
+  },
+  "baselineConfirmed": true,
+  "originalExpansion": false,
+  "blocker": null,
+  "cleanup": "VERIFIED",
+  "coverage": {
+    "kinds": {
+      "original": 1,
+      "thumbnail": 1,
+      "screenshot": 1
+    },
+    "formats": [
+      "image/png",
+      "image/webp"
+    ],
+    "native": [
+      "general"
+    ],
+    "screenshots": [
+      "general",
+      "redown"
+    ],
+    "verdicts": {
+      "PASS": 3
+    },
+    "requestedCampaigns": 1,
+    "startedCampaigns": 1,
+    "nativeNotReached": [],
+    "formatsNotReached": [
+      "image/jpeg",
+      "image/png"
+    ]
+  },
+  "totals": {
+    "planned": 1,
+    "attempted": 1,
+    "verified": 1,
+    "pending": 0
+  },
+  "counts": {
+    "PASS": 1
+  },
+  "counters": {
+    "skipped": 0,
+    "duplicates": 0,
+    "mismatches": 0
+  },
+  "diagnostics": {
+    "contexts": 1,
+    "gaps": []
+  },
+  "campaigns": [
+    {
+      "id": "79e5e5fe51fb486ab2c4238f34d449a3",
+      "start": {
+        "utc": "2026-12-13T13:11:30.728799+00:00",
+        "epochMs": 1797167490728.799,
+        "monotonicNs": 558177541884,
+        "uncertaintyNs": 236,
+        "precisionNs": 1.0
+      },
+      "activeStart": {
+        "utc": "2026-12-13T13:11:30.776209+00:00",
+        "epochMs": 1797167490776.2092,
+        "monotonicNs": 558224951973,
+        "uncertaintyNs": 183,
+        "precisionNs": 1.0
+      },
+      "end": {
+        "utc": "2026-12-13T13:11:31.987572+00:00",
+        "epochMs": 1797167491987.5723,
+        "monotonicNs": 559436314934,
+        "uncertaintyNs": 245,
+        "precisionNs": 1.0
+      }
+    }
+  ],
+  "settings": {
+    "menu": [
+      "general"
+    ],
+    "menuReady": false,
+    "shortcut": "Alt+Q"
+  },
+  "observed": [
+    "general",
+    "redown"
+  ],
+  "mode": "saved",
+  "resources": {
+    "requests": 0,
+    "files": 4,
+    "localBytes": 229964,
+    "reportedCloudBytes": 0,
+    "artifactBytes": 27747,
+    "availableRAM": 9277386752,
+    "freeBytes": 7691829248
+  },
+  "unavailable": [],
+  "artifacts": {
+    "checkpoint.json": "2ecd1017e1b475c80dd9aae84a6d2a61bc7f9e70e4c941eb782124d0c70b2df2",
+    "plan.json": "4d9c123310eb55265ef53857e79409ce974760bd7675b16a2a3226c92d8fdc30",
+    "files.jsonl": "4c33766e25058849239c2727e661cf96b9932ce675f1b95a280457c026121137",
+    "actions.jsonl": "4d1b67ea43107f940f2a60ce6731d9133b19614cd29e068546021c98b92a4b2d"
+  },
+  "reportSha256": "255bee17144cb999ec0489c8a6a3bb0ce906822e9631a309c40465a35d9ad2e1",
+  "actions": [
+    {
+      "campaignId": "79e5e5fe51fb486ab2c4238f34d449a3",
+      "actionId": "f83b125931254ea0a9537c0efecbae8f",
+      "journey": "ROUND",
+      "id": "IMG-A4AF703FAB",
+      "kind": "original",
+      "routes": [
+        "general"
+      ],
+      "operationId": "ebd3fa56-ce0a-47e7-91e8-0437f1acc7e5",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 2448,
+      "sourceSha256": "8333ecd4e1ad89bda50ac28e38c5b520b296bd9cb2ececf7f23eb02e99110553",
+      "outputs": [
+        {
+          "outputId": "ebd3fa56-ce0a-47e7-91e8-0437f1acc7e5-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 2448,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/webp",
+          "sha256": "8333ecd4e1ad89bda50ac28e38c5b520b296bd9cb2ececf7f23eb02e99110553",
+          "recorderSequence": 10,
+          "name": "a4af703fab3b7e24-ebd3fa56-ce0a-47e7-91e8-0437f1acc7e5-1.webp"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "ebd3fa56-ce0a-47e7-91e8-0437f1acc7e5-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 2448,
+          "sourceSha256": "8333ecd4e1ad89bda50ac28e38c5b520b296bd9cb2ececf7f23eb02e99110553",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T13:11:30.785830+00:00",
+      "end": "2026-12-13T13:11:31.248025+00:00",
+      "returned": "2026-12-13T13:11:30.964434+00:00"
+    },
+    {
+      "campaignId": "79e5e5fe51fb486ab2c4238f34d449a3",
+      "actionId": "b7d8fdeb85dc422bbe76eb2e963f685c",
+      "journey": "ROUND",
+      "id": "IMG-A4AF703FAB",
+      "kind": "thumbnail",
+      "routes": [
+        "general"
+      ],
+      "operationId": "9b6228be-f4d7-4cbd-b4eb-702ed4cf2d9f",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 364,
+      "sourceSha256": "02499a0c905b5f010330f8fc040964a9cb32a1ffd083d9ffb55e686e26b091f9",
+      "outputs": [
+        {
+          "outputId": "9b6228be-f4d7-4cbd-b4eb-702ed4cf2d9f-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 364,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/webp",
+          "sha256": "02499a0c905b5f010330f8fc040964a9cb32a1ffd083d9ffb55e686e26b091f9",
+          "recorderSequence": 20,
+          "name": "a4af703fab3b7e24-9b6228be-f4d7-4cbd-b4eb-702ed4cf2d9f-1.webp"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "9b6228be-f4d7-4cbd-b4eb-702ed4cf2d9f-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 364,
+          "sourceSha256": "02499a0c905b5f010330f8fc040964a9cb32a1ffd083d9ffb55e686e26b091f9",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T13:11:31.261117+00:00",
+      "end": "2026-12-13T13:11:31.548860+00:00",
+      "returned": "2026-12-13T13:11:31.280385+00:00"
+    },
+    {
+      "campaignId": "79e5e5fe51fb486ab2c4238f34d449a3",
+      "actionId": "c750a6747ed9421089a03483479b3adc",
+      "journey": "ROUND",
+      "id": "IMG-A4AF703FAB",
+      "kind": "screenshot",
+      "routes": [
+        "general",
+        "redown"
+      ],
+      "operationId": "d8437b39-3586-4ee9-b176-4d318806dff0",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "visual": "NOT_CHECKED",
+      "feedback": [],
+      "mime": "image/png",
+      "bytes": null,
+      "sourceSha256": null,
+      "outputs": [
+        {
+          "outputId": "d8437b39-3586-4ee9-b176-4d318806dff0-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 113576,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "mime": "image/png",
+          "sha256": "29da580106e97d7faeab4b1cd9c18182958fead68576d5b25be13b589f87b2eb",
+          "recorderSequence": 31,
+          "name": "Screenshot-d8437b39-3586-4ee9-b176-4d318806dff0-1.png"
+        },
+        {
+          "outputId": "d8437b39-3586-4ee9-b176-4d318806dff0-2",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 113576,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "visual": "NOT_CHECKED",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "mime": "image/png",
+          "sha256": "29da580106e97d7faeab4b1cd9c18182958fead68576d5b25be13b589f87b2eb",
+          "recorderSequence": 37,
+          "name": "Screenshot-d8437b39-3586-4ee9-b176-4d318806dff0-2.png"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "d8437b39-3586-4ee9-b176-4d318806dff0-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 113576,
+          "sourceSha256": "29da580106e97d7faeab4b1cd9c18182958fead68576d5b25be13b589f87b2eb",
+          "code": "OK"
+        },
+        {
+          "outputId": "d8437b39-3586-4ee9-b176-4d318806dff0-2",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 113576,
+          "sourceSha256": "29da580106e97d7faeab4b1cd9c18182958fead68576d5b25be13b589f87b2eb",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-13T13:11:31.563890+00:00",
+      "end": "2026-12-13T13:11:31.984055+00:00",
+      "returned": "2026-12-13T13:11:31.672158+00:00"
+    }
+  ],
+  "review": "redacted",
+  "recorder": {
+    "status": "MATCHED",
+    "warning": "Recorder corroboration only. Drive review remains independent.",
+    "sessionId": "57e7a3af-55f1-4059-a43c-8053019f69f6",
+    "gaps": 0,
+    "count": 40,
+    "state": "Completed",
+    "coverage": "essential",
+    "sha256": "ad3d77115ff4d2ce3588325ae33006434aa13dc3bbcaee5a75abb182e5273e4e",
+    "matched": 4
+  }
+}
