@@ -1,3 +1,11 @@
+# Simplify4GUI — ACTIVE owner instruction
+
+Execute [the Simplify4GUI work order](laboratory/agent-native/SIMPLIFY4GUI-REQUEST.md) on `simplify4gui` from the exact Campaign XIV publication. This is the sole active order on this branch. Implement the Shelf shortcut toggle, persistent Expand All / Collapse All, and simplify the research GUI accordingly; no speculative new dependencies. Preserve actual consent, verified outcomes, previous evidence and product functionality.
+
+The following older order is historical only and superseded where conflicting.
+
+---
+
 # Campaign XII.3 — ACTIVE owner instruction: make ReDown work
 
 Execute [the current work order](laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md) on `redown-mini-google-only`, continuing the existing branch and its 0.1.8 runtime checkpoint `7ce82ff02417884507d79301d228b54e630e4553`.
