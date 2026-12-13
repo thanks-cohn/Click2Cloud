@@ -1,19 +1,5 @@
-# Simplify4GUI — ACTIVE owner instruction
+# Simplify4GUI — sole active work order
 
-Execute [the Simplify4GUI work order](laboratory/agent-native/SIMPLIFY4GUI-REQUEST.md) on `simplify4gui` from the exact Campaign XIV publication. This is the sole active order on this branch. Implement the Shelf shortcut toggle, persistent Expand All / Collapse All, and simplify the research GUI accordingly; no speculative new dependencies. Preserve actual consent, verified outcomes, previous evidence and product functionality.
+Execute [the complete Simplify4GUI request](laboratory/agent-native/SIMPLIFY4GUI-REQUEST.md) on `simplify4gui`, from Campaign XIV publication `657a37f9532e62bcf383b0e70b3c732ca9b2f084`.
 
-The following older order is historical only and superseded where conflicting.
-
----
-
-# Campaign XII.3 — ACTIVE owner instruction: make ReDown work
-
-Execute [the current work order](laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md) on `redown-mini-google-only`, continuing the existing branch and its 0.1.8 runtime checkpoint `7ce82ff02417884507d79301d228b54e630e4553`.
-
-This is the sole active project execution order. Earlier campaign instructions, charters, ratchets, engineering restrictions and prescribed qualification/research procedures are historical reference, not binding requirements for this run. Their full text and evidence remain available at `b66900b04f012b3b13fb521b364c8c46816d204a` and earlier Git history. Do not reimpose obsolete restrictions.
-
-Prioritize actual working Google login and saving with the original existing OAuth configuration. Exercise independent engineering judgment. Remove unnecessary machinery, validation gates and self-imposed limitations. Explicitly remove obsolete restriction-enforcing tests from the active suite and remove Mini's fixed source-file package allowlist; use extensible packaging and retain functional tests. Absorb Regular's working Google authorization, folder preparation/recovery and save mechanisms with their dependencies. Google folder preparation must work independently for either Screenshots or native right-click; do not stop at diagnosing the 404. Absorb useful working parts directly from Regular ReDown wherever appropriate, rather than forcing reconstruction. Do not limit useful transplantation by code size or artificial minimalism: preserving most functionality with greatly reduced remaining obscurity is a win. Document everything practical as work proceeds, including what remains unknown; no arbitrary understanding percentage or requirement to stop working because something is not yet fully understood. The deliberate exception is notifications: build Mini's own small Notifications API and authoritative IF/ELSE decision table; do not transplant Regular's notification system. Preserve actual platform consent, correct account routing and truthful save outcomes.
-
-Deliver the requested four-tab neobrutalist interface, independent Screenshots defaults and Right Click + settings, ordinary floating notifications, practical tests and PyAutoGUI accessibility. Build a runnable checkpoint early. Understand the implementation as work proceeds and integrate discoveries, provenance, tests and remaining issues into existing canonical documentation. No arbitrary research or procedural gates before delivering functional code. Keep original Regular ReDown and historical checkpoints intact.
-
-Make it work. Absorb what works. Understand it. Organize it. Deliver it.
+Remove self-imposed admission and qualification gates, including tests enforcing superseded restrictions. Follow the owner-selected workflow and deliver practical working increments. Preserve actual platform authorization, truthful verification, working functionality and real pending-operation protection. Do not introduce excluded recognition systems or new approval procedures. Earlier orders are historical and available in Git; none are active on this branch.
