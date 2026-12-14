@@ -7,28 +7,7 @@ export function mountReports($, settings) {
     return reply.value;
   };
   const pop = $('pop-console'), windowButton = $('console-window');
-  const labels = { closed: 'Open', minimized: 'Restore', restored: 'Minimize' };
-  let pending = false;
-  async function consoleAction(action) {
-    if (pending) return;
-    pending = true;
-    if (action !== 'state') pop.disabled = windowButton.disabled = true;
-    try {
-      const height = Math.min(320, screen.availHeight);
-      const state = await call('console.' + action, {
-        left: screen.availLeft, top: screen.availTop + screen.availHeight - height,
-        width: Math.min(520, screen.availWidth), height,
-      });
-      if (!labels[state]) throw Error('CONSOLE_UNKNOWN');
-      windowButton.textContent = labels[state] + ' Console';
-      windowButton.dataset.action = labels[state].toLowerCase();
-      if (action !== 'state') $('console-error').textContent = '';
-    } catch (error) {
-      $('console-error').textContent = 'Console unavailable · ' + error.message;
-    } finally {
-      pending = pop.disabled = windowButton.disabled = false;
-    }
-  }
+  const consoleAction = consoleControls($, call);
   pop.onclick = () => consoleAction('raise');
   windowButton.onclick = () => consoleAction(windowButton.dataset.action || 'open');
   const refreshWindow = () => {
@@ -202,4 +181,38 @@ export function mountReports($, settings) {
       }
     },
   };
+}
+
+export function consoleControls($, call) {
+  const pop = $('pop-console'), windowButton = $('console-window');
+  const labels = { closed: 'Open', minimized: 'Restore', restored: 'Minimize' };
+  let pending;
+  async function consoleAction(action) {
+    // A visible shelf can be polling when the user clicks. A command
+    // supersedes that poll, whose late result must never relabel the button.
+    if (pending && (pending.action !== 'state' || action === 'state')) return;
+    const request = pending = { action };
+    if (action !== 'state') pop.disabled = windowButton.disabled = true;
+    try {
+      const height = Math.min(320, screen.availHeight);
+      const state = await call('console.' + action, {
+        left: screen.availLeft, top: screen.availTop + screen.availHeight - height,
+        width: Math.min(520, screen.availWidth), height,
+      });
+      if (pending !== request) return;
+      if (!labels[state]) throw Error('CONSOLE_UNKNOWN');
+      windowButton.textContent = labels[state] + ' Console';
+      windowButton.dataset.action = labels[state].toLowerCase();
+      if (action !== 'state') $('console-error').textContent = '';
+    } catch (error) {
+      if (pending !== request) return;
+      $('console-error').textContent = 'Console unavailable · ' + error.message;
+    } finally {
+      if (pending === request) {
+        pending = null;
+        pop.disabled = windowButton.disabled = false;
+      }
+    }
+  }
+  return consoleAction;
 }
