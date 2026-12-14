@@ -1,0 +1,41 @@
+/oauth2/token
+/2/users/get_current_account
+/2/files/list_folder
+test@example.invalid · Home ready. Choose Dropbox in Settings or Screenshots.
+/2/users/get_current_account
+/2/files/list_folder
+/2/files/get_metadata
+/2/files/create_folder_v2
+/2/files/get_metadata
+Ready · Chrome acknowledged · Native redown,dropbox-root,dropbox-folder · revision 2
+/2/users/get_current_account
+/2/files/list_folder
+/2/files/upload_session/start
+/2/files/upload_session/finish
+/2/files/get_metadata
+{"code":null,"id":"f2ee0eeb-1bf5-4a21-95df-f6e94451ef6e","kind":"native","lane":"dropbox","outputs":[{"acknowledgement":{"id":"id:File0","name":"original-f2ee0eeb-1bf5-4a21-95df-f6e94451ef6e-1.png","rev":"rev0"},"authority":{"accountId":"fixture","epoch":"f8e96db2-57fe-4a59-ad3f-e251c1a3f0d5","parentId":"1234","rootId":"1234"},"bytes":290,"code":null,"contributors":[],"downloadId":null,"dropboxContentHash":"b4e43fbbe0fb90dd3432b9feacf6468001f8c35f02dbb1591867f2433575751c","evidence":"provider-checksum","filename":"original-f2ee0eeb-1bf5-4a21-95df-f6e94451ef6e-1.png","id":"f2ee0eeb-1bf5-4a21-95df-f6e94451ef6e-1","index":0,"mime":"image/png","objectId":"id:File0","observedBasename":"original-f2ee0eeb-1bf5-4a21-95df-f6e94451ef6e-1.png","observedPath":"/original-f2ee0eeb-1bf5-4a21-95df-f6e94451ef6e-1.png","observedSize":290,"position":"dropbox-root","proofVersion":1,"provider":"dropbox","providerStage":"acknowledged","rev":"rev0","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","state":"complete","targetMatches":true}],"revision":2,"started":1797283150978,"state":"prepared","updated":1797283151293}
+/2/users/get_current_account
+/2/files/list_folder
+/2/files/get_metadata
+/2/files/get_metadata
+/2/files/upload_session/start
+/2/files/upload_session/finish
+/2/files/get_metadata
+{"code":null,"id":"1b6b6982-b342-48c6-bcd0-816d0597ef39","kind":"native","lane":"dropbox","outputs":[{"acknowledgement":{"id":"id:File1","name":"original-1b6b6982-b342-48c6-bcd0-816d0597ef39-1.png","rev":"rev1"},"authority":{"accountId":"fixture","epoch":"f8e96db2-57fe-4a59-ad3f-e251c1a3f0d5","parentId":"id:Folder","rootId":"1234"},"bytes":290,"code":null,"contributors":[],"downloadId":null,"dropboxContentHash":"b4e43fbbe0fb90dd3432b9feacf6468001f8c35f02dbb1591867f2433575751c","evidence":"provider-checksum","filename":"original-1b6b6982-b342-48c6-bcd0-816d0597ef39-1.png","id":"1b6b6982-b342-48c6-bcd0-816d0597ef39-1","index":0,"mime":"image/png","objectId":"id:File1","observedBasename":"original-1b6b6982-b342-48c6-bcd0-816d0597ef39-1.png","observedPath":"/redown/original-1b6b6982-b342-48c6-bcd0-816d0597ef39-1.png","observedSize":290,"position":"dropbox-folder","proofVersion":1,"provider":"dropbox","providerStage":"acknowledged","rev":"rev1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","state":"complete","targetMatches":true}],"revision":2,"started":1797283153507,"state":"prepared","updated":1797283153652}
+/2/users/get_current_account
+/2/files/list_folder
+/2/files/get_metadata
+/2/files/get_metadata
+/2/files/upload_session/start
+/2/files/upload_session/finish
+/2/files/get_metadata
+{"code":null,"id":"90010a14-5596-4edd-9254-6ef69fe37d5d","kind":"screenshot","lane":"screenshot","outputs":[{"acknowledgement":{"id":"id:File2","name":"Screenshot-90010a14-5596-4edd-9254-6ef69fe37d5d-1.png","rev":"rev2"},"authority":{"accountId":"fixture","epoch":"f8e96db2-57fe-4a59-ad3f-e251c1a3f0d5","parentId":"id:Folder","rootId":"1234"},"bytes":13086,"code":null,"contributors":[],"downloadId":null,"dropboxContentHash":"972462dceca69d0c7008c1f91907d3ac9bf835bac7e35875dbd03ee1d5700bd8","evidence":"provider-checksum","filename":"Screenshot-90010a14-5596-4edd-9254-6ef69fe37d5d-1.png","id":"90010a14-5596-4edd-9254-6ef69fe37d5d-1","index":0,"mime":"image/png","objectId":"id:File2","observedBasename":"Screenshot-90010a14-5596-4edd-9254-6ef69fe37d5d-1.png","observedPath":"/redown/Screenshot-90010a14-5596-4edd-9254-6ef69fe37d5d-1.png","observedSize":13086,"position":"dropbox-folder","proofVersion":1,"provider":"dropbox","providerStage":"acknowledged","rev":"rev2","sha256":"b4b32d90e34f7da55914b852ca0be133959d65aa8799401cb7b9caf74841f226","state":"complete","targetMatches":true}],"revision":0,"started":1797283153920,"state":"prepared","updated":1797283154149}
+/2/users/get_current_account
+/2/files/list_folder
+/2/files/get_metadata
+/2/files/get_metadata
+/2/files/upload_session/start
+/2/files/upload_session/finish
+/2/files/get_metadata
+{"code":null,"id":"976c0a7e-41ef-4457-913c-b4f454a13286","kind":"native","lane":"dropbox","outputs":[{"acknowledgement":{"id":"id:File3","name":"thumbnail-976c0a7e-41ef-4457-913c-b4f454a13286-1.png","rev":"rev3"},"authority":{"accountId":"fixture","epoch":"f8e96db2-57fe-4a59-ad3f-e251c1a3f0d5","parentId":"id:Folder","rootId":"1234"},"bytes":1877,"code":null,"contributors":[],"downloadId":null,"dropboxContentHash":"6b1844be791509b86d382b7db6b2d7d1664ea8df5e4d8214df57d6450a0deebf","evidence":"provider-checksum","filename":"thumbnail-976c0a7e-41ef-4457-913c-b4f454a13286-1.png","id":"976c0a7e-41ef-4457-913c-b4f454a13286-1","index":0,"mime":"image/png","objectId":"id:File3","observedBasename":"thumbnail-976c0a7e-41ef-4457-913c-b4f454a13286-1.png","observedPath":"/redown/thumbnail-976c0a7e-41ef-4457-913c-b4f454a13286-1.png","observedSize":1877,"position":"dropbox-folder","proofVersion":1,"provider":"dropbox","providerStage":"acknowledged","rev":"rev3","sha256":"15406f3688932da0e0a32b3fa3f0ef9238a0ba14ded0c6b7bacd45b21c49d078","state":"complete","targetMatches":true}],"revision":2,"started":1797283156838,"state":"prepared","updated":1797283156974}
+verified controlled native x3, screenshot x1
