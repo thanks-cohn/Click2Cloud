@@ -166,7 +166,7 @@ class Cases(unittest.TestCase):
             plan = research.dispatch(research.command(arguments + " --preview"))
             self.assertIsNone(plan["durationBudget"])
             self.assertEqual(plan["timing"]["sources"]["retry"], "flag")
-            self.assertEqual(plan["kit"], "0.1.16")
+            self.assertEqual(plan["kit"], "0.1.17")
         for bad in ["0s", "-1s", "100", "1000", "infs", "NaNs"]:
             with self.assertRaises(ValueError):
                 routes.duration(bad)
@@ -209,7 +209,7 @@ class Cases(unittest.TestCase):
             role, name, (1, 1, 4, 4), checked
         )
         nodes = [
-            N("text", n) for n in ("Save screenshots", "Local", "Google Drive")
+            N("text", n) for n in ("Save screenshots", "Local", "Google Drive", "Dropbox")
         ] + [
             N("check", r.label + " " + r.subtitle, int(r.provider == "local"))
             for r in routes.ROUTES.values()
@@ -803,14 +803,14 @@ class RunLifecycle(unittest.TestCase):
         menu = list(routes.ROUTES)
         rows = [
             r
-            for i in range(2)
+            for i in range(3)
             for r in acquire.workload(
                 ["original", "thumbnail", "screenshot"], menu, ["redown-folder"], p, i
             )
         ]
         self.assertEqual({r[0] for k, r in rows if k != "screenshot"}, set(menu))
         self.assertEqual(
-            [r for k, r in rows if k == "screenshot"], [["redown-folder"]] * 2
+            [r for k, r in rows if k == "screenshot"], [["redown-folder"]] * 3
         )
 
     def test_inspect_no_input(self):

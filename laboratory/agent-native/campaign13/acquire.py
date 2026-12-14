@@ -37,7 +37,7 @@ def receipt(lab):
     packaged = root / "build-receipt.json"
     if packaged.is_file():
         return packaged
-    return lab.HERE.parent / "evidence/research-isolation/build-receipt.json"
+    return lab.HERE.parent / "evidence/dropbox/build-receipt.json"
 
 
 def preview(lab, args):
@@ -140,6 +140,7 @@ def bindings(cfg, machine_id, p):
         target = (
             [str(Path(cfg["downloads"]).resolve() / r.parent)]
             if r.provider == "local"
+            else [k, "extension-history"] if r.provider == "dropbox"
             else [ids.get("account"), ids.get(r.parent)]
         )
         result[k] = hashlib.sha256(
@@ -175,7 +176,7 @@ def workload(kinds, menu, screens, p, index, journey=None):
             continue
         if (
             p["profile"] == "rounded"
-            and index >= 2
+            and index >= (3 if len(menu) > 4 else 2)
             and k == ("screenshot" if index % 2 else "thumbnail")
         ):
             continue
@@ -190,7 +191,7 @@ def workload(kinds, menu, screens, p, index, journey=None):
         elif menu:
             pos = index if p["profile"] == "rounded" else index // 2
             if k == "thumbnail" and "original" in kinds:
-                pos += 2 if p["profile"] == "rounded" else 1
+                pos += (3 if len(menu) > 4 else 2) if p["profile"] == "rounded" else 1
             yield k, [menu[pos % len(menu)]]
 
 
@@ -835,7 +836,15 @@ class Operator:
                     ):
                         raise ValueError("IDENTITY_MISMATCH")
                     item["verification"] = "INDEPENDENT"
-                elif provider == "google":
+                elif provider in ("google", "dropbox"):
+                    if provider == "dropbox" and not (
+                        i.get("objectId") and i.get("parentId") and i.get("rev")
+                        and re.fullmatch("[0-9a-f]{64}", i.get("dropboxContentHash", ""))
+                        and i.get("observedPath", "").lower() == (
+                            ("/redown/" if k == "dropbox-folder" else "/") + i["name"]
+                        ).lower()
+                    ):
+                        raise ValueError("DROPBOX_RECEIPT_INVALID")
                     item = dict(
                         i,
                         provider=provider,
@@ -1019,9 +1028,12 @@ class Operator:
         kinds = step["kinds"]
         focused = self.plan.get("focused", False)
         individual = focused or j == "SWEEP"
-        requested = step["routes"] or list(ROUTES)
+        legacy = self.plan.get("replayKit") in ("0.1.12", "0.1.13", "0.1.14", "0.1.15", "0.1.16")
+        requested = step["routes"] or [k for k in ROUTES if not legacy or route(k).provider != "dropbox"]
+        if legacy and any(k.startswith("dropbox-") for k in requested):
+            raise ValueError("INVALID_REPLAY")
         needs_native = any(k != "screenshot" for k in kinds)
-        menu = [k for k in (step["routes"] or self.menu) if k in self.menu]
+        menu = [k for k in (step["routes"] or self.menu) if k in self.menu and k in requested]
         if (
             individual
             and needs_native
@@ -1048,12 +1060,14 @@ class Operator:
         if individual and "screenshot" not in kinds:
             screens = []
         elif individual:
-            screens = [k for k in (step["routes"] or self.screens) if k in self.screens]
+            screens = [k for k in (step["routes"] or self.screens) if k in self.screens and k in requested]
             if self.mode == "imported":
                 missing.append("IMPORTED_RULES")
-            if set(step["routes"] or ROUTES) - set(screens):
+            if set(requested) - set(screens):
                 missing.append("SCREENSHOT_ROUTE_UNAVAILABLE")
         if "screenshot" in kinds:
+            if legacy and not individual and (self.mode == "imported" or any(k.startswith("dropbox-") for k in screens)):
+                raise ValueError("REPLAY_DESTINATION_CHANGED")
             if self.selection_error or self.mode == "unknown":
                 screens = []
                 missing.append(self.selection_error or "SCREENSHOT_SELECTION_UNKNOWN")
@@ -1089,7 +1103,7 @@ class Operator:
             providers = {route(k).provider for k in screens if k != "manifest"}
             if (
                 j == "J05"
-                and len(screens) != 4
+                and len(screens) != (4 if legacy else len(ROUTES))
                 or j == "J03"
                 and "local" not in providers
                 or j == "J04"
@@ -1640,7 +1654,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
             reportedCloudBytes=sum(
                 i["bytes"]
                 for i in items
-                if i["destination"] in ("redown-folder", "general-cloud")
+                if i["destination"] in ("redown-folder", "general-cloud", "dropbox-root", "dropbox-folder")
             ),
             artifactBytes=sum(f.stat().st_size for f in root.iterdir() if f.is_file()),
             availableRAM=psutil.virtual_memory().available,

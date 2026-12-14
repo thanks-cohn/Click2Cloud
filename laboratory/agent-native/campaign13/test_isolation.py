@@ -9,7 +9,7 @@ import acquire, research, routes
 from test_rounded import exercise, Fixture
 
 
-def reproduce(folder, flags=(), count=3, stop=False, ready=True):
+def reproduce(folder, flags=(), count=3, stop=False, ready=True, provider="google"):
     instances = []
     original = Fixture.__init__
     dispatch = Fixture.native_photo
@@ -27,7 +27,7 @@ def reproduce(folder, flags=(), count=3, stop=False, ready=True):
         return dispatch(ui, geometry, key, full, commit)
 
     def status(ui, key):
-        if routes.route(key).provider == "google" and not ready:
+        if routes.route(key).provider == provider and not ready:
             return "not-authorized"
         return "ready"
 
@@ -39,7 +39,7 @@ def reproduce(folder, flags=(), count=3, stop=False, ready=True):
         report = exercise(
             folder,
             count=count,
-            flags=["--profile", "rotation", "--provider", "google", *flags],
+            flags=["--profile", "rotation", "--provider", provider, *flags],
             stop=stop,
         )
     return report, instances[0]
@@ -50,6 +50,28 @@ class Isolation(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
+
+    def test_dropbox_focused_actions_and_cleanup(self):
+        report, ui = reproduce(self.root, count=1, provider="dropbox")
+        self.assertEqual(report["restoration"], "VERIFIED")
+        self.assertEqual(ui.native_values, {"redown"})
+        self.assertEqual(ui.values, {"redown"})
+        self.assertEqual(len(ui.paths), 4)
+        self.assertTrue(all(path[:2] == ["ReDown", "Dropbox"] for path in ui.paths))
+        self.assertEqual(
+            {(a["kind"], *a["routes"]) for a in report["actions"]},
+            {(kind, key) for kind in ("original", "thumbnail", "screenshot")
+             for key in ("dropbox-root", "dropbox-folder")},
+        )
+        self.assertEqual(report["counts"], {"REVIEW_PENDING": 1})
+        public = (self.root / "controlled-research.json").read_text()
+        self.assertNotIn("test-parent", public)
+        self.assertIn("dropboxContentHash", (self.root / "private.json").read_text())
+
+    def test_dropbox_unavailable(self):
+        r, ui = reproduce(self.root, count=1, ready=False, provider="dropbox")
+        self.assertEqual(r["actions"], [])
+        self.assertEqual(ui.native_revision + ui.choice_revision, 0)
 
     def test_unchecked_google_mixed_menu_and_receipt_only(self):
         r, ui = reproduce(self.root)

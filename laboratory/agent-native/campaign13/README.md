@@ -1,4 +1,4 @@
-# ReDown Mini 0.1.13 · Research Kit 0.1.16
+# ReDown Mini 0.1.14 · Research Kit 0.1.17
 
 ## Start once
 
@@ -6,15 +6,17 @@ Extract the research kit in a new folder. Update Mini in place and point the new
 
 **Research rotation** and **Navigate automatically** are the defaults. The lab activates the prepared Chrome window, launches Chrome only when absent, selects or opens [Bungle Research Lab](https://redown-research-lab.pages.dev/), verifies the address and returns to Images / All formats. Use a dedicated English-language profile on the primary display. The normal system Chrome and its default profile are used unless configured. For a special installation, set `REDOWN_CHROME` to the executable path and, as needed, `REDOWN_USER_DATA_DIR` and `REDOWN_PROFILE_DIRECTORY` to the same Chrome launch options used for your test profile. For running Chrome, those directory options must agree with its process. The kit leaves an ambiguous window or profile alone. Manual navigation and the optional **Inspect** command expect you to focus the catalog during the delay.
 
-**One-time shortcut migration**. In the dedicated profile open `chrome://extensions/shortcuts`. Under ReDown set **Toggle ReDown Settings** to **Ctrl+Shift+H** and keep **Save screenshot using binding 1** on **Alt+Q**. Leave conflicting commands alone. Pin ReDown to Chrome's toolbar for fallback. The lab reads the Shelf's Chrome assignment, checks for actual panel changes and uses the accessible toolbar and native side-panel close control when needed. The manifest still suggests Ctrl+Shift+8. Preserve any owner assignment and use the pinned button if H conflicts.
+**Pin ReDown before the first run** or open the Shelf first. The lab reads the actual Settings binding (default Ctrl+Shift+8) and uses a supported assigned chord or the pinned button. Keep Alt+Q assigned for captures. Preserve existing assignments.
+
+**Dropbox** — In Mini Providers, Connect and approve REDOWN. Confirm the account, then choose Dropbox in the kit, Research rotation, Right-click only, one image and one pass. Start exercises each authorized destination and restores the original choices. The CLI equivalent is `python research.py run --provider dropbox --action right-click --count 1 --campaigns 1`. Originals, thumbnails and screenshots can also be isolated. Review History and the actual files. The kit reports REVIEW_PENDING for Dropbox, including when the extension has matched the provider checksum. A targeted private export includes file identity, revision, path and content hash. Never enter Dropbox credentials into the Drive witness.
 
 ## Isolated research
 
-Keep **Research rotation** selected. Choose **Provider** (All, Local or Google Drive) and **Action** (All, Right-click only, Screenshots only, Originals only or Thumbnails only). Press **Start**. All + All keeps the existing rotation, beginning with SWEEP originals and screenshots, followed by the original journey order. A filter selects individual destinations. Right-click includes originals and thumbnails. An isolated All actions pass includes both and one screenshot per destination per fixture. Five distinct fixtures with two available destinations give 30 planned actions. An unavailable destination remains in the denominator. Compare like counts, formats and action sets.
+Keep **Research rotation** selected. Choose **Provider** (All, Local, Google Drive or Dropbox) and **Action** (All, Right-click only, Screenshots only, Originals only or Thumbnails only). Press **Start**. All + All keeps the existing rotation, beginning with SWEEP originals and screenshots, followed by the original journey order. A filter selects individual destinations. Right-click includes originals and thumbnails. An isolated All actions pass includes both and one screenshot per destination per fixture. Five distinct fixtures with two available destinations give 30 planned actions. An unavailable destination remains in the denominator. Compare like counts, formats and action sets.
 
 Connect Google in Providers normally before Drive trials. Leave the native boxes as they are. The kit reads authorization, remembers both sets of choices, and enables missing authorized native destinations for the focused work. It leaves unrelated native leaves present and follows Chrome's actual nesting. Each focused capture uses a single checked screenshot destination. An active imported screenshot manifest blocks isolated captures. Native saves can continue. Screenshot and native settings are restored separately. A changed or unconfirmed write can leave a checkpoint for review. Avoid concurrent edits. Disable per-download prompts and use **Setup** to identify the Chrome Downloads directory if necessary.
 
-The CLI uses the same plan. For example, try `plan --provider google --action right-click --count 3`, then replace `plan` with `run`. The action values are `all`, `right-click`, `screenshot`, `original` and `thumbnail`. The provider values are `all`, `local` and `google`. Use `--route` for a narrower choice. Explicit filtered journeys intersect supported kinds and destinations. A four-way single capture, an all-off probe or a custom script cannot promise isolated dispatch. Use All + All for those. Replay and remaining use their own recorded scope. An incompatible combination returns a filter conflict before input.
+The CLI uses the same plan. For example, try `plan --provider google --action right-click --count 3`, then replace `plan` with `run`. The action values are `all`, `right-click`, `screenshot`, `original` and `thumbnail`. The provider values are `all`, `local`, `google` and `dropbox`. Use `--route` for a narrower choice. Explicit filtered journeys intersect supported kinds and destinations. A multi-provider single capture, an all-off probe or a custom script cannot promise isolated dispatch. Use All + All for those. Replay and remaining use their own recorded scope. An incompatible combination returns a filter conflict before input.
 
 **Images** defaults to 5 per image journey. **Active seconds** defaults to 7200. Leave **Passes** empty to repeat for the selected time. For count alone, clear Active seconds and set Passes to 1 or more. Hold **F8** to stop, or press **F9** to pause or resume. The console also has Pause, Resume and Stop. Already admitted writes may settle after a limit. Reports go to `private/reports/RUN/`. After cleanup, **Export Latest** saves this run. **Choose Run** lists retained earlier runs. For optional browser evidence, start Recording Sessions in Mini before Start, then stop and export the recording yourself.
 
@@ -39,8 +41,8 @@ Mini Settings → **Pop Out Console** opens or raises the single console. Immedi
 Use a new extraction folder and the ZIP and SHA256SUMS from the same delivery. Compare the printed SHA-256 with the research-kit entry before extracting. Change the paths for your machine.
 
 ```cmd
-set "LAB=%USERPROFILE%\ReDownLab-0.1.16"
-set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.16-research-kit.zip"
+set "LAB=%USERPROFILE%\ReDownLab-0.1.17"
+set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.17-research-kit.zip"
 certutil -hashfile "%ZIP%" SHA256
 mkdir "%LAB%" && tar -xf "%ZIP%" -C "%LAB%"
 ```
@@ -48,7 +50,7 @@ mkdir "%LAB%" && tar -xf "%ZIP%" -C "%LAB%"
 To reuse XIII or XIV, run the following **before** the first launch, replacing the example path. Use the private directory for this same test machine and profile, especially if recovery is outstanding. Back it up locally first. An active compatible venv is also detected. Keep these variables in the same CMD window when issuing commands.
 
 ```cmd
-set "OLD=C:\ReDownLab-0.1.14"
+set "OLD=C:\ReDownLab-0.1.16"
 set "REDOWN_PYTHON=%OLD%\.venv\Scripts\python.exe"
 set "REDOWN_LAB=%OLD%\private"
 cd /d "%LAB%" && call launch.cmd
@@ -70,15 +72,15 @@ From the folder with both ZIPs, manifest.json, build-receipt.json and SHA256SUMS
 
 ```sh
 sha256sum -c SHA256SUMS
-LAB="$HOME/ReDownLab-0.1.16"
-mkdir "$LAB" && unzip -q redown-mini-0.1.16-research-kit.zip -d "$LAB"
+LAB="$HOME/ReDownLab-0.1.17"
+mkdir "$LAB" && unzip -q redown-mini-0.1.17-research-kit.zip -d "$LAB"
 ```
 
 For optional reuse, set these before launch or activate a compatible existing venv.
 
 ```sh
-export REDOWN_PYTHON="$HOME/ReDownLab-0.1.14/.venv/bin/python"
-export REDOWN_LAB="$HOME/ReDownLab-0.1.14/private"
+export REDOWN_PYTHON="$HOME/ReDownLab-0.1.16/.venv/bin/python"
+export REDOWN_LAB="$HOME/ReDownLab-0.1.16/private"
 cd "$LAB" && sh launch.sh
 ```
 
@@ -100,7 +102,7 @@ On Garuda or another distro, prefer an existing native X11 session if these capa
 
 ## Load or update the extension
 
-For an upgrade, extract the standalone Mini ZIP directly over the **same** unpacked directory containing manifest.json. In `chrome://extensions` click **Reload** on the existing ReDown card. Check the version and preserved settings. Never uninstall, reset or remove the card. For a first installation only, in the dedicated profile visit `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted kit's `redown-mini/src` directory (or the root of the standalone unpacked ZIP). Verify version **0.1.13** and ID **ajppphdiamdobknpamcheohmdbdbeoal**. Regular and Mini have the same identity. Use separate profiles. A managed browser can disallow unpacked extensions. Use a profile and host where this is permitted.
+For an upgrade, extract the standalone Mini ZIP directly over the **same** unpacked directory containing manifest.json. In `chrome://extensions` click **Reload** on the existing ReDown card. Check the version and preserved settings. Never uninstall, reset or remove the card. For a first installation only, in the dedicated profile visit `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted kit's `redown-mini/src` directory (or the root of the standalone unpacked ZIP). Verify version **0.1.14** and ID **ajppphdiamdobknpamcheohmdbdbeoal**. Regular and Mini have the same identity. Use separate profiles. A managed browser can disallow unpacked extensions. Use a profile and host where this is permitted.
 
 ## Runs and timing
 
@@ -116,7 +118,7 @@ Type these in the console, or prefix each with `call launch.cmd` on Windows or `
 | Optional profiles | `run --profile rounded --campaigns 1` or `run --all --campaigns 1` |
 | Sequential Local experiment | `acquire --count 2 --kind all` |
 
-The first journey samples distinct JPEG, PNG and WebP fixtures where available. For each image, a new right-click selects each enabled native destination separately. Then the lab selects and reads back one screenshot destination at a time before Alt+Q. Local General Downloads, Local ReDown Folder, Google General Cloud and Google ReDown Folder give up to 40 attempts with five images. J07 follows with native original and thumbnail coverage. The catalog contains 42 registered journeys. J05 requires four baseline choices. J06 checks the all-off rejection on an empty saved selection. J03 and J04 require the corresponding baseline providers. The other physical handlers are J00, J08, J14, J15, J28, J32, J33, J36 and J38. Unsupported entries are listed as NO_PHYSICAL_HANDLER. Use `--all` for just the original registry. The optional Rounded and sequential modes retain their sampling patterns.
+The first journey samples distinct JPEG, PNG and WebP fixtures where available. For each image, a new right-click selects each enabled native destination separately. Then the lab selects and reads back one screenshot destination at a time before Alt+Q. Two routes each for Local, Drive and Dropbox give up to 60 attempts with five images. J07 follows with native original and thumbnail coverage. The catalog contains 42 registered journeys. J05 requires all six baseline choices. J06 checks the all-off rejection on an empty saved selection. J03 and J04 require the corresponding baseline providers. The other physical handlers are J00, J08, J14, J15, J28, J32, J33, J36 and J38. Unsupported entries are listed as NO_PHYSICAL_HANDLER. Use `--all` for just the original registry. The optional Rounded and sequential modes retain their sampling patterns.
 
 An explicit count or campaign cap alone has no time limit. A time limit alone repeats the selection. Startup, pauses and restoration are outside active seconds. Counts apply only to image journeys. If fewer distinct fixtures exist, the report records the shortfall. Estimates assume available routes and never impose a deadline. The active case records its selected images and progress. Failures, unsettled actions and remaining work stay separate. `--navigation manual` is optional.
 

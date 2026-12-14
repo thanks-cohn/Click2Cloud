@@ -8,7 +8,7 @@ import { createOperations } from '../../../redown-mini/src/operations.mjs';
 const { IDBFactory, IDBKeyRange }=createRequire(import.meta.url)('fake-indexeddb');
 globalThis.IDBKeyRange=IDBKeyRange;
 const factory=new IDBFactory();
-const recording=recorder("0.1.13",{factory});
+const recording=recorder("0.1.14",{factory});
 const storage={data:{},get:async()=>structuredClone(storage.data),set:async row=>Object.assign(storage.data,structuredClone(row))};
 const files=[];
 const downloads={
@@ -27,7 +27,14 @@ const google={async publish(output,bytes,checkpoint){
   await checkpoint({providerStage:'submitted'});
   return {objectId:'control-'+output.id,evidence:'provider-checksum'};
 }};
-const ops=createOperations(storage,downloads,{extensionId:'test',google,emit:recording.emit});
+const dropbox={async publish(output,bytes,checkpoint){
+  await checkpoint({providerStage:'submitted'});
+  const {dropboxHash}=await import('../../../redown-mini/src/dropbox-upload.mjs');
+  return {objectId:'id:control-'+output.id,evidence:'provider-checksum',rev:'test-rev',
+    dropboxContentHash:await dropboxHash(bytes),
+    observedPath:(output.position==='dropbox-folder'?'/redown/':'/')+output.filename};
+}};
+const ops=createOperations(storage,downloads,{extensionId:'test',google,dropbox,emit:recording.emit});
 await recording.ready;
 await recording.control('start',{mode:'light',name:'CONTROLLED TEST · simulated browser and provider'});
 for await (const line of createInterface({input:process.stdin})) {
@@ -39,7 +46,7 @@ for await (const line of createInterface({input:process.stdin})) {
   }
   const {kind,name,data,routes}=req;
   const targets=routes.map(id=>id.includes('-') ?
-    {provider:'google',id,authority:{parentId:'test-parent'}} :
+    {provider:id.startsWith('dropbox-')?'dropbox':'google',id,authority:{parentId:'test-parent'}} :
     {provider:'local',id,path:id==='redown'?'ReDown':''});
   await ops.run(kind,1,async()=>({data,name,targets,claims:targets.map(()=>[])}));
   console.log(JSON.stringify((await ops.list())[0]));

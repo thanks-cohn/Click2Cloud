@@ -562,24 +562,22 @@ class Physical(Desktop):
                     self.times["shelf_timeout"],
                 )
         if not self.visible():
-            if self.shelf_key is not False:
-                self.key("settings", "ctrl+shift+h")
+            if self.shelf_key:
+                self.key("settings", self.shelf_key)
                 try:
                     self.poll(
                         lambda: find(self.panel_nodes(), "Settings", "tab"),
                         self.times["shelf_timeout"],
                     )
-                    self.log("shortcut", dispatched="Ctrl+Shift+H", shelf="open")
+                    self.log("shortcut", dispatched=self.shelf_key, shelf="open")
                 except ValueError:
                     if not self.visible():
+                        self.log("shortcut", dispatched=self.shelf_key, shelf="unobserved")
                         self.session["shelf_key"] = self.shelf_key = False
-                        self.log(
-                            "shortcut", dispatched="Ctrl+Shift+H", shelf="unobserved"
-                        )
             if not self.visible():
                 choices = self.toolbar()
                 self.log("toolbar-fallback", **diagnostic(choices))
-                self.control(unique(choices, "PIN_REDOWN_OR_ASSIGN_CTRL_SHIFT_H"))
+                self.control(unique(choices, "PIN_REDOWN_OR_OPEN_SHELF"))
                 self.poll(
                     lambda: find(self.panel_nodes(), "Settings", "tab"),
                     self.times["shelf_timeout"],
@@ -595,15 +593,15 @@ class Physical(Desktop):
             self._in_panel = False
             return
         if self.shelf_key and not self.session.get("native_close"):
-            self.key("close-shelf", "ctrl+shift+h")
+            self.key("close-shelf", self.shelf_key)
             try:
                 self.poll(closed, self.times["shelf_timeout"])
-                self.log("shortcut", dispatched="Ctrl+Shift+H", shelf="closed")
+                self.log("shortcut", dispatched=self.shelf_key, shelf="closed")
                 self._in_panel = False
                 return
             except ValueError:
                 if self.visible():
-                    self.log("shortcut", dispatched="Ctrl+Shift+H", shelf="still-open")
+                    self.log("shortcut", dispatched=self.shelf_key, shelf="still-open")
         if self.visible():
             choices = [
                 n
@@ -703,8 +701,10 @@ class Physical(Desktop):
 
         state = self.poll(inspect, self.times["shelf_timeout"])
         self.session["shelf_key"] = self.shelf_key = (
-            state["shelfBinding"].casefold() == "ctrl+shift+h"
-            and self.shelf_key is not False
+            state["shelfBinding"].casefold()
+            if self.shelf_key is not False and re.fullmatch(
+                r"(?:ctrl|alt)(?:\+shift)?\+[a-z0-9]", state["shelfBinding"].casefold()
+            ) else False
         )
         state["shelfFallback"] = self.shelf_key is False
         self.log("settings", **state)
@@ -860,7 +860,7 @@ class Physical(Desktop):
         start = next((i for i, n in enumerate(nodes) if n.name == group), len(nodes))
         labels = []
         for n in nodes[start + 1 :]:
-            if n.name in ("Google Cloud", "Local", "Google Drive") and n.name != group:
+            if n.name in ("Google Cloud", "Local", "Google Drive", "Dropbox") and n.name != group:
                 break
             if (
                 n.name.casefold()
@@ -873,6 +873,7 @@ class Physical(Desktop):
                     "log out",
                 )
                 or "preparing the drive folder" in n.name.casefold()
+                or "preparing /redown" in n.name.casefold()
             ):
                 labels.append(n)
         self.log("provider", group=group, **diagnostic(labels))
@@ -880,7 +881,7 @@ class Physical(Desktop):
         if group == "Local":
             return "ready" if "available" in names else "unknown"
         if "connecting" in names or any(
-            "preparing the drive folder" in n for n in names
+            "preparing the drive folder" in n or "preparing /redown" in n for n in names
         ):
             return "pending"
         if "not connected" in names and "connected" not in names:
@@ -1233,6 +1234,7 @@ class Physical(Desktop):
                                         "ReDown",
                                         "Local",
                                         "Google Drive",
+                                        "Dropbox",
                                         "Save to ",
                                         "General ",
                                     )
@@ -1519,6 +1521,7 @@ def receipts(nodes):
     """Read the Shelf's durable History groups. Never join on a notification or timestamp."""
     records = {}
     objects = {}
+    dropbox = {}
     outputs = []
     for node in nodes:
         v = node.name.split(" · ")
@@ -1535,6 +1538,9 @@ def receipts(nodes):
             )
         elif len(v) == 7 and v[0].startswith("Output "):
             outputs.append(v)
+        elif len(v) == 6 and v[0].startswith("Dropbox object "):
+            objects[v[1]] = (v[0].removeprefix("Dropbox object "), v[2])
+            dropbox[v[1]] = dict(rev=v[3], dropboxContentHash=v[4], observedPath=v[5])
         elif len(v) == 3 and v[0].startswith("Drive object "):
             objects[v[1]] = (v[0][13:], v[2])
     for v in outputs:
@@ -1554,6 +1560,7 @@ def receipts(nodes):
                 code=v[6],
                 objectId=obj,
                 parentId=parent,
+                **dropbox.get(out, {}),
             )
         )
     return records

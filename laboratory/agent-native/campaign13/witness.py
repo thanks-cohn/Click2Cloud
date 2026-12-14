@@ -416,6 +416,11 @@ def correlate(data, items):
             ):
                 raise ValueError("RECEIPT_MISMATCH")
             verified = []
+            if item["provider"] == "dropbox" and (
+                not retrospective or not item.get("objectId") or not item.get("parentId")
+                or any(item[k] != e.get(k) for k in ("objectId", "parentId"))
+            ):
+                raise ValueError("IDENTITY_MISMATCH")
             if item["provider"] == "google":
                 verified = proofs.get(key, [])
                 requested = e.get("parentId")

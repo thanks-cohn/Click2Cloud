@@ -23,6 +23,14 @@ PROVIDERS = {
         parent="canonical subdirectory",
         limitations="no external downloads or junctions",
     ),
+    "dropbox": dict(
+        group="Dropbox",
+        witness="extension-history",
+        authorization="extension login",
+        readiness="connected home, verified destination before commit",
+        parent="home namespace or /redown folder ID",
+        limitations="external review required",
+    ),
     "google": dict(
         group="Google Drive",
         witness="drive-v3",
@@ -63,6 +71,8 @@ ROUTES = {
             "folder",
             True,
         ),
+        Route("dropbox", "dropbox-root", "General Cloud", "Dropbox", "home", True),
+        Route("dropbox", "dropbox-folder", "ReDown Folder", "Dropbox/redown", "managed", True),
     )
 }
 

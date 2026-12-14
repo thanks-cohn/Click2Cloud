@@ -7,10 +7,10 @@ import photos
 from routes import ROUTES, route, timing, seconds, TIMES, OPTIONAL
 from evidence import digest
 
-KIT = "0.1.16"
-BUILD = "0.1.13"
+KIT = "0.1.17"
+BUILD = "0.1.14"
 LEGACY_SITES = ("0.1.12", "0.1.13", "0.1.14")
-HISTORICAL = (*LEGACY_SITES, "0.1.15")
+HISTORICAL = (*LEGACY_SITES, "0.1.15", "0.1.16")
 DIAGNOSTICS_RECEIPT = "7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb"
 OLD_RECEIPT = "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4"
 INSTRUMENT_RECEIPT = "1c4ef2efb7acfea0d524b905ef2a73c0b6c55d2607a669ce55b6cbbec3f6e65c"
@@ -38,9 +38,15 @@ def check_identity(p, receipt):
     ):
         photos.check_site(p["site"], p["release"])
     elif (
+        p["kit"] == "0.1.16"
+        and p["build"] == "0.1.13"
+        and p["buildHash"] in (ISOLATION_INSTRUMENT, "82695406b623e7bb56e1d5771ae3125b8b8aab74244c195794ea7f0814e77d5a")
+    ):
+        photos.check_site(p["site"], p["release"])
+    elif (
         p["kit"] == KIT
         and p["build"] == BUILD
-        and p["buildHash"] in (digest(receipt), ISOLATION_INSTRUMENT)
+        and p["buildHash"] == digest(receipt)
     ):
         photos.check_site(p["site"], p["release"])
     else:
@@ -63,7 +69,7 @@ ACTIONS = {
 
 
 FILTERS = {"all": KINDS, "right-click": KINDS[:2], **{k: [k] for k in KINDS}}
-PROVIDERS = {"All": "all", "Local": "local", "Google Drive": "google"}
+PROVIDERS = {"All": "all", "Local": "local", "Google Drive": "google", "Dropbox": "dropbox"}
 LABELS = {
     "All": "all",
     "Right-click only": "right-click",
@@ -208,7 +214,7 @@ def plan(a, cfg, receipt, home=None):
     if (
         provider not in PROVIDERS.values()
         or action not in FILTERS
-        or (old and old["kit"] in HISTORICAL and focused)
+        or (old and old["kit"] in (*LEGACY_SITES, "0.1.15") and focused)
     ):
         raise ValueError("INVALID_REPLAY")
     if len(set(keys)) != len(keys):
@@ -296,20 +302,23 @@ def plan(a, cfg, receipt, home=None):
             None if kinds or j in READS or j == "RESTORE" else "NO_PHYSICAL_HANDLER"
         )
         steps = [dict(routes=destinations, kinds=kinds)] if kinds or j == "J33" else []
-        width = len(destinations) or 4
+        capacity = 4 if old.get("kit") in HISTORICAL else len(ROUTES)
+        width = len(destinations) or capacity
         files = count * sum(
             (
                 width
                 if focused
                 or j == "SWEEP"
                 or (j in ("J07", "J08", "J14") and t != "screenshot")
-                else 4 if t == "screenshot" else 1
+                else capacity if t == "screenshot" else 1
             )
             for t in kinds
         )
         if not focused and j == "ROUND" and len(kinds) == 3:
             extra = max(0, count - 2)
-            files -= 5 * (extra // 2) + extra % 2
+            files -= (capacity + 1) * (extra // 2) + extra % 2
+            if capacity > 4 and extra:
+                files += 1  # Third thumbnail can cover a fifth or sixth route.
         cases.append(
             dict(
                 id=j,
@@ -366,6 +375,6 @@ def plan(a, cfg, receipt, home=None):
         mode="observe",
         recorderOwner="owner",
         evidence="independent Local + "
-        + ("live Drive" if a.drive_witness else "retrospective Drive"),
+        + ("Dropbox History with external review" if provider == "dropbox" else "live Drive" if a.drive_witness else "retrospective Drive"),
         release=site.get("releaseSha256"),
     )
