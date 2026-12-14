@@ -450,6 +450,13 @@ class Physical(Desktop):
                 )
                 raise
             if not target.offscreen and inside(doc, target.box, 2):
+                # Chrome's compositor and accessibility tree can finish a wheel
+                # gesture on different ticks. Require the same bounds twice
+                # before using a newly visible Shelf control.
+                if scope == "panel" and previous is not None and target.box != previous:
+                    previous = target.box
+                    self.wait(self.tick)
+                    continue
                 return target
             if target.box == previous:
                 self.wait(self.settle)
@@ -597,16 +604,32 @@ class Physical(Desktop):
             )
 
         current = button(self.panel_nodes()).name.startswith("Collapse")
-        if desired is not None and desired != current:
-            self.control(self.show("panel", button))
+        if desired is None or desired == current:
+            return current
 
-            def check():
-                if button(self.panel_nodes()).name.startswith("Collapse") != desired:
-                    raise ValueError("LOADING")
-                return desired
+        def check():
+            if button(self.panel_nodes()).name.startswith("Collapse") != desired:
+                raise ValueError("LOADING")
+            return desired
 
-            return self.poll(check)
-        return current
+        for attempt in range(self.tab_retries + 1):
+            target = self.show("panel", button)
+            if target.name.startswith("Collapse") == desired:
+                return check()
+            # Retry only this reversible disclosure after reading its label
+            # again. Never retry the underlying save or screenshot here.
+            self.control(target)
+            try:
+                return self.poll(check, self.times["shelf_timeout"])
+            except ValueError as exc:
+                if str(exc) != "LOADING" or attempt >= self.tab_retries:
+                    raise
+                self.log(
+                    "disclosure-retry",
+                    stage="expand" if desired else "collapse",
+                    reason="SELECTION_UNCONFIRMED",
+                    attempt=attempt + 1,
+                )
 
     def settings(self):
         self.open()

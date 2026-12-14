@@ -650,6 +650,10 @@ class Operator:
             self.checkpoint(transition="capture", pending=action)
             ui.expected_action = action
             self.log("intent", action=action)
+            # Native commit is the final callback inside the confirmed menu
+            # leaf dispatch. A Stop on its return must allow bounded readback.
+            if kind != "screenshot":
+                self.settling = True
 
         if kind == "screenshot":
             ui.os.key_safe()

@@ -482,6 +482,24 @@ def diagnostic_events(root, partial=False):
                                     "redown-folder",
                                 )
                             ]
+                        if row["phase"] == "prior-output":
+                            item = row["item"]
+                            event.update(
+                                {
+                                    k: item[k]
+                                    for k in (
+                                        "outputId",
+                                        "bytes",
+                                        "sha256",
+                                        "method",
+                                        "destination",
+                                        "mime",
+                                        "provider",
+                                        "dimensions",
+                                    )
+                                    if k in item
+                                }
+                            )
                         act = row.get("action")
                         if isinstance(act, dict):
                             for k in (
@@ -728,6 +746,7 @@ def export(lab, a):
         wallSeconds=r.get("wallSeconds"),
         markerError=r.get("markerError"),
         resourceError=r.get("resourceError"),
+        recoveredFrom=r.get("recoveredFrom"),
         settlementError=r.get("settlementError"),
         stopObserved=r.get("stopObserved"),
         activeStart=r.get("activeStart"),

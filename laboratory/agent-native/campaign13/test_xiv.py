@@ -230,12 +230,13 @@ class Cases(unittest.TestCase):
         fake = Mock(times={"view_timeout": 12})
         fake.nodes.side_effect = [
             [n("document", "", (5, 5, 300, 300)), n("check", "", (30, y, 40, y + 10))]
-            for y in [500, 350, 205]
+            for y in [500, 350, 255, 205, 205]
         ]
         self.assertEqual(
             windows14.Physical.show(fake, "panel", lambda rows: rows[1]).box[1], 205
         )
         self.assertEqual(fake.scroll.call_count, 2)
+        self.assertEqual(fake.nodes.call_count, 5)
 
     def test_menu(self):
         self.assertEqual(
