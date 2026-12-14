@@ -33,9 +33,9 @@ class Contracts(unittest.TestCase):
             call("add", "Other", "https://example.org/")
         self.assertEqual(call("select", key)["selected"], key)
         self.assertNotIn(key, snap["sites"])
-        self.assertEqual(call("remove", key, "confirm")["selected"], "canonical")
+        self.assertEqual(call("remove", key, "confirm")["selected"], "photo-v2")
         for site in snap["sites"].values():
-            self.assertTrue(sites.allowed(site, site["url"] + "#test-burst"))
+            self.assertTrue(sites.allowed(site, site["url"] + ("#library" if site["id"]=="photo-v2" else "#test-burst")))
             self.assertFalse(sites.allowed(site, site["url"] + "?test"))
 
     def test_J39(self):

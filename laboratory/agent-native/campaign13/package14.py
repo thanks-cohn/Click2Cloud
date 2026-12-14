@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 LAB = "laboratory/agent-native/"
 HERE = LAB + "campaign13/"
-OUT = ROOT / LAB / "evidence/minimal-changes"
+OUT = ROOT / LAB / "evidence/diagnostics-export"
 
 
 def git(*args):
@@ -50,7 +50,8 @@ def build(destination, rev="HEAD"):
     for n in [
         LAB + "campaign11/physical.py",
         LAB + "evidence/campaign-xiii/quiet.json",
-        LAB + "MINIMAL-CHANGES-REQUEST.md",
+        LAB + "DIAGNOSTICS-EXPORT-REQUEST.md",
+        LAB+"evidence/simplify4gui/build-receipt.json",
         "tests/fixtures/images/picture.png",
         "redown-mini/build.mjs",
         "redown-mini/package.py",
@@ -62,7 +63,7 @@ def build(destination, rev="HEAD"):
     for n in ["launch.cmd", "launch.sh", "README.md"]:
         files[n] = files[HERE + n]
     receipt = files["build-receipt.json"] = blob(
-        LAB + "evidence/simplify4gui/build-receipt.json"
+        LAB + "evidence/diagnostics-export/build-receipt.json"
     )
     build = json.loads(receipt)
     extension = {
@@ -84,7 +85,7 @@ def build(destination, rev="HEAD"):
         for n in z.namelist():
             if n.startswith("node_modules/fake-indexeddb/"):
                 files[n] = z.read(n)
-    site = json.loads(files[HERE + "photo-v2.json"])
+    site = json.loads(files[HERE + "photo-cloudflare.json"])
     version = json.loads(extension["manifest.json"])["version"]
     kit = files[HERE + "plan14.py"].decode().split('KIT = "')[1].split('"')[0]
     identity = dict(
@@ -93,6 +94,8 @@ def build(destination, rev="HEAD"):
         extension=version,
         source=source,
         site=site["revision"],
+        website=site["url"],
+        buildHash=sha(receipt),
         expectedRelease=site["releaseSha256"],
         files={n: sha(b) for n, b in sorted(files.items())},
     )
@@ -145,6 +148,8 @@ def build(destination, rev="HEAD"):
         extension=version,
         extensionId=build["extensionId"],
         site=site["revision"],
+        website=site["url"],
+        buildHash=sha(receipt),
         artifacts=results,
     )
     records = results + [

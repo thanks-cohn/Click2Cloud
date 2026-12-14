@@ -561,7 +561,7 @@ class Physical(Desktop):
         def inspect():
             nodes = self.panel_nodes()
             names = [n.name for n in nodes]
-            if not any("0.1.11" == n or n.endswith(" 0.1.11") for n in names):
+            if not any("0.1.12" == n or n.endswith(" 0.1.12") for n in names):
                 raise ValueError("LOADING")
             defaults = all(
                 any(n.startswith("Default. " + label) for n in names)
@@ -574,7 +574,7 @@ class Physical(Desktop):
                     (n[11:] for n in names if n.startswith("Settings · ")), "unknown"
                 ),
                 rates="default" if defaults else "custom or unknown",
-                build="0.1.11",
+                build="0.1.12",
                 shortcut=(
                     "Alt+Q" if any("Binding 1 · Alt+Q" in n for n in names) else None
                 ),

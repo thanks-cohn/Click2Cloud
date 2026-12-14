@@ -73,7 +73,7 @@ def summary(r):
         **common,
         cases=[
             dict(id=c["id"], status=c["status"], reason=c["reason"]) for c in r["cases"]
-        ]
+        ],
     )
 
 
@@ -175,9 +175,10 @@ def dispatch(lab, a, token):
             lab.HOME / ("pin-" + __import__("uuid").uuid4().hex + ".jsonl"), "pin"
         )
         try:
+            site = photos.resolve(lab.HOME)
             return dict(
-                photos=len(photos.verify(stream.log)),
-                release=photos.PIN["releaseSha256"],
+                photos=len(photos.verify(stream.log, site=site)),
+                release=site["releaseSha256"],
             )
         finally:
             stream.close()
@@ -236,9 +237,16 @@ def dispatch(lab, a, token):
         }
         if not ids:
             raise ValueError("ORIGINAL_REQUIRED")
-        rows = [r for r in photos.verify(lambda *args, **kw: None) if r["id"] in ids]
+        site = dict(report["plan"]["site"], releaseSha256=report["plan"]["release"])
+        if report["kit"] != KIT:
+            site.update(historical=report["kit"])
+        rows = [
+            r
+            for r in photos.verify(lambda *args, **kw: None, site=site)
+            if r["id"] in ids
+        ]
         if c == "blind":
-            result = photos.blind(rows)
+            result = photos.blind(rows, site)
         else:
             observations = {r["id"]: r for r in json.loads(a.input.read_bytes())}
             result = [photos.score(r, observations.get(r["id"])) for r in rows]
@@ -251,17 +259,17 @@ def validate(report, path):
     import jsonschema
     from sites import HERE
     from routes import route
-    from photos import PIN, PROFILE
+    import plan14, acquire, research
 
     jsonschema.validate(
         report, json.loads((HERE / "acquisition.schema.json").read_bytes())
     )
-    site, release = PROFILE, PIN["releaseSha256"]
-    if report["kit"] in ("0.1.12", "0.1.13"):
-        site = dict(PROFILE, revision="3175e4142a7769fef17d4e58fbdebb2c469d565c")
-        release = "f5252329f8cf21b42a5d63ebf62091736f864d42de9819ae202f4917de3f6e67"
-    if report["plan"]["site"] != site or report["plan"]["release"] != release:
-        raise ValueError("PIN_MISMATCH")
+    if (
+        report["kit"] != report["plan"]["kit"]
+        or report["build"] != report["plan"]["build"]
+    ):
+        raise ValueError("BUILD_MISMATCH")
+    plan14.check_identity(report["plan"], acquire.receipt(research))
     if report["counts"] != Counter(c["status"] for c in report["cases"]):
         raise ValueError("TOTALS")
     expected_totals = dict(
@@ -314,10 +322,10 @@ def validate(report, path):
                     result["screens"],
                     p,
                     i,
-                    entry["id"] if report["kit"] == KIT else None,
+                    entry["id"] if report["kit"] in ("0.1.14", KIT) else None,
                 )
             ]
-            if report["kit"] == KIT:
+            if report["kit"] in ("0.1.14", KIT):
                 ids_seen = result.get("images", [])
                 expected_ids = [
                     photo
@@ -414,7 +422,7 @@ def validate(report, path):
                 ):
                     raise ValueError("SCREENSHOT_PROOF")
                 if (
-                    report["kit"] in ("0.1.13", KIT)
+                    report["kit"] in ("0.1.13", "0.1.14", KIT)
                     and o["provider"] == "local"
                     and not o.get("dimensions")
                 ):
@@ -427,17 +435,278 @@ def validate(report, path):
                 raise ValueError("BYTE_MISMATCH")
 
 
-def export(lab, a):
-    """Build a shareable view from explicit fields. Private Drive keys are opt-in."""
-    path = a.report or next(
-        iter(sorted(lab.RUNS.glob("*/report.json"), reverse=True)), None
+# Only these fields from private streams are candidates for a shareable trace.
+# In particular do not copy UI strings, account data, paths or URLs.
+EVENT_FIELDS = set(
+    "phase sequence run utc epochMs monotonicNs producer context campaignId journey actionId operationId outputId id stage reason code status provider destination kind verdict pending transition restoration attempt success count size revision sha256 bytes verification http mode".split()
+)
+
+
+def diagnostic_events(root, partial=False):
+    events = []
+    gaps = []
+    for name in ("actions.jsonl", "files.jsonl"):
+        try:
+            with (root / name).open("rb") as f:
+                for n, line in enumerate(f, 1):
+                    try:
+                        row = json.loads(line)
+                        if row["run"] != root.name or row["sequence"] != n:
+                            raise ValueError("STREAM_GAP")
+                        event = {
+                            k: v
+                            for k, v in row.items()
+                            if k in EVENT_FIELDS
+                            and (
+                                isinstance(v, (int, float, bool))
+                                or isinstance(v, str)
+                                and re.fullmatch(r"[\w.+: -]{1,128}", v)
+                            )
+                        }
+                        act = row.get("action")
+                        if isinstance(act, dict):
+                            for k in (
+                                "campaignId",
+                                "actionId",
+                                "id",
+                                "operationId",
+                                "kind",
+                                "verdict",
+                                "journey",
+                            ):
+                                if k in act:
+                                    event[k] = act[k]
+                            event["routes"] = act.get("routes", [])
+                            event["outputIds"] = [
+                                o.get("outputId") for o in act.get("outputs", [])
+                            ]
+                        elif isinstance(act, int):
+                            event["actionSequence"] = act
+                        if row["phase"] == "console-observed":
+                            event["samples"] = [
+                                [r[:4] for r in page] for page in row["samples"]
+                            ]
+                        if isinstance(row.get("observed"), str) and re.fullmatch(
+                            "[a-f0-9]{64}", row["observed"]
+                        ):
+                            event["observedSha256"] = row["observed"]
+                        events.append(event)
+                    except (KeyError, TypeError, ValueError):
+                        if not partial:
+                            raise
+                        gaps.append(dict(stream=name, line=n))
+        except OSError as exc:
+            if not partial:
+                raise
+            gaps.append(dict(stream=name, error=type(exc).__name__))
+    return dict(events=events, streamGaps=gaps)
+
+
+def publish(path, result):
+    """Atomic create without replacement, including two writers racing."""
+    import tempfile, os
+
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        temp = Path(tmp.name)
+    try:
+        with temp.open("w", encoding="utf8") as f:
+            json.dump(result, f, indent=2, allow_nan=False)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        checksum = ev.digest(temp)
+        try:
+            os.link(temp, path)
+        except FileExistsError as exc:
+            raise ValueError("EXPORT_EXISTS") from exc
+        return dict(file=str(path), sha256=checksum)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def locate(folder):
+    return next(
+        (
+            folder / n
+            for n in ("report.json", "partial.json", "start.json")
+            if (folder / n).is_file()
+        ),
+        None,
     )
-    if not path:
+
+
+def history(lab):
+    rows = []
+    if not lab.RUNS.is_dir():
+        return rows
+    for folder in lab.RUNS.iterdir():
+        if not folder.is_dir() or folder.is_symlink():
+            continue
+        path = locate(folder)
+        row = dict(
+            run=folder.name, path=path, time="unknown", status="MISSING", campaigns=0
+        )
+        if path:
+            try:
+                r = json.loads(path.read_bytes())
+                if r["run"] != folder.name:
+                    raise ValueError("RUN_MISMATCH")
+                row.update(
+                    time=r["start"]["utc"], campaigns=len(r.get("campaigns", []))
+                )
+                if path.name == "report.json":
+                    lab.dispatch(["validate", str(path)])
+                    status = r.get("blocker") or r.get("endReason") or str(r["counts"])
+                else:
+                    status = "PARTIAL · " + r.get(
+                        "finalizationError", "start record only"
+                    )
+                row.update(status=status)
+            except Exception:
+                row.update(status="INVALID", path=None)
+        rows.append(row)
+    return sorted(rows, key=lambda r: (r["time"], r["run"]), reverse=True)
+
+
+def latest(lab):
+    pointer = lab.HOME / "latest-start.json"
+    if pointer.exists():
+        run = json.loads(pointer.read_bytes())["run"]
+        if not re.fullmatch(r"\d{8}-\d{6}-[a-f0-9]{8}", run):
+            raise ValueError("RUN_MISMATCH")
+        return locate(lab.RUNS / run)
+    return next(iter(sorted(lab.RUNS.glob("*/report.json"), reverse=True)), None)
+
+
+def snapshot(path, expected=None):
+    if path is None:
         raise ValueError("NO_REPORT")
-    lab.dispatch(["validate", str(path)])
     r = json.loads(path.read_bytes())
+    if r["run"] != path.parent.name or expected is not None and expected != r["run"]:
+        raise ValueError("RUN_MISMATCH")
+    if path.name not in ("report.json", "partial.json", "start.json"):
+        raise ValueError("INVALID_REPORT")
+    return r
+
+
+def partial_export(lab, path, r, dest):
+    if lab.state().get("run") == r["run"]:
+        raise ValueError("STILL_FINALIZING")
+    if path.name == "partial.json" and r.get("partial") is not True:
+        raise ValueError("INVALID_PARTIAL")
+    result = {
+        k: r[k]
+        for k in (
+            "run",
+            "start",
+            "end",
+            "kit",
+            "build",
+            "blocker",
+            "restoration",
+            "cleanup",
+            "finalizationError",
+            "finalizedAt",
+            "counts",
+            "stopObserved",
+            "markerError",
+            "unresolvedOperations",
+            "campaigns",
+            "wallSeconds",
+            "pausedSeconds",
+        )
+        if k in r
+    }
+    result.update(
+        partial=True,
+        validatedReport=False,
+        review="redacted",
+        source=path.name,
+        warning="Incomplete diagnostic evidence. Outcome and coverage are unverified.",
+        **diagnostic_events(path.parent, True),
+    )
+    result["cases"] = [
+        {
+            k: v
+            for k, v in c.items()
+            if k
+            in (
+                "id",
+                "campaignId",
+                "attempted",
+                "status",
+                "reason",
+                "start",
+                "end",
+                "images",
+                "cursor",
+                "failures",
+            )
+        }
+        for c in r.get("cases", [])
+    ]
+    result["actions"] = [
+        {
+            k: v
+            for k, v in act.items()
+            if k
+            in (
+                "campaignId",
+                "journey",
+                "actionId",
+                "operationId",
+                "id",
+                "start",
+                "end",
+                "returned",
+                "kind",
+                "history",
+                "routes",
+                "verdict",
+                "reason",
+                "sha256",
+                "bytes",
+            )
+        }
+        for act in r.get("actions", [])
+    ]
+    result["site"] = r.get("plan", {}).get("site")
+    result["artifactsAvailable"] = [
+        n
+        for n in (
+            "actions.jsonl",
+            "files.jsonl",
+            "checkpoint.json",
+            "plan.json",
+            "prior-restore.json",
+        )
+        if (path.parent / n).is_file()
+    ]
+    return dict(publish(dest, result), partial=True)
+
+
+def export(lab, a):
+    import uuid
+
+    path = a.report or latest(lab)
+    r = snapshot(path)
+    original = ev.digest(path)
+    partial = path.name != "report.json"
+    stem = "partial" if partial else "drive-review" if a.targeted else "research"
+    dest = a.out or path.parent / (stem + "-" + uuid.uuid4().hex[:12] + ".json")
+    if partial:
+        return partial_export(lab, path, r, dest)
+    lab.dispatch(["validate", str(path)])
     result = summary(r)
     result.update(
+        **diagnostic_events(path.parent),
+        website=r["plan"]["site"],
+        release=r["plan"]["release"],
+        wallSeconds=r.get("wallSeconds"),
+        markerError=r.get("markerError"),
+        stopObserved=r.get("stopObserved"),
+        activeStart=r.get("activeStart"),
+        restorationStart=r.get("restorationStart"),
         tier=r["tier"],
         end=r["end"]["utc"],
         activeSeconds=r["activeSeconds"],
@@ -469,6 +738,8 @@ def export(lab, a):
                 for k in (
                     "id",
                     "campaignId",
+                    "start",
+                    "end",
                     "attempted",
                     "status",
                     "reason",
@@ -519,6 +790,11 @@ def export(lab, a):
             status="PARTIAL",
             sessionId=session["sessionId"],
             gaps=session["gaps"],
+            oldest=session.get("oldest", 1),
+            newest=session.get("newest", session["count"]),
+            evicted=session.get("evicted", 0),
+            pending=session.get("pending", []),
+            clockCandidates=ev.compare(result["events"], rows),
             count=session["count"],
             state=session["state"],
             coverage=session.get("coverage"),
@@ -540,6 +816,7 @@ def export(lab, a):
             "visual",
             "feedback",
             "feedbackError",
+            "dispatchError",
             "reason",
             "mime",
             "bytes",
@@ -646,15 +923,8 @@ def export(lab, a):
                     status="MATCHED",
                     warning="Recorder corroboration only. Drive review remains independent.",
                 )
-    dest = a.out or path.parent / (
-        "drive-review.json" if a.targeted else "research.json"
-    )
-    if dest.exists():
-        raise ValueError("EXPORT_EXISTS")
-    ev.write(dest, result)
+    if ev.digest(path) != original or json.loads(path.read_bytes()) != r:
+        raise ValueError("REPORT_CHANGED")
     return dict(
-        file=str(dest),
-        sha256=ev.digest(dest),
-        actions=len(r["actions"]),
-        recorder=result["recorder"],
+        publish(dest, result), actions=len(r["actions"]), recorder=result["recorder"]
     )

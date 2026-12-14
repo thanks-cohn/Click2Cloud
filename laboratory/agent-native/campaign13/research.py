@@ -29,7 +29,7 @@ RUNS = HOME / "reports"
 CONTROL = Path(tempfile.gettempdir()) / (
     "redown-xiii-" + str(getattr(os, "getuid", lambda: "desktop")())
 )
-BUILD = "0.1.11"
+BUILD = plan14.BUILD
 IDENTITY = "ajppphdiamdobknpamcheohmdbdbeoal"
 
 
@@ -697,7 +697,7 @@ def exercise(case, d, watch, test, planrow, info, guard, wait, owned, authorize)
     return blocked("INDEPENDENT_RECONSTRUCTION_REQUIRED", observed=results)
 
 
-def dispatch(argv, notify=lambda _: None, token=None):
+def dispatch(argv, notify=lambda _: None, token=None, accepted=None):
     a = parser().parse_args(argv)
     c = a.command
     if c == "inspect":
@@ -716,7 +716,11 @@ def dispatch(argv, notify=lambda _: None, token=None):
     if c in ("run", "plan", "acquire", "daily", "recover") and not a.custom:
         import acquire
 
-        legacy = a.website and a.website != "photo-v2"
+        legacy = a.website in ("local", "canonical") or bool(
+            a.website
+            and a.website.startswith("site.")
+            and sites.read(HOME)["sites"][a.website].get("artifacts")
+        )
         if a.replay or a.remaining:
             old = json.loads((a.replay or a.remaining).read_bytes())
             legacy = "kit" not in (old if a.replay else old["plan"])
@@ -735,7 +739,7 @@ def dispatch(argv, notify=lambda _: None, token=None):
         if not legacy:
             if c == "plan" or a.preview:
                 return acquire.preview(sys.modules[__name__], a)
-            return acquire.run(sys.modules[__name__], a, notify, token)
+            return acquire.run(sys.modules[__name__], a, notify, token, accepted)
     if c in (
         "pin",
         "witness",
@@ -780,7 +784,7 @@ def dispatch(argv, notify=lambda _: None, token=None):
     if c == "website" and a.op in ("show", "validate") and a.args == ["photo-v2"]:
         import photos
 
-        return photos.PROFILE
+        return photos.resolve(HOME, "photo-v2")
     if c == "calibrate":
         from desktop import calibrate
 
@@ -901,11 +905,11 @@ def dispatch(argv, notify=lambda _: None, token=None):
         if c == "session":
             ev.validate_session(data)
         else:
-            if data.get("kit") not in ("0.1.12", "0.1.13", plan14.KIT) and [
+            if data.get("kit") not in (*plan14.HISTORICAL, plan14.KIT) and [
                 x["id"] for x in data["cases"]
             ] != [x["id"] for x in data["plan"]["cases"]]:
                 raise ValueError("CASE_MISMATCH")
-            if data.get("kit") in ("0.1.12", "0.1.13", plan14.KIT):
+            if data.get("kit") in (*plan14.HISTORICAL, plan14.KIT):
                 daily14.validate(data, a.path)
             for name, h in data["artifacts"].items():
                 if Path(name).name != name or ev.digest(a.path.parent / name) != h:

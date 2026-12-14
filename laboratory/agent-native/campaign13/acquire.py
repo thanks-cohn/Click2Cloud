@@ -26,7 +26,10 @@ def machine(home):
     path = home / "machine.json"
     if not path.exists():
         durable(path, uuid.uuid4().hex)
-    return json.loads(path.read_bytes())
+    mid = json.loads(path.read_bytes())
+    if not isinstance(mid, str) or not re.fullmatch("[0-9a-f]{32}", mid):
+        raise ValueError("MACHINE_IDENTITY_INVALID")
+    return mid
 
 
 def receipt(lab):
@@ -34,11 +37,11 @@ def receipt(lab):
     packaged = root / "build-receipt.json"
     if packaged.is_file():
         return packaged
-    return lab.HERE.parent / "evidence/simplify4gui/build-receipt.json"
+    return lab.HERE.parent / "evidence/diagnostics-export/build-receipt.json"
 
 
 def preview(lab, args):
-    return plan(args, lab.config(), receipt(lab))
+    return plan(args, lab.config(), receipt(lab), lab.HOME)
 
 
 def verify_build(lab):
@@ -567,7 +570,7 @@ class Operator:
         raise ValueError("OUTPUT_UNVERIFIED")
 
     def capture(self, row, kind, targets, geometry, pos, total):
-        expected = photos.representation(row, kind)
+        expected = photos.representation(row, kind, self.plan["site"])
         stem = "Screenshot" if kind == "screenshot" else row["source_image_id"]
         ui = self.ui
         if any(self.conflict(a, stem, targets) for a in self.outstanding):
@@ -1133,621 +1136,742 @@ class Operator:
         ui.clear_search()
 
 
-def run(lab, a, notify, token=None):
-    from desktop import control_keys
+class Start:
+    """Identity and stop latch shared across GUI handoff and the run lock."""
 
-    p = preview(lab, a)
-    cfg = lab.config()
-    cfg["downloads"] = str(a.downloads or cfg.get("downloads") or downloads())
-    with lab.lock():
-        runid = (
+    def __init__(self, plan=None):
+        import threading
+
+        self.stop = threading.Event()
+        self.run = (
             time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
         )
-        root = lab.RUNS / runid
+        self.start = ev.stamp()
+        self.plan = plan
+
+
+def run(lab, a, notify, token=None, accepted=None):
+    import threading
+    from desktop import control_keys
+
+    ticket = accepted or Start()
+    root = lab.RUNS / ticket.run
+    with lab.lock():
         root.mkdir(parents=True, mode=0o700)
-        ev.write(root / "plan.json", p)
-        mid = machine(lab.HOME)
-        stream = ev.Stream(root / "actions.jsonl", "driver")
-        files = ev.Stream(root / "files.jsonl", "witness")
-        control = lab.CONTROL / (runid + ".json")
         active = lab.CONTROL / "active.json"
-        marker = lab.HOME / "restore.json"
-        cp = dict(
-            run=runid,
-            machine=mid,
-            resolved=True,
-            timing=p["timing"],
-            profile=p["profile"],
-        )
-        resources = dict(
-            requests=0, files=0, localBytes=0, reportedCloudBytes=0, artifactBytes=0
-        )
-        report = dict(
-            schemaVersion=1,
-            run=runid,
-            machine=mid,
+        state = dict(
+            run=ticket.run,
+            start=ticket.start,
             kit=KIT,
             build=lab.BUILD,
-            plan=p,
-            os=platform.platform(),
-            physicalRAM=psutil.virtual_memory().total,
-            resources=resources,
-            localStart=datetime.datetime.now().astimezone().isoformat(),
-            start=ev.stamp(),
-            tier="physical",
-            actions=[],
-            cases=[],
-            campaigns=[],
-            unavailable=[],
-            blocker=None,
-            restoration="UNCHANGED",
-            internal="Recorder owner controlled, coverage unknown until paired",
-            drive="retrospective",
-            artifacts={},
-            peakRSS=0,
-            activeSeconds=0,
+            restoration="UNKNOWN",
+        )
+        streams = []
+        finished = threading.Event()
+
+        def watch():
+            while not finished.wait(0.08):
+                try:
+                    if control_keys()[0]:
+                        ticket.stop.set()
+                        return
+                except Exception:
+                    return
+
+        monitor = threading.Thread(target=watch, daemon=True)
+        try:
+            durable(root / "start.json", state)
+            durable(lab.HOME / "latest-start.json", state)
+            ev.write(active, dict(run=ticket.run, state="Starting"))
+            monitor.start()
+            return _run(lab, a, notify, token, ticket, root, state, streams)
+        except (Exception, KeyboardInterrupt) as exc:
+            # Never label this snapshot as a validated report. Even when the
+            # last write fails the original start and separate streams survive.
+            state.update(
+                finalizationError=lab.error(exc), partial=True, finalizedAt=ev.stamp()
+            )
+            try:
+                durable(root / "partial.json", state)
+                path = root / "partial.json"
+            except Exception as write_error:
+                state["storageError"] = lab.error(write_error)
+                path = root / "start.json"
+            if not path.is_file():
+                raise ValueError("RUN_STORAGE_UNAVAILABLE") from exc
+            return dict(
+                run=ticket.run,
+                report=str(path),
+                partial=True,
+                blocker=state.get("blocker") or state["finalizationError"],
+                finalizationError=state["finalizationError"],
+                storageError=state.get("storageError"),
+                restoration=state.get("restoration", "UNKNOWN"),
+            )
+        finally:
+            finished.set()
+            if monitor.is_alive():
+                monitor.join(0.3)
+            for stream in streams:
+                if not stream.out.closed:
+                    try:
+                        stream.close()
+                    except Exception:
+                        pass
+            try:
+                ev.write(active, dict(state="idle"))
+            except OSError:
+                pass
+
+
+def _run(lab, a, notify, token, ticket, root, state, streams):
+    from desktop import control_keys
+
+    runid = ticket.run
+    p = ticket.plan or preview(lab, a)
+    cfg = lab.config()
+    cfg["downloads"] = str(a.downloads or cfg.get("downloads") or downloads())
+    ev.write(root / "plan.json", p)
+    if not (lab.HOME / "machine.json").exists() and (
+        any(d != root and (d / "report.json").exists() for d in lab.RUNS.iterdir())
+    ):
+        raise ValueError("MACHINE_IDENTITY_MISSING")
+    mid = machine(lab.HOME)
+    stream = ev.Stream(root / "actions.jsonl", "driver")
+    streams.append(stream)
+    files = ev.Stream(root / "files.jsonl", "witness")
+    streams.append(files)
+    control = lab.CONTROL / (runid + ".json")
+    active = lab.CONTROL / "active.json"
+    marker = lab.HOME / "restore.json"
+    cp = dict(
+        run=runid,
+        machine=mid,
+        resolved=True,
+        timing=p["timing"],
+        profile=p["profile"],
+    )
+    resources = dict(
+        requests=0, files=0, localBytes=0, reportedCloudBytes=0, artifactBytes=0
+    )
+    report = state
+    report.update(
+        schemaVersion=1,
+        run=runid,
+        machine=mid,
+        kit=KIT,
+        build=lab.BUILD,
+        plan=p,
+        os=platform.platform(),
+        physicalRAM=psutil.virtual_memory().total,
+        resources=resources,
+        localStart=datetime.datetime.now().astimezone().isoformat(),
+        start=ticket.start,
+        tier="physical",
+        actions=[],
+        cases=[],
+        campaigns=[],
+        unavailable=[],
+        blocker=None,
+        restoration="UNCHANGED",
+        internal="Recorder owner controlled, coverage unknown until paired",
+        drive="retrospective",
+        artifacts={},
+        peakRSS=0,
+        activeSeconds=0,
+    )
+
+    def campaign():
+        cid = uuid.uuid4().hex
+        report["campaigns"].append(
+            dict(id=cid, sequence=len(report["campaigns"]) + 1, start=ev.stamp())
+        )
+        report["cases"].extend(
+            dict(
+                id=c["id"],
+                campaignId=cid,
+                attempted=False,
+                status="NOT_RUN",
+                reason=c["prerequisite"] or "UNSTARTED",
+            )
+            for c in p["cases"]
+        )
+        return cid
+
+    cid = campaign()
+    operator = current = None
+    process = psutil.Process()
+    started = None
+    paused = 0
+    total_pause = 0
+    stop_deadline = None
+    cleaning = stopped = pause_down = False
+    next_key = 0
+
+    def log(phase, **kw):
+        return (files if phase in ("before", "after") else stream).log(phase, **kw)
+
+    def update(msg):
+        ev.write(active, dict(run=runid, state=msg))
+        notify(msg)
+
+    def save(**changes):
+        if changes["transition"] in ("capture", "checkbox", "expand", "vision"):
+            changes["resolved"] = False
+        if operator:
+            changes["outstanding"] = operator.outstanding
+            if operator.outstanding:
+                changes.update(resolved=False, pending=operator.outstanding[-1])
+        cp.update(changes, at=ev.stamp())
+        if (
+            not cp["resolved"]
+            or marker.exists()
+            and json.loads(marker.read_bytes()).get("run")
+            in (runid, cp.get("recoveredFrom"))
+        ):
+            durable(marker, cp)
+        durable(root / "checkpoint.json", cp)
+        log("checkpoint", transition=cp["transition"])
+
+    def guard():
+        nonlocal stopped, next_key, paused, pause_down, total_pause, stop_deadline
+        report["peakRSS"] = max(report["peakRSS"], process.memory_info().rss)
+        if cleaning:
+            if time.monotonic() > cleanup_deadline:
+                raise Abort("CLEANUP_TIMEOUT")
+            return
+        while True:
+            if time.monotonic() > next_key:
+                next_key = time.monotonic() + 0.15
+                try:
+                    stop, hold = control_keys()
+                except Exception:
+                    stop, hold = False, False
+                stopped = stopped or stop
+                if hold and not pause_down:
+                    prior_intent = (
+                        json.loads(control.read_bytes())["command"]
+                        if control.exists()
+                        else None
+                    )
+                    if prior_intent != "stop":
+                        lab.dispatch(["resume" if prior_intent == "pause" else "pause"])
+                pause_down = hold
+            intent = (
+                json.loads(control.read_bytes())["command"]
+                if control.exists()
+                else None
+            )
+            stopped = stopped or ticket.stop.is_set() or intent == "stop"
+            if stopped and stop_deadline is None:
+                stop_deadline = time.monotonic() + 8
+                report["stopObserved"] = ev.stamp()
+                notify("Stopping · settling issued operations")
+                log("stop-observed")
+            # Only observing a previously dispatched action may outlast admission.
+            if (
+                operator
+                and operator.settling
+                and (not stopped or time.monotonic() < stop_deadline)
+            ):
+                return
+            if stopped:
+                raise lab.Abort("STOPPED")
+            if (
+                started
+                and p["durationBudget"] is not None
+                and time.monotonic() - started - paused >= p["durationBudget"]
+            ):
+                raise lab.Abort("ACTIVE_LIMIT")
+            if intent != "pause":
+                return
+            pause_start = time.monotonic()
+            time.sleep(0.15)
+            delta = time.monotonic() - pause_start
+            total_pause += delta
+            if started:
+                paused += delta
+
+    def wait(seconds):
+        until = time.monotonic() + seconds
+        while True:
+            guard()
+            left = until - time.monotonic()
+            if left <= 0:
+                return
+            time.sleep(min(0.15, left))
+
+    def request():
+        if p["requestLimit"] and resources["requests"] >= p["requestLimit"]:
+            raise lab.Abort("REQUEST_LIMIT")
+        resources["requests"] += 1
+
+    def usage():
+        items = [
+            o
+            for act in report["actions"]
+            for o in act.get("receipt", {}).get("outputs", [])
+            if o["state"] == "complete"
+        ]
+        resources.update(
+            files=len(items),
+            localBytes=sum(
+                i["bytes"]
+                for i in items
+                if i["destination"] in ("redown", "general", "legacy")
+            ),
+            reportedCloudBytes=sum(
+                i["bytes"]
+                for i in items
+                if i["destination"] in ("redown-folder", "general-cloud")
+            ),
+            artifactBytes=sum(f.stat().st_size for f in root.iterdir() if f.is_file()),
+            availableRAM=psutil.virtual_memory().available,
+            freeBytes=shutil.disk_usage(root).free,
         )
 
-        def campaign():
-            cid = uuid.uuid4().hex
-            report["campaigns"].append(dict(id=cid, start=ev.stamp()))
-            report["cases"].extend(
-                dict(
-                    id=c["id"],
-                    campaignId=cid,
-                    attempted=False,
-                    status="NOT_RUN",
-                    reason=c["prerequisite"] or "UNSTARTED",
-                )
-                for c in p["cases"]
+    def admit(targets=()):
+        guard()
+        usage()
+        reserved = sum(
+            len(a.get("routes", []))
+            for a in operator.outstanding
+            if a in report["actions"] and not a.get("receipt")
+        )
+        if (
+            p["fileLimit"]
+            and resources["files"] + reserved + len(targets) > p["fileLimit"]
+        ):
+            raise lab.Abort("FILE_LIMIT")
+        if (
+            p["diskLimit"]
+            and resources["localBytes"] + resources["artifactBytes"] >= p["diskLimit"]
+        ):
+            raise lab.Abort("DISK_LIMIT")
+        if resources["freeBytes"] <= p["reserve"]:
+            raise lab.Abort("DISK_RESERVE")
+        if resources["availableRAM"] <= p["reserve"]:
+            raise lab.Abort("MEMORY_RESERVE")
+        if (
+            "local" in witnesses
+            and set(targets) & {"general", "redown", "manifest"}
+            and shutil.disk_usage(witnesses["local"].root).free <= p["reserve"]
+        ):
+            raise lab.Abort("DISK_RESERVE")
+
+    try:
+        update("Checking installation")
+        guard()
+        prior = json.loads(marker.read_bytes()) if marker.exists() else None
+        if prior and prior["resolved"]:
+            prior = None
+        if prior and a.command == "recover" and prior["run"] != a.review:
+            raise ValueError("RESTORE_PENDING")
+        if a.command == "recover" and not prior:
+            raise ValueError("NO_PENDING_RECOVERY")
+        if prior and a.command == "recover" and prior.get("pending") and not a.resolved:
+            raise ValueError("RECONCILE_FIRST")
+        if prior:
+            durable(root / "prior-restore.json", prior)
+            cp.update(
+                recoveredFrom=prior["run"],
+                priorPending=prior.get("pending"),
             )
-            return cid
-
-        cid = campaign()
-        operator = current = None
-        process = psutil.Process()
-        started = None
-        paused = 0
-        cleaning = stopped = pause_down = False
-        next_key = 0
-
-        def log(phase, **kw):
-            return (files if phase in ("before", "after") else stream).log(phase, **kw)
-
-        def update(msg):
-            ev.write(active, dict(run=runid, state=msg))
-            notify(msg)
-
-        def save(**changes):
-            if changes["transition"] in ("capture", "checkbox", "expand", "vision"):
-                changes["resolved"] = False
-            if operator:
-                changes["outstanding"] = operator.outstanding
-                if operator.outstanding:
-                    changes.update(resolved=False, pending=operator.outstanding[-1])
-            cp.update(changes, at=ev.stamp())
-            if (
-                not cp["resolved"]
-                or marker.exists()
-                and json.loads(marker.read_bytes()).get("run")
-                in (runid, cp.get("recoveredFrom"))
+        verify_build(lab)
+        kit = lab.HERE.parents[2] / "kit.json"
+        if kit.is_file():
+            identity = json.loads(kit.read_bytes())
+            if identity["version"] != KIT or any(
+                ev.digest(kit.parent / n) != h for n, h in identity["files"].items()
             ):
-                durable(marker, cp)
-            durable(root / "checkpoint.json", cp)
-            log("checkpoint", transition=cp["transition"])
-
-        def guard():
-            nonlocal stopped, next_key, paused, pause_down
-            report["peakRSS"] = max(report["peakRSS"], process.memory_info().rss)
-            if cleaning:
-                return
-            while True:
-                if time.monotonic() > next_key:
-                    next_key = time.monotonic() + 0.15
-                    try:
-                        stop, hold = control_keys()
-                    except Exception:
-                        stop, hold = False, False
-                    stopped = stopped or stop
-                    if hold and not pause_down:
-                        prior_intent = (
-                            json.loads(control.read_bytes())["command"]
-                            if control.exists()
-                            else None
-                        )
-                        if prior_intent != "stop":
-                            lab.dispatch(
-                                ["resume" if prior_intent == "pause" else "pause"]
-                            )
-                    pause_down = hold
-                intent = (
-                    json.loads(control.read_bytes())["command"]
-                    if control.exists()
-                    else None
-                )
-                stopped = stopped or intent == "stop"
-                # Only observing a previously dispatched action may outlast admission.
-                if operator and operator.settling:
-                    return
-                if stopped:
-                    raise lab.Abort("STOPPED")
-                if (
-                    started
-                    and p["durationBudget"] is not None
-                    and time.monotonic() - started - paused >= p["durationBudget"]
-                ):
-                    raise lab.Abort("ACTIVE_LIMIT")
-                if intent != "pause":
-                    return
-                pause_start = time.monotonic()
-                time.sleep(0.15)
-                if started:
-                    paused += time.monotonic() - pause_start
-
-        def wait(seconds):
-            until = time.monotonic() + seconds
-            while True:
-                guard()
-                left = until - time.monotonic()
-                if left <= 0:
-                    return
-                time.sleep(min(0.15, left))
-
-        def request():
-            if p["requestLimit"] and resources["requests"] >= p["requestLimit"]:
-                raise lab.Abort("REQUEST_LIMIT")
-            resources["requests"] += 1
-
-        def usage():
-            items = [
-                o
-                for act in report["actions"]
-                for o in act.get("receipt", {}).get("outputs", [])
-                if o["state"] == "complete"
-            ]
-            resources.update(
-                files=len(items),
-                localBytes=sum(
-                    i["bytes"]
-                    for i in items
-                    if i["destination"] in ("redown", "general", "legacy")
-                ),
-                reportedCloudBytes=sum(
-                    i["bytes"]
-                    for i in items
-                    if i["destination"] in ("redown-folder", "general-cloud")
-                ),
-                artifactBytes=sum(
-                    f.stat().st_size for f in root.iterdir() if f.is_file()
-                ),
-                availableRAM=psutil.virtual_memory().available,
-                freeBytes=shutil.disk_usage(root).free,
+                raise ValueError("KIT_CHANGED")
+            report["installedKit"] = dict(
+                source=identity["source"],
+                files=len(identity["files"]),
+                python=platform.python_version(),
+                manifest=ev.digest(kit),
             )
-
-        def admit(targets=()):
-            guard()
-            usage()
-            reserved = sum(
-                len(a.get("routes", []))
-                for a in operator.outstanding
-                if a in report["actions"] and not a.get("receipt")
-            )
-            if (
-                p["fileLimit"]
-                and resources["files"] + reserved + len(targets) > p["fileLimit"]
-            ):
-                raise lab.Abort("FILE_LIMIT")
-            if (
-                p["diskLimit"]
-                and resources["localBytes"] + resources["artifactBytes"]
-                >= p["diskLimit"]
-            ):
-                raise lab.Abort("DISK_LIMIT")
-            if resources["freeBytes"] <= p["reserve"]:
-                raise lab.Abort("DISK_RESERVE")
-            if resources["availableRAM"] <= p["reserve"]:
-                raise lab.Abort("MEMORY_RESERVE")
-            if (
-                "local" in witnesses
-                and set(targets) & {"general", "redown", "manifest"}
-                and shutil.disk_usage(witnesses["local"].root).free <= p["reserve"]
-            ):
-                raise lab.Abort("DISK_RESERVE")
-
-        try:
-            update("Checking installation")
-            prior = json.loads(marker.read_bytes()) if marker.exists() else None
-            if prior and prior["resolved"]:
-                prior = None
-            if prior and a.command == "recover" and prior["run"] != a.review:
-                raise ValueError("RESTORE_PENDING")
-            if a.command == "recover" and not prior:
-                raise ValueError("NO_PENDING_RECOVERY")
-            if (
-                prior
-                and a.command == "recover"
-                and prior.get("pending")
-                and not a.resolved
-            ):
-                raise ValueError("RECONCILE_FIRST")
-            if prior:
-                durable(root / "prior-restore.json", prior)
-                cp.update(
-                    recoveredFrom=prior["run"],
-                    priorPending=prior.get("pending"),
-                )
-            verify_build(lab)
-            kit = lab.HERE.parents[2] / "kit.json"
-            if kit.is_file():
-                identity = json.loads(kit.read_bytes())
-                if identity["version"] != KIT or any(
-                    ev.digest(kit.parent / n) != h for n, h in identity["files"].items()
-                ):
-                    raise ValueError("KIT_CHANGED")
-                report["installedKit"] = dict(
-                    source=identity["source"],
-                    files=len(identity["files"]),
-                    python=platform.python_version(),
-                    manifest=ev.digest(kit),
-                )
-            witnesses = {}
-            if Path(cfg["downloads"]).is_dir():
-                witnesses["local"] = witness.Local(cfg["downloads"])
-            report["bindings"] = bindings(cfg, mid, p)
-            if a.drive_witness:
-                try:
-                    witnesses["google"] = preflight_drive(
-                        cfg, token, on_request=request
-                    )
-                    report["drive"] = "live where authorized, otherwise retrospective"
-                except ValueError as ex:
-                    log("witness-unavailable", provider="google", reason=error(ex))
-
-            def site_request():
-                guard()
-                request()
-
-            recovering = a.command == "recover"
-            rows = [] if recovering else photos.verify(log, site_request)
-            update("Preparing Chrome and Bungle · F8 stops · F9 pauses or resumes")
-            session = {
-                k: os.environ.get("REDOWN_" + k.upper().replace("-", "_"))
-                for k in ("user-data-dir", "profile-directory")
-            }
-            tick = duration(p["timing"]["poll_interval"])
-
-            def connect(initial=False):
-                guard()
-                return handoff(
-                    a,
-                    lambda: Physical(
-                        photos.PROFILE,
-                        lab.HOME / "anchors",
-                        stream,
-                        guard,
-                        wait,
-                        p,
-                        session,
-                    ),
-                    wait,
-                    tick,
-                    initial,
-                )
-
-            ui = connect(True)
-
-            def reconnect():
-                guard()
-                session.pop("navigating", None)
-                fresh = connect()
-                fresh.journey = ui.journey
-                ui.__dict__.update(fresh.__dict__)
-                current_settings = ui.settings()
-                if (
-                    operator.baseline is not None
-                    and current_settings["menu"] != operator.settings["menu"]
-                ):
-                    operator.settings = current_settings
-                    operator.discover()
-                ui.close()
-
-            report.update(
-                dpi=ui.os.dpi,
-                resolution=list(ui.size),
-                capabilities=ui.capabilities,
-                chrome=cfg.get("chrome", "unknown"),
-            )
-            operator = Operator(ui, p, report, log, save, wait, update, witnesses)
-            operator.admit = admit
-            operator.reconnect = reconnect
-            if prior and not recovering:
-                operator.outstanding = prior.get("outstanding") or (
-                    [prior["pending"]] if prior.get("pending") else []
-                )
+        witnesses = {}
+        if Path(cfg["downloads"]).is_dir():
+            witnesses["local"] = witness.Local(cfg["downloads"])
+        report["bindings"] = bindings(cfg, mid, p)
+        if a.drive_witness:
             try:
-                operator.start(prior)
+                witnesses["google"] = preflight_drive(cfg, token, on_request=request)
+                report["drive"] = "live where authorized, otherwise retrospective"
             except ValueError as ex:
-                if (
-                    operator.baseline is not None
-                    or error(ex)
-                    not in {
-                        "TAB_CHANGED",
-                        "FOCUS_CHANGED",
-                        "NOT_CHROME",
-                        "NO_WINDOW",
-                        "DOCUMENT_MISSING",
-                        "CHROME_ACCESSIBILITY_UNAVAILABLE",
-                        "TARGET_CHANGED",
-                        "LOADING",
-                    }
-                    or not p["timing"]["max_retries"]
+                log("witness-unavailable", provider="google", reason=error(ex))
+
+        def site_request():
+            guard()
+            request()
+
+        recovering = a.command == "recover"
+        rows = [] if recovering else photos.verify(log, site_request, site=p["site"])
+        p["release"] = p["site"].get("releaseSha256")
+        durable(root / "plan.json", p)
+        update("Preparing Chrome and Bungle · F8 stops · F9 pauses or resumes")
+        session = {
+            k: os.environ.get("REDOWN_" + k.upper().replace("-", "_"))
+            for k in ("user-data-dir", "profile-directory")
+        }
+        tick = duration(p["timing"]["poll_interval"])
+
+        def connect(initial=False):
+            guard()
+            return handoff(
+                a,
+                lambda: Physical(
+                    p["site"],
+                    lab.HOME / "anchors",
+                    stream,
+                    guard,
+                    wait,
+                    p,
+                    session,
+                ),
+                wait,
+                tick,
+                initial,
+            )
+
+        ui = connect(True)
+        if hasattr(ui, "target"):
+            from console14 import observe
+
+            try:
+                seen = observe(ui, settled=True, scroll=True)
+                if seen:
+                    log("console-observed", **seen)
+            except Abort:
+                raise
+            except Exception as ex:
+                log("console-unavailable", reason=lab.error(ex))
+                ui.focus()
+                ui.address()
+                ui.viewport()
+
+        def reconnect():
+            guard()
+            session.pop("navigating", None)
+            fresh = connect()
+            fresh.journey = ui.journey
+            ui.__dict__.update(fresh.__dict__)
+            current_settings = ui.settings()
+            if (
+                operator.baseline is not None
+                and current_settings["menu"] != operator.settings["menu"]
+            ):
+                operator.settings = current_settings
+                operator.discover()
+            ui.close()
+
+        report.update(
+            dpi=ui.os.dpi,
+            resolution=list(ui.size),
+            capabilities=ui.capabilities,
+            chrome=cfg.get("chrome", "unknown"),
+        )
+        operator = Operator(ui, p, report, log, save, wait, update, witnesses)
+        operator.admit = admit
+        operator.reconnect = reconnect
+        if prior and not recovering:
+            operator.outstanding = prior.get("outstanding") or (
+                [prior["pending"]] if prior.get("pending") else []
+            )
+        try:
+            operator.start(prior)
+        except ValueError as ex:
+            if (
+                operator.baseline is not None
+                or error(ex)
+                not in {
+                    "TAB_CHANGED",
+                    "FOCUS_CHANGED",
+                    "NOT_CHROME",
+                    "NO_WINDOW",
+                    "DOCUMENT_MISSING",
+                    "CHROME_ACCESSIBILITY_UNAVAILABLE",
+                    "TARGET_CHANGED",
+                    "LOADING",
+                }
+                or not p["timing"]["max_retries"]
+            ):
+                raise
+            log("startup-retry", reason=error(ex))
+            reconnect()
+            operator.start(prior)
+        if not recovering:
+            started = time.monotonic()
+            report["activeStart"] = ev.stamp()
+            for number in itertools.count():
+                if p["campaigns"] is not None and number >= p["campaigns"]:
+                    break
+                guard()
+                if number:
+                    cid = campaign()
+                report["campaigns"][-1]["activeStart"] = ev.stamp()
+                operator.campaign = cid
+                if number:
+                    try:
+                        operator.discover()
+                        ui.close()
+                    except Abort:
+                        raise
+                    except Exception as ex:
+                        log("observation-failed", reason=error(ex))
+                cases = p["cases"]
+                skipped = sum(bool(c["prerequisite"]) for c in cases)
+                for idx, (case, current) in enumerate(
+                    zip(cases, report["cases"][-len(cases) :])
                 ):
-                    raise
-                log("startup-retry", reason=error(ex))
-                reconnect()
-                operator.start(prior)
-            if not recovering:
-                started = time.monotonic()
-                report["activeStart"] = ev.stamp()
-                for number in itertools.count():
-                    if p["campaigns"] is not None and number >= p["campaigns"]:
-                        break
-                    guard()
-                    if number:
-                        cid = campaign()
-                    report["campaigns"][-1]["activeStart"] = ev.stamp()
-                    operator.campaign = cid
-                    if number:
-                        try:
-                            operator.discover()
-                            ui.close()
-                        except Abort:
-                            raise
-                        except Exception as ex:
-                            log("observation-failed", reason=error(ex))
-                    cases = p["cases"]
-                    skipped = sum(bool(c["prerequisite"]) for c in cases)
-                    for idx, (case, current) in enumerate(
-                        zip(cases, report["cases"][-len(cases) :])
-                    ):
-                        if case["prerequisite"]:
-                            current = None
-                            continue
-                        admit()
-                        current.update(attempted=True, start=ev.stamp())
-                        offset = len(operator.actions)
-                        try:
-                            update(f"Pass {number+1} · {case['id']} · {case['title']}")
-                            operator.execute(case, rows, number, current)
-                            if case["id"] == "SWEEP":
-                                operator.restore_screens()
-                            actions = operator.actions[offset:]
-                            if case["maxFiles"] and not actions:
-                                raise ValueError("NO_ACQUISITIONS")
-                            verdicts = {act["verdict"] for act in actions}
-                            status = (
-                                "FAIL"
-                                if "FAIL" in verdicts
+                    if case["prerequisite"]:
+                        current = None
+                        continue
+                    admit()
+                    current.update(attempted=True, start=ev.stamp())
+                    offset = len(operator.actions)
+                    try:
+                        update(f"Pass {number+1} · {case['id']} · {case['title']}")
+                        operator.execute(case, rows, number, current)
+                        if case["id"] == "SWEEP":
+                            operator.restore_screens()
+                        actions = operator.actions[offset:]
+                        if case["maxFiles"] and not actions:
+                            raise ValueError("NO_ACQUISITIONS")
+                        verdicts = {act["verdict"] for act in actions}
+                        status = (
+                            "FAIL"
+                            if "FAIL" in verdicts
+                            else (
+                                "PARTIAL"
+                                if current.get("missing")
                                 else (
-                                    "PARTIAL"
-                                    if current.get("missing")
-                                    else (
-                                        "REVIEW_PENDING"
-                                        if "REVIEW_PENDING" in verdicts
-                                        else "PASS"
-                                    )
+                                    "REVIEW_PENDING"
+                                    if "REVIEW_PENDING" in verdicts
+                                    else "PASS"
                                 )
                             )
-                            current.update(
-                                status=status,
-                                reason={
-                                    "PASS": "OBSERVED",
-                                    "FAIL": "SAVE_FAILED",
-                                    "PARTIAL": "COVERAGE_GAP",
-                                    "REVIEW_PENDING": "EXTERNAL_REVIEW",
-                                }[status],
-                            )
-                        except Exception as ex:
-                            if (
-                                isinstance(ex, (Abort, MemoryError))
-                                or type(ex).__name__ == "FailSafeException"
-                            ):
-                                raise
-                            current.update(status="BLOCKED", reason=lab.error(ex))
-                            log("case-failed", journey=case["id"], reason=lab.error(ex))
-                            try:
-                                operator.reorient()
-                                if case["id"] == "SWEEP":
-                                    operator.restore_screens()
-                            except Abort:
-                                raise
-                            except Exception as cleanup:
-                                log("cleanup-failed", reason=lab.error(cleanup))
-                        current["end"] = ev.stamp()
-                        next_case = next(
-                            (
-                                c["id"]
-                                for c in cases[idx + 1 :]
-                                if not c["prerequisite"]
-                            ),
-                            "end of pass",
                         )
-                        update(
-                            f"{case['id']} · {current['status']} · {current['reason']} · "
-                            f"{len(operator.outstanding)} pending · {skipped} skipped/pass · next {next_case}"
+                        current.update(
+                            status=status,
+                            reason={
+                                "PASS": "OBSERVED",
+                                "FAIL": "SAVE_FAILED",
+                                "PARTIAL": "COVERAGE_GAP",
+                                "REVIEW_PENDING": "EXTERNAL_REVIEW",
+                            }[status],
                         )
-                        current = None
-                    report["campaigns"][-1]["end"] = ev.stamp()
-                    if all(c["prerequisite"] for c in p["cases"]):
-                        break
-                    if not any(
-                        c["status"] in ("PASS", "REVIEW_PENDING", "PARTIAL")
-                        for c in report["cases"][-len(p["cases"]) :]
-                    ) and (p["campaigns"] is None or number + 1 < p["campaigns"]):
-                        wait(duration(p["timing"]["retry"]))
-                        operator.reorient()
-        except (Exception, KeyboardInterrupt) as ex:
-            reason = lab.error(ex)
-            if reason == "ACTIVE_LIMIT":
-                report["endReason"] = reason
-                log("duration-complete")
-            else:
-                report["blocker"] = reason
-                log("blocked", reason=reason)
-            if current is not None or not started:
-                case = current or report["cases"][0]
-                status = (
-                    "PARTIAL"
-                    if reason
-                    in (
-                        "ACTIVE_LIMIT",
-                        "STOPPED",
-                        "FILE_LIMIT",
-                        "REQUEST_LIMIT",
-                        "DISK_LIMIT",
-                        "DISK_RESERVE",
-                        "MEMORY_RESERVE",
+                    except Exception as ex:
+                        if (
+                            isinstance(ex, (Abort, MemoryError))
+                            or type(ex).__name__ == "FailSafeException"
+                        ):
+                            raise
+                        current.update(status="BLOCKED", reason=lab.error(ex))
+                        log("case-failed", journey=case["id"], reason=lab.error(ex))
+                        try:
+                            operator.reorient()
+                            if case["id"] == "SWEEP":
+                                operator.restore_screens()
+                        except Abort:
+                            raise
+                        except Exception as cleanup:
+                            log("cleanup-failed", reason=lab.error(cleanup))
+                    current["end"] = ev.stamp()
+                    next_case = next(
+                        (c["id"] for c in cases[idx + 1 :] if not c["prerequisite"]),
+                        "end of pass",
                     )
-                    else (
-                        "FAIL"
-                        if reason in ("WRONG_ROUTE", "DUPLICATE")
-                        or "MISMATCH" in reason
-                        else "BLOCKED"
+                    update(
+                        f"{case['id']} · {current['status']} · {current['reason']} · "
+                        f"{len(operator.outstanding)} pending · {skipped} skipped/pass · next {next_case}"
                     )
+                    current = None
+                report["campaigns"][-1]["end"] = ev.stamp()
+                if all(c["prerequisite"] for c in p["cases"]):
+                    break
+                if not any(
+                    c["status"] in ("PASS", "REVIEW_PENDING", "PARTIAL")
+                    for c in report["cases"][-len(p["cases"]) :]
+                ) and (p["campaigns"] is None or number + 1 < p["campaigns"]):
+                    wait(duration(p["timing"]["retry"]))
+                    operator.reorient()
+    except (Exception, KeyboardInterrupt) as ex:
+        reason = lab.error(ex)
+        if reason == "ACTIVE_LIMIT":
+            report["endReason"] = reason
+            log("duration-complete")
+        else:
+            report["blocker"] = reason
+            log("blocked", reason=reason)
+        if current is not None or not started:
+            case = current or report["cases"][0]
+            status = (
+                "PARTIAL"
+                if reason
+                in (
+                    "ACTIVE_LIMIT",
+                    "STOPPED",
+                    "FILE_LIMIT",
+                    "REQUEST_LIMIT",
+                    "DISK_LIMIT",
+                    "DISK_RESERVE",
+                    "MEMORY_RESERVE",
                 )
-                case.update(status=status, reason=reason, end=ev.stamp())
-        finally:
-            cleaning = True
-            if started:
-                elapsed = round(time.monotonic() - started - paused, 3)
-                report.update(
-                    activeSeconds=min(elapsed, p["durationBudget"] or elapsed),
-                    pausedSeconds=round(paused, 3),
-                    overrunSeconds=max(0, elapsed - (p["durationBudget"] or elapsed)),
-                    restorationStart=ev.stamp(),
+                else (
+                    "FAIL"
+                    if reason in ("WRONG_ROUTE", "DUPLICATE") or "MISMATCH" in reason
+                    else "BLOCKED"
                 )
-            if operator:
-                try:
-                    report["restoration"] = operator.restore()
-                except Exception as ex:
-                    report["cleanup"] = lab.error(ex)
-                    report["restoration"] = "RESTORE_PENDING"
-            if operator:
-                report["unresolvedOperations"] = len(operator.outstanding)
-            if marker.exists() and not json.loads(marker.read_bytes())["resolved"]:
+            )
+            case.update(status=status, reason=reason, end=ev.stamp())
+    finally:
+        cleaning = True
+        cleanup_deadline = time.monotonic() + 35
+        report.update(restorationStart=ev.stamp(), pausedSeconds=round(total_pause, 3))
+        notify("Finalizing · checking outstanding operations and restoration")
+        if started:
+            elapsed = round(time.monotonic() - started - paused, 3)
+            report.update(
+                activeSeconds=min(elapsed, p["durationBudget"] or elapsed),
+                activePauseSeconds=round(paused, 3),
+                overrunSeconds=max(0, elapsed - (p["durationBudget"] or elapsed)),
+                restorationStart=ev.stamp(),
+            )
+        if operator:
+            try:
+                report["restoration"] = operator.restore()
+            except Exception as ex:
+                report["cleanup"] = lab.error(ex)
                 report["restoration"] = "RESTORE_PENDING"
-                report["blocker"] = report["blocker"] or "RESTORE_PENDING"
-                update("RESTORE_PENDING · check private/restore.json")
-            if (
-                a.command == "recover"
-                and report["restoration"] == "VERIFIED"
-                and not report["blocker"]
-            ):
-                report["cases"][0].update(
-                    status="PASS", reason="READBACK", attempted=True
+        if operator:
+            report["unresolvedOperations"] = len(operator.outstanding)
+        try:
+            pending_restore = (
+                marker.exists() and not json.loads(marker.read_bytes())["resolved"]
+            )
+        except Exception as ex:
+            report["markerError"] = lab.error(ex)
+            pending_restore = True
+        if pending_restore or report["restoration"] == "RESTORE_PENDING":
+            report["restoration"] = "RESTORE_PENDING"
+            report["blocker"] = report["blocker"] or "RESTORE_PENDING"
+            update("RESTORE_PENDING · check private/restore.json")
+        if (
+            a.command == "recover"
+            and report["restoration"] == "VERIFIED"
+            and not report["blocker"]
+        ):
+            report["cases"][0].update(status="PASS", reason="READBACK", attempted=True)
+        if current and "images" in current:
+            spec = next(c for c in p["cases"] if c["id"] == current["id"])
+            todo = (
+                dict(id=photo, kind=k, routes=targets)
+                for i, photo in enumerate(current["images"])
+                for k, targets in workload(
+                    spec["steps"][0]["kinds"],
+                    current["menu"],
+                    current["screens"],
+                    p,
+                    i,
+                    current["id"],
                 )
-            if current and "images" in current:
-                spec = next(c for c in p["cases"] if c["id"] == current["id"])
-                todo = (
-                    dict(id=photo, kind=k, routes=targets)
-                    for i, photo in enumerate(current["images"])
-                    for k, targets in workload(
-                        spec["steps"][0]["kinds"],
-                        current["menu"],
-                        current["screens"],
-                        p,
-                        i,
-                        current["id"],
-                    )
-                )
-                current["remaining"] = list(
-                    itertools.islice(todo, current["cursor"], None)
-                )
+            )
+            current["remaining"] = list(itertools.islice(todo, current["cursor"], None))
+        try:
             usage()
-            report["end"] = ev.stamp()
-            report["campaigns"][-1].setdefault("end", report["end"])
-            report["coverage"] = dict(
-                kinds=dict(Counter(act["kind"] for act in report["actions"])),
-                formats=sorted({act["mime"] for act in report["actions"]}),
-                native=sorted(
-                    {
-                        k
-                        for act in report["actions"]
-                        if act["kind"] != "screenshot"
-                        for k in act["routes"]
-                    }
-                ),
-                screenshots=sorted(
-                    {
-                        k
-                        for act in report["actions"]
-                        if act["kind"] == "screenshot"
-                        for k in act["routes"]
-                    }
-                ),
-                verdicts=dict(Counter(act["verdict"] for act in report["actions"])),
-                requestedCampaigns=p["campaigns"],
-                startedCampaigns=sum("activeStart" in c for c in report["campaigns"]),
-                nativeNotReached=sorted(
-                    set(report.get("enabledMenu", []))
-                    - {
-                        k
-                        for act in report["actions"]
-                        if act["kind"] != "screenshot"
-                        for k in act["routes"]
-                    }
-                ),
-                formatsNotReached=sorted(
-                    {"image/jpeg", "image/webp", "image/png"}
-                    - {a["mime"] for a in report["actions"] if a["kind"] == "original"}
-                ),
-            )
-            report["reportBytes"] = sum(
-                f.stat().st_size for f in root.iterdir() if f.is_file()
-            )
-            report["diagnostics"] = ev.diagnostics(list(ev.lines(stream.path)))
-            report["counters"] = dict(
-                skipped=sum(c["status"] == "NOT_RUN" for c in report["cases"]),
-                duplicates=sum(c["reason"] == "DUPLICATE" for c in report["cases"]),
-                mismatches=sum("MISMATCH" in c["reason"] for c in report["cases"]),
-            )
-            report["counts"] = dict(Counter(c["status"] for c in report["cases"]))
-            report["totals"] = dict(
-                planned=len(report["cases"]),
-                attempted=sum(c["attempted"] for c in report["cases"]),
-                verified=report["counts"].get("PASS", 0),
-                pending=sum(x["verdict"] == "PENDING" for x in report["actions"]),
-            )
-            durations = sorted(
-                (r["end"]["epochMs"] - r["start"]["epochMs"])
-                for r in report["actions"]
-                if "end" in r
-            )
-            report["latencyMs"] = (
-                {
-                    str(n): durations[(len(durations) - 1) * n // 100]
-                    for n in (50, 95, 99)
-                }
-                if durations
-                else {}
-            )
-            report["perMinute"] = (
-                60000
-                * len(durations)
-                / max(1, report["end"]["epochMs"] - report["start"]["epochMs"])
-            )
-            stream.close()
-            files.close()
-            report["artifacts"] = {
-                f.name: ev.digest(f) for f in root.iterdir() if f.is_file()
-            }
-            ev.write(root / "report.json", report)
-            ev.write(active, dict(state="idle"))
-        return dict(
-            report=str(root / "report.json"),
-            counts=report["counts"],
-            totals=report["totals"],
-            blocker=report["blocker"],
+        except Exception as ex:
+            report["resourceError"] = lab.error(ex)
+        report["end"] = ev.stamp()
+        report["wallSeconds"] = (
+            report["end"]["monotonicNs"] - ticket.start["monotonicNs"]
+        ) / 1e9
+        report["campaigns"][-1].setdefault("end", report["end"])
+        log(
+            "finalization",
             restoration=report["restoration"],
-            drive=report["drive"],
+            pending=report.get("unresolvedOperations", 0),
         )
+        report["coverage"] = dict(
+            kinds=dict(Counter(act["kind"] for act in report["actions"])),
+            formats=sorted({act["mime"] for act in report["actions"]}),
+            native=sorted(
+                {
+                    k
+                    for act in report["actions"]
+                    if act["kind"] != "screenshot"
+                    for k in act["routes"]
+                }
+            ),
+            screenshots=sorted(
+                {
+                    k
+                    for act in report["actions"]
+                    if act["kind"] == "screenshot"
+                    for k in act["routes"]
+                }
+            ),
+            verdicts=dict(Counter(act["verdict"] for act in report["actions"])),
+            requestedCampaigns=p["campaigns"],
+            startedCampaigns=sum("activeStart" in c for c in report["campaigns"]),
+            nativeNotReached=sorted(
+                set(report.get("enabledMenu", []))
+                - {
+                    k
+                    for act in report["actions"]
+                    if act["kind"] != "screenshot"
+                    for k in act["routes"]
+                }
+            ),
+            formatsNotReached=sorted(
+                {"image/jpeg", "image/webp", "image/png"}
+                - {a["mime"] for a in report["actions"] if a["kind"] == "original"}
+            ),
+        )
+        report["reportBytes"] = sum(
+            f.stat().st_size for f in root.iterdir() if f.is_file()
+        )
+        report["diagnostics"] = ev.diagnostics(ev.lines(stream.path))
+        report["counters"] = dict(
+            skipped=sum(c["status"] == "NOT_RUN" for c in report["cases"]),
+            duplicates=sum(c["reason"] == "DUPLICATE" for c in report["cases"]),
+            mismatches=sum("MISMATCH" in c["reason"] for c in report["cases"]),
+        )
+        report["counts"] = dict(Counter(c["status"] for c in report["cases"]))
+        report["totals"] = dict(
+            planned=len(report["cases"]),
+            attempted=sum(c["attempted"] for c in report["cases"]),
+            verified=report["counts"].get("PASS", 0),
+            pending=sum(x["verdict"] == "PENDING" for x in report["actions"]),
+        )
+        durations = sorted(
+            (r["end"]["epochMs"] - r["start"]["epochMs"])
+            for r in report["actions"]
+            if "end" in r
+        )
+        report["latencyMs"] = (
+            {str(n): durations[(len(durations) - 1) * n // 100] for n in (50, 95, 99)}
+            if durations
+            else {}
+        )
+        report["perMinute"] = (
+            60000
+            * len(durations)
+            / max(1, report["end"]["epochMs"] - report["start"]["epochMs"])
+        )
+        stream.close()
+        files.close()
+        report["artifacts"] = {
+            f.name: ev.digest(f) for f in root.iterdir() if f.is_file()
+        }
+        ev.write(root / "report.json", report)
+    return dict(
+        run=runid,
+        report=str(root / "report.json"),
+        counts=report["counts"],
+        totals=report["totals"],
+        blocker=report["blocker"],
+        restoration=report["restoration"],
+        drive=report["drive"],
+    )

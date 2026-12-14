@@ -11,7 +11,7 @@ from tkinter import ttk, messagebox, simpledialog, filedialog
 import research as lab
 from sites import canonical
 from routes import ROUTES
-import photos
+import daily14, acquire, uuid
 
 WORK = {
     "Research rotation": "rotation",
@@ -34,7 +34,8 @@ class Launcher:
         self.cursor = 0
         self.chosen = set()
         self.trusted = None
-        self.running = False
+        self.running = self.busy = self.attempted = False
+        self.ticket = self.current = self.expected = None
         root.title("ReDown Mini  ·  Research Console")
         root.geometry(f"900x{min(760, root.winfo_screenheight()-80)}")
         root.minsize(720, 560)
@@ -70,7 +71,7 @@ class Launcher:
             font=("TkDefaultFont", 19, "bold"),
         )
         label(
-            "KIT  0.1.14     /     MINI  0.1.11     /     Photo v2     /     Hold F8 to stop, even when minimized",
+            "KIT  0.1.15     /     MINI  0.1.12     /     Photo v2     /     Hold F8 to stop, even when minimized",
             1,
             span=2,
             foreground="#006654",
@@ -110,7 +111,7 @@ class Launcher:
         self.site.grid(row=7, column=0, padx=(0, 10), sticky="ew")
         self.site.bind(
             "<<ComboboxSelected>>",
-            lambda e: self.site_note.config(text=self.sites[self.site_id()]["url"]),
+            lambda e: self.issue(["website", "select", self.site_id()]),
         )
         buttons = ttk.Frame(frame)
         buttons.grid(row=7, column=1, sticky="w")
@@ -122,6 +123,7 @@ class Launcher:
         ]:
             ttk.Button(buttons, text=name, command=fn).pack(side="left", padx=(0, 5))
         self.site_note = ttk.Label(frame)
+        self.site_note.grid(row=6, column=0, sticky="e")
         limits = ttk.Frame(frame)
         limits.grid(row=8, column=0, columnspan=2, sticky="ew", pady=(9, 0))
         self.count = tk.StringVar(value="5")
@@ -137,7 +139,7 @@ class Launcher:
             ttk.Label(limits, text=text).pack(side="left")
             ttk.Entry(limits, width=6, textvariable=var).pack(side="left", padx=(3, 6))
         ttk.Button(limits, text="Inspect", command=self.inspect).pack(side="left")
-        ttk.Button(limits, text="Export JSON", command=self.export).pack(
+        ttk.Button(limits, text="Export Latest", command=self.export).pack(
             side="left", padx=5
         )
         self.reload()
@@ -172,7 +174,13 @@ class Launcher:
             wraplength=710,
         )
         if (lab.HOME / "restore.json").exists():
-            prior = json.loads((lab.HOME / "restore.json").read_bytes())
+            try:
+                prior = json.loads((lab.HOME / "restore.json").read_bytes())
+                if type(prior["resolved"]) is not bool:
+                    raise ValueError()
+            except Exception:
+                prior = dict(resolved=False, run="unreadable marker")
+            prior.setdefault("run", "unknown")
             if not prior["resolved"]:
                 self.status.config(
                     text="RESTORE_PENDING · Review private/restore.json · recover --review "
@@ -184,6 +192,7 @@ class Launcher:
         for title, fn in [
             ("Copy", self.copy),
             ("Clear", lambda: self.issue(["clear"])),
+            ("Choose Run", lambda: self.export(True)),
             ("Open Reports Folder", self.open_reports),
         ]:
             ttk.Button(tools, text=title, command=fn).pack(side="left")
@@ -209,7 +218,7 @@ class Launcher:
         self.input.bind("<Down>", lambda e: self.history_move(1))
         ttk.Button(line, text="Execute", command=self.enter).pack(side="right")
         if (lab.HOME / "restore.json").exists():
-            state = json.loads((lab.HOME / "restore.json").read_bytes())
+            state = prior
             if not state["resolved"]:
                 self.log(
                     "RESTORE_PENDING · "
@@ -226,6 +235,8 @@ class Launcher:
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
     def close(self):
+        if self.busy:
+            return self.log("Wait for the export or cancel the chooser.")
         if self.running:
             self.issue(["stop"])
             self.log("Stopping. Close after the report is saved.")
@@ -244,23 +255,29 @@ class Launcher:
 
     def reload(self):
         data = lab.dispatch(["website", "list"])
-        self.sites = {"photo-v2": photos.PROFILE, **data["sites"]}
+        self.sites = data["sites"]
         self.site["values"] = [s["name"] + "  ·  " + k for k, s in self.sites.items()]
-        self.site.current(0)
-        s = self.sites["photo-v2"]
-        self.site_note.config(
-            text=s["url"][:64] + "    " + (s.get("revision") or "Unqualified")[:12]
-        )
+        self.site.current(list(self.sites).index(data["selected"]))
+        s = self.sites[self.site_id()]
+        self.site_note.config(text=s["url"][:39])
 
     def site_id(self):
         return list(self.sites)[self.site.current()]
 
     def add(self, edit=False):
+        if self.running or self.busy:
+            return self.log("Wait for completion.")
         key = self.site_id()
-        name = simpledialog.askstring("Website", "Display name")
+        site = self.sites[key]
+        name = simpledialog.askstring(
+            "Website", "Display name", initialvalue=site["name"] if edit else ""
+        )
+        edit = edit and key.startswith("site.")
         if not name:
             return
-        url = simpledialog.askstring("Website", "HTTPS start URL")
+        url = simpledialog.askstring(
+            "Website", "HTTPS start URL", initialvalue=site["url"] if edit else ""
+        )
         if not url:
             return
         try:
@@ -274,10 +291,14 @@ class Launcher:
             self.issue(["website", *(["edit", key] if edit else ["add"]), name, url])
 
     def remove(self):
+        if self.running or self.busy:
+            return self.log("Wait for completion.")
         if messagebox.askyesno("Remove entry", "Remove this local profile only?"):
             self.issue(["website", "remove", self.site_id(), "confirm"])
 
     def quick(self, command, extra=None):
+        if self.running or self.busy:
+            return self.log("Wait for completion.")
         args = [
             command,
             "--count",
@@ -298,9 +319,11 @@ class Launcher:
             args.append("--drive-witness")
         if not self.minimize.get():
             args.append("--no-minimize")
-        self.issue(args + (extra or []))
+        self.issue(args + ["--website", self.site_id()] + (extra or []))
 
     def acquire_dialog(self):
+        if self.running or self.busy:
+            return self.log("Wait for completion.")
         dialog = tk.Toplevel(self.root)
         dialog.title("Photo v2 · Sequential acquisition")
         for title, var, values in [
@@ -484,23 +507,98 @@ class Launcher:
             ]
         )
 
-    def export(self):
-        path = filedialog.askopenfilename(
-            title="Select a session report.json",
-            initialdir=lab.RUNS,
-            filetypes=[("Lab report", "report.json"), ("JSON", "*.json")],
+    def job(self, kind, work):
+        if self.busy or self.running:
+            return self.log("Wait for the current job to finish.")
+        self.busy = True
+
+        def worker():
+            try:
+                value = work()
+            except Exception as exc:
+                self.events.put(("export-error", lab.error(exc)))
+            else:
+                self.events.put((kind, value))
+
+        threading.Thread(target=worker, daemon=False).start()
+
+    def export(self, previous=False):
+        if previous:
+            return self.job("history", lambda: daily14.history(lab))
+
+        def read():
+            path = self.current if self.attempted else daily14.latest(lab)
+            row = daily14.snapshot(path, self.expected)
+            if path.name == "report.json":
+                lab.dispatch(["validate", str(path)])
+            return dict(path=path, run=row["run"], time=row["start"]["utc"])
+
+        self.job("save", read)
+
+    def choose(self, rows):
+        if not rows:
+            self.busy = False
+            return self.log("No saved runs in " + str(lab.RUNS))
+        win = tk.Toplevel(self.root)
+        win.title("Choose a retained run")
+        table = ttk.Treeview(
+            win,
+            columns=("run", "UTC", "status", "passes"),
+            show="headings",
+            selectmode="browse",
         )
-        if not path:
-            return
-        dest = filedialog.asksaveasfilename(
-            title="Export redacted JSON",
-            initialfile=lab.Path(path).parent.name + "-research.json",
-            defaultextension=".json",
-        )
+        for key, width in zip(table["columns"], [210, 225, 270, 65]):
+            table.column(key, width=width)
+            table.heading(key, text=key.title())
+        for i, r in enumerate(rows):
+            table.insert(
+                "",
+                "end",
+                iid=str(i),
+                values=(r["run"], r["time"], r["status"], r["campaigns"]),
+            )
+        scroll = ttk.Scrollbar(win, command=table.yview)
+        table.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        table.pack(fill="both", expand=True)
+
+        def close():
+            self.busy = False
+            win.destroy()
+
+        def save():
+            if not table.selection():
+                return
+            row = rows[int(table.selection()[0])]
+            if not row["path"]:
+                return self.log("Report unavailable · " + row["run"])
+            win.destroy()
+            self.save_as(row)
+
+        ttk.Button(win, text="Export selected", command=save).pack(side="left")
+        ttk.Button(win, text="Cancel", command=close).pack(side="right")
+        win.protocol("WM_DELETE_WINDOW", close)
+        win.grab_set()
+
+    def save_as(self, row):
+        path = row["path"]
+        label = "research" if path.name == "report.json" else "partial"
+        try:
+            dest = filedialog.asksaveasfilename(
+                title=f"Export {label} · {row['run']} · {row['time']}",
+                initialfile=f"{row['run']}-{label}-{uuid.uuid4().hex[:8]}.json",
+                defaultextension=".json",
+            )
+        finally:
+            self.busy = False
         if dest:
-            self.issue(["export", path, "--out", dest])
+            self.job(
+                "export", lambda: lab.dispatch(["export", str(path), "--out", dest])
+            )
 
     def reconcile_dialog(self, window):
+        if self.running or self.busy:
+            return self.log("Wait for completion.")
         report = filedialog.askopenfilename(
             parent=window, title="Select private report.json"
         )
@@ -512,6 +610,8 @@ class Launcher:
                 self.issue(["reconcile", report, session])
 
     def workload(self, event=None):
+        if self.running or self.busy:
+            return self.log("Wait for completion.")
         profile = WORK[self.work.get()]
         self.run.config(
             text={
@@ -530,6 +630,8 @@ class Launcher:
             self.select()
 
     def select(self):
+        if self.running or self.busy:
+            return self.log("Wait for completion.")
         popup = tk.Toplevel(self.root)
         popup.title("Select Individual Journeys")
         filt = tk.StringVar()
@@ -574,6 +676,8 @@ class Launcher:
             ttk.Button(popup, text=text, command=fn).pack(side="left")
 
     def start(self, all_cases=False):
+        if self.running or self.busy:
+            return self.log("Wait for completion.")
         p = "all" if all_cases else WORK[self.work.get()]
         argv = [
             "run",
@@ -585,11 +689,10 @@ class Launcher:
             "10" if self.delay.get() in ["", self.placeholder] else self.delay.get(),
         ]
         if p in ("rounded", "a14"):
-            argv[2] = "photo-v2"
             if p == "a14":
                 argv[0] = "acquire"
                 argv += ["--kind", "all"]
-        if argv[2] == "photo-v2" and p != "custom":
+        if argv[2] not in ("canonical", "local") and p != "custom":
             argv += ["--count", self.count.get()]
         argv += self.limits()
         if self.mode.current():
@@ -612,7 +715,7 @@ class Launcher:
             ]
         elif p != "a14":
             argv += ["--profile", p]
-        if self.bind_witness.get() and self.site_id() == "photo-v2":
+        if self.bind_witness.get() and self.site_id() not in ("local", "canonical"):
             argv.append("--drive-witness")
         self.issue(argv)
 
@@ -646,6 +749,18 @@ class Launcher:
         self.issue(argv)
 
     def issue(self, argv):
+        if argv == ["stop"] and self.ticket:
+            self.ticket.stop.set()
+            self.status.config(text="Stopping · waiting for cleanup and report")
+            return
+        if (
+            self.busy
+            or self.running
+            and argv[0] not in ("stop", "pause", "resume", "status")
+        ):
+            return self.log("Wait for completion.")
+        if argv[0] in ("export", "validate", "reconcile", "session"):
+            return self.job("export", lambda: lab.dispatch(argv))
         try:
             if argv == ["clear"]:
                 self.console.config(state="normal")
@@ -717,7 +832,10 @@ class Launcher:
                     not self.trusted or plan["customHash"] != self.trusted["sha256"]
                 ):
                     raise ValueError("TRUST_REQUIRED")
-                self.running = True
+                self.running = self.attempted = True
+                self.current = None
+                self.ticket = acquire.Start(plan) if "kit" in plan else None
+                self.expected = self.ticket.run if self.ticket else None
                 self.status.config(
                     text="Preparing Chrome and Bungle · hold F8 to stop · F9 pauses or resumes"
                 )
@@ -727,11 +845,30 @@ class Launcher:
                 def worker():
                     try:
                         result = lab.dispatch(
-                            argv, lambda msg: self.events.put(("status", msg)), token
+                            argv,
+                            lambda msg: self.events.put(("status", msg)),
+                            token,
+                            self.ticket,
                         )
                     except Exception as e:
                         result = {"error": lab.error(e)}
-                    self.events.put(("done", result))
+                    try:
+                        path = lab.Path(result["report"])
+                        row = daily14.snapshot(path, self.expected)
+                        if path.parent.parent != lab.RUNS or row["run"] != result.get(
+                            "run", row["run"]
+                        ):
+                            raise ValueError("RUN_MISMATCH")
+                        if path.name == "report.json":
+                            lab.dispatch(["validate", str(path)])
+                        result.update(
+                            selected=str(path),
+                            selectedTime=row["start"]["utc"],
+                            passes=len(row.get("campaigns", [])),
+                        )
+                    except Exception as exc:
+                        result["unavailable"] = lab.error(exc)
+                    self.events.put(("run-done", result))
 
                 threading.Thread(target=worker, daemon=False).start()
                 return
@@ -758,7 +895,28 @@ class Launcher:
     def pump(self):
         while not self.events.empty():
             kind, msg = self.events.get()
-            if kind == "done":
+            if kind in ("export", "export-error"):
+                self.busy = False
+                self.log("Export or validation · " + str(msg))
+                continue
+            if kind == "history":
+                self.choose(msg)
+                continue
+            if kind == "save":
+                self.save_as(msg)
+                continue
+            if kind in ("done", "run-done"):
+                if kind == "run-done":
+                    self.ticket = None
+                    if msg.get("selected"):
+                        self.current = lab.Path(msg["selected"])
+                        self.log(
+                            f"Export Latest · {self.current.parent.name} · {msg['selectedTime']} · {msg['passes']} passes · {self.current.name}"
+                        )
+                    else:
+                        self.log(
+                            "Current report unavailable. Choose Run for earlier reports."
+                        )
                 self.running = False
                 self.root.deiconify()
                 self.status.config(
@@ -798,6 +956,8 @@ class Launcher:
         self.root.clipboard_append(self.console.get("1.0", "end"))
 
     def open_reports(self):
+        if self.running or self.busy:
+            return self.log("Wait for completion.")
         lab.RUNS.mkdir(exist_ok=True, parents=True)
         if os.name == "nt":
             os.startfile(lab.RUNS)

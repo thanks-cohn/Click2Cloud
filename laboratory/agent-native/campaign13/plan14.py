@@ -3,11 +3,32 @@
 import json, math
 from pathlib import Path
 from journeys import REGISTRY, PROFILES
-from photos import PROFILE, PIN, ASSETS
+import photos
 from routes import route, timing, seconds, TIMES, OPTIONAL
 from evidence import digest
 
-KIT = "0.1.14"
+KIT = "0.1.15"
+BUILD = "0.1.12"
+HISTORICAL = ("0.1.12", "0.1.13", "0.1.14")
+OLD_RECEIPT = "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4"
+
+
+def check_identity(p, receipt):
+    if p["kit"] in HISTORICAL:
+        site, release = photos.historical(p["kit"])
+        if (p["build"], p["buildHash"], p["site"], p["release"]) != (
+            "0.1.11",
+            OLD_RECEIPT,
+            site,
+            release,
+        ):
+            raise ValueError("PIN_MISMATCH")
+    elif p["kit"] == KIT and p["build"] == BUILD and p["buildHash"] == digest(receipt):
+        photos.check_site(p["site"], p["release"])
+    else:
+        raise ValueError("BUILD_MISMATCH")
+
+
 MIB = 1024**2
 KINDS = ["original", "thumbnail", "screenshot"]
 DAILY = ["J00", "J36", "J38", "J28", "J07", "J03"]
@@ -69,17 +90,25 @@ def add_flags(q):
     )
 
 
-def plan(a, cfg, receipt):
+def plan(a, cfg, receipt, home=None):
     if a.drive_witness and a.retrospective:
         raise ValueError("CONFLICTING_EVIDENCE_MODE")
     old = {}
     if a.replay or a.remaining:
         data = json.loads((a.replay or a.remaining).read_bytes())
         old = data if a.replay else data["plan"]
-        if old.get("kit") not in ("0.1.12", KIT) or old["site"] != PROFILE:
+        if old.get("kit") not in (*HISTORICAL, KIT):
             raise ValueError("REPLAY_VERSION")
+        check_identity(old, receipt)
+        site = dict(old["site"])
+        if old["kit"] in HISTORICAL:
+            site.update(
+                contract="photo-v2", historical=old["kit"], releaseSha256=old["release"]
+            )
         if a.remaining and data["restoration"] == "RESTORE_PENDING":
             raise ValueError("RESTORE_PENDING")
+    if not old:
+        site = photos.resolve(home or photos.HERE, getattr(a, "website", None))
     policy = timing(a, cfg, old.get("timing"))
     profile = (
         "all"
@@ -223,9 +252,9 @@ def plan(a, cfg, receipt):
     return dict(
         schemaVersion=1,
         kit=KIT,
-        build="0.1.11",
+        build=BUILD,
         buildHash=digest(receipt) if receipt.is_file() else None,
-        site=PROFILE,
+        site=site,
         profile=profile,
         connection=a.connection_mode,
         navigation=a.navigation,
@@ -242,7 +271,7 @@ def plan(a, cfg, receipt):
         files=files,
         estimateScope="session" if campaigns else "campaign",
         maxBytes=files * 32 * MIB,
-        requestEstimate=len(ASSETS) + 1,
+        requestEstimate=2,
         requestLimit=a.requests,
         fileLimit=a.max_files,
         diskLimit=a.disk_mib * MIB if a.disk_mib else None,
@@ -256,5 +285,5 @@ def plan(a, cfg, receipt):
         recorderOwner="owner",
         evidence="independent Local + "
         + ("live Drive" if a.drive_witness else "retrospective Drive"),
-        release=PIN["releaseSha256"],
+        release=site.get("releaseSha256"),
     )

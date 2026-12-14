@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 PUBLIC = "https://thanks-cohn.github.io/ReDown-Research-Site/"
 LOCAL = "http://127.0.0.1:8765/"
 REV = "3c52f80d574a8da8c6b1cb2818f492a4bad91206"
+CLOUD = json.loads((HERE / "photo-cloudflare.json").read_bytes())
 SOURCE = "https://github.com/thanks-cohn/ReDown-Research-Site"
 
 
@@ -79,8 +80,16 @@ def defaults():
 
     return dict(
         schemaVersion=1,
-        selected="canonical",
+        selected="photo-v2",
         sites={
+            "photo-v2": dict(
+                id="photo-v2",
+                name="Photo v2 · Cloudflare",
+                url=CLOUD["url"],
+                contract="photo-v2",
+                revision=CLOUD["revision"],
+                fragments=["library"],
+            ),
             "canonical": make("canonical", PUBLIC, "ReDown Research Laboratory"),
             "local": make("local", LOCAL, "Pinned loopback controls"),
         },
@@ -103,6 +112,8 @@ def read(folder):
                 raise ValueError("REGISTRY_INVALID")
             data["sites"][key] = site
         data["selected"] = custom["selected"]
+        if data["selected"] == "canonical" and not custom.get("explicit"):
+            data["selected"] = "photo-v2"
     return data
 
 
@@ -141,6 +152,7 @@ def website(folder, op, args):
             name=name,
             url=url,
             version=sites.get(key, {}).get("version", 0) + 1,
+            contract="legacy" if extra else "photo-v2",
             capabilities=[],
             artifacts={},
             bindings=[],
@@ -177,6 +189,8 @@ def website(folder, op, args):
             ):
                 raise ValueError("SITE_PIN")
         sites[key] = site
+        if not extra:
+            data["selected"] = key
     elif op == "select":
         (key,) = args
         if key not in sites:
@@ -188,12 +202,16 @@ def website(folder, op, args):
             raise ValueError("CONFIRM_REQUIRED")
         del sites[key]
         if data["selected"] == key:
-            data["selected"] = "canonical"
+            data["selected"] = "photo-v2"
     else:
         raise ValueError("WEBSITE_ARGUMENTS")
     write(
         folder / "sites.json",
-        dict(data, sites={k: s for k, s in sites.items() if k.startswith("site.")}),
+        dict(
+            data,
+            explicit=True,
+            sites={k: s for k, s in sites.items() if k.startswith("site.")},
+        ),
     )
     return data
 

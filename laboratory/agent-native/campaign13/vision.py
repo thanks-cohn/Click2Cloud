@@ -23,14 +23,14 @@ def parse(title):
     m = re.fullmatch(
         r"Bungle Research Lab \| (?:CATALOG|EXPANDED \| ("
         + ID
-        + r") \| (\d{1,4})/(\d{1,4}) \| (READY|LOADING|UNAVAILABLE))( \| MACHINE VISION)?(?: (?:-|–) (?:Google Chrome(?: for Testing)?|Chromium))?",
+        + r") \| (\d{1,8})/(\d{1,8}) \| (READY|LOADING|UNAVAILABLE))( \| MACHINE VISION)?(?: (?:-|–) (?:Google Chrome(?: for Testing)?|Chromium))?",
         title,
     )
     if not m:
         raise ValueError("TAB_CHANGED")
     photo, pos, total, phase, mode = m.groups()
     s = State(photo, int(pos or 0), int(total or 0), phase or "CATALOG", bool(mode))
-    if s.position > s.total or s.total > 1040:
+    if s.position > s.total:
         raise ValueError("PHOTO_POSITION")
     return s
 
