@@ -42,7 +42,7 @@ const operations = {
   }, ['url', 'command'], 'Explain active Screenshot targets and readiness without capture.'],
   'connections.list': ['read', {}, [], 'Read Local and provider availability.'],
   'screenshot.rules': ['write', { enabled: boolean, revision }, ['enabled', 'revision'], 'Resume or pause imported rules without losing them.'],
-  'destinations.set': ['write', { kind, provider: choice('local', 'google'), id: token, enabled: boolean, revision, confirmed: choice(true) },
+  'destinations.set': ['write', { kind, choiceRevision: revision, provider: choice('local', 'google'), id: token, enabled: boolean, revision, confirmed: choice(true) },
     ['provider', 'id', 'enabled', 'revision', 'confirmed'], 'Enable or disable one destination without changing its grant.'],
   'google.connect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Start Chrome-owned consent for Google Drive.'],
   'google.disconnect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Disconnect the current authorization.'],
@@ -178,11 +178,12 @@ export function createApi({ config, menu, assignments, operations: journal, vers
         folderSelected: wantsFolder(state, readinessOf()),
         capacity: journal.capacity?.(),
         config: {
-          screenshot: { ...statusRow(state.screenshot), providerDefaults: usesDefaultScreenshot(state.screenshot),
+          screenshot: { ...statusRow(state.screenshot), choiceRevision: state.screenshot.choiceRevision ?? 0, providerDefaults: usesDefaultScreenshot(state.screenshot),
             hasManifest: state.screenshot.revision > 0 && !state.screenshot.usesProviderDefaults,
             activeRules: state.screenshot.value.rules.filter((rule, index) =>
             rule.active && index !== state.screenshot.value.automaticRule).length },
-          menu: statusRow(state.menu)
+          menu: { ...statusRow(state.menu),
+            topology: menu.topology?.(state.menu.revision, state.menu.value, readinessOf()) ?? null }
         },
         operations: await journal.list() };
     },
@@ -226,8 +227,8 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     'connections.list': () => [{ provider: 'local', availability: 'available' },
       { provider: 'google', availability: google?.status().state ?? 'unregistered' }],
     'screenshot.rules': params => activation({ ...params, kind: 'screenshot' }, 'mode'),
-    'destinations.set': async ({ kind = 'menu', provider, id, enabled, revision }) => {
-      if (kind === 'screenshot') return activation({ kind, provider, id, enabled, revision }, 'choose');
+    'destinations.set': async ({ kind = 'menu', provider, id, enabled, revision, choiceRevision }) => {
+      if (kind === 'screenshot') return activation({ kind, provider, id, enabled, revision, choiceRevision }, 'choose');
       const { menu: row } = await config.read();
       if (row.revision !== revision) throw issue('CONFIG_REVISION_CHANGED');
       const value = row.intent ? JSON.parse(row.intent) : structuredClone(row.value);

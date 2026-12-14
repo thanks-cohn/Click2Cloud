@@ -183,8 +183,10 @@ export function createMenu(api) {
     });
   }
 
+  const signatureOf = (revision, value, readiness) =>
+    JSON.stringify([revision, value.localDownloads ?? null, value.googleDrive ?? null, readiness]);
   function project(revision, value = {}, readiness = {}) {
-    const signature = JSON.stringify([revision, value.localDownloads ?? null, value.googleDrive ?? null, readiness]);
+    const signature = signatureOf(revision, value, readiness);
     const work = pending.then(async () => {
       if (generation === signature) return;
       acknowledged = new Map();
@@ -214,6 +216,12 @@ export function createMenu(api) {
   }
 
   const target = (id, revision) => acknowledged.get(id)?.revision === revision ? acknowledged.get(id).target : null;
-  return { project, target, ready: revision => [...acknowledged.values()].some(row => row.revision === revision),
+  // Only a complete generation (including an acknowledged empty tree) is
+  // a topology witness. Never expose provider authorities on the Shelf.
+  function topology(revision, value, readiness) {
+    if (generation !== signatureOf(revision, value, readiness)) return null;
+    return [...acknowledged.values()].map(row => row.target.id);
+  }
+  return { project, target, topology, ready: revision => [...acknowledged.values()].some(row => row.revision === revision),
     admits: (id, revision) => Boolean(target(id, revision)) };
 }

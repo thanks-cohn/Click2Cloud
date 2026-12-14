@@ -72,6 +72,8 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
         localDownloads: structuredClone(menu.value.localDownloads ?? defaultLocalDownloads()),
         googleDrive: structuredClone(menu.value.googleDrive ?? defaultGoogleDrive())
       };
+      if (screenshot.choiceRevision !== undefined &&
+          (!Number.isSafeInteger(screenshot.choiceRevision) || screenshot.choiceRevision < 0)) throw issue('CONFIG_UNAVAILABLE');
       localDownloads(screenshot.choices.localDownloads);
       googleDrive(screenshot.choices.googleDrive);
       return stored;
@@ -94,6 +96,10 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
       const row = state[kind];
       if (kind === 'screenshot' && ['choose', 'mode'].includes(action)) {
         if (revision !== row.revision) throw issue('CONFIG_REVISION_CHANGED');
+        // Saved choices and pause/resume do not advance the portable Manifest.
+        const prior = row.choiceRevision ?? 0;
+        if (message.choiceRevision !== undefined && prior !== message.choiceRevision) throw issue('CONFIG_REVISION_CHANGED');
+        row.choiceRevision = prior + 1;
         if (action === 'mode') {
           if (row.revision === 0 || row.usesProviderDefaults) throw issue('MANIFEST_ACTIVATION_UNAVAILABLE');
           row.paused = !message.enabled;

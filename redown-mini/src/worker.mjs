@@ -207,8 +207,8 @@ export function start(api, options = {}) {
     if (message?.channel === 'mini-settings-v1') {
       (async()=>{
         const {action,options={}}=message;
-        if (action==='console.toggle' || action==='console.state')
-          return Boolean(await consoleWindow.sync(action==='console.toggle'?'toggle':'status', options));
+        if (['console.open','console.raise','console.restore','console.minimize','console.state'].includes(action))
+          return consoleWindow.sync(action.slice(8), options);
         if (action==='rates') { await rates.ready; return rates.values; }
         if (action==='rates.set') return rates.set(options.kind,options.value);
         if (action==='navigate') return nav.take(options.windowId);

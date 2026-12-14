@@ -112,7 +112,10 @@ function renderManifests() {
       : !assigned.length ? 'Assign a Chrome shortcut'
         : state.config.screenshot.providerDefaults && !haveDestinations ? 'No enabled destinations are ready'
           : !state.config.screenshot.providerDefaults ? activeRules + ' active rules · ' + assigned.join(' or ') : 'Ready · ' + assigned.join(' or ');
-    $(kind + '-status').textContent = host + (revision ? ' · revision ' + revision : '');
+    const config = state.config[kind];
+    const witness = kind === 'screenshot' ? 'Choices ' + config.choiceRevision :
+      'Native ' + (config.topology === null ? 'pending' : config.topology.join(',') || 'empty');
+    $(kind + '-status').textContent = host + ' · ' + witness + ' · revision ' + revision;
     const draft = panel.querySelector('.draft');
     draft.hidden = !preview;
     if (preview) {
@@ -381,7 +384,8 @@ for (const input of document.querySelectorAll('[data-provider]')) input.addEvent
   void perform(async () => {
     try {
       const result = await request('destinations.set', { kind, provider, id,
-        revision: state.config[kind].revision, enabled: input.checked, confirmed: true });
+        revision: state.config[kind].revision,
+        ...(kind === 'screenshot' && { choiceRevision: state.config[kind].choiceRevision }), enabled: input.checked, confirmed: true });
       report('destinations.set', result, started);
     } finally { await refresh(); }
   });

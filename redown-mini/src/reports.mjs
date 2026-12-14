@@ -6,32 +6,38 @@ export function mountReports($, settings) {
     if (!reply || reply.error) throw Error(reply?.error || 'RECORDING_UNAVAILABLE');
     return reply.value;
   };
-  const pop = $('pop-console');
-  const update = (open) => pop.setAttribute('aria-pressed', String(open));
-  pop.onclick = async () => {
-    pop.disabled = true;
+  const pop = $('pop-console'), windowButton = $('console-window');
+  const labels = { closed: 'Open', minimized: 'Restore', restored: 'Minimize' };
+  let pending = false;
+  async function consoleAction(action) {
+    if (pending) return;
+    pending = true;
+    if (action !== 'state') pop.disabled = windowButton.disabled = true;
     try {
       const height = Math.min(320, screen.availHeight);
-      update(
-        await call('console.toggle', {
-          left: screen.availLeft,
-          top: screen.availTop + screen.availHeight - height,
-          width: Math.min(520, screen.availWidth),
-          height,
-        }),
-      );
-    } catch {
-      pop.title = 'Console unavailable · check extension storage';
+      const state = await call('console.' + action, {
+        left: screen.availLeft, top: screen.availTop + screen.availHeight - height,
+        width: Math.min(520, screen.availWidth), height,
+      });
+      if (!labels[state]) throw Error('CONSOLE_UNKNOWN');
+      windowButton.textContent = labels[state] + ' Console';
+      windowButton.dataset.action = labels[state].toLowerCase();
+      if (action !== 'state') $('console-error').textContent = '';
+    } catch (error) {
+      $('console-error').textContent = 'Console unavailable · ' + error.message;
     } finally {
-      pop.disabled = false;
+      pending = pop.disabled = windowButton.disabled = false;
     }
+  }
+  pop.onclick = () => consoleAction('raise');
+  windowButton.onclick = () => consoleAction(windowButton.dataset.action || 'open');
+  const refreshWindow = () => {
+    if (!document.hidden && pop.getClientRects().length) void consoleAction('state');
   };
-  void call('console.state')
-    .then(update)
-    .catch(() => {});
-  chrome.runtime.onMessage.addListener((m) => {
-    if (m.event === 'console-state') update(m.open);
-  });
+  void consoleAction('state');
+  chrome.runtime.onMessage.addListener(m => { if (m.event === 'console-state') refreshWindow(); });
+  document.addEventListener('visibilitychange', refreshWindow);
+  setInterval(refreshWindow, 1500);
   async function navigate() {
     const windowId = (await chrome.windows.getCurrent()).id;
     if (await call('navigate', { windowId })) settings();
