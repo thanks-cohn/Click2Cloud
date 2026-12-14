@@ -487,18 +487,24 @@ class Physical(Desktop):
         tab = target()
         if tab.selected:
             return
-        # The Settings command explicitly focuses its selected tab. Use the
-        # Shelf's own arrow-key navigation when that focus is still provable.
-        # A History read can immediately follow a Chrome download notification.
-        if name == "History" and self.os.tab_focused("Settings"):
-            for current in ("Settings", "Screenshots"):
-                if not self.os.tab_focused(current):
+        def select(tab):
+            # A Chrome download notification may cover the tab strip. Use
+            # Shelf navigation only while the exact starting tab has focus.
+            path = {
+                "Providers": (("Settings", "home"),),
+                "History": (("Settings", "left"), ("Screenshots", "left")),
+                "Screenshots": (("Settings", "left"),),
+            }.get(name, ())
+            for current, key in path:
+                if tab.selected or not self.os.tab_focused(current):
                     break
-                self.key("history-navigation", "left")
+                self.key("tab-navigation", key)
                 self.wait(self.settle)
-            tab = target()
-        if not tab.selected:
-            self.control(tab)
+                tab = target()
+            if not tab.selected:
+                self.control(tab)
+
+        select(tab)
         try:
             self.poll(check, self.times["shelf_timeout"])
         except ValueError as exc:
@@ -507,12 +513,10 @@ class Physical(Desktop):
             self.log("tab-retry", stage=name, reason="SELECTION_UNCONFIRMED")
             # Reacquire a fresh panel instead of resending a click to a
             # possibly stale region. Never reissue Alt+Q or a menu save.
-            if name == "History" and self.shelf_key:
+            if self.shelf_key:
                 self.close()
                 self.open()
-            tab = target()
-            if not tab.selected:
-                self.control(tab)
+            select(target())
             self.poll(check, self.times["shelf_timeout"])
 
     def visible(self):

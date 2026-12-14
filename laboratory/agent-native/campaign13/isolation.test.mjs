@@ -93,3 +93,30 @@ test('acknowledged projection follows both checkbox revision and current authori
   await menu.project(3,value,{});
   assert.deepEqual(menu.topology(3,value,{}),[]);
 });
+
+import { consoleControls } from '../../../redown-mini/src/reports.mjs';
+
+test('an explicit console command supersedes a poll and ignores its late reply', async () => {
+  const nodes = { 'pop-console': {}, 'console-window': { dataset: {} }, 'console-error': {} };
+  const calls = [];
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'screen');
+  Object.defineProperty(globalThis, 'screen', { configurable: true, value: {availHeight: 880, availWidth: 1200} });
+  try {
+    const command = consoleControls(id => nodes[id], action =>
+      new Promise(resolve => calls.push({ action, resolve })));
+    const poll = command('state');
+    const raise = command('raise');
+    await command('raise');
+    await command('state');
+    assert.deepEqual(calls.map(c => c.action), ['console.state', 'console.raise']);
+    calls[1].resolve('restored');
+    await raise;
+    calls[0].resolve('closed');
+    await poll;
+    assert.equal(nodes['console-window'].textContent, 'Minimize Console');
+    assert.equal(nodes['pop-console'].disabled, false);
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'screen', before);
+    else delete globalThis.screen;
+  }
+});
