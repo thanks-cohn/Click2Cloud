@@ -246,3 +246,52 @@ class Diagnostics(unittest.TestCase):
             path = self.run_one()
         self.assertTrue(self.export(path)["partial"])
         self.assertEqual(self.export(path)["blocker"], "SITE_UNREACHABLE")
+
+    def test_pause_then_stop_before_first_gesture(self):
+        timer = threading.Timer(0.22, lambda: lab.dispatch(["stop"]))
+
+        def wait(log, guard, site):
+            lab.dispatch(["pause"])
+            timer.start()
+            guard()
+            self.fail("pause admitted work")
+
+        with patch("photos.verify", side_effect=wait):
+            result = lab.dispatch(["run", "--delay", "0"])
+        timer.join()
+        data = self.export(Path(result["report"]))
+        self.assertEqual(data["blocker"], "STOPPED")
+        self.assertGreater(data["pausedSeconds"], 0)
+        self.assertFalse(data["actions"])
+
+    def test_current_storage_failure_never_uses_older_report(self):
+        old = self.run_one(True)
+        with patch("acquire.durable", side_effect=OSError("write")):
+            with self.assertRaisesRegex(ValueError, "RUN_STORAGE_UNAVAILABLE"):
+                self.run_one(True)
+        with self.assertRaisesRegex(ValueError, "NO_REPORT"):
+            daily14.snapshot(None, "unwritten")
+        self.assertEqual(len(daily14.history(lab)), 2)
+        self.assertEqual(self.export(old)["run"], old.parent.name)
+        with patch("os.link", side_effect=PermissionError()):
+            with self.assertRaises(PermissionError):
+                daily14.publish(self.home / "unwritable.json", {})
+        self.assertFalse((self.home / "unwritable.json").exists())
+
+    def test_failed_hash_and_corrupt_line_keep_useful_evidence(self):
+        digest = evidence.digest
+
+        def fail(path):
+            if path.name == "actions.jsonl":
+                raise OSError("hash failure")
+            return digest(path)
+
+        with patch("evidence.digest", side_effect=fail):
+            path = self.run_one(True)
+        with (path.parent / "actions.jsonl").open("a") as stream:
+            stream.write("{")
+        data = self.export(path)
+        self.assertFalse(data["validatedReport"])
+        self.assertEqual(data["finalizationError"], "OSError")
+        self.assertEqual(data["streamGaps"][0]["stream"], "actions.jsonl")
+        self.assertIn("stop-observed", [r["phase"] for r in data["events"]])

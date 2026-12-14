@@ -11,8 +11,8 @@
     "keySha256": "09fff7380c3e1adf0c274e7c31314e0baba1cedd67f37b30fc64d5515b422943"
   },
   "git": {
-    "revision": "97114221f9de494c75564ecc69f783864e126ab3",
-    "tree": "3006b4ab00c7becdae3344b5ec04205a68b376a1",
+    "revision": "56cfcfa8285d0855ef4c3ebeb571160518f3162c",
+    "tree": "a5560f6ff9993c8c59e4464094a841b1f590ab32",
     "dirty": false
   },
   "permissions": [
@@ -27,7 +27,7 @@
   "hostPermissions": [
     "https://www.googleapis.com/*"
   ],
-  "membersSha256": "8bc35bad0c33237869ed6dccb7a9fd1ef7dbb9156fc7fdf773730db8903d7317",
+  "membersSha256": "364b491df13d74117d57941b7c6c60e46978cf257c2f3aabd5dcf7bf40fa155e",
   "members": [
     {
       "path": "api.mjs",
@@ -152,8 +152,8 @@
     {
       "path": "recorder.mjs",
       "mode": "0644",
-      "bytes": 22581,
-      "sha256": "c88bc0c2a763cc831a3485d582f83367a8a219a5e241dc46cf0bab5b8a5a3bbc"
+      "bytes": 24057,
+      "sha256": "436e2d2c2fa7ad6eef2d89709891cd000eb7d5d3bc24449b50a1f90261e22d2d"
     },
     {
       "path": "reports.mjs",

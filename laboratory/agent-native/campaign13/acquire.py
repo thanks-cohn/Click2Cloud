@@ -1543,13 +1543,35 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
             )
 
         ui = connect(True)
-        if hasattr(ui, "target"):
+
+        def read_console(stage):
+            if not hasattr(ui, "target") or (operator and operator.outstanding):
+                return
             from console14 import observe
 
             try:
                 seen = observe(ui, settled=True, scroll=True)
                 if seen:
-                    log("console-observed", **seen)
+                    # Attach only known operation identities to visible rows.
+                    # Text is supplemental, never evidence of a verified file.
+                    links = {}
+                    for action in report["actions"]:
+                        op = action.get("operationId")
+                        if op:
+                            links[op] = (action["actionId"], action["campaignId"])
+                    for page in seen["samples"]:
+                        for _, seq, _, _, detail in page:
+                            for token in detail.split():
+                                if token in links:
+                                    aid, cid = links[token]
+                                    log(
+                                        "console-linked",
+                                        actionId=aid,
+                                        operationId=token,
+                                        campaignId=cid,
+                                        consoleSequence=int(seq),
+                                    )
+                    log("console-observed", stage=stage, **seen)
             except Abort:
                 raise
             except Exception as ex:
@@ -1557,6 +1579,8 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                 ui.focus()
                 ui.address()
                 ui.viewport()
+
+        read_console("start")
 
         def reconnect():
             guard()
@@ -1696,6 +1720,9 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                     )
                     current = None
                 report["campaigns"][-1]["end"] = ev.stamp()
+                guard()
+                if operator.actions and not operator.outstanding:
+                    read_console("pass-end")
                 if all(c["prerequisite"] for c in p["cases"]):
                     break
                 if not any(
@@ -1766,6 +1793,10 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                 report["restoration"] = "RESTORE_PENDING"
         if operator:
             report["unresolvedOperations"] = len(operator.outstanding)
+        if ticket.stop.is_set() and not report.get("stopObserved"):
+            report["stopObserved"] = ev.stamp()
+            report["blocker"] = report["blocker"] or "STOPPED"
+            log("stop-observed", stage="cleanup")
         try:
             pending_restore = (
                 marker.exists() and not json.loads(marker.read_bytes())["resolved"]

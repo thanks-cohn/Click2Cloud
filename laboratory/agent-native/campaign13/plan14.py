@@ -11,6 +11,7 @@ KIT = "0.1.15"
 BUILD = "0.1.12"
 HISTORICAL = ("0.1.12", "0.1.13", "0.1.14")
 OLD_RECEIPT = "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4"
+INSTRUMENT_RECEIPT = "1c4ef2efb7acfea0d524b905ef2a73c0b6c55d2607a669ce55b6cbbec3f6e65c"
 
 
 def check_identity(p, receipt):
@@ -23,7 +24,11 @@ def check_identity(p, receipt):
             release,
         ):
             raise ValueError("PIN_MISMATCH")
-    elif p["kit"] == KIT and p["build"] == BUILD and p["buildHash"] == digest(receipt):
+    elif (
+        p["kit"] == KIT
+        and p["build"] == BUILD
+        and p["buildHash"] in (digest(receipt), INSTRUMENT_RECEIPT)
+    ):
         photos.check_site(p["site"], p["release"])
     else:
         raise ValueError("BUILD_MISMATCH")

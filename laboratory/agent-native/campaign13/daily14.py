@@ -438,7 +438,7 @@ def validate(report, path):
 # Only these fields from private streams are candidates for a shareable trace.
 # In particular do not copy UI strings, account data, paths or URLs.
 EVENT_FIELDS = set(
-    "phase sequence run utc epochMs monotonicNs producer context campaignId journey actionId operationId outputId id stage reason code status provider destination kind verdict pending transition restoration attempt success count size revision sha256 bytes verification http mode".split()
+    "phase sequence consoleSequence run utc epochMs monotonicNs producer context campaignId journey actionId operationId outputId id stage reason code status provider destination kind verdict pending transition restoration attempt success count size revision sha256 bytes verification http mode".split()
 )
 
 
@@ -629,6 +629,8 @@ def partial_export(lab, path, r, dest):
             "counts",
             "stopObserved",
             "markerError",
+            "settlementError",
+            "resourceError",
             "unresolvedOperations",
             "campaigns",
             "wallSeconds",
@@ -701,6 +703,8 @@ def partial_export(lab, path, r, dest):
         )
         if (path.parent / n).is_file()
     ]
+    if snapshot(path, r["run"]) != r:
+        raise ValueError("REPORT_CHANGED")
     return dict(publish(dest, result), partial=True)
 
 
@@ -723,6 +727,7 @@ def export(lab, a):
         release=r["plan"]["release"],
         wallSeconds=r.get("wallSeconds"),
         markerError=r.get("markerError"),
+        resourceError=r.get("resourceError"),
         settlementError=r.get("settlementError"),
         stopObserved=r.get("stopObserved"),
         activeStart=r.get("activeStart"),
@@ -822,6 +827,7 @@ def export(lab, a):
             matched=0,
         )
     total = 0
+    linked = set()
     for act in r["actions"]:
         fields = (
             "campaignId",
@@ -897,6 +903,9 @@ def export(lab, a):
             }
             key = (act.get("operationId"), o["outputId"])
             row = events.get(key)
+            if row:
+                linked.add(key)
+                out["observedSequence"] = row["sequence"]
             matched = (
                 row
                 and row.get("state") == "complete"
@@ -937,6 +946,27 @@ def export(lab, a):
             item["outputs"].append(out)
     if a.session:
         rec = result["recorder"]
+        rec.update(
+            identityMatches=len(linked),
+            unlinkedOutputs=[
+                {
+                    k: row[k]
+                    for k in (
+                        "sequence",
+                        "utc",
+                        "operationId",
+                        "outputId",
+                        "state",
+                        "code",
+                        "destination",
+                        "provider",
+                    )
+                    if k in row
+                }
+                for key, row in events.items()
+                if key not in linked
+            ],
+        )
         if (
             total
             and total == rec["matched"]

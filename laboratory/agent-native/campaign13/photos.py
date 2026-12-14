@@ -53,8 +53,21 @@ def check_site(site, release):
         or not re.fullmatch(r"photo-v2|site\.[a-f0-9]{12}", site["id"])
     ):
         raise ValueError("SITE_CONTRACT")
+    if site.get("historical") is not None:
+        if (
+            site["historical"] not in ("0.1.12", "0.1.13", "0.1.14")
+            or site["id"] != "photo-v2"
+        ):
+            raise ValueError("PIN_MISMATCH")
+    elif site["id"] == "photo-v2" and site["url"] != CLOUD["url"]:
+        raise ValueError("PIN_MISMATCH")
     if release is None:
-        if site.get("revision") is not None or site.get("manifest"):
+        if (
+            site.get("revision") is not None
+            or site.get("manifest")
+            or site.get("releaseSha256")
+            or site.get("historical")
+        ):
             raise ValueError("PIN_MISMATCH")
         return
     if (
@@ -73,12 +86,23 @@ def check_site(site, release):
         not re.fullmatch(r"2\.\d+\.\d+", manifest["version"])
         or not re.fullmatch("[a-f0-9]{64}", manifest["inventorySha256"])
         or site["revision"] != (CLOUD["revision"] if known else release)
+        or not manifest["formats"]
+        or any(type(v) is not int or v <= 0 for v in manifest["formats"].values())
         or sum(manifest["formats"].values()) != manifest["photographs"]
+        or manifest.get("provenance")
+        != ("shipped reference" if known else "site declared")
+        or (
+            manifest.get("photoManifest") is not None
+            and not re.fullmatch("[a-f0-9]{64}", manifest["photoManifest"])
+        )
         or not set(manifest["formats"]) <= {"jpeg", "png", "webp"}
         or known
         and (
             manifest["inventorySha256"] != inventory_ref(CLOUD["release"])["sha256"]
             or manifest["version"] != CLOUD["release"]["inventory_version"]
+            or manifest["photographs"] != CLOUD["release"]["photographs"]
+            or manifest.get("photoManifest")
+            != CLOUD["release"]["canonical_photo_manifest_sha256"]
         )
     ):
         raise ValueError("PIN_MISMATCH")
@@ -155,6 +179,9 @@ def inventory_ref(release):
         r"2\.\d+\.\d+", release["inventory_version"]
     ):
         raise ValueError("SITE_VERSION")
+    photo_sha = release.get("canonical_photo_manifest_sha256")
+    if photo_sha is not None and not re.fullmatch("[a-f0-9]{64}", photo_sha):
+        raise ValueError("INVALID_MANIFEST")
     (ref,) = [x for x in release["artifacts"] if x["path"] == "inventory.json"]
     if not 0 < ref["size_bytes"] <= 64 * 1024**2 or not re.fullmatch(
         "[a-f0-9]{64}", ref["sha256"]
