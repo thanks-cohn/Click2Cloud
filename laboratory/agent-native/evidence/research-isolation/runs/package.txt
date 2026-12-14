@@ -1,0 +1,20 @@
+redown-mini-0.1.13-unpacked.zip: OK
+redown-mini-0.1.16-research-kit.zip: OK
+manifest.json: OK
+build-receipt.json: OK
+26 installed Mini files identical to embedded files, unpacked ZIP, Git checkout and receipt
+168 kit entries verified, no archive errors
+Extension ID, public key, OAuth, permissions and hosts unchanged
+Rebuilt from pinned Git objects. The recursive file comparison found no differences.
+
+controlled 18 0 0 VERIFIED MATCHED
+controlled-final 18 0 0 VERIFIED MATCHED
+local-native 0 0 0 UNCHANGED PARTIAL
+native 3 3 0 RESTORE_PENDING MATCHED
+native-final 4 4 0 VERIFIED MATCHED
+pinned 1 0 1 RESTORE_PENDING PARTIAL
+recover-native 0 0 0 VERIFIED UNKNOWN
+recovery 0 0 0 VERIFIED UNKNOWN
+restored 0 0 0 RESTORE_PENDING PARTIAL
+screens 2 2 0 VERIFIED MATCHED
+Disk [('general', True, True), ('redown', True, True), ('general', True, True), ('general', True, True), ('redown', True, True), ('general', True, True), ('redown', True, True), ('general', True, False), ('general', True, True), ('redown', True, True)]
