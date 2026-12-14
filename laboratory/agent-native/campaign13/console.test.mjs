@@ -91,3 +91,58 @@ test('a failed write keeps the actual durable prefix and exposes the boundary', 
   assert.equal(data.complete, false);
   assert.equal(data.events.length, 1);
 });
+test('a capped export snapshots the rolling range atomically while the producer continues', async () => {
+  const factory = new IDBFactory();
+  const r = recorder('0.1.12', { factory });
+  await r.observe(42);
+  for (let i = 0; i < 5000; i++) {
+    r.emit('operations', 'settings', { revision: i });
+    if (i % 800 === 0) await r.drain();
+  }
+  const selected = await r.observe(42);
+  // The Settings response can precede the export transaction by a batch.
+  r.emit('operations', 'settings', { revision: 5000 });
+  const atRead = await r.observe(42);
+  let text = '';
+  await exportReport(selected, 'json', factory, {
+    async write(part) {
+      if (!text) {
+        r.emit('operations', 'settings', { revision: 5001 });
+        await r.drain();
+      }
+      text += part;
+    },
+    async close() {},
+    async abort() {},
+  });
+  const snapshot = JSON.parse(text);
+  assert.equal(snapshot.session.oldest, atRead.oldest);
+  assert.equal(snapshot.session.newest, atRead.newest);
+  assert.equal(snapshot.events[0].sequence, atRead.oldest);
+  assert.equal(snapshot.events.at(-1).sequence, atRead.newest);
+  assert.equal(snapshot.events.length, 5000);
+  assert.equal(snapshot.complete, false);
+  assert.equal((await r.observe(42)).newest, atRead.newest + 1);
+});
+
+test('UTF-8 byte cap and simultaneous light coverage stay independent', async () => {
+  const factory = new IDBFactory();
+  const r = recorder('0.1.12', { factory });
+  await r.control('start', { mode: 'light' });
+  await r.observe(9);
+  // Deliberately oversized internal phase fixture, never external page input.
+  for (let i = 0; i < 1400; i++) {
+    r.emit('界'.repeat(2700), 'settings', { revision: i });
+    if (i % 256 === 0) await r.drain();
+  }
+  const capped = await r.observe(9);
+  assert.ok(capped.count < 1400 && capped.evicted > 0);
+  const data = JSON.parse(await (await exportReport(capped, 'json', factory)).text());
+  const size = data.events.reduce((sum, row) => sum + Buffer.byteLength(JSON.stringify(row)), 0);
+  assert.equal(size, capped.bytes);
+  assert.ok(size <= 10 * 1024 * 1024);
+  assert.equal(data.events.at(-1).revision, 1399);
+  assert.equal((await r.control('status')).current.count, 1);
+  await r.observe(null);
+  assert.equal((await r.control('status')).current.state, 'Recording');
+});

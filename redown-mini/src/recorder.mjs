@@ -209,7 +209,8 @@ export function recorder(
       // The failed transaction did not change the durable prefix. Retry only
       // metadata so even quota failures can be disclosed on later exports.
       view.storageError = 'CONSOLE_WRITE_FAILED';
-      view.failedAfter = view.newest;
+      view.failedAfter ??= view.newest;
+      view.lastFailedAfter = view.newest;
       view.gaps += rows.length;
       if (end) {
         view.endedAt = clock();
@@ -321,7 +322,8 @@ export function recorder(
     tx.objectStore('sessions').put(s);
     if (s.oldest > oldest)
       tx.objectStore('events').delete(IDBKeyRange.bound([s.sessionId, oldest], [s.sessionId, s.oldest - 1]));
-    for (const row of rows) tx.objectStore('events').add(row);
+    for (const row of rows)
+      if (row.sequence >= (s.oldest ?? 1)) tx.objectStore('events').add(row);
     await done;
     if (s.console) view = s;
     else current = s;
@@ -634,6 +636,34 @@ async function indexStore(factory) {
   };
 }
 
+// The selected status may already be stale when an active capped interval rolls.
+// Capture both stores at the same instant, then let the writer continue while
+// we serialize. This snapshot is bounded by both capped retention limits.
+async function rollingSnapshot(selected, factory) {
+  const db = await openDB(factory);
+  try {
+    const id = selected.sessionId;
+    const tx = db.transaction(['sessions', 'events']);
+    const bounds = IDBKeyRange.bound([id, 1], [id, Number.MAX_SAFE_INTEGER]);
+    const [stored, rows] = await Promise.all([
+      request(tx.objectStore('sessions').get(id)),
+      request(tx.objectStore('events').getAll(bounds)),
+    ]);
+    if (stored?.mode !== 'CAPPED') throw Error('REPORT_MISSING');
+    if (rows.length !== stored.count || rows.some((row, i) => row.sequence !== stored.oldest + i))
+      throw Error('REPORT_GAP');
+    // Even if quota prevented the metadata write, surface known loss.
+    if (selected.storageError && !stored.storageError) {
+      stored.storageError = selected.storageError;
+      stored.failedAfter = selected.failedAfter;
+      stored.gaps = Math.max(stored.gaps, selected.gaps);
+    }
+    return { stored, rows };
+  } finally {
+    db.close();
+  }
+}
+
 export async function exportReport(session, format, factory = globalThis.indexedDB, sink) {
   if (!session || !['json', 'jsonl'].includes(format)) throw Error('REPORT_INVALID');
   if (!sink && session.mode === 'UNCAPPED') throw Error('STREAM_REQUIRED');
@@ -642,12 +672,14 @@ export async function exportReport(session, format, factory = globalThis.indexed
   const write = (chunk) => (sink ? sink.write(chunk) : parts.push(chunk));
   let indexes;
   try {
+    const snapshot = session.mode === 'CAPPED' ? await rollingSnapshot(session, factory) : null;
+    if (snapshot) session = snapshot.stored;
     if (!lines) {
       indexes = await indexStore(factory);
       await write('{"events":[');
     }
     let sep = '';
-    for await (const rows of pages(session, factory)) {
+    for await (const rows of snapshot ? [snapshot.rows] : pages(session, factory)) {
       if (indexes) await indexes.add(rows);
       await write(sep + rows.map((e) => JSON.stringify(e)).join(lines ? '\n' : ',') + (lines ? '\n' : ''));
       if (!lines) sep = ',';
