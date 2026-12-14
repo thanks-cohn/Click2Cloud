@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sys
 import time
+from console14 import excluded
 from sites import allowed, HERE
 
 sys.path.insert(0, str(HERE.parent / "campaign11"))
@@ -156,7 +157,7 @@ def chrome_window(session, log):
             session["launching"] = True
             log("chrome-launch")
         raise ValueError("NO_WINDOW")
-    candidates = browser_windows(browsers)
+    candidates = [c for c in browser_windows(browsers) if not excluded(c[2])]
     if session.get("user-data-dir"):
         candidates = [
             c
@@ -200,7 +201,7 @@ def chrome_window(session, log):
             session[k] = v
 
 
-def foreground(popup_owner=None):
+def foreground(popup_owner=None, *, observing=False):
     if sys.platform == "win32":
         from ctypes import wintypes
 
@@ -229,6 +230,11 @@ def foreground(popup_owner=None):
             or not user.GetWindowRect(wintypes.HWND(handle), ctypes.byref(rect))
         ):
             raise ValueError("NO_WINDOW")
+        if not observing:
+            title=ctypes.create_unicode_buffer(1024)
+            user.GetWindowTextW(wintypes.HWND(handle),title,len(title))
+            if excluded(title.value):
+                raise ValueError("CONSOLE_EXCLUDED")
         pid = pid.value
         bounds = (rect.left, rect.top, rect.right, rect.bottom)
     else:
@@ -246,6 +252,9 @@ def foreground(popup_owner=None):
                 raise ValueError("NO_WINDOW")
             handle = int(active.value[0])
             win = server.create_resource_object("window", handle)
+            title=win.get_full_property(server.intern_atom("_NET_WM_NAME"),X.AnyPropertyType)
+            if not observing and title and excluded(bytes(title.value).decode(errors="replace")):
+                raise ValueError("CONSOLE_EXCLUDED")
             klass = win.get_wm_class() or ()
             if not any(re.search(r"chrom(e|ium)", name, re.I) for name in klass):
                 raise ValueError("NOT_CHROME")

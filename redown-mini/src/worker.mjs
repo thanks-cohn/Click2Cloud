@@ -1,3 +1,4 @@
+import { observation } from './observation.mjs';
 import { policies } from './policy.mjs';
 import { navigation } from './navigation.mjs';
 import { recorder } from './recorder.mjs';
@@ -19,6 +20,7 @@ export function start(api, options = {}) {
     void api.runtime.sendMessage?.({event:'redown-reports'})?.catch(()=>{});
   }, ...options.recording});
   const { emit } = recordings;
+  const consoleWindow = observation(api, recordings);
   const nav = navigation(api,emit);
   const storage = api.storage.local;
   const rates = policies(storage,emit);
@@ -196,10 +198,17 @@ export function start(api, options = {}) {
     } });
 
   api.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (sender.id === api.runtime.id && sender.url === consoleWindow.url && message?.channel === 'mini-observation') {
+      consoleWindow.sync(message.mode ? 'mode' : 'status',message,sender)
+        .then(value=>sendResponse({value}),()=>sendResponse({error:'CONSOLE_UNAVAILABLE'}));
+      return true;
+    }
     if (sender.id !== api.runtime.id || sender.url !== shelfUrl) return false;
     if (message?.channel === 'mini-settings-v1') {
       (async()=>{
         const {action,options={}}=message;
+        if (action==='console.toggle' || action==='console.state')
+          return Boolean(await consoleWindow.sync(action==='console.toggle'?'toggle':'status', options));
         if (action==='rates') { await rates.ready; return rates.values; }
         if (action==='rates.set') return rates.set(options.kind,options.value);
         if (action==='navigate') return nav.take(options.windowId);
@@ -222,7 +231,10 @@ export function start(api, options = {}) {
     const surface = message?.surface === 'console' ? 'console' : 'shelf';
     const request = surface === 'console' ? message.request : message;
     dispatch(request, surface).then(
-      value => sendResponse({ version: apiVersion, ok: true, value }),
+      value => {
+        if (/\.(set|apply|undo)$/.test(request?.operation)) emit('shelf','settings',{stage:request.operation,state:'confirmed'});
+        sendResponse({ version: apiVersion, ok: true, value });
+      },
       error => sendResponse({ version: apiVersion, ok: false,
         code: error?.code ?? 'BROWSER_BOUNDARY_UNAVAILABLE', field: error?.field ?? null })
     );

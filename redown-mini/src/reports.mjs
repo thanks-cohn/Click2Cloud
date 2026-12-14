@@ -1,4 +1,4 @@
-import { exportReport } from './recorder.mjs';
+import { exportReport, withReportLock } from './recorder.mjs';
 
 export function mountReports($, settings) {
   const call = async (action, options = {}) => {
@@ -6,6 +6,32 @@ export function mountReports($, settings) {
     if (!reply || reply.error) throw Error(reply?.error || 'RECORDING_UNAVAILABLE');
     return reply.value;
   };
+  const pop = $('pop-console');
+  const update = (open) => pop.setAttribute('aria-pressed', String(open));
+  pop.onclick = async () => {
+    pop.disabled = true;
+    try {
+      const height = Math.min(320, screen.availHeight);
+      update(
+        await call('console.toggle', {
+          left: screen.availLeft,
+          top: screen.availTop + screen.availHeight - height,
+          width: Math.min(520, screen.availWidth),
+          height,
+        }),
+      );
+    } catch {
+      pop.title = 'Console unavailable · check extension storage';
+    } finally {
+      pop.disabled = false;
+    }
+  };
+  void call('console.state')
+    .then(update)
+    .catch(() => {});
+  chrome.runtime.onMessage.addListener((m) => {
+    if (m.event === 'console-state') update(m.open);
+  });
   async function navigate() {
     const windowId = (await chrome.windows.getCurrent()).id;
     if (await call('navigate', { windowId })) settings();
@@ -41,7 +67,12 @@ export function mountReports($, settings) {
         ' s remaining',
       (t.attempt || 0) + ' attempts · ' + (t.api || 0) + ' API results',
       (t.receiptProofs || 0) + ' receipt proofs · ' + (t.acknowledged || 0) + ' acknowledged',
-      (t.failed || 0) + ' failed · ' + (t.rejection || 0) + ' rejected · ' + (t.uncertain || 0) + ' uncertain',
+      (t.failed || 0) +
+        ' failed · ' +
+        (t.rejection || 0) +
+        ' rejected · ' +
+        (t.uncertain || 0) +
+        ' uncertain',
       s.count + ' events · ' + s.gaps + ' gaps',
     ].join('\n');
   }
@@ -64,7 +95,9 @@ export function mountReports($, settings) {
     menu.replaceChildren(
       ...[...value.reports]
         .reverse()
-        .map((r) => new Option((r.name || new Date(r.startedAt).toISOString()) + ' · ' + r.state, r.sessionId)),
+        .map(
+          (r) => new Option((r.name || new Date(r.startedAt).toISOString()) + ' · ' + r.state, r.sessionId),
+        ),
     );
     if (value.reports.some((r) => r.sessionId === old)) menu.value = old;
     $('export-json').disabled = $('export-jsonl').disabled = !menu.value;
@@ -117,15 +150,26 @@ export function mountReports($, settings) {
     $('export-' + format).onclick = async () => {
       try {
         const id = menu.value;
+        const name = 'redown-session-' + id + '-' + Date.now() + '.' + format;
+        const stream = selected()?.mode === 'UNCAPPED';
+        if (stream && !window.showSaveFilePicker) throw Error('STREAM_UNAVAILABLE');
+        const file = stream ? await window.showSaveFilePicker({ suggestedName: name }) : null;
         const session = (await call('status')).reports.find((r) => r.sessionId === id);
-        const link = document.createElement('a');
-        link.download = 'redown-session-' + id + '.' + format;
-        link.href = URL.createObjectURL(await exportReport(session, format));
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-        $('record-error').textContent = 'Export requested · ' + new Date().toISOString();
+        if (!session) throw Error('REPORT_MISSING');
+        await withReportLock(id, 'shared', async () => {
+          if (file) await exportReport(session, format, indexedDB, await file.createWritable());
+          else {
+            const link = document.createElement('a');
+            link.download = name;
+            link.href = URL.createObjectURL(await exportReport(session, format));
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+          }
+        });
+        $('record-error').textContent =
+          (stream ? 'Saved' : 'Export requested') + ' · ' + new Date().toISOString();
       } catch (e) {
-        error(e);
+        if (e.name !== 'AbortError') error(e);
       }
     };
   return {

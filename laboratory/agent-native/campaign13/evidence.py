@@ -171,21 +171,30 @@ def diagnostics(rows):
 def validate_session(data):
     s = data["session"]
     events = data["events"]
+    first=s.get("oldest",1)
+    console=s.get("console") is True
+    if (not console and first!=1) or (console and (
+        first<1 or s.get("evicted")!=first-1 or s.get("newest")!=first+len(events)-1
+        or data.get("complete") and (s.get("evicted") or s["gaps"] or s["state"]!="Completed")
+    )):
+        raise ValueError("INVALID_RANGE")
     if (
         s["schemaVersion"] != 1
-        or s["mode"] not in ["light", "heavy"]
+        or s["mode"] not in (["CAPPED","UNCAPPED"] if console else ["light","heavy"])
         or len(events) != s["count"]
         or any(
             e["sequence"] != i
             or e["sessionId"] != s["sessionId"]
             or e["schemaVersion"] != 1
             or e["provider"] not in ["global", *s["adapters"]]
-            for i, e in enumerate(events, 1)
+            for i, e in enumerate(events, first)
         )
     ):
         raise ValueError("INVALID_SESSION")
     for key, n in data["outputs"].items():
-        e = events[n - 1]
+        if not first <= n < first+len(events):
+            raise ValueError("OUTPUT_REFERENCE")
+        e = events[n - first]
         if (
             n < 1
             or e["phase"] != "output"

@@ -113,7 +113,8 @@ export function envelope(producer, phase, data, context, now = Date.now()) {
     row.intervalReason = row.durationMs === null ? 'clock reversed' : null;
   }
   for (const [key, pattern] of Object.entries(fields)) {
-    if (typeof data[key] === 'string' && data[key].length <= 256 && pattern.test(data[key])) row[key] = data[key];
+    if (typeof data[key] === 'string' && data[key].length <= 256 && pattern.test(data[key]))
+      row[key] = data[key];
   }
   for (const key of numeric) if (Number.isFinite(data[key])) row[key] = data[key];
   for (const key of ['filename', 'actual']) {
@@ -146,6 +147,146 @@ export function recorder(
     return next;
   };
   const event = (producer, phase, data = {}) => envelope(producer, phase, data, context, clock());
+  // Console intervals share the producer, transaction queue and stores, but have
+  // no dependency on a Recording Session's deadline, pending list or detail tier.
+  let view,
+    missed = 0,
+    sizes = [];
+  const size = (row) => new TextEncoder().encode(JSON.stringify(row)).length;
+  const ordinary = (s) => !s.console;
+  const notify = (id) => {
+    try {
+      changed(id);
+    } catch {}
+  };
+  async function writeView(rows, end = false) {
+    if (!view || (!rows.length && !end && !missed)) return;
+    const s = structuredClone(view);
+    const batch = [],
+      nextSizes = sizes.slice();
+    if (missed) {
+      s.gaps += missed;
+      rows = [...rows, event('recorder', 'gap', { pending: missed, stage: 'console' })];
+      missed = 0;
+    }
+    for (const source of rows) {
+      if (source.epochMs < s.startedAt) {
+        s.gaps++;
+        continue;
+      }
+      const { filename, actual, objectId, parentId, ...safe } = source;
+      const row = { ...safe, sessionId: s.sessionId, sequence: ++s.newest };
+      if (row.epochMs < s.last) s.gaps++;
+      s.last = row.epochMs;
+      const bytes = size(row);
+      s.bytes += bytes;
+      if (s.mode === 'CAPPED') {
+        nextSizes.push(bytes);
+        while (nextSizes.length > 5000 || s.bytes > 10 * 1024 * 1024) {
+          s.bytes -= nextSizes.shift();
+          s.evicted++;
+          s.oldest++;
+        }
+      }
+      if (row.phase === 'attempt' && row.operationId) {
+        if (s.pending.length < 256) s.pending.push(row.operationId);
+        else s.gaps++;
+      }
+      if (row.phase === 'rejection' || (row.phase === 'terminal' && row.state !== 'uncertain'))
+        s.pending = s.pending.filter((id) => id !== row.operationId);
+      batch.push(row);
+    }
+    s.count = s.newest - s.oldest + 1;
+    if (end) {
+      s.endedAt = clock();
+      s.durationMs = Math.max(0, s.endedAt - s.startedAt);
+      s.state = s.gaps || s.pending.length || s.evicted ? 'Incomplete/Error' : 'Completed';
+    }
+    try {
+      await persist(s, batch, view.oldest);
+      sizes = nextSizes;
+    } catch {
+      // The failed transaction did not change the durable prefix. Retry only
+      // metadata so even quota failures can be disclosed on later exports.
+      view.storageError = 'CONSOLE_WRITE_FAILED';
+      view.failedAfter = view.newest;
+      view.gaps += rows.length;
+      if (end) {
+        view.endedAt = clock();
+        view.state = 'Incomplete/Error';
+      }
+      try {
+        await persist(view, []);
+      } catch {
+        notify(view.sessionId);
+      }
+      if (end) throw Error('CONSOLE_WRITE_FAILED');
+    }
+  }
+  async function observe(windowId, mode) {
+    await ready;
+    while (queued.length) flush();
+    return serial(async () => {
+      if (!db) throw Error('RECORDING_UNAVAILABLE');
+      if (mode && !['CAPPED', 'UNCAPPED'].includes(mode)) throw Error('CONSOLE_MODE');
+      if (view && (windowId !== view.windowId || (mode && mode !== view.mode))) {
+        await writeView([event('recorder', 'stop', { stage: 'console' })], true);
+        view = null;
+      }
+      if (windowId == null) return null;
+      if (!view) {
+        const startedAt = clock(),
+          sessionId = crypto.randomUUID();
+        mode = mode || 'CAPPED';
+        if (mode === 'CAPPED') {
+          // Only the last disposable capped buffer is retained.
+          for (const old of (await list()).filter((x) => x.console && x.mode === 'CAPPED' && x.endedAt))
+            await remove(old.sessionId);
+        }
+        sizes = [];
+        view = {
+          schemaVersion: 1,
+          console: true,
+          windowId,
+          sessionId,
+          build,
+          mode,
+          startedAt,
+          last: startedAt,
+          name: 'Console ' + mode + ' · ' + new Date(startedAt).toISOString(),
+          state: 'Recording',
+          deadline: null,
+          oldest: 1,
+          newest: 0,
+          evicted: 0,
+          count: 0,
+          bytes: 0,
+          gaps: 0,
+          endedAt: null,
+          adapters,
+          pending: [],
+          coverage: 'console interval, all tiers, private names and provider IDs omitted',
+        };
+        await writeView([event('recorder', 'start', { stage: 'console', state: mode })]);
+      }
+      return view;
+    });
+  }
+  async function remove(id) {
+    return withReportLock(id, 'exclusive', async () => {
+      const tx = db.transaction(['sessions', 'events'], 'readwrite');
+      tx.objectStore('events').delete(IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER]));
+      tx.objectStore('sessions').delete(id);
+      await new Promise((ok, no) => {
+        tx.oncomplete = ok;
+        tx.onabort = no;
+      });
+    });
+  }
+  const drop = () => {
+    if (!loaded || active()) lost++;
+    if (!loaded || view) missed++;
+  };
   function append(s, row, batch) {
     if (s.count >= limits.events || (detail.has(row.phase) && s.count >= limits.detail)) {
       s.gaps++;
@@ -171,16 +312,19 @@ export function recorder(
           : row.phase;
     s.totals[key] = (s.totals[key] ?? 0) + 1;
   }
-  async function persist(s, rows) {
+  async function persist(s, rows, oldest = 1) {
     const tx = db.transaction(['sessions', 'events'], 'readwrite');
     const done = new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
       tx.onabort = () => reject(Error('RECORDING_STORAGE'));
     });
     tx.objectStore('sessions').put(s);
+    if (s.oldest > oldest)
+      tx.objectStore('events').delete(IDBKeyRange.bound([s.sessionId, oldest], [s.sessionId, s.oldest - 1]));
     for (const row of rows) tx.objectStore('events').add(row);
     await done;
-    current = s;
+    if (s.console) view = s;
+    else current = s;
     try {
       changed(s.sessionId);
     } catch {}
@@ -233,7 +377,17 @@ export function recorder(
     if (!factory) return;
     db = await openDB(factory);
     const all = await list();
-    current = all.find((s) => !s.endedAt) ?? all.at(-1);
+    const reports = all.filter(ordinary);
+    current = reports.find((s) => !s.endedAt) ?? reports.at(-1);
+    view = all.find((s) => s.console && !s.endedAt);
+    if (view) {
+      if (view.mode === 'CAPPED') {
+        const range = IDBKeyRange.bound([view.sessionId, 0], [view.sessionId, view.newest]);
+        sizes = (await request(db.transaction('events').objectStore('events').getAll(range))).map(size);
+      }
+      view.gaps++; // Unknown interruption length, never assert continuous coverage.
+      await writeView([event('recorder', 'worker', { state: 'restart' })]);
+    }
     if (active()) {
       lost++;
       await commit([event('recorder', 'worker', { state: 'restart' })]);
@@ -250,7 +404,12 @@ export function recorder(
     const rows = queued.splice(0, limits.batch);
     outstanding += rows.length;
     if (rows.length)
-      serial(() => commit(rows))
+      serial(async () => {
+        await writeView(rows).catch(() => {
+          missed += rows.length;
+        });
+        await commit(rows);
+      })
         .catch(() => {
           lost += rows.length;
           failure = true;
@@ -273,20 +432,20 @@ export function recorder(
   });
   function emit(producer, phase, data = {}) {
     try {
-      if (!factory || (loaded && !active())) return;
+      if (!factory || (loaded && !view && !active())) return;
       if (data.provider && data.provider !== 'global' && !Object.hasOwn(adapters, data.provider)) {
-        lost++;
+        drop();
         return;
       }
-      if (loaded && current?.mode === 'light' && detail.has(phase)) return;
+      if (loaded && !view && current?.mode === 'light' && detail.has(phase)) return;
       if (outstanding + queued.length >= limits.pending) {
-        lost++;
+        drop();
         return;
       }
       queued.push(event(producer, phase, data));
       schedule();
     } catch {
-      lost++;
+      drop();
     }
   }
   async function control(action, options = {}, snapshot = null) {
@@ -310,7 +469,7 @@ export function recorder(
           deadline > 8.64e15
         )
           throw Error('RECORDING_INVALID');
-        if ((await list()).length >= limits.sessions) throw Error('REPORT_LIMIT');
+        if ((await list()).filter(ordinary).length >= limits.sessions) throw Error('REPORT_LIMIT');
         const s = {
           schemaVersion: 1,
           build,
@@ -340,26 +499,27 @@ export function recorder(
         append(s, event('recorder', 'start'), batch);
         await persist(s, batch);
         failure = false;
+        lost = 0;
       }
       if (action === 'forget') {
         const id = options.sessionId;
         if (!options.confirmed || !(await list()).some((s) => s.sessionId === id && s.endedAt))
           throw Error('REPORT_LOCKED');
-        const tx = db.transaction(['sessions', 'events'], 'readwrite');
-        tx.objectStore('events').delete(IDBKeyRange.bound([id, 0], [id, limits.events]));
-        tx.objectStore('sessions').delete(id);
-        await new Promise((ok, no) => {
-          tx.oncomplete = ok;
-          tx.onabort = no;
-        });
+        await remove(id);
         if (current?.sessionId === id) current = null;
       }
-      return { current, reports: await list(), failure };
+      const reports = await list();
+      if (view?.storageError) {
+        const idx = reports.findIndex((r) => r.sessionId === view.sessionId);
+        if (idx >= 0) reports[idx] = view;
+      }
+      return { current, reports, failure };
     });
   }
   return {
     emit,
     control,
+    observe,
     ready,
     drain: async () => {
       await ready;
@@ -369,67 +529,147 @@ export function recorder(
   };
 }
 
-// Read only the captured high-water mark, including for an intermediate export.
-export async function* pages(session, factory = globalThis.indexedDB) {
+export function withReportLock(id, mode, work) {
+  return globalThis.navigator?.locks
+    ? navigator.locks.request('redown-report-' + id, { mode }, work)
+    : work();
+}
+
+async function range(db, id, first, last) {
+  if (last < first) return [];
+  const keys = IDBKeyRange.bound([id, first], [id, last]);
+  const rows = await request(db.transaction('events').objectStore('events').getAll(keys));
+  if (rows.length !== last - first + 1) throw Error('REPORT_GAP');
+  return rows;
+}
+export async function readRange(s, first, last, factory = globalThis.indexedDB) {
   const db = await openDB(factory);
   try {
-    for (let i = 1; i <= session.count; i += 128) {
-      const range = IDBKeyRange.bound(
-        [session.sessionId, i],
-        [session.sessionId, Math.min(i + 127, session.count)],
-      );
-      const rows = await request(db.transaction('events').objectStore('events').getAll(range));
-      if (rows.length !== Math.min(128, session.count - i + 1)) throw Error('REPORT_GAP');
-      yield rows;
+    return await range(db, s.sessionId, first, last);
+  } finally {
+    db.close();
+  }
+}
+export async function* pages(s, factory = globalThis.indexedDB) {
+  const db = await openDB(factory);
+  try {
+    const last = s.newest ?? s.count;
+    // One read transaction snapshots the rolling buffer (at most 10 MiB).
+    for (let i = s.oldest ?? 1; i <= last; i += 128) {
+      const end = s.mode === 'CAPPED' ? last : Math.min(i + 127, last);
+      yield await range(db, s.sessionId, i, end);
+      if (end === last) break;
     }
   } finally {
     db.close();
   }
 }
-export async function exportReport(session, format, factory) {
-  const parts = [],
-    operations = new Map(),
-    outputs = new Map(),
-    groups = new Map(),
-    api = [],
-    errors = [];
-  const lines = format === 'jsonl';
-  if (!lines) parts.push('{"events":[');
-  for await (const rows of pages(session, factory)) {
+
+// Temporary, disk-backed indexes keep even a single very large operation
+// bounded. No unbounded strings, per-operation arrays or Blob for UNCAPPED.
+async function indexStore(factory) {
+  const name = 'redown.export.' + crypto.randomUUID();
+  const req = factory.open(name, 1);
+  req.onupgradeneeded = () => {
+    for (const key of ['operations', 'outputs', 'inventory', 'api', 'errors'])
+      req.result.createObjectStore(key);
+  };
+  const db = await request(req);
+  async function add(rows) {
+    const tx = db.transaction(Array.from(db.objectStoreNames), 'readwrite');
+    const put = (store, key, n) => tx.objectStore(store).put(n, key);
     for (const e of rows) {
-      if (e.operationId) {
-        if (!operations.has(e.operationId)) operations.set(e.operationId, []);
-        operations.get(e.operationId).push(e.sequence);
-      }
-      if (e.outputId && e.phase === 'output') {
+      const n = e.sequence;
+      if (e.operationId) put('operations', [e.operationId, n], n);
+      if (e.phase === 'output' && e.outputId) {
         const key = [e.provider, e.operationId, e.outputId].join(':');
-        outputs.set(key, e.sequence);
+        put('outputs', key, n);
+        put('inventory', [e.provider, key], n);
       }
-      if (e.phase === 'api') api.push(e.sequence);
-      if (e.code) errors.push(e.sequence);
+      if (e.phase === 'api') put('api', n, n);
+      if (e.code) put('errors', n, n);
     }
-    parts.push(
-      rows.map((e) => (!lines && e.sequence > 1 ? ',' : '') + JSON.stringify(e) + (lines ? '\n' : '')).join(''),
-    );
+    await new Promise((ok, no) => {
+      tx.oncomplete = ok;
+      tx.onabort = () => no(Error('EXPORT_STORAGE'));
+    });
   }
-  for (const [key, n] of outputs) {
-    const provider = key.split(':')[0];
-    if (!groups.has(provider)) groups.set(provider, []);
-    groups.get(provider).push(n);
+  async function* serialize(key) {
+    const grouped = ['operations', 'inventory'].includes(key);
+    const array = ['api', 'errors'].includes(key);
+    let last,
+      group,
+      sep = '';
+    yield ',"' + key + '":' + (array ? '[' : '{');
+    while (true) {
+      const store = db.transaction(key).objectStore(key);
+      const bounds = last === undefined ? null : IDBKeyRange.lowerBound(last, true);
+      const [keys, values] = await Promise.all([
+        request(store.getAllKeys(bounds, 256)),
+        request(store.getAll(bounds, 256)),
+      ]);
+      let chunk = '';
+      for (let i = 0; i < keys.length; i++) {
+        last = keys[i];
+        if (grouped && group !== last[0]) {
+          chunk += (group === undefined ? '' : '],') + JSON.stringify(last[0]) + ':[';
+          group = last[0];
+          sep = '';
+        }
+        chunk += sep + (key === 'outputs' ? JSON.stringify(last) + ':' : '') + values[i];
+        sep = ',';
+      }
+      yield chunk;
+      if (keys.length < 256) break;
+    }
+    yield (group === undefined ? '' : ']') + (array ? ']' : '}');
   }
-  if (!lines)
-    parts.push(
-      '],' +
-        JSON.stringify({
-          session,
-          operations: Object.fromEntries(operations),
-          outputs: Object.fromEntries(outputs),
-          inventory: Object.fromEntries(groups),
-          api,
-          errors,
-          exportedAt: Date.now(),
-          complete: session.state === 'Completed' && !session.gaps,
-        }).slice(1),
-    );
-  return new Blob(parts, { type: lines ? 'application/x-ndjson' : 'application/json' });
+  return {
+    add,
+    serialize,
+    close() {
+      db.close();
+      factory.deleteDatabase(name);
+    },
+  };
+}
+
+export async function exportReport(session, format, factory = globalThis.indexedDB, sink) {
+  if (!session || !['json', 'jsonl'].includes(format)) throw Error('REPORT_INVALID');
+  if (!sink && session.mode === 'UNCAPPED') throw Error('STREAM_REQUIRED');
+  const lines = format === 'jsonl',
+    parts = [];
+  const write = (chunk) => (sink ? sink.write(chunk) : parts.push(chunk));
+  let indexes;
+  try {
+    if (!lines) {
+      indexes = await indexStore(factory);
+      await write('{"events":[');
+    }
+    let sep = '';
+    for await (const rows of pages(session, factory)) {
+      if (indexes) await indexes.add(rows);
+      await write(sep + rows.map((e) => JSON.stringify(e)).join(lines ? '\n' : ',') + (lines ? '\n' : ''));
+      if (!lines) sep = ',';
+    }
+    if (indexes) {
+      await write('],"session":' + JSON.stringify(session));
+      for (const key of ['operations', 'outputs', 'inventory', 'api', 'errors'])
+        for await (const chunk of indexes.serialize(key)) await write(chunk);
+      await write(
+        ',"exportedAt":' +
+          Date.now() +
+          ',"complete":' +
+          (session.state === 'Completed' && !session.gaps && !session.evicted) +
+          '}',
+      );
+    }
+    if (sink) await sink.close();
+    else return new Blob(parts, { type: lines ? 'application/x-ndjson' : 'application/json' });
+  } catch (error) {
+    if (sink) await sink.abort().catch(() => {});
+    throw error;
+  } finally {
+    indexes?.close();
+  }
 }
