@@ -29,6 +29,20 @@ const errors = {
   MANIFEST_SIZE: 'Choose a JSON document no larger than 2 MiB.',
   MANIFEST_INVALID: 'Check the selected Manifest format and field.',
   MANIFEST_ACTIVATION_UNAVAILABLE: 'The staged Manifest contains an unavailable capability.',
+  DROPBOX_LOGIN_TIMEOUT: 'Sign-in timed out. Close the old sign-in window before retrying.',
+  DROPBOX_CALLBACK_INVALID: 'Invalid Dropbox response. Close other sign-in windows and reconnect.',
+  DROPBOX_TOKEN_REJECTED: 'Dropbox did not grant offline access. Review app access and reconnect.',
+  DROPBOX_CANCELLED: 'Sign-in cancelled. Connect again when ready.',
+  DROPBOX_RECONNECT: 'Connect the original Dropbox account again.',
+  DROPBOX_SCOPE_REQUIRED: 'Enable account, file metadata and write permissions for the Dropbox app and reconnect.',
+  DROPBOX_WINDOW_FAILED: 'Chrome could not complete sign-in. Check the network and registered Dropbox redirect.',
+  DROPBOX_CONFIG_REQUIRED: 'Check the Dropbox app registration and extension ID.',
+  DROPBOX_AUTH_CHANGED: 'Account or home changed. Reconnect the original account or forget the old session first.',
+  DROPBOX_NETWORK: 'Dropbox is unreachable. Check the connection.',
+  DROPBOX_ROOT_UNAVAILABLE: 'Cannot verify Dropbox home. Check metadata permission.',
+  DROPBOX_STORAGE_FULL: 'Dropbox is full. Free space before a new save.',
+  PROVIDER_RATE_LIMIT: 'Dropbox is throttling requests. Wait and review History.',
+  REDOWN_FOLDER_UNVERIFIED: 'Check that /redown is a writable Dropbox folder.',
   GOOGLE_ABOUT_NOT_FOUND: 'Drive account lookup returned 404. Check the signed-in Chrome profile and Drive availability.',
   GOOGLE_OBJECT_NOT_FOUND: 'Drive could not find the requested file or folder. Check History and retry folder setup.',
   GOOGLE_ACTOR_UNVERIFIED: 'Drive did not identify the account. Check Chrome sign-in and reconnect.',
@@ -71,7 +85,7 @@ let pendingTimer;
 
 function renderLoading() {
   const loading = $('loading');
-  const pending = Object.values(state?.capacity?.pending ?? {}).some(Boolean) || state?.google.folderPending;
+  const pending = Object.values(state?.capacity?.pending ?? {}).some(Boolean) || state?.google.folderPending || state?.dropbox.folderPending || state?.dropbox.state === 'connecting';
   const visible = busy || connectionBusy || pending || state?.google.state === 'connecting';
   loading.hidden = !visible;
   if (!visible || reducedMotion.matches) {
@@ -164,10 +178,10 @@ function renderActivity() {
       const evidence = {
         'browser-source-digest': 'Browser complete · full source metadata',
         'browser-source-truncated-prefix': 'Browser complete · retained source prefix',
-        'provider-checksum': 'Drive complete · provider checksum',
+        'provider-checksum': output.provider === 'dropbox' ? 'Dropbox complete · provider checksum' : 'Drive complete · provider checksum',
         'provider-content-readback': 'Drive complete · content readback'
       };
-      const label = { general: 'Downloads', redown: 'Downloads/ReDown', 'general-cloud': 'My Drive',
+      const label = { 'dropbox-root':'Dropbox home', 'dropbox-folder':'Dropbox/redown', general: 'Downloads', redown: 'Downloads/ReDown', 'general-cloud': 'My Drive',
         'redown-folder': 'Drive folder', legacy: 'Local' }[output.position] ?? output.provider;
       line.textContent = label + ' · ' + (output.actualBasename ?? output.filename) + ' · ' + (output.code ? errors[output.code] ?? output.code :
         output.state === 'complete' ? evidence[output.evidence] ?? 'Browser complete' : output.state);
@@ -188,7 +202,9 @@ function renderActivity() {
         proof.append(identity);
         if (output.objectId) {
           const object = document.createElement('p');
-          object.textContent = 'Drive object ' + output.objectId + ' · ' + output.id + ' · ' + (output.parentId || 'unknown');
+          object.textContent = output.provider === 'dropbox'
+            ? ['Dropbox object ' + output.objectId, output.id, output.parentId, output.rev, output.dropboxContentHash, output.observedPath].join(' · ')
+            : 'Drive object ' + output.objectId + ' · ' + output.id + ' · ' + (output.parentId || 'unknown');
           proof.append(object);
         }
         item.append(proof);
@@ -200,6 +216,19 @@ function renderActivity() {
 }
 
 function renderProviders() {
+  const db = state.dropbox;
+  const ready = db.state === 'connected';
+  $('dropbox-card').classList.toggle('disconnected', !ready);
+  $('dropbox-state').classList.toggle('ready', ready);
+  $('dropbox-state').textContent = ready ? 'Connected' : db.state === 'connecting' ? 'Connecting' : 'Not connected';
+  $('dropbox-connect').textContent = ready ? 'Log out' : 'Connect';
+  $('dropbox-connect').disabled = db.state === 'connecting';
+  $('dropbox-forget').hidden = ready || !db.connectionError;
+  const problem = db.connectionError || (state.dropboxSelected && db.folderError);
+  $('dropbox-note').textContent = (ready ? db.label + ' · ' : '') + (problem ? explain(Error(problem)) + ' (' + problem + ')' :
+    ready ? db.folderPending ? 'Preparing /redown…' : db.folderReady ? 'Home and /redown ready.' :
+      'Home ready. Choose Dropbox in Settings or Screenshots.' : 'Connect with your Dropbox account.');
+  $('dropbox-prepare').hidden = !ready || !state.dropboxSelected || db.folderReady || db.folderPending;
   const connected = state.google.state === 'connected';
   $('drive-card').classList.toggle('disconnected', !connected);
   $('drive-state').classList.toggle('ready', connected);
@@ -231,7 +260,7 @@ function renderProviders() {
     const selected = positions.filter(row => row.enabled);
     card.querySelector('.selection-status').textContent = advanced ? '' : !selected.length ?
       kind === 'menu' ? 'No right-click items selected.' : 'No destinations selected. Capture is off.' :
-      selected.some(row => !row.ready) ? connected ? 'Check folder status in Providers.' : 'Connect Google Drive in Providers for cloud saves.' :
+      selected.some(row => !row.ready) ? 'Check the selected account and folder in Providers.' :
         selected.length === 1 ? '1 destination selected' : selected.length + ' destinations selected';
   }
 }
@@ -391,11 +420,14 @@ for (const input of document.querySelectorAll('[data-provider]')) input.addEvent
   });
 });
 
-for (const id of ['connect', 'prepare-folder']) {
+for (const id of ['connect', 'prepare-folder', 'dropbox-connect', 'dropbox-prepare', 'dropbox-forget']) {
   const button = $(id);
   button.addEventListener('click', async () => {
     if (connectionBusy) return;
-    const action = id === 'prepare-folder' ? 'google.folder' :
+    const action = id === 'dropbox-prepare' ? 'dropbox.folder' :
+      id === 'dropbox-forget' ? 'dropbox.disconnect' :
+      id === 'dropbox-connect' ? (state?.dropbox.state === 'connected' ? 'dropbox.disconnect' : 'dropbox.connect') :
+      id === 'prepare-folder' ? 'google.folder' :
       state?.google.state === 'connected' ? 'google.disconnect' : 'google.connect';
     const started = Date.now();
     connectionBusy = true;
@@ -438,7 +470,7 @@ const reports = mountReports($, () => { select($('t-settings')); $('t-settings')
 let timer;
 chrome.runtime.onMessage?.addListener(message => {
   if (message?.event === 'redown-outcome') notify(message.detail, message.started);
-  if (message?.event === 'redown-google-status') refresh().catch(() => {});
+  if (['redown-google-status','redown-dropbox-status'].includes(message?.event)) refresh().catch(() => {});
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !(changes['redown-mini.operations.v1'] || changes['redown-mini.config.v1'])) return;

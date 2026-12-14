@@ -1,6 +1,6 @@
 import { equalData, initialMenu, initialScreenshot, issue, menuManifest, screenshotManifest } from './contract.mjs';
 import { inspectManifest } from './portable.mjs';
-import { defaultGoogleDrive, defaultLocalDownloads, googleDrive, localDownloads, providerPositions, usesDefaultScreenshot } from './destinations.mjs';
+import { defaultDropbox, dropboxBlock, defaultGoogleDrive, defaultLocalDownloads, googleDrive, localDownloads, providerPositions, usesDefaultScreenshot } from './destinations.mjs';
 
 export const configKey = 'redown-mini.config.v1';
 const draftLifetime = 15 * 60 * 1000;
@@ -17,6 +17,11 @@ function defaultScreenshot(choices, readiness) {
   const omitted = [];
   for (const target of providerPositions(choices).filter(target => target.enabled)) {
     if (target.provider === 'local') destinations.push({ provider: 'local', positionId: target.id });
+    else if (target.provider === 'dropbox') {
+      const auth = readiness?.['dropbox-root'];
+      if (auth) destinations.push({provider:'dropbox',accountId:auth.accountId,rootId:auth.rootId,location:target.location});
+      else omitted.push(target.id);
+    }
     else if (actor) destinations.push({ provider: 'google', accountId: actor, location: target.id });
     else omitted.push(target.id);
   }
@@ -76,6 +81,7 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           (!Number.isSafeInteger(screenshot.choiceRevision) || screenshot.choiceRevision < 0)) throw issue('CONFIG_UNAVAILABLE');
       localDownloads(screenshot.choices.localDownloads);
       googleDrive(screenshot.choices.googleDrive);
+      if (Object.hasOwn(screenshot.choices, 'dropbox')) dropboxBlock(screenshot.choices.dropbox);
       return stored;
     } catch {
       throw issue('CONFIG_UNAVAILABLE');
@@ -107,10 +113,11 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           if (!usesDefaultScreenshot(row)) throw issue('SCREENSHOT_RULES_ACTIVE');
           const { provider, id, enabled } = message;
           const local = provider === 'local';
-          const block = local ? row.choices.localDownloads : row.choices.googleDrive;
+          const block = local ? row.choices.localDownloads : provider === 'dropbox'
+            ? (row.choices.dropbox ??= defaultDropbox()) : row.choices.googleDrive;
           let position = block.positions.find(entry => entry.id === id);
           if (!position) {
-            position = (local ? defaultLocalDownloads() : defaultGoogleDrive()).positions.find(entry => entry.id === id);
+            position = (local ? defaultLocalDownloads() : provider === 'dropbox' ? defaultDropbox() : defaultGoogleDrive()).positions.find(entry => entry.id === id);
             if (!position) throw issue('DESTINATION_INVALID');
             block.positions.push(position);
           }

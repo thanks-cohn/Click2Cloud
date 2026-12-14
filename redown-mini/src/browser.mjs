@@ -184,7 +184,7 @@ export function createMenu(api) {
   }
 
   const signatureOf = (revision, value, readiness) =>
-    JSON.stringify([revision, value.localDownloads ?? null, value.googleDrive ?? null, readiness]);
+    JSON.stringify([revision, value.localDownloads ?? null, value.googleDrive ?? null, value.dropbox ?? null, readiness]);
   function project(revision, value = {}, readiness = {}) {
     const signature = signatureOf(revision, value, readiness);
     const work = pending.then(async () => {

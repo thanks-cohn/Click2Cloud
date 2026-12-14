@@ -1,6 +1,6 @@
 import { issue, manifestLimit } from './contract.mjs';
 import { compareManifests, convertManifest, inspectManifest, recombineManifest } from './portable.mjs';
-import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs, usesDefaultScreenshot, wantsFolder } from './destinations.mjs';
+import { defaultDropbox, defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs, usesDefaultScreenshot, wantsFolder } from './destinations.mjs';
 
 export const apiVersion = 1;
 const choice = (...choices) => ({ enum: choices });
@@ -42,14 +42,17 @@ const operations = {
   }, ['url', 'command'], 'Explain active Screenshot targets and readiness without capture.'],
   'connections.list': ['read', {}, [], 'Read Local and provider availability.'],
   'screenshot.rules': ['write', { enabled: boolean, revision }, ['enabled', 'revision'], 'Resume or pause imported rules without losing them.'],
-  'destinations.set': ['write', { kind, choiceRevision: revision, provider: choice('local', 'google'), id: token, enabled: boolean, revision, confirmed: choice(true) },
+  'destinations.set': ['write', { kind, choiceRevision: revision, provider: choice('local', 'google', 'dropbox'), id: token, enabled: boolean, revision, confirmed: choice(true) },
     ['provider', 'id', 'enabled', 'revision', 'confirmed'], 'Enable or disable one destination without changing its grant.'],
+  'dropbox.connect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Authorize Dropbox through Chrome.'],
+  'dropbox.disconnect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Forget the Dropbox session.'],
+  'dropbox.folder': ['write', { confirmed: choice(true) }, ['confirmed'], 'Verify the Dropbox ReDown folder.'],
   'google.connect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Start Chrome-owned consent for Google Drive.'],
   'google.disconnect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Disconnect the current authorization.'],
   'google.folder': ['write', { confirmed: choice(true) }, ['confirmed'], 'Prepare or reconcile the exact managed folder.'],
   'shortcuts.open': ['write', { confirmed: choice(true) }, ['confirmed'], 'Open Chrome shortcut assignment.'],
   'debug.set': ['write', { enabled: boolean, confirmed: choice(true) }, ['enabled', 'confirmed'], 'Set diagnostic visibility locally.'],
-  'operations.list': ['read', {}, [], 'Read recorded Local and Google Drive activity.'],
+  'operations.list': ['read', {}, [], 'Read recorded Local, Google Drive and Dropbox activity.'],
   'operations.reconcile': ['reconcile', {}, [], 'Query Chrome and settle existing operations without new downloads.'],
   'menu.reconcile': ['reconcile', {}, [], 'Project the current native menu and return Chrome acknowledgement.'],
   diagnostics: ['read', { operationId: token }, ['operationId'], 'Read redacted download predicates and build identity.'],
@@ -134,15 +137,22 @@ export function runOffline(request) {
   return readiness(inspectManifest(params.kind, params.text));
 }
 
-export function createApi({ config, menu, assignments, operations: journal, version, extensionId, google,
+export function createApi({ config, menu, assignments, operations: journal, version, extensionId, google, dropbox,
   debug = { get: async () => false, set: async () => { throw issue('OPERATION_UNAVAILABLE'); } }, shortcuts }) {
-  const readinessOf = () => google?.readiness() ?? {};
+  const readinessOf = () => ({...google?.readiness(), ...dropbox?.readiness()});
   const manifest = action => params => config.applyAction({ ...params, action, portable: true,
     ...(action === 'export' && { readiness: readinessOf() }) });
   const statusRow = row => ({ revision: row.revision, undo: row.undo?.id ?? null,
     preview: row.preview && { id: row.preview.id, revision: row.preview.revision,
       ready: Boolean(row.preview.value), unavailable: row.preview.unavailable ?? [], inactive: row.preview.inactive ?? [],
       expires: row.preview.expires } });
+  async function prepareDropbox(state) {
+    if (dropbox?.status().state !== 'connected' || dropbox.status().folderReady ||
+        !wantsFolder(state, readinessOf(), 'dropbox')) return null;
+    try { await changeConnection('prepareFolder',dropbox); }
+    catch (error) { return error.code ?? 'REDOWN_FOLDER_UNVERIFIED'; }
+    return null;
+  }
   async function prepareSelectedFolder(state) {
     if (google?.status().state !== 'connected' || google.status().folderReady || !wantsFolder(state, readinessOf())) return null;
     try { await changeConnection('prepareFolder'); }
@@ -155,12 +165,13 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     const row = state.menu;
     const projected = params.kind === 'menu' ?
       await menu.project(row.revision, row.value, readinessOf()).then(() => true, () => false) : true;
-    const folderError = await prepareSelectedFolder(state);
+    const errors = await Promise.all([prepareSelectedFolder(state),prepareDropbox(state)]);
+    const folderError = errors.find(Boolean);
     return { ...receipt, menuReady: projected, ...(folderError && { folderError }) };
   }
-  async function changeConnection(action) {
-    if (!google) throw issue('GOOGLE_REGISTRATION_REQUIRED');
-    try { return await google[action](); }
+  async function changeConnection(action, provider = google) {
+    if (!provider) throw issue('GOOGLE_REGISTRATION_REQUIRED');
+    try { return await provider[action](); }
     finally {
       // A menu projection failure must not change the result of sign-in.
       await config.read().then(({ menu: row }) => menu.project(row.revision, row.value, readinessOf())).catch(() => {});
@@ -173,6 +184,7 @@ export function createApi({ config, menu, assignments, operations: journal, vers
       const positions = value => providerPositions(value, readinessOf()).map(({ authority, ...row }) => row);
       return { apiVersion, version, menuReady: menu.ready ? menu.ready(state.menu.revision) : menu.admits('redown-mini.local.' + state.menu.revision, state.menu.revision),
         assignments: await assignments(),
+        dropbox: dropbox?.status() ?? {state:'unregistered'}, dropboxSelected:wantsFolder(state, readinessOf(), 'dropbox'),
         debug: await debug.get(), google: google?.status() ?? { state: 'unregistered' },
         positions: positions(state.menu.value), screenshotPositions: positions(state.screenshot.choices),
         folderSelected: wantsFolder(state, readinessOf()),
@@ -225,6 +237,7 @@ export function createApi({ config, menu, assignments, operations: journal, vers
       return { revision: screenshot.revision, claims: outputs.map(target => target.contributors), outputs };
     },
     'connections.list': () => [{ provider: 'local', availability: 'available' },
+      { provider:'dropbox', availability:dropbox?.status().state ?? 'unregistered' },
       { provider: 'google', availability: google?.status().state ?? 'unregistered' }],
     'screenshot.rules': params => activation({ ...params, kind: 'screenshot' }, 'mode'),
     'destinations.set': async ({ kind = 'menu', provider, id, enabled, revision, choiceRevision }) => {
@@ -235,10 +248,11 @@ export function createApi({ config, menu, assignments, operations: journal, vers
       value.schemaVersion = 2;
       value.localDownloads ??= defaultLocalDownloads();
       value.googleDrive ??= defaultGoogleDrive();
-      const block = value[provider === 'local' ? 'localDownloads' : 'googleDrive'];
+      const block = provider === 'dropbox' ? (value.dropbox ??= defaultDropbox()) :
+        value[provider === 'local' ? 'localDownloads' : 'googleDrive'];
       let target = block.positions.find(position => position.id === id);
       if (!target) {
-        target = (provider === 'local' ? defaultLocalDownloads() : defaultGoogleDrive()).positions.find(row => row.id === id);
+        target = (provider === 'local' ? defaultLocalDownloads() : provider === 'dropbox' ? defaultDropbox() : defaultGoogleDrive()).positions.find(row => row.id === id);
         if (!target) throw issue('DESTINATION_INVALID');
         block.positions.push(target);
       }
@@ -247,6 +261,13 @@ export function createApi({ config, menu, assignments, operations: journal, vers
         portable: true, expectedRevision: revision, preserveDraft: true });
       return activation({ kind: 'menu', target: preview.id, revision, allowPartial: true }, 'commit');
     },
+    'dropbox.connect': async () => {
+      await changeConnection('connect',dropbox);
+      const folderError = await config.read().then(prepareDropbox, () => 'CONFIG_UNAVAILABLE');
+      return { ...dropbox.status(), ...(folderError && {folderError}) };
+    },
+    'dropbox.disconnect': () => changeConnection('disconnect',dropbox),
+    'dropbox.folder': async () => { await changeConnection('prepareFolder',dropbox); return dropbox.status(); },
     'google.connect': async () => {
       await changeConnection('connect');
       const folderError = await config.read().then(prepareSelectedFolder, () => 'CONFIG_UNAVAILABLE');
@@ -259,6 +280,7 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     'operations.list': () => journal.list(),
     'operations.reconcile': async () => { await journal.reconcile(true); return journal.list(); },
     'menu.reconcile': async () => {
+      if (dropbox?.status().connectionError) await dropbox.restore().catch(() => {});
       const { menu: row } = await config.read();
       await menu.project(row.revision, row.value, readinessOf());
       return { menuReady: true, revision: row.revision };

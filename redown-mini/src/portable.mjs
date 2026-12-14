@@ -1,6 +1,6 @@
 import { commands, initialMenu, issue, manifestLimit, ordinaryPage, screenshotManifest } from './contract.mjs';
 import { inactivePreference, preferenceFields, validPreference } from './menu-preferences.mjs';
-import { defaultLocalDownloads, googleDrive, localDownloads } from './destinations.mjs';
+import { defaultLocalDownloads, dropboxBlock, googleDrive, localDownloads } from './destinations.mjs';
 
 const text = (value, max = Infinity) =>
   typeof value === 'string' && Boolean(value) && value.length <= max && !/[\x00-\x1f\x7f]/u.test(value);
@@ -243,8 +243,8 @@ function inspectLegacy(kind, raw, version, priorLimit) {
     // Compile those rules for the same routing path, retaining the original
     // v1 text as the active export and Undo source.
     const targets = targetsOf(raw).map(([target]) => target);
-    if (targets.some(target => target.provider === 'google') &&
-        targets.every(target => target.provider === 'local' || (target.provider === 'google' && target.location))) {
+    if (targets.some(target => ['google','dropbox'].includes(target.provider)) &&
+        targets.every(target => target.provider === 'local' || ((target.provider === 'google' || (target.provider === 'dropbox' && target.rootId)) && target.location))) {
       const compiled = { ...structuredClone(raw), schemaVersion: 2, localDownloads: defaultLocalDownloads() };
       for (const [target] of targetsOf(compiled)) if (target.provider === 'local') target.positionId = 'redown';
       return extended(kind, compiled, version, priorLimit);
@@ -311,6 +311,11 @@ function extended(kind, raw, version, priorLimit) {
   legacy.schemaVersion = 1;
   delete legacy.localDownloads;
   delete legacy.googleDrive;
+  delete legacy.dropbox;
+  if (Object.hasOwn(raw, 'dropbox')) {
+    requireField(kind === 'menu', '$.dropbox');
+    try { dropboxBlock(raw.dropbox); } catch { requireField(false, '$.dropbox'); }
+  }
   requireField(Object.hasOwn(raw, 'localDownloads'), '$.localDownloads');
   try { localDownloads(raw.localDownloads); }
   catch { requireField(false, '$.localDownloads'); }
@@ -335,7 +340,7 @@ function extended(kind, raw, version, priorLimit) {
         if (!row.enabled || !['general', 'redown'].includes(row.id)) unavailable.push(field);
         delete locate(legacy, path).positionId;
         excluded.push({ path, positionId: target.positionId });
-      } else if (target?.provider !== 'google' || !target.location) unavailable.push(field);
+      } else if (!target?.location || !(target.provider === 'google' || (target.provider === 'dropbox' && target.rootId))) unavailable.push(field);
     }
     screenshot(legacy);
     const limit = raw.activeCardLimit ?? priorLimit;
@@ -372,12 +377,13 @@ export async function convertManifest(kind, input) {
   const { legacy, excluded } = extended(kind, raw, '0.1.7', 3);
   const projection = canonical(legacy);
   const extraction = { schemaVersion: 1, kind, localDownloads: raw.localDownloads,
-    ...(raw.googleDrive && { googleDrive: raw.googleDrive }), localReferences: excluded,
+    ...(raw.dropbox && {dropbox:raw.dropbox}), ...(raw.googleDrive && { googleDrive: raw.googleDrive }), localReferences: excluded,
     legacySha256: await checksum(projection), extendedSha256: await checksum(canonical(raw)) };
   return { projection, extraction: canonical(extraction), receipt: {
     from: 2, to: 1, legacySha256: extraction.legacySha256, extendedSha256: extraction.extendedSha256,
     included: Object.keys(legacy).sort(), excluded: [
       { field: 'localDownloads', reason: 'LEGACY_SCHEMA_CLOSED' },
+      ...(raw.dropbox ? [{field:'dropbox',reason:'LEGACY_SCHEMA_CLOSED'}] : []),
       ...(raw.googleDrive ? [{ field: 'googleDrive', reason: 'LEGACY_SCHEMA_CLOSED' }] : []),
       ...excluded.map(({ path }) => ({ field: path.join('.') + '.positionId', reason: 'LEGACY_LOCAL_IS_IMPLICIT' }))
     ]
@@ -393,7 +399,7 @@ export async function recombineManifest(kind, projection, extractionText) {
   let extraction;
   try { extraction = JSON.parse(extractionText); }
   catch { requireField(false, '$.extraction'); }
-  record(extraction, ['schemaVersion', 'kind', 'localDownloads', 'googleDrive', 'localReferences', 'legacySha256', 'extendedSha256'],
+  record(extraction, ['schemaVersion', 'kind', 'localDownloads', 'googleDrive', 'dropbox', 'localReferences', 'legacySha256', 'extendedSha256'],
     ['schemaVersion', 'kind', 'localDownloads', 'localReferences', 'legacySha256', 'extendedSha256'], '$.extraction');
   requireField(extraction.kind === kind && extraction.schemaVersion === 1 && Array.isArray(extraction.localReferences) &&
     await checksum(canonical(raw)) === extraction.legacySha256, '$.extraction', 'MANIFEST_CONVERSION_CONFLICT');
@@ -408,6 +414,7 @@ export async function recombineManifest(kind, projection, extractionText) {
   }
   raw.schemaVersion = 2;
   raw.localDownloads = extraction.localDownloads;
+  if (Object.hasOwn(extraction, 'dropbox')) raw.dropbox = extraction.dropbox;
   if (Object.hasOwn(extraction, 'googleDrive')) raw.googleDrive = extraction.googleDrive;
   const text = canonical(raw);
   requireField(await checksum(text) === extraction.extendedSha256, '$.extraction', 'MANIFEST_CONVERSION_CONFLICT');

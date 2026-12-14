@@ -10,6 +10,11 @@ const googlePositions = [
   { id: 'redown-folder', label: 'ReDown Folder', enabled: false }
 ];
 
+const dropboxPositions = [
+  { id: 'dropbox-root', location: 'general-cloud', label: 'General Cloud', enabled: false },
+  { id: 'dropbox-folder', location: 'redown-folder', label: 'ReDown Folder', enabled: false }
+];
+export const defaultDropbox = () => ({ schemaVersion: 1, positions: dropboxPositions.map(({id,enabled}) => ({id,enabled})) });
 export const defaultLocalDownloads = () => ({ schemaVersion: 1, positions: structuredClone(localPositions) });
 export const defaultGoogleDrive = () => ({ schemaVersion: 1, positions: googlePositions.map(({ id, enabled }) => ({ id, enabled })) });
 export const historicLocal = Object.freeze({ id: 'legacy', provider: 'local', path: 'ReDown-Mini', label: 'ReDown-Mini Folder' });
@@ -50,12 +55,14 @@ export function localDownloads(value) {
   return value;
 }
 
-export function googleDrive(value) {
+export const googleDrive = value => cloudPositions(value, googlePositions);
+export const dropboxBlock = value => cloudPositions(value, dropboxPositions);
+function cloudPositions(value, positions) {
   if (!closed(value, ['schemaVersion', 'positions']) || value.schemaVersion !== 1 ||
-      !Array.isArray(value.positions) || value.positions.length !== googlePositions.length) invalid();
+      !Array.isArray(value.positions) || value.positions.length !== positions.length) invalid();
   const seen = new Set();
   for (const row of value.positions) {
-    if (!closed(row, ['id', 'enabled']) || !googlePositions.some(position => position.id === row.id) ||
+    if (!closed(row, ['id', 'enabled']) || !positions.some(position => position.id === row.id) ||
         seen.has(row.id) || typeof row.enabled !== 'boolean') invalid();
     seen.add(row.id);
   }
@@ -82,6 +89,10 @@ export function providerPositions(value, readiness = {}) {
     ...googlePositions.map(position => ({
       ...position, provider: 'google', enabled: google.positions.find(row => row.id === position.id)?.enabled === true,
       ready: Boolean(readiness[position.id]), ...(readiness[position.id] && { authority: readiness[position.id] })
+    })),
+    ...dropboxPositions.map(position => ({
+      ...position, provider: 'dropbox', enabled: value.dropbox?.positions.find(row => row.id === position.id)?.enabled === true,
+      ready: Boolean(readiness[position.id]), ...(readiness[position.id] && {authority:readiness[position.id]})
     }))
   ];
 }
@@ -89,6 +100,8 @@ export function providerPositions(value, readiness = {}) {
 // A connected account is enough to offer the managed route. Null means
 // resolve before publication, never substitute the General Cloud parent.
 function routes(readiness) {
+  if (readiness['dropbox-root'] && !readiness['dropbox-folder'])
+    readiness = {...readiness, 'dropbox-folder': {...readiness['dropbox-root'], parentId:null}};
   const root = readiness['general-cloud'];
   if (!root || readiness['redown-folder']) return readiness;
   return { ...readiness, 'redown-folder': { ...root, parentId: null } };
@@ -96,11 +109,11 @@ function routes(readiness) {
 
 export function menuProjection(value, readiness = {}) {
   const leaves = providerPositions(value, routes(readiness)).filter(row => row.enabled && row.ready);
-  if (leaves.length < 2) return leaves.map(row => ({ ...row, title: row.provider === 'local'
-    ? 'Save to Local · ' + row.label : 'Save to Google Drive · ' + row.label }));
-  return [{ id: 'root', title: 'ReDown', children: ['local', 'google'].flatMap(provider => {
+  const labels = {local:'Local',google:'Google Drive',dropbox:'Dropbox'};
+  if (leaves.length < 2) return leaves.map(row => ({ ...row, title: 'Save to ' + labels[row.provider] + ' · ' + row.label }));
+  return [{ id: 'root', title: 'ReDown', children: Object.keys(labels).flatMap(provider => {
     const group = leaves.filter(row => row.provider === provider);
-    const title = provider === 'local' ? 'Local' : 'Google Drive';
+    const title = labels[provider];
     if (!group.length) return [];
     if (group.length === 1) return [{ ...group[0], title: title + ' · ' + group[0].label }];
     return [{ id: provider, title, children: group.map(row => ({ ...row, title: row.label })) }];
@@ -109,13 +122,15 @@ export function menuProjection(value, readiness = {}) {
 
 export const usesDefaultScreenshot = row => row.revision === 0 || row.usesProviderDefaults === true || row.paused === true;
 
-export function wantsFolder({ menu, screenshot }, readiness) {
-  const selected = value => providerPositions(value).some(row => row.id === 'redown-folder' && row.enabled);
+export function wantsFolder({ menu, screenshot }, readiness, provider = 'google') {
+  const managed = provider === 'google' ? 'redown-folder' : 'dropbox-folder';
+  const selected = value => providerPositions(value).some(row => row.id === managed && row.enabled);
   if (selected(menu.value)) return true;
   if (usesDefaultScreenshot(screenshot)) return selected(screenshot.choices ?? {});
   const { rules, automaticRule, defaultTarget } = screenshot.value;
-  const matches = target => target?.provider === 'google' && target.location === 'redown-folder' &&
-    target.accountId === readiness['general-cloud']?.accountId;
+  const matches = target => target?.provider === provider && target.location === 'redown-folder' &&
+    (provider === 'google' ? target.accountId === readiness['general-cloud']?.accountId :
+      target.accountId === readiness['dropbox-root']?.accountId && target.rootId === readiness['dropbox-root']?.rootId);
   return matches(defaultTarget) || rules.some((rule, index) =>
     index !== automaticRule && rule.active && rule.destinations.some(matches));
 }
@@ -127,7 +142,7 @@ export function screenshotOutputs(screenshot, rawUrl, command, readiness = {}) {
     const targets = providerPositions(screenshot.choices ?? {}, readiness).filter(position => position.enabled);
     if (!targets.length) throw issue('SCREENSHOT_DESTINATION_DISABLED');
     return targets.map(target => ({ ...target, contributors: [],
-      ...(!target.ready && { code: 'GOOGLE_DESTINATION_UNAVAILABLE' }) }));
+      ...(!target.ready && { code: target.provider === 'dropbox' ? 'DROPBOX_DESTINATION_UNAVAILABLE' : 'GOOGLE_DESTINATION_UNAVAILABLE' }) }));
   }
   const value = screenshot.value;
   if (value.schemaVersion === 1) {
@@ -138,15 +153,17 @@ export function screenshotOutputs(screenshot, rawUrl, command, readiness = {}) {
   for (const index of matches) {
     for (const target of index === -1 ? [value.defaultTarget] : value.rules[index].destinations) {
       const provider = target.provider;
-      const id = provider === 'local' ? target.positionId : target.location ?? 'unsupported';
-      const supported = provider === 'local' ? localPositions : provider === 'google' ? googlePositions : [];
+      const id = provider === 'local' ? target.positionId : provider === 'dropbox' ?
+        dropboxPositions.find(p => p.location === target.location)?.id : target.location ?? 'unsupported';
+      const supported = provider === 'local' ? localPositions : provider === 'google' ? googlePositions : provider === 'dropbox' ? dropboxPositions : [];
       if (!supported.some(position => position.id === id)) continue;
       const position = provider === 'local' ? localPosition(value.localDownloads, id) : null;
-      const authority = provider === 'google' ? readiness[id] : null;
-      const authorized = authority && authority.accountId === target.accountId;
+      const authority = provider !== 'local' ? readiness[id] : null;
+      const authorized = authority && authority.accountId === target.accountId &&
+        (provider !== 'dropbox' || target.rootId === authority.rootId);
       // Two actors at one location are distinct requested outcomes. Never
       // credit an unavailable actor with the connected actor's successful PUT.
-      const key = JSON.stringify([provider, id, target.accountId]);
+      const key = JSON.stringify([provider, id, target.accountId, target.rootId]);
       const existing = outputs.get(key);
       if (existing) {
         if (!existing.contributors.includes(index)) existing.contributors.push(index);
@@ -154,15 +171,15 @@ export function screenshotOutputs(screenshot, rawUrl, command, readiness = {}) {
         outputs.set(key, { provider, id, ...(position && { path: position.path }),
           ...(authorized && { authority }),
           ...(provider === 'local' && !position && { code: 'SCREENSHOT_DESTINATION_DISABLED' }),
-          ...(provider === 'google' && !authorized && { code: 'GOOGLE_DESTINATION_UNAVAILABLE' }),
+          ...(provider !== 'local' && !authorized && { code: target.provider === 'dropbox' ? 'DROPBOX_DESTINATION_UNAVAILABLE' : 'GOOGLE_DESTINATION_UNAVAILABLE' }),
           contributors: [index] });
       }
     }
   }
   if (!outputs.size) throw issue('SCREENSHOT_DESTINATION_UNAVAILABLE');
   return [...outputs.values()].sort((a, b) => {
-    const order = ['local:general', 'local:redown', 'google:general-cloud', 'google:redown-folder'];
-    const rank = row => (order.indexOf(row.provider + ':' + row.id) + 5) % 5;
+    const order = ['local:general', 'local:redown', 'google:general-cloud', 'google:redown-folder', 'dropbox:dropbox-root', 'dropbox:dropbox-folder'];
+    const rank = row => (order.indexOf(row.provider + ':' + row.id) + 7) % 7;
     return rank(a) - rank(b);
   });
 }

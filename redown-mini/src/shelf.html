@@ -12,7 +12,7 @@
 <main class="shell">
   <header class="rail">
     <img src="icon.png" class="brand-art" width="70" height="70" alt="">
-    <div><h1>ReDown</h1><small>GOOGLE DRIVE + LOCAL</small></div>
+    <div><h1>ReDown</h1><small>LOCAL + DRIVE + DROPBOX</small></div>
   </header>
   <nav class="tabs" role="tablist" aria-label="ReDown sections">
     <button id="t-providers" role="tab" aria-controls="providers" aria-selected="true">Providers</button>
@@ -35,6 +35,16 @@
       </div>
       <p class="subtle" role="status" id="drive-note"></p>
       <button type="button" id="prepare-folder" hidden>Retry folder preparation</button>
+    </article>
+    <article class="provider drive disconnected" id="dropbox-card">
+      <div class="heading">
+        <span class="logo drive-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 10h7l3 3h8v12H7Z"/><path d="M7 10V7h7l3 3h8v3"/></svg></span>
+        <div class="provider-copy"><h2>Dropbox</h2><span class="state" id="dropbox-state">Not connected</span></div>
+        <button class="action" id="dropbox-connect" type="button">Connect</button>
+      </div>
+      <p class="subtle" role="status" id="dropbox-note"></p>
+      <button type="button" id="dropbox-prepare" hidden>Retry folder preparation</button>
+      <button type="button" id="dropbox-forget" hidden>Forget saved Dropbox session</button>
     </article>
     <article class="provider local" id="local-card">
       <div class="heading">
@@ -71,6 +81,10 @@
         <fieldset class="choices" data-group="google"><legend>Google Drive</legend>
           <label class="choice"><input type="checkbox" id="screenshot-general-cloud" data-kind="screenshot" data-provider="google" data-id="general-cloud"><span>General Cloud<small>My Drive</small></span></label>
           <label class="choice"><input type="checkbox" id="screenshot-redown-folder" data-kind="screenshot" data-provider="google" data-id="redown-folder"><span>ReDown Folder<small>My Drive/redown</small></span></label>
+        </fieldset>
+        <fieldset class="choices" data-group="dropbox"><legend>Dropbox</legend>
+          <label class="choice"><input type="checkbox" id="screenshot-dropbox-root" data-kind="screenshot" data-provider="dropbox" data-id="dropbox-root"><span>General Cloud<small>Dropbox</small></span></label>
+          <label class="choice"><input type="checkbox" id="screenshot-dropbox-folder" data-kind="screenshot" data-provider="dropbox" data-id="dropbox-folder"><span>ReDown Folder<small>Dropbox/redown</small></span></label>
         </fieldset>
         <p class="subtle selection-status" role="status"></p>
       </article>
@@ -111,6 +125,10 @@
         <fieldset class="choices" data-group="google"><legend>Google Drive</legend>
           <label class="choice"><input type="checkbox" id="menu-general-cloud" data-kind="menu" data-provider="google" data-id="general-cloud"><span>General Cloud<small>My Drive</small></span></label>
           <label class="choice"><input type="checkbox" id="menu-redown-folder" data-kind="menu" data-provider="google" data-id="redown-folder"><span>ReDown Folder<small>My Drive/redown</small></span></label>
+        </fieldset>
+        <fieldset class="choices" data-group="dropbox"><legend>Dropbox</legend>
+          <label class="choice"><input type="checkbox" id="menu-dropbox-root" data-kind="menu" data-provider="dropbox" data-id="dropbox-root"><span>General Cloud<small>Dropbox</small></span></label>
+          <label class="choice"><input type="checkbox" id="menu-dropbox-folder" data-kind="menu" data-provider="dropbox" data-id="dropbox-folder"><span>ReDown Folder<small>Dropbox/redown</small></span></label>
         </fieldset>
         <p class="subtle selection-status" role="status"></p>
       </article>
@@ -181,7 +199,7 @@
       <span id="console-error" role="status"></span>
     </div>
   </section>
-  <footer class="foot"><span>Independent app for Google Drive and Local</span><span>Experimental <span id="version"></span></span></footer>
+  <footer class="foot"><span>Independent app for Local, Google Drive and Dropbox</span><span>Experimental <span id="version"></span></span></footer>
 </main>
 </body>
 </html>

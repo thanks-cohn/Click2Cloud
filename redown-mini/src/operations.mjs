@@ -74,9 +74,11 @@ function validFilename(output) {
   catch { return false; }
 }
 
-export function createOperations(storage, downloads, { extensionId, google, outcome, emit = () => {}, clock = Date.now,
+export function createOperations(storage, downloads, { extensionId, google, dropbox, outcome, emit = () => {}, clock = Date.now,
   id = crypto.randomUUID.bind(crypto) }) {
   let pending = Promise.resolve();
+  const providers = {google,dropbox};
+  const cloud = output => ['google','dropbox'].includes(output.provider);
   const inFlight = new Set();
 
   async function read() {
@@ -191,15 +193,15 @@ export function createOperations(storage, downloads, { extensionId, google, outc
 
   async function observe(row, output) {
     if (!['submitted', 'uncertain', 'accepted'].includes(output.state)) return output;
-    if (output.provider === 'google') {
+    if (cloud(output)) {
       if (!['submitted', 'acknowledged'].includes(output.providerStage)) {
         return settle(row.id, output.index, { state: 'failed', code: 'INTERRUPTED_BEFORE_PUBLICATION' });
       }
       try {
-        const proof = await google.reconcile(output);
+        const proof = await providers[output.provider].reconcile(output);
         return settle(row.id, output.index, { ...proof, state: 'complete', code: null });
       } catch (error) {
-        return settle(row.id, output.index, { state: 'uncertain', code: codeOf(error, 'GOOGLE_EVIDENCE_UNAVAILABLE') });
+        return settle(row.id, output.index, { state: 'uncertain', code: codeOf(error, output.provider.toUpperCase() + '_EVIDENCE_UNAVAILABLE') });
       }
     }
     const startedAt = Date.now();
@@ -291,25 +293,26 @@ export function createOperations(storage, downloads, { extensionId, google, outc
     };
   }
   const providerSlot = semaphore(2);
-  const acquisition = { local: semaphore(2), google: semaphore(2), screenshot: semaphore(1) };
-  const maxPending = { local: 24, google: 12, screenshot: 4 };
-  const counts = { local: 0, google: 0, screenshot: 0 };
+  const acquisition = { local: semaphore(2), google: semaphore(2), dropbox: semaphore(2), screenshot: semaphore(1) };
+  const maxPending = { local: 24, google: 12, dropbox: 12, screenshot: 4 };
+  const counts = { local: 0, google: 0, dropbox: 0, screenshot: 0 };
   const metrics = { accepted: 0, settledOnReturn: 0, rejected: 0, highWater: 0, peakDecodedBytes: 0 };
   let decodedBytes = 0;
   let screenshotDrive = 0;
 
-  async function dispatchGoogle(row, output, bytes) {
+  async function dispatchCloud(row, output, bytes) {
     return providerSlot(async () => {
-      emit('operations','dispatch',{provider:'google',operationId:row.id,outputId:output.id});
+      emit('operations','dispatch',{provider:output.provider,operationId:row.id,outputId:output.id});
       let published = false;
       try {
-        const proof = await google.publish(output, bytes, async fields => {
+        const proof = await providers[output.provider].publish(output, bytes, async fields => {
           await settle(row.id, output.index, { state: 'submitted', ...fields });
           published = true;
         });
         return settle(row.id, output.index, { ...proof, state: 'complete', code: null });
       } catch (error) {
-        return settle(row.id, output.index, { state: published ? 'uncertain' : 'failed', code: codeOf(error, 'GOOGLE_DELIVERY_UNAVAILABLE') });
+        return settle(row.id, output.index, { state: published && !(output.provider === 'dropbox' && error.definitive) ? 'uncertain' : 'failed',
+          ...(error.category && {conflict:error.category}), code: codeOf(error, output.provider.toUpperCase() + '_DELIVERY_UNAVAILABLE') });
       }
     });
   }
@@ -386,7 +389,7 @@ export function createOperations(storage, downloads, { extensionId, google, outc
                   ...(target.authority && { authority: target.authority }) }),
                 proofVersion: 1, ...(prefixes[index] && { historyPrefix: prefixes[index] }),
                 sha256: digest, bytes: bytes.length,
-                state: target?.code && !(target.provider === 'google' && payload.resolveGoogle) ? 'failed' : 'prepared',
+                state: target?.code && !(cloud(target) && (payload.resolveCloud || payload.resolveGoogle)) ? 'failed' : 'prepared',
                 downloadId: null, code: target?.code ?? null };
             });
             current.outputs = outputs;
@@ -412,23 +415,23 @@ export function createOperations(storage, downloads, { extensionId, google, outc
           }
         };
         const remotes = async () => {
-          const outputs = row.outputs.filter(output => output.state === 'prepared' && output.provider === 'google');
+          const outputs = row.outputs.filter(output => output.state === 'prepared' && cloud(output));
           if (!outputs.length) return;
           if (lane === 'screenshot' && screenshotDrive >= maxPending.screenshot) {
-            await Promise.all(outputs.map(output => settle(row.id, output.index, { state: 'failed', code: 'GOOGLE_QUEUE_FULL' })));
+            await Promise.all(outputs.map(output => settle(row.id, output.index, { state: 'failed', code: output.provider.toUpperCase() + '_QUEUE_FULL' })));
             return;
           }
           if (lane === 'screenshot') screenshotDrive++;
           try {
-            const resolved = outputs.some(output => !output.authority) ? payload.resolveGoogle?.() : null;
+            const resolved = outputs.some(output => !output.authority) ? (payload.resolveCloud ?? payload.resolveGoogle)?.() : null;
             await Promise.all(outputs.map(async output => {
-              if (output.authority) return dispatchGoogle(row, output, bytes);
+              if (output.authority) return dispatchCloud(row, output, bytes);
               // Re-evaluate the same immutable capture plan in its original
               // order. Different actors can select the same location.
               const target = (await resolved)?.[output.index];
-              if (target?.provider !== 'google' || target.id !== output.position || !target.authority) return settle(row.id, output.index, { state: 'failed', code: output.code });
+              if (target?.provider !== output.provider || target.id !== output.position || !target.authority) return settle(row.id, output.index, { state: 'failed', code: output.code });
               const bound = await settle(row.id, output.index, { authority: target.authority, code: null });
-              return dispatchGoogle(row, bound, bytes);
+              return dispatchCloud(row, bound, bytes);
             }));
           } finally {
             if (lane === 'screenshot') screenshotDrive--;
@@ -460,8 +463,8 @@ export function createOperations(storage, downloads, { extensionId, google, outc
   let reconciling;
   let remoteReconciliation;
   let needsPass = false;
-  function reconcile(includeGoogle = false) {
-    emit('operations','reconcile',{state:'begin',kind:includeGoogle?'all':'local'});
+  function reconcile(includeCloud = false) {
+    emit('operations','reconcile',{state:'begin',kind:includeCloud?'all':'local'});
     needsPass = true;
     reconciling ??= (async () => {
       while (needsPass) {
@@ -469,15 +472,15 @@ export function createOperations(storage, downloads, { extensionId, google, outc
         await reconcileRows();
       }
     })().finally(() => { reconciling = null; emit('operations','reconcile',{state:'end',kind:'local'}); });
-    if (!includeGoogle) return reconciling;
+    if (!includeCloud) return reconciling;
     remoteReconciliation ??= (async () => {
       const rows = await read();
       for (const row of rows.filter(row => !inFlight.has(row.id))) {
-        for (const output of row.outputs.filter(output => output.provider === 'google' && !terminal.has(output.state))) {
+        for (const output of row.outputs.filter(output => cloud(output) && !terminal.has(output.state))) {
           await providerSlot(() => observe(row, output));
         }
       }
-    })().finally(() => { remoteReconciliation = null; emit('operations','reconcile',{state:'end',kind:'google'}); });
+    })().finally(() => { remoteReconciliation = null; emit('operations','reconcile',{state:'end',kind:'cloud'}); });
     return Promise.all([reconciling, remoteReconciliation]);
   }
 
@@ -497,7 +500,7 @@ export function createOperations(storage, downloads, { extensionId, google, outc
           }
         });
       }
-      for (const output of row.outputs) if (output.provider !== 'google') await observe(row, output);
+      for (const output of row.outputs) if (!cloud(output)) await observe(row, output);
     }
   }
 
@@ -509,6 +512,8 @@ export function createOperations(storage, downloads, { extensionId, google, outc
         id: output.id, index: output.index, contributors: output.contributors, filename: output.filename,
         bytes: output.bytes, sha256: output.sha256, state: output.state, code: output.code, downloadId: output.downloadId,
         objectId: output.objectId ?? null, parentId: output.authority?.parentId ?? null,
+        ...(output.provider === 'dropbox' && {dropboxContentHash:output.dropboxContentHash, rev:output.rev,
+          observedPath:output.observedPath, conflict:output.conflict, providerStage:output.providerStage}),
         provider: output.provider ?? 'local', position: output.position ?? 'legacy',
         actualBasename: output.observedBasename ?? (typeof output.observedPath === 'string' ? basename(output.observedPath).slice(0, 256) : null),
         targetMatches: output.targetMatches ?? null,

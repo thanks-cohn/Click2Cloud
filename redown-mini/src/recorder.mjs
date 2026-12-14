@@ -26,10 +26,10 @@ const fields = {
   sha256: /^[0-9a-f]{64}$/,
   mime: /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/,
   method: /^(GET|PUT|POST|PATCH|DELETE)$/,
-  objectId: /^[\w-]{1,256}$/,
-  parentId: /^[\w-]{1,256}$/,
+  objectId: /^(?:id:)?[\w-]{1,256}$/,
+  parentId: /^(?:id:)?[\w-]{1,256}$/,
   proof: /^[\w-]{1,80}$/,
-  api: /^[a-zA-Z0-9.-]{1,80}$/,
+  api: /^[a-zA-Z0-9._-]{1,80}$/,
   stage: /^[a-zA-Z0-9.-]{1,64}$/,
   lane: /^[a-z-]{1,32}$/,
 };
@@ -75,7 +75,7 @@ export function registry(...adapters) {
       !destinations.length ||
       new Set(destinations).size !== destinations.length ||
       !destinations.every((id) => fields.destination.test(id)) ||
-      !['browser', 'readback', 'ack'].includes(proof) ||
+      !['browser', 'readback', 'ack', 'provider-checksum'].includes(proof) ||
       !Number.isSafeInteger(slots) ||
       slots < 1
     )
@@ -86,6 +86,7 @@ export function registry(...adapters) {
 }
 export const providers = registry(
   { key: 'local', destinations: ['general', 'redown', 'legacy'], proof: 'browser', slots: 2 },
+  { key: 'dropbox', destinations: ['dropbox-root','dropbox-folder'], proof: 'provider-checksum', slots: 2 },
   { key: 'google', destinations: ['general-cloud', 'redown-folder'], proof: 'readback', slots: 2 },
 );
 export function envelope(producer, phase, data, context, now = Date.now()) {

@@ -7,6 +7,7 @@ import { acquireSelected, activeDocument, capture, createMenu, watchVisibleDocum
 import { commands, issue, nativeSource } from './contract.mjs';
 import { createConfig } from './config.mjs';
 import { screenshotOutputs, wantsFolder } from './destinations.mjs';
+import { createDropbox } from './dropbox.mjs';
 import { createGoogle } from './google.mjs';
 import { presenter } from './notifications.mjs';
 import { createOperations } from './operations.mjs';
@@ -30,6 +31,12 @@ export function start(api, options = {}) {
       background(project());
       void api.runtime.sendMessage?.({ event: 'redown-google-status' })?.catch(() => {});
     } });
+  const dropbox = options.dropbox ?? createDropbox({identity:api.identity, extensionId:api.runtime.id, storage, emit,
+    changed: () => {
+      background(project());
+      void api.runtime.sendMessage?.({event:'redown-dropbox-status'})?.catch(() => {});
+    }});
+  const combined = () => ({...google.readiness(),...dropbox.readiness()});
   function badge(text, title) {
     if (!api.action) return;
     void Promise.all([api.action.setBadgeText({ text }), api.action.setTitle({ title })]).catch(() => {});
@@ -42,7 +49,7 @@ export function start(api, options = {}) {
     feedback.notify(event, started);
     void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});
   }
-  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, outcome, emit });
+  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, dropbox, outcome, emit });
   const menu = createMenu(api);
   const shelfUrl = api.runtime.getURL('shelf.html');
   let nextCapture = 0;
@@ -51,7 +58,7 @@ export function start(api, options = {}) {
 
   async function project() {
     const { menu: row } = await config.read();
-    await menu.project(row.revision, row.value, google.readiness());
+    await menu.project(row.revision, row.value, combined());
     return row.revision;
   }
 
@@ -86,9 +93,9 @@ export function start(api, options = {}) {
 
   async function snapshot(withScreenshot = false) {
     const { menu: row, screenshot } = await config.read();
-    const { schemaVersion, localDownloads, googleDrive } = row.value;
-    return { menu: { revision: row.revision, value: { schemaVersion, localDownloads, googleDrive } },
-      readiness: google.readiness(), ...(withScreenshot && { screenshot }) };
+    const { schemaVersion, localDownloads, googleDrive, dropbox } = row.value;
+    return { menu: { revision: row.revision, value: { schemaVersion, localDownloads, googleDrive, dropbox } },
+      readiness: combined(), ...(withScreenshot && { screenshot }) };
   }
 
   async function restoreGoogle(prepare = false) {
@@ -99,6 +106,15 @@ export function start(api, options = {}) {
       }
     } catch { /* Retain General Cloud if only the optional folder failed. */ }
     return google.readiness();
+  }
+
+  async function restoreDropbox(prepare = false) {
+    try {
+      const readiness = await dropbox.restore();
+      if (prepare && readiness['dropbox-root'] && !readiness['dropbox-folder'] &&
+          wantsFolder(await config.read(), readiness, 'dropbox')) await dropbox.prepareFolder();
+    } catch { /* The account and folder have separate status on the Shelf. */ }
+    return dropbox.readiness();
   }
 
   api.commands.onCommand.addListener((command, tab) => {
@@ -121,7 +137,9 @@ export function start(api, options = {}) {
       watch.verify();
       const targets = screenshotOutputs(state.screenshot, gesture.url, command, state.readiness);
       emit('worker','snapshot',{revision:state.screenshot.revision,outputs:targets.length});
-      const recovery = targets.some(target => target.provider === 'google' && target.code) ? restoreGoogle() : null;
+      const needed = new Set(targets.filter(t => t.code).map(t => t.provider));
+      const recovery = needed.size ? Promise.all([needed.has('google') && restoreGoogle(),
+        needed.has('dropbox') && restoreDropbox()]).then(()=>combined()) : null;
       return { ...state, gesture, recovery };
     } : undefined;
     background(rates.run(async()=>{
@@ -138,11 +156,11 @@ export function start(api, options = {}) {
       } finally {
         nextCapture = Date.now() + 550;
       }
-      const resolveGoogle = state.recovery ? async () => {
+      const resolveCloud = state.recovery ? async () => {
         const readiness = { ...await state.recovery, ...state.readiness };
         return screenshotOutputs(state.screenshot, gesture.url, command, readiness);
       } : undefined;
-      return { ...result, releaseCapture, resolveGoogle, revision: state.screenshot.revision };
+      return { ...result, releaseCapture, resolveCloud, revision: state.screenshot.revision };
     }, 'screenshot', plan);
     }).finally(() => {
       watch?.close();
@@ -152,7 +170,7 @@ export function start(api, options = {}) {
 
   api.contextMenus.onClicked.addListener((info, tab) => {
     const item = String(info.menuItemId);
-    const match = item.length <= 160 && /^redown-mini\.local\.(\d+)\.(local|google)\./u.exec(item);
+    const match = item.length <= 160 && /^redown-mini\.local\.(\d+)\.(local|google|dropbox)\./u.exec(item);
     if (!match || handledClicks.has(info)) return;
     handledClicks.add(info);
     const lane = match[2];
@@ -169,13 +187,16 @@ export function start(api, options = {}) {
       if (row.revision !== Number(match[1])) throw issue('MENU_AUTHORITY_REQUIRED');
       // A cold worker rebuilds the exact acknowledged generation. A provider
       // subtree failure cannot veto an acknowledged sibling.
-      const readiness = lane === 'google' ? await restoreGoogle() : google.readiness();
+      if (lane === 'google') await restoreGoogle();
+      if (lane === 'dropbox') await restoreDropbox();
+      const readiness = combined();
       await menu.project(row.revision, row.value, readiness).catch(() => {});
       const target = menu.target(item, row.revision);
       if (!target || target.provider !== lane) throw issue('MENU_AUTHORITY_REQUIRED');
       if ((await config.read()).menu.revision !== row.revision) throw issue('MENU_AUTHORITY_REQUIRED');
       const payload = await acquireSelected(api, source, tabId);
       if ((await config.read()).menu.revision !== row.revision ||
+          (lane === 'dropbox' && dropbox.readiness()['dropbox-root']?.epoch !== target.authority.epoch) ||
           (lane === 'google' && google.readiness()['general-cloud']?.epoch !== target.authority.epoch)) {
         throw issue('MENU_AUTHORITY_REQUIRED');
       }
@@ -190,7 +211,7 @@ export function start(api, options = {}) {
       if (await debug.get() !== enabled) throw issue('DEBUG_WRITE_UNCONFIRMED');
       return { enabled };
     } };
-  const dispatch = createApi({ config, menu, operations, version, extensionId: api.runtime.id, google, debug,
+  const dispatch = createApi({ config, menu, operations, version, extensionId: api.runtime.id, google, dropbox, debug,
     shortcuts: async () => { await api.tabs.create({ url: 'chrome://extensions/shortcuts' }); return { opened: true }; },
     assignments: async () => {
       const all = await api.commands.getAll();
@@ -241,6 +262,7 @@ export function start(api, options = {}) {
     return true;
   });
 
+  background(restoreDropbox(true).then(() => Promise.all([project(), operations.reconcile(true)])));
   if (google.status().state !== 'unregistered') {
     background(restoreGoogle(true).then(() => Promise.all([project(), operations.reconcile(true)])));
   }
