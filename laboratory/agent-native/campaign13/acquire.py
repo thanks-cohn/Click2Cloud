@@ -6,7 +6,7 @@ from pathlib import Path
 import psutil
 import evidence as ev
 import photos, witness
-from routes import Abort, error, Transitions, route, ROUTES, duration
+from routes import Choices, Abort, error, Transitions, route, ROUTES, duration
 from plan14 import KIT, plan
 from windows14 import Physical, attributed
 from windows14 import inspect as desktop_inspect
@@ -37,7 +37,7 @@ def receipt(lab):
     packaged = root / "build-receipt.json"
     if packaged.is_file():
         return packaged
-    return lab.HERE.parent / "evidence/diagnostics-export/build-receipt.json"
+    return lab.HERE.parent / "evidence/research-isolation/build-receipt.json"
 
 
 def preview(lab, args):
@@ -167,6 +167,12 @@ def sample(rows, p, number):
 
 def workload(kinds, menu, screens, p, index, journey=None):
     for k in kinds:
+        if p.get("replayKit") in ("0.1.12", "0.1.13"):
+            journey = None
+        if p.get("focused"):
+            for key in screens if k == "screenshot" else menu:
+                yield k, [key]
+            continue
         if (
             p["profile"] == "rounded"
             and index >= 2
@@ -228,8 +234,9 @@ class Operator:
         self.outstanding = []
         self.settling = False
         self.history_ids = set()
-        self.owned = None
-        self.transition = None
+        self.domains = {name: Choices(self, name) for name in ("native", "screenshot")}
+        self.topology = []
+        self.ready = set()
         self.selection_error = None
         self.snapshots = {}
         self.baseline = None
@@ -241,93 +248,111 @@ class Operator:
     changed = False
 
     def checkpoint(self, **changes):
-        if changes["transition"] == "checkbox":
-            self.transition = sorted(set(changes["previous"]) ^ {changes["row"]})
-        elif changes["transition"] == "readback":
-            self.owned = set(changes["observed"])
-            self.transition = None
+        domains = {k: v.state for k, v in self.domains.items()}
+        self.report["domains"] = domains
+        screen = domains["screenshot"]
         self.save(
-            baseline=sorted(self.baseline),
-            mode=self.mode,
-            selection=sorted(self.owned),
-            changingTo=self.transition,
+            baseline=(screen["baseline"] or {}).get("selected", []),
+            selection=(screen["owned"] or {}).get("selected", []),
+            changingTo=(screen["pending"] or {}).get("selected"),
+            mode=(screen["owned"] or {}).get("mode", "unknown"),
+            journalVersion=2,
+            domains=domains,
             vision=self.vision,
             expanded=self.expanded,
             **changes,
         )
 
     def selection(self, desired):
-        if self.selection_error or self.mode not in ("saved", "paused"):
-            raise ValueError(self.selection_error or "IMPORTED_RULES")
-        actual = self.ui.read()
-        if self.ui.mode != self.mode or (
-            actual != self.owned
-            and (self.transition is None or sorted(actual) != self.transition)
-        ):
-            self.selection_error = "SETTINGS_CHANGED"
+        if self.selection_error:
             raise ValueError(self.selection_error)
-        if self.transition is not None and actual == self.owned:
-            # No proof an interrupted checkbox write failed. Never toggle it again.
-            raise ValueError("WRITE_UNCERTAIN")
-        self.owned = actual
-        self.transition = None
-        if (actual ^ set(desired)) - getattr(self.ui, "available", set(ROUTES)):
-            raise ValueError("CONTROL_DISABLED")
-        if actual != set(desired):
-            self.owned = self.tx.apply(actual, set(desired))
-            if self.ui.mode != self.mode:
-                self.selection_error = "MODE_CHANGED"
-                raise ValueError(self.selection_error)
-        return self.owned
+        return self.domains["screenshot"].apply(desired)
 
-    def start(self, prior=None):
+    def start(self, prior=None, reviewed=False):
         ui = self.ui
         self.vision = ui.base()
         self.settings = ui.settings()
         self.expanded = ui.expansion()
-        try:
-            self.baseline = ui.read()
-            self.mode, self.revision = ui.mode, ui.revision
-        except Abort:
-            raise
-        except Exception as ex:
-            self.baseline, self.mode, self.revision = set(), "unknown", None
-            self.log("selection-unobserved", reason=error(ex))
-        self.owned = self.baseline.copy()
+        native, screen = self.domains.values()
+        for name, domain in self.domains.items():
+            try:
+                domain.begin()
+            except Abort:
+                raise
+            except Exception as ex:
+                self.log("selection-unobserved", domain=name, reason=error(ex))
         if prior:
             self.vision = prior.get("vision", self.vision)
             self.changed = prior.get("expanded", self.expanded) != self.expanded
             self.expanded = prior.get("expanded", self.expanded)
-            if "baseline" in prior and prior.get("mode") != "unknown":
-                self.baseline = set(prior["baseline"])
-                self.owned = set(
+            self.report["recoveredFrom"] = prior["run"]
+            if "domains" in prior:
+                for name, domain in self.domains.items():
+                    old = prior["domains"][name]
+                    if old["restoration"] == "RESTORE_PENDING" or old["pending"]:
+                        domain.state = old
+                        # Explicit owner review can acknowledge a manually
+                        # restored baseline. It never authorizes a stale write.
+                        if reviewed:
+                            now = domain.observe(reopen=True)
+                            if all(
+                                now[k] == old["baseline"][k]
+                                for k in ("selected", "mode")
+                            ):
+                                domain.state = dict(
+                                    old,
+                                    owned=now,
+                                    pending=None,
+                                    restoration="VERIFIED",
+                                    conflict=None,
+                                    reviewed=True,
+                                )
+                                self.log(
+                                    "reviewed-baseline",
+                                    domain=name,
+                                    revision=now["revision"],
+                                )
+            elif "baseline" in prior and prior.get("mode") != "unknown":
+                # Legacy markers only claim screenshot ownership. A pending
+                # click is never a license to infer its outcome from equality.
+                expected = sorted(
                     prior.get(
                         "selection",
                         prior.get("observed", prior.get("previous", prior["baseline"])),
                     )
                 )
-                self.transition = prior.get("changingTo")
+                seen = screen.state["owned"]
                 if (
-                    "changingTo" not in prior
-                    and prior.get("transition") == "checkbox"
-                    and prior.get("row")
+                    not seen
+                    or seen["selected"] != expected
+                    or seen["mode"] != prior.get("mode", seen["mode"])
+                    or prior.get("changingTo") is not None
+                    or prior.get("transition") == "checkbox"
+                    or prior.get("revision", seen["manifest"]) != seen["manifest"]
                 ):
-                    self.transition = sorted(self.owned ^ {prior["row"]})
-                if self.mode != prior.get("mode", self.mode):
-                    self.selection_error = "MODE_CHANGED"
-                if (
-                    self.owned != self.baseline
-                    or self.transition is not None
-                    or self.selection_error
-                ):
-                    try:
-                        self.selection(self.baseline)
-                    except Abort:
-                        raise
-                    except Exception as ex:
-                        self.selection_error = error(ex)
-                        self.log("selection-pending", reason=self.selection_error)
-            self.report["recoveredFrom"] = prior["run"]
+                    raise ValueError("LEGACY_OWNERSHIP_CONFLICT")
+                if sorted(prior["baseline"]) != expected:
+                    screen.state.update(
+                        baseline=dict(seen, selected=sorted(prior["baseline"])),
+                        restoration="RESTORE_PENDING",
+                    )
+        self.baseline = set()
+        self.mode, self.revision = "unknown", None
+        if prior and any(
+            d.state["restoration"] == "RESTORE_PENDING" for d in self.domains.values()
+        ):
+            self.restore_choices()
+        if screen.state["baseline"]:
+            initial = screen.state["baseline"]
+            self.baseline = set(initial["selected"])
+            self.mode, self.revision = initial["mode"], initial["manifest"]
+        if native.state["owned"]:
+            self.settings.update(
+                menu=native.state["owned"]["selected"],
+                topology=self.topology,
+                menuRevision=native.state["owned"]["revision"],
+            )
+        self.checkpoint(transition="observed")
         self.report.update(
             observed=sorted(self.baseline),
             settings=self.settings,
@@ -382,36 +407,76 @@ class Operator:
             except Exception as ex:
                 self.log("provider-unobserved", route=key, reason=error(ex))
                 status = "unknown"
-            if route(key).provider == "google" and status == "not-authorized":
-                self.denied.add(key)
-                self.log("route-unavailable", route=key, reason="NOT_AUTHORIZED")
-            else:
-                if key in self.settings["menu"]:
+            if status != "ready":
+                # Legacy read-only workloads can still use positively projected
+                # Local leaves. Never authorize configuration from this fallback.
+                if provider == "local" and key in self.topology:
                     self.menu.append(key)
-                if (
-                    key in getattr(self.ui, "available", ROUTES)
-                    and self.mode in ("saved", "paused")
-                    and (
-                        provider == "local"
-                        or status == "ready"
-                        or key in self.baseline
-                        or key in self.settings["menu"]
-                    )
-                ):
-                    self.screens.append(key)
+                self.denied.add(key)
+                self.log(
+                    "route-unavailable",
+                    route=key,
+                    reason=(
+                        "NOT_AUTHORIZED"
+                        if status == "not-authorized"
+                        else "PROVIDER_UNCONFIRMED"
+                    ),
+                )
+                continue
+            if key in self.topology:
+                self.menu.append(key)
+            if self.mode in ("saved", "paused") and key in getattr(
+                self.domains["screenshot"], "available", set()
+            ):
+                self.screens.append(key)
+        self.ready = set(ROUTES) - self.denied
         if self.report.get("campaigns"):
             self.report["campaigns"][-1]["providers"] = observed
         self.report["unavailable"] = sorted(self.denied)
-        self.report["enabledMenu"] = list(self.settings["menu"])
+        self.report["enabledMenu"] = list(self.topology)
+        self.report["scopeResolution"] = {
+            provider: dict(
+                status=status,
+                routes=[k for k in ROUTES if route(k).provider == provider],
+            )
+            for provider, status in observed.items()
+        }
 
-    def restore_screens(self):
-        if (
-            self.selection_error
-            or self.owned != self.baseline
-            or self.transition is not None
-        ):
-            self.selection(self.baseline)
+    def prepare_native(self, requested, result):
+        native = self.domains["native"]
+        if not native.state["owned"]:
+            return []
+        for key in requested:
+            if key not in self.ready or key in native.state["owned"]["selected"]:
+                continue
+            try:
+                native.apply(set(native.state["owned"]["selected"]) | {key})
+            except Abort:
+                raise
+            except Exception as ex:
+                result.setdefault("failures", []).append(
+                    dict(stage="native-setup", routes=[key], reason=error(ex))
+                )
+                self.log("native-setup-blocked", route=key, reason=error(ex))
+                if native.state["pending"]:
+                    return []
+        native.read()
+        return [key for key in requested if key in self.topology and key in self.ready]
+
+    def restore_choices(self):
+        failures = []
+        for name, domain in self.domains.items():
+            try:
+                domain.restore()
+            except Abort:
+                raise
+            except Exception as ex:
+                failures.append(error(ex))
+                self.log("restore-failed", stage=name, reason=error(ex))
         self.ui.close()
+        if failures:
+            raise ValueError(failures[0])
+        self.menu = [k for k in ROUTES if k in self.topology and k in self.ready]
 
     def restore(self):
         if self.baseline is None:
@@ -436,7 +501,7 @@ class Operator:
             if ui.base() != self.vision:
                 raise ValueError("RESTORE_MISMATCH")
 
-        for fn in (self.restore_screens, expansion, catalog):
+        for fn in (self.restore_choices, expansion, catalog):
             try:
                 fn()
             except Exception as ex:
@@ -664,7 +729,7 @@ class Operator:
                 ui.card(row) if kind == "thumbnail" else ui.expanded(row, pos, total)
             ) != geometry:
                 raise ValueError("STALE_FRAME")
-            ui.native_photo(geometry, targets[0], self.menu, commit)
+            ui.native_photo(geometry, targets[0], self.topology, commit)
         action["returned"] = ev.stamp()
         self.settling = True
         self.wait(
@@ -881,7 +946,11 @@ class Operator:
         if j in ("J00", "J36", "J38"):
             ui.base()
         if j == "J28":
-            if ui.settings() != self.settings:
+            current = ui.settings()
+            if any(
+                current.get(k) != self.settings.get(k)
+                for k in ("build", "menu", "shortcut", "rates", "shelfBinding")
+            ):
                 raise ValueError("SETTINGS_CHANGED")
             ui.close()
         if j == "J32" and not self.report.get("installedKit"):
@@ -890,6 +959,10 @@ class Operator:
             status = ui.provider("general-cloud")
             ui.close()
             if status != "ready":
+                # Legacy read-only workloads can still use positively projected
+                # Local leaves. Never authorize configuration from this fallback.
+                if provider == "local" and key in self.topology:
+                    self.menu.append(key)
                 raise ValueError(
                     "NOT_AUTHORIZED"
                     if status == "not-authorized"
@@ -944,7 +1017,27 @@ class Operator:
             return
         step = case["steps"][0]
         kinds = step["kinds"]
+        focused = self.plan.get("focused", False)
+        individual = focused or j == "SWEEP"
+        requested = step["routes"] or list(ROUTES)
+        needs_native = any(k != "screenshot" for k in kinds)
         menu = [k for k in (step["routes"] or self.menu) if k in self.menu]
+        if (
+            individual
+            and needs_native
+            and self.plan.get("replayKit")
+            not in ("0.1.12", "0.1.13", "0.1.14", "0.1.15")
+        ):
+            try:
+                menu = self.prepare_native(requested, result)
+            except Abort:
+                raise
+            except Exception as ex:
+                menu = []
+                self.log("native-unavailable", reason=error(ex))
+            ui.close()
+        if not needs_native:
+            menu = []
         if j == "A14" and not step["routes"]:
             menu = [k for k in menu if route(k).provider == "local"]
         if menu:
@@ -952,7 +1045,9 @@ class Operator:
             menu = menu[shift:] + menu[:shift]
         screens = sorted(self.baseline) if self.mode != "imported" else ["manifest"]
         missing = []
-        if j == "SWEEP":
+        if individual and "screenshot" not in kinds:
+            screens = []
+        elif individual:
             screens = [k for k in (step["routes"] or self.screens) if k in self.screens]
             if self.mode == "imported":
                 missing.append("IMPORTED_RULES")
@@ -962,7 +1057,17 @@ class Operator:
             if self.selection_error or self.mode == "unknown":
                 screens = []
                 missing.append(self.selection_error or "SCREENSHOT_SELECTION_UNKNOWN")
-            if screens and set(screens) <= self.denied:
+            if (
+                screens
+                and set(screens) <= self.denied
+                and (
+                    individual
+                    or not any(
+                        k != "manifest" and route(k).provider == "local"
+                        for k in screens
+                    )
+                )
+            ):
                 screens = []
                 missing.append("NOT_AUTHORIZED")
             if not self.settings.get("shortcut", "Alt+Q"):
@@ -976,9 +1081,11 @@ class Operator:
                 missing.append(
                     "NO_AVAILABLE_LEAF" if self.settings["menu"] else "MENU_DISABLED"
                 )
-            if set(step["routes"] or self.settings["menu"]) - set(menu) and j != "A14":
+            if set(
+                requested if individual else step["routes"] or self.settings["menu"]
+            ) - set(menu) and (individual or j != "A14"):
                 missing.append("ROUTE_NOT_ENABLED")
-        if j in ("J03", "J04", "J05"):
+        if not focused and j in ("J03", "J04", "J05"):
             providers = {route(k).provider for k in screens if k != "manifest"}
             if (
                 j == "J05"
@@ -992,10 +1099,16 @@ class Operator:
         photoset = list(sample(rows, self.plan, number))
         result.update(
             missing=missing,
+            topology=list(self.topology),
+            intended=list(requested),
+            authorized=[k for k in requested if k in self.ready],
+            unselected=[k for k in ROUTES if k not in requested],
+            unavailable=[k for k in requested if k not in self.ready],
             menu=menu,
             screens=screens,
             completedPhotos=0,
             images=[r["id"] for r in photoset],
+            formats={r["id"]: r["format"] for r in photoset},
             cursor=0,
         )
         if len(photoset) < self.plan["count"]:
@@ -1036,19 +1149,29 @@ class Operator:
                         if not searched:
                             ui.search(row)
                             searched = True
+                        if individual and (
+                            len(targets) != 1
+                            or targets[0] not in requested
+                            or kind not in step["kinds"]
+                            or targets[0] not in self.ready
+                        ):
+                            raise ValueError("OUT_OF_SCOPE")
+                        if kind != "screenshot" and individual:
+                            self.domains["native"].read()
+                            if targets[0] not in self.topology:
+                                raise ValueError("MENU_CHANGED")
+                            ui.close()
                         if kind == "screenshot":
                             if self.mode == "imported":
                                 ui.read()
                                 if (
-                                    j == "SWEEP"
+                                    individual
                                     or ui.mode != self.mode
                                     or ui.revision != self.revision
                                 ):
                                     raise ValueError("IMPORTED_RULES")
                             else:
-                                self.selection(
-                                    targets if j == "SWEEP" else self.baseline
-                                )
+                                self.selection(targets if individual else self.baseline)
                             ui.close()
                         state = ui.os.title()
                         if kind == "thumbnail":
@@ -1096,13 +1219,16 @@ class Operator:
                         retry = (
                             not dispatched
                             and attempt < self.plan["timing"]["max_retries"]
-                            and not self.transition
+                            and not any(
+                                d.state["pending"] for d in self.domains.values()
+                            )
                             and error(ex)
                             in {
                                 "MENU_MISSING",
                                 "MENU_CHANGED",
                                 "MENU_AMBIGUOUS",
                                 "TARGET_CHANGED",
+                                "WRONG_CARD",
                                 "NOT_CHROME",
                                 "NO_WINDOW",
                                 "TAB_CHANGED",
@@ -1141,6 +1267,86 @@ class Operator:
                 failure(ex, "reset", row)
             result["completedPhotos"] += 1
         ui.clear_search()
+
+
+def denominators(report):
+    """Count destination opportunities, never count a receipt as a witness."""
+    plan = report["plan"]
+    specs = {case["id"]: case for case in plan["cases"]}
+    issued = {
+        (a["campaignId"], a["journey"], a["id"], a["kind"], k): a
+        for a in report["actions"]
+        for k in a["routes"]
+    }
+    bins = {}
+    for case in report["cases"]:
+        j = case["id"]
+        if not plan.get("focused") and j != "SWEEP":
+            continue
+        step = specs[j]["steps"][0]
+        photoset = case.get("images", [])
+        failures = {
+            (r.get("id"), r["stage"], k)
+            for r in case.get("failures", [])
+            for k in r.get("routes") or []
+        }
+        for kind in step["kinds"]:
+            eligible = case.get("screens" if kind == "screenshot" else "menu", [])
+            for key in step["routes"] or ROUTES:
+                for i in range(plan["count"]):
+                    photo = photoset[i] if i < len(photoset) else None
+                    fmt = case.get("formats", {}).get(photo, "unknown")
+                    bucket = bins.setdefault(
+                        (j, kind, key, fmt),
+                        dict(
+                            journey=j,
+                            provider=route(key).provider,
+                            action=kind,
+                            destination=key,
+                            format=fmt,
+                            intended=0,
+                            eligible=0,
+                            unavailable=0,
+                            unknown=0,
+                            attempted=0,
+                            predispatchBlocked=0,
+                            skipped=0,
+                            notRun=0,
+                            receiptComplete=0,
+                            independentlyVerified=0,
+                            failed=0,
+                            pending=0,
+                            reviewPending=0,
+                        ),
+                    )
+                    bucket["intended"] += 1
+                    bucket[
+                        (
+                            "unknown"
+                            if "authorized" not in case
+                            else "eligible" if key in eligible else "unavailable"
+                        )
+                    ] += 1
+                    act = issued.get((case["campaignId"], j, photo, kind, key))
+                    if act:
+                        bucket["attempted"] += 1
+                        bucket["receiptComplete"] += int(
+                            act.get("history") == "COMPLETE"
+                        )
+                        bucket[
+                            {
+                                "PASS": "independentlyVerified",
+                                "REVIEW_PENDING": "reviewPending",
+                                "PENDING": "pending",
+                            }.get(act["verdict"], "failed")
+                        ] += 1
+                    elif (photo, kind, key) in failures:
+                        bucket["predispatchBlocked"] += 1
+                    elif "authorized" in case and key not in eligible:
+                        bucket["skipped"] += 1
+                    else:
+                        bucket["notRun"] += 1
+    return list(bins.values())
 
 
 class Start:
@@ -1478,12 +1684,30 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
             prior = None
         if prior and a.command == "recover" and prior["run"] != a.review:
             raise ValueError("RESTORE_PENDING")
+        if (
+            prior
+            and a.command == "recover"
+            and prior.get("outstanding")
+            and not a.resolved
+        ):
+            raise ValueError("RECONCILE_FIRST")
         if a.command == "recover" and not prior:
             raise ValueError("NO_PENDING_RECOVERY")
         if prior and a.command == "recover" and prior.get("pending") and not a.resolved:
             raise ValueError("RECONCILE_FIRST")
         if prior:
             durable(root / "prior-restore.json", prior)
+            if (
+                prior.get("journalVersion", 1) not in (1, 2)
+                or (
+                    prior.get("journalVersion") == 2
+                    and set(prior.get("domains", {})) != {"native", "screenshot"}
+                )
+                or prior.get("machine", mid) != mid
+            ):
+                raise ValueError("RESTORE_MARKER_UNKNOWN")
+            cp = {**prior, **cp, "resolved": False}
+            cp["priorOutstanding"] = prior.get("outstanding", [])
             cp.update(
                 recoveredFrom=prior["run"],
                 priorPending=prior.get("pending"),
@@ -1555,6 +1779,8 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
 
             try:
                 seen = observe(ui, settled=True, scroll=True)
+                if not seen:
+                    log("console-unavailable", reason="ABSENT_OR_UNCONFIRMED")
                 if seen:
                     # Attach only known operation identities to visible rows.
                     # Text is supplemental, never evidence of a verified file.
@@ -1597,7 +1823,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                 operator.baseline is not None
                 and current_settings["menu"] != operator.settings["menu"]
             ):
-                operator.settings = current_settings
+                operator.domains["native"].read()
                 operator.discover()
             ui.close()
 
@@ -1615,7 +1841,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                 [prior["pending"]] if prior.get("pending") else []
             )
         try:
-            operator.start(prior)
+            operator.start(prior, recovering and a.resolved)
         except ValueError as ex:
             if (
                 operator.baseline is not None
@@ -1635,7 +1861,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                 raise
             log("startup-retry", reason=error(ex))
             reconnect()
-            operator.start(prior)
+            operator.start(prior, recovering and a.resolved)
         if not recovering:
             started = time.monotonic()
             report["activeStart"] = ev.stamp()
@@ -1669,8 +1895,8 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                     try:
                         update(f"Pass {number+1} · {case['id']} · {case['title']}")
                         operator.execute(case, rows, number, current)
-                        if case["id"] == "SWEEP":
-                            operator.restore_screens()
+                        if case["id"] == "SWEEP" or p.get("focused"):
+                            operator.restore_choices()
                         actions = operator.actions[offset:]
                         if case["maxFiles"] and not actions:
                             raise ValueError("NO_ACQUISITIONS")
@@ -1707,8 +1933,8 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                         log("case-failed", journey=case["id"], reason=lab.error(ex))
                         try:
                             operator.reorient()
-                            if case["id"] == "SWEEP":
-                                operator.restore_screens()
+                            if case["id"] == "SWEEP" or p.get("focused"):
+                                operator.restore_choices()
                         except Abort:
                             raise
                         except Exception as cleanup:
@@ -1766,7 +1992,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
             case.update(status=status, reason=reason, end=ev.stamp())
     finally:
         cleaning = True
-        cleanup_deadline = time.monotonic() + 35
+        cleanup_deadline = time.monotonic() + 55
         report.update(restorationStart=ev.stamp(), pausedSeconds=round(total_pause, 3))
         notify("Finalizing · checking outstanding operations and restoration")
         if started:
@@ -1848,6 +2074,14 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
             pending=report.get("unresolvedOperations", 0),
         )
         report["coverage"] = dict(
+            destinations=denominators(report),
+            excludedActions=[
+                k
+                for k in ("original", "thumbnail", "screenshot")
+                if not any(
+                    k in step["kinds"] for c in p["cases"] for step in c["steps"]
+                )
+            ],
             kinds=dict(Counter(act["kind"] for act in report["actions"])),
             formats=sorted({act["mime"] for act in report["actions"]}),
             native=sorted(
@@ -1870,7 +2104,15 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
             requestedCampaigns=p["campaigns"],
             startedCampaigns=sum("activeStart" in c for c in report["campaigns"]),
             nativeNotReached=sorted(
-                set(report.get("enabledMenu", []))
+                (
+                    set(p["routes"])
+                    if p.get("focused") and p["action"] != "screenshot"
+                    else (
+                        set()
+                        if p.get("focused")
+                        else set(report.get("enabledMenu", []))
+                    )
+                )
                 - {
                     k
                     for act in report["actions"]

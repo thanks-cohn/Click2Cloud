@@ -20,6 +20,24 @@ def excluded(title):
     )
 
 
+def minimized(handle):
+    if sys.platform == "win32":
+        return bool(ctypes.windll.user32.IsIconic(wintypes.HWND(handle)))
+    from Xlib import display, X
+
+    d = display.Display()
+    try:
+        window = d.create_resource_object("window", handle)
+        state = window.get_full_property(
+            d.intern_atom("_NET_WM_STATE"), X.AnyPropertyType
+        )
+        return window.get_attributes().map_state != X.IsViewable or bool(
+            state and d.intern_atom("_NET_WM_STATE_HIDDEN") in state.value
+        )
+    finally:
+        d.close()
+
+
 def minimize(handle):
     if sys.platform == "win32":
         ctypes.windll.user32.ShowWindow(wintypes.HWND(handle), 6)
@@ -63,7 +81,7 @@ def observe(driver, *, settled, scroll=False):
         while time.monotonic() < end:
             try:
                 active = foreground(observing=True)
-                if active[:2] == (expected, pid):
+                if active[:2] == (expected, pid) and not minimized(expected):
                     return active
             except ValueError:
                 pass
@@ -124,7 +142,15 @@ def observe(driver, *, settled, scroll=False):
         if confirmed and any(
             w[0] == handle and TITLE in w[2] for w in browser_windows({pid})
         ):
-            minimize(handle)
+            try:
+                minimize(handle)
+                until = time.monotonic() + 2
+                while not minimized(handle):
+                    if time.monotonic() >= until:
+                        raise ValueError("CONSOLE_MINIMIZE_UNVERIFIED")
+                    time.sleep(driver.tick)
+            except Exception:
+                driver.log("console-unavailable", reason="CONSOLE_MINIMIZE_UNVERIFIED")
         if recover(target[0]) != target or original != (
             driver.os.title(),
             driver.viewport()[0],

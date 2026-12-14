@@ -5,6 +5,7 @@ from ctypes import wintypes
 from dataclasses import dataclass
 from PIL import ImageGrab
 from desktop import Desktop, chrome_window
+from plan14 import BUILD
 from routes import duration, Abort, error, TIMES, OPTIONAL
 from vision import (
     marker_mask,
@@ -339,6 +340,10 @@ class Physical(Desktop):
                             "ROW_UNKNOWN",
                             "GROUP_UNKNOWN",
                             "WRONG_CARD",
+                            "NATIVE_STATUS_UNKNOWN",
+                            "SCREEN_STATUS_UNKNOWN",
+                            "MENU_PENDING",
+                            "TARGET_CHANGED",
                         }
                         and not self.in_menu
                     )
@@ -462,7 +467,10 @@ class Physical(Desktop):
                 self.wait(self.settle)
                 self.log("scroll-stalled", **diagnostic([target]))
             previous = target.box
-            self.scroll(doc, 3 if target.box[1] < doc[1] else -3)
+            distance = max(doc[1] - target.box[1], target.box[3] - doc[3])
+            ticks = max(2, min(16, distance // 95)) if scope == "panel" else 3
+            self.log("scroll-target", stage=scope, distance=distance, ticks=ticks)
+            self.scroll(doc, ticks if target.box[1] < doc[1] else -ticks)
         raise ValueError("CONTROL_NOT_VISIBLE")
 
     def panel_nodes(self):
@@ -508,9 +516,21 @@ class Physical(Desktop):
             self.poll(check, self.times["shelf_timeout"])
 
     def visible(self):
+        # Avoid walking the entire image catalog on each settings read.
+        if hasattr(self.os, "panel_visible"):
+            self.focus()
+            visible = self.os.panel_visible()
+            self.focus()
+            return visible
+        try:
+            nodes = self.panel_nodes()
+        except ValueError as ex:
+            if str(ex) == "DOCUMENT_MISSING":
+                return False
+            raise
         return any(
             n.role == "document" and n.name == "ReDown" and not n.offscreen
-            for n in self.nodes("window")
+            for n in nodes
         )
 
     def toolbar(self):
@@ -524,7 +544,10 @@ class Physical(Desktop):
         ]
 
     def open(self):
-        if self.shelf_key is None and not self.visible():
+        if self.visible():
+            self._in_panel = True
+            return
+        if self.shelf_key is None:
             # The pinned button lets Settings report the actual Chrome assignment
             # before we try a chord that might belong to another extension.
             choices = self.toolbar()
@@ -564,11 +587,16 @@ class Physical(Desktop):
             if self.visible():
                 raise ValueError("LOADING")
 
-        if self.visible() and self.shelf_key and not self.session.get("native_close"):
+        if not self.visible():
+            self._in_panel = False
+            return
+        if self.shelf_key and not self.session.get("native_close"):
             self.key("close-shelf", "ctrl+shift+h")
             try:
                 self.poll(closed, self.times["shelf_timeout"])
                 self.log("shortcut", dispatched="Ctrl+Shift+H", shelf="closed")
+                self._in_panel = False
+                return
             except ValueError:
                 if self.visible():
                     self.log("shortcut", dispatched="Ctrl+Shift+H", shelf="still-open")
@@ -637,25 +665,36 @@ class Physical(Desktop):
 
         def inspect():
             nodes = self.panel_nodes()
+            if not find(nodes, "Settings", "tab").selected:
+                raise ValueError("WRONG_CARD")
             names = [n.name for n in nodes]
-            if not any("0.1.12" == n or n.endswith(" 0.1.12") for n in names):
+            if not any(BUILD == n or n.endswith(" " + BUILD) for n in names):
                 raise ValueError("LOADING")
             defaults = all(
                 any(n.startswith("Default. " + label) for n in names)
                 for label in ["One capture", "Menu selections"]
             )
-            menu = observed_choices(nodes, "menu")
+            try:
+                menu, revision, topology = self.native_rows(nodes)
+                issue = None
+            except ValueError as ex:
+                # Shortcut/identity evidence is independent of native choices.
+                menu, revision, topology, issue = {}, None, None, error(ex)
             return dict(
-                menu=sorted(k for k, n in menu.items() if n.checked and n.enabled),
+                menu=sorted(k for k, n in menu.items() if n.checked),
+                menuRevision=revision,
+                topology=topology,
+                menuIssue=issue,
+                nativeAvailable=sorted(k for k, n in menu.items() if n.enabled),
                 shelfBinding=next(
                     (n[11:] for n in names if n.startswith("Settings · ")), "unknown"
                 ),
                 rates="default" if defaults else "custom or unknown",
-                build="0.1.12",
+                build=BUILD,
                 shortcut=(
                     "Alt+Q" if any("Binding 1 · Alt+Q" in n for n in names) else None
                 ),
-                menuReady=any("Chrome acknowledged" in n for n in names),
+                menuReady=topology is not None,
             )
 
         state = self.poll(inspect, self.times["shelf_timeout"])
@@ -667,6 +706,68 @@ class Physical(Desktop):
         self.log("settings", **state)
         return state
 
+    @staticmethod
+    def native_rows(nodes):
+        rows = observed_choices(nodes, "menu")
+        status = unique(
+            (
+                m.groups()
+                for n in nodes
+                if (m := re.search(r" · Native ([a-z,-]+) · revision (\d+)$", n.name))
+            ),
+            "NATIVE_STATUS_UNKNOWN",
+        )
+        paths, revision = status
+        if paths == "pending":
+            raise ValueError("MENU_PENDING")
+        full = paths.split(",") if paths != "empty" else []
+        if len(set(full)) != len(full) or any(
+            k not in rows or not rows[k].checked for k in full
+        ):
+            raise ValueError("MENU_CHANGED")
+        return rows, int(revision), full
+
+    def native(self, reopen=False):
+        if reopen:
+            self.close()
+        self.open()
+        self.tab("Settings")
+
+        def observe():
+            rows, rev, full = self.native_rows(self.panel_nodes())
+            return (
+                {k for k, n in rows.items() if n.checked},
+                rev,
+                full,
+                {k for k, n in rows.items() if n.enabled},
+            )
+
+        result = self.poll(observe, self.times["shelf_timeout"])
+        self.wait(self.times["settings_settle"])
+        if result != observe():
+            raise ValueError("UNSTABLE_READ")
+        checked, self.native_revision, self.topology, self.native_available = result
+        self.log(
+            "native-selection",
+            observed=sorted(checked),
+            revision=self.native_revision,
+            topology=self.topology,
+            available=sorted(self.native_available),
+            reopen=reopen,
+        )
+        return checked
+
+    @staticmethod
+    def screen_witness(nodes):
+        return unique(
+            (
+                tuple(map(int, m.groups()))
+                for n in nodes
+                if (m := re.search(r" · Choices (\d+) · revision (\d+)$", n.name))
+            ),
+            "SCREEN_STATUS_UNKNOWN",
+        )
+
     def read(self, reopen=False):
         if reopen:
             self.close()
@@ -675,19 +776,13 @@ class Physical(Desktop):
 
         def observe():
             nodes = self.panel_nodes()
+            self.choice_revision, self.revision = self.screen_witness(nodes)
             if any(
                 n.name == "Use saved choices" or "Screenshot Manifest in use" in n.name
                 for n in nodes
             ):
                 self.mode = "imported"
-                self.revision = next(
-                    (
-                        int(m[1])
-                        for n in nodes
-                        if (m := re.search(r"revision (\d+)$", n.name))
-                    ),
-                    0,
-                )
+                self.available = set()
                 return set()
             rows = observed_choices(nodes, "screenshot")
             self.available = {k for k, n in rows.items() if n.enabled}
@@ -696,32 +791,45 @@ class Physical(Desktop):
                 if any(n.name == "Resume imported rules" for n in nodes)
                 else "saved"
             )
-            self.revision = next(
-                (
-                    int(m[1])
-                    for n in nodes
-                    if (m := re.search(r"revision (\d+)$", n.name))
-                ),
-                0,
-            )
             return {k for k, n in rows.items() if n.checked}
 
         a = self.poll(observe, self.times["shelf_timeout"])
         self.wait(self.times["settings_settle"])
-        if a != observe():
+        old = self.mode, self.revision, self.choice_revision, self.available
+        if a != observe() or old != (
+            self.mode,
+            self.revision,
+            self.choice_revision,
+            self.available,
+        ):
             raise ValueError("UNSTABLE_READ")
         self.log(
             "selection",
             observed=sorted(a),
             mode=self.mode,
             revision=self.revision,
+            choices=self.choice_revision,
             reopen=reopen,
         )
         return a
 
-    def toggle(self, key, previous):
-        self.show("panel", lambda nodes: observed_choices(nodes, "screenshot")[key])
-        row = observed_choices(self.panel_nodes(), "screenshot")[key]
+    def toggle(self, key, previous, kind="screenshot"):
+        # Check the tab, card, revision and row again *after* scrolling.
+        def target(nodes):
+            if kind == "menu":
+                rows, revision, full = self.native_rows(nodes)
+                if revision != self.native_revision or full != self.topology:
+                    raise ValueError("SETTINGS_CHANGED")
+            else:
+                rows = observed_choices(nodes, kind)
+                if self.screen_witness(nodes) != (self.choice_revision, self.revision):
+                    raise ValueError("SETTINGS_CHANGED")
+            return rows[key]
+
+        shown = self.show("panel", target)
+        row = target(self.panel_nodes())
+        if row.box != shown.box:
+            raise ValueError("TARGET_CHANGED")
         if not row.enabled:
             raise ValueError("CONTROL_DISABLED")
         if row.checked != previous:
@@ -729,7 +837,7 @@ class Physical(Desktop):
         if row.offscreen:
             raise ValueError("CONTROL_NOT_VISIBLE")
         self.point(
-            "screenshot-" + key, center(row.box), roles=("check",), expected=row.name
+            kind + "-" + key, center(row.box), roles=("check",), expected=row.name
         )
 
     def settlement(self):
@@ -913,7 +1021,10 @@ class Physical(Desktop):
             return find(nodes, name, "button")
 
         previous_labels = None
+        deadline = time.monotonic() + self.times["view_timeout"]
         while True:
+            if time.monotonic() >= deadline:
+                raise ValueError("CARD_NOT_READY")
             box, nodes = self.viewport()
             if self.os.title().fixture:
                 raise ValueError("START_IN_CATALOG")
@@ -1136,6 +1247,10 @@ class Physical(Desktop):
                 n = self.poll(stable, self.times["menu_timeout"])
                 prefix.append(n.name)
                 last = prefix in candidates
+                if last and prefix != planned:
+                    self.log(
+                        "menu-reprojected", expected=planned, observed=list(prefix)
+                    )
                 self.log(
                     "menu-observed",
                     path=prefix,

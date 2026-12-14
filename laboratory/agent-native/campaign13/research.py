@@ -708,6 +708,9 @@ def dispatch(argv, notify=lambda _: None, token=None, accepted=None):
         return daily14.export(sys.modules[__name__], a)
     if c == "run" and a.preview:
         c = a.command = "plan"
+    if c in ("run", "plan", "acquire", "daily", "recover") and plan14.filtered(a):
+        if a.custom or a.replay or a.remaining or c == "recover":
+            raise ValueError("FILTER_CONFLICT_CUSTOM_REPLAY_OR_RECOVERY")
     if c in ("run", "plan", "acquire", "daily", "recover") and a.custom:
         if c not in ("run", "plan"):
             raise ValueError("CUSTOM_PROFILE")
@@ -724,6 +727,8 @@ def dispatch(argv, notify=lambda _: None, token=None, accepted=None):
         if a.replay or a.remaining:
             old = json.loads((a.replay or a.remaining).read_bytes())
             legacy = "kit" not in (old if a.replay else old["plan"])
+        if legacy and plan14.filtered(a):
+            raise ValueError("FILTER_REQUIRES_PHOTO_SITE")
         if legacy and (
             c not in ("run", "plan")
             or a.retry

@@ -26,6 +26,9 @@ class Fixture:
         self.stream = stream
         self.mixed = mixed
         self.stop = stop
+        self.native_values = set(acquire.ROUTES) if mixed else {"general"}
+        self.native_revision = self.choice_revision = 0
+        self.available = self.native_available = set(acquire.ROUTES)
         self.values = {"redown", "general-cloud"} if mixed else {"general"}
 
     def base(self):
@@ -44,7 +47,17 @@ class Fixture:
     def provider(self, key):
         return "ready"
 
-    def toggle(self, key, previous):
+    def native(self, reopen=False):
+        self.topology = [k for k in acquire.ROUTES if k in self.native_values]
+        return self.native_values.copy()
+
+    def toggle(self, key, previous, kind="screenshot"):
+        if kind == "menu":
+            assert (key in self.native_values) == previous
+            self.native_values ^= {key}
+            self.native_revision += 1
+            return
+        self.choice_revision += 1
         assert (key in self.values) == previous
         self.values ^= {key}
 
@@ -386,6 +399,7 @@ class Campaign(unittest.TestCase):
 
     def test_owner_field_pattern_and_continuation(self):
         def settings(self):
+            self.native_values = {"general", "redown"}
             return dict(menu=list(acquire.ROUTES), menuReady=False, shortcut="Alt+Q")
 
         def provider(self, key):

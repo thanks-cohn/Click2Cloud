@@ -8,7 +8,7 @@ import { createOperations } from '../../../redown-mini/src/operations.mjs';
 const { IDBFactory, IDBKeyRange }=createRequire(import.meta.url)('fake-indexeddb');
 globalThis.IDBKeyRange=IDBKeyRange;
 const factory=new IDBFactory();
-const recording=recorder("0.1.12",{factory});
+const recording=recorder("0.1.13",{factory});
 const storage={data:{},get:async()=>structuredClone(storage.data),set:async row=>Object.assign(storage.data,structuredClone(row))};
 const files=[];
 const downloads={

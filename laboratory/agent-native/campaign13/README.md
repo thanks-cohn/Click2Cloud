@@ -1,4 +1,4 @@
-# ReDown Mini 0.1.12 · Research Kit 0.1.15
+# ReDown Mini 0.1.13 · Research Kit 0.1.16
 
 ## Start once
 
@@ -8,13 +8,19 @@ Extract the research kit in a new folder. Update Mini in place and point the new
 
 **One-time shortcut migration**. In the dedicated profile open `chrome://extensions/shortcuts`. Under ReDown set **Toggle ReDown Settings** to **Ctrl+Shift+H** and keep **Save screenshot using binding 1** on **Alt+Q**. Leave conflicting commands alone. Pin ReDown to Chrome's toolbar for fallback. The lab reads the Shelf's Chrome assignment, checks for actual panel changes and uses the accessible toolbar and native side-panel close control when needed. The manifest still suggests Ctrl+Shift+8. Preserve any owner assignment and use the pinned button if H conflicts.
 
-In Settings / Right Click +, enable the native destinations you want. The lab leaves them unchanged. Connect Google in Providers for Drive testing. Disable per-download prompts. **Setup** lets you override the Downloads folder. Screenshots have independent choices. During the first journey the lab can temporarily enable unchecked, authorized choices. It records the original set and restores it before legacy work and during cleanup. Active imported screenshot rules stay intact and skip individual trials. The original rules can still apply to legacy captures.
+## Isolated research
+
+Keep **Research rotation** selected. Choose **Provider** (All, Local or Google Drive) and **Action** (All, Right-click only, Screenshots only, Originals only or Thumbnails only). Press **Start**. All + All keeps the existing rotation, beginning with SWEEP originals and screenshots, followed by the original journey order. A filter selects individual destinations. Right-click includes originals and thumbnails. An isolated All actions pass includes both and one screenshot per destination per fixture. Five distinct fixtures with two available destinations give 30 planned actions. An unavailable destination remains in the denominator. Compare like counts, formats and action sets.
+
+Connect Google in Providers normally before Drive trials. Leave the native boxes as they are. The kit reads authorization, remembers both sets of choices, and enables missing authorized native destinations for the focused work. It leaves unrelated native leaves present and follows Chrome's actual nesting. Each focused capture uses a single checked screenshot destination. An active imported screenshot manifest blocks isolated captures. Native saves can continue. Screenshot and native settings are restored separately. A changed or unconfirmed write can leave a checkpoint for review. Avoid concurrent edits. Disable per-download prompts and use **Setup** to identify the Chrome Downloads directory if necessary.
+
+The CLI uses the same plan. For example, try `plan --provider google --action right-click --count 3`, then replace `plan` with `run`. The action values are `all`, `right-click`, `screenshot`, `original` and `thumbnail`. The provider values are `all`, `local` and `google`. Use `--route` for a narrower choice. Explicit filtered journeys intersect supported kinds and destinations. A four-way single capture, an all-off probe or a custom script cannot promise isolated dispatch. Use All + All for those. Replay and remaining use their own recorded scope. An incompatible combination returns a filter conflict before input.
 
 **Images** defaults to 5 per image journey. **Active seconds** defaults to 7200. Leave **Passes** empty to repeat for the selected time. For count alone, clear Active seconds and set Passes to 1 or more. Hold **F8** to stop, or press **F9** to pause or resume. The console also has Pause, Resume and Stop. Already admitted writes may settle after a limit. Reports go to `private/reports/RUN/`. After cleanup, **Export Latest** saves this run. **Choose Run** lists retained earlier runs. For optional browser evidence, start Recording Sessions in Mini before Start, then stop and export the recording yourself.
 
 ## Upgrade and rollback
 
-Stop the old launcher, wait for settlement and close it. Back up the complete old private directory and unpacked extension files privately. Keep the same machine, Chrome profile, settings, anchors, restore marker, checkpoints, reports, streams and previous exports. Extract the kit separately. **Before launching**, set REDOWN_LAB to the original absolute private directory as shown below. Confirm the Reports path in the launcher. Without this override each kit uses its own private directory. A new empty path starts a new history. Never combine unrelated histories or run two desktop operators. For rollback, stop the new kit, restore the previous unpacked files in the same directory, Reload, and launch the previous kit with the same override. Export newer evidence using its matching kit. Never discard unresolved work.
+Stop the old launcher, wait for settlement and close it. Back up the complete old private directory and unpacked extension files privately. Keep the same machine, Chrome profile, settings, anchors, restore marker, checkpoints, reports, streams and previous exports. Extract the kit separately. **Before launching**, set REDOWN_LAB to the original absolute private directory as shown below. Confirm the Reports path in the launcher. Without this override each kit uses its own private directory. A new empty path starts a new history. Never combine unrelated histories or run two desktop operators. For rollback, finish recovery and export using the matching new kit first. Older validators and recovery readers cannot interpret the new evidence. Stop the new kit, restore the previous unpacked files in the same directory, Reload, and launch the previous kit with the same override. Export newer evidence using its matching kit. Never discard unresolved work.
 
 ## Website
 
@@ -26,15 +32,15 @@ Start snapshots the URL and resolves release-checksums.json and its inventory.js
 
 Use Stop or hold F8 at any point, including setup, pauses and the first action. Wait for the worker to finish settlement and safe restoration. Export Latest names the returned run and time. Choose Run refreshes history, including missing, invalid and partial entries. Each export contains the entire run across all started passes. You can export during RESTORE_PENDING after the worker exits. A partial export is explicitly unvalidated and contains only available evidence. If a start record could not be written, no export can reconstruct it. Use a new filename on a volume supporting atomic hard links. The kit refuses existing destinations.
 
-Mini Settings → Pop Out Console opens a separate window. CAPPED keeps the last 5,000 events or 10 MiB. The next capped interval replaces disposable capped history. UNCAPPED retains its own interval subject to real storage and queue limits. Mode changes or close end the interval. Python identifies the window separately, can wheel through its event region at a settled boundary and verifies Chrome again. If unavailable, use structured exports. Recording and console are optional. For both instruments, use Settings → Debug Mode → Recording Sessions → Session Reports. Select the desired session and export JSON or JSONL during or after capture. Keep the panel open while saving. UNCAPPED needs a writable file picker. Forget requires confirmation for an ended session. Recorder files are private and can include filenames and Drive identifiers. Review them before sharing.
+Mini Settings → **Pop Out Console** opens or raises the single console. Immediately below, **Open Console**, **Restore Console** or **Minimize Console** follows the actual window state. A window behind Chrome is still restored. Minimize preserves the interval. X ends it. Export before X if you need the old capped buffer. CAPPED keeps the last 5,000 events or 10 MiB. The next capped interval replaces disposable capped history. UNCAPPED retains its own interval subject to real storage and queue limits. Mode changes or close end the interval. Python identifies the window separately, can wheel through its event region at a settled boundary and verifies Chrome again. If unavailable, use structured exports. Recording and console are optional. For both instruments, use Settings → Debug Mode → Recording Sessions → Session Reports. Select the desired session and export JSON or JSONL during or after capture. Keep the panel open while saving. UNCAPPED needs a writable file picker. Forget requires confirmation for an ended session. Recorder files are private and can include filenames and Drive identifiers. Review them before sharing.
 
 ## Windows 11 · Command Prompt
 
 Use a new extraction folder and the ZIP and SHA256SUMS from the same delivery. Compare the printed SHA-256 with the research-kit entry before extracting. Change the paths for your machine.
 
 ```cmd
-set "LAB=%USERPROFILE%\ReDownLab-0.1.15"
-set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.15-research-kit.zip"
+set "LAB=%USERPROFILE%\ReDownLab-0.1.16"
+set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.16-research-kit.zip"
 certutil -hashfile "%ZIP%" SHA256
 mkdir "%LAB%" && tar -xf "%ZIP%" -C "%LAB%"
 ```
@@ -64,8 +70,8 @@ From the folder with both ZIPs, manifest.json, build-receipt.json and SHA256SUMS
 
 ```sh
 sha256sum -c SHA256SUMS
-LAB="$HOME/ReDownLab-0.1.15"
-mkdir "$LAB" && unzip -q redown-mini-0.1.15-research-kit.zip -d "$LAB"
+LAB="$HOME/ReDownLab-0.1.16"
+mkdir "$LAB" && unzip -q redown-mini-0.1.16-research-kit.zip -d "$LAB"
 ```
 
 For optional reuse, set these before launch or activate a compatible existing venv.
@@ -94,7 +100,7 @@ On Garuda or another distro, prefer an existing native X11 session if these capa
 
 ## Load or update the extension
 
-For an upgrade, extract the standalone Mini ZIP directly over the **same** unpacked directory containing manifest.json. In `chrome://extensions` click **Reload** on the existing ReDown card. Check the version and preserved settings. Never uninstall, reset or remove the card. For a first installation only, in the dedicated profile visit `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted kit's `redown-mini/src` directory (or the root of the standalone unpacked ZIP). Verify version **0.1.12** and ID **ajppphdiamdobknpamcheohmdbdbeoal**. Regular and Mini have the same identity. Use separate profiles. A managed browser can disallow unpacked extensions. Use a profile and host where this is permitted.
+For an upgrade, extract the standalone Mini ZIP directly over the **same** unpacked directory containing manifest.json. In `chrome://extensions` click **Reload** on the existing ReDown card. Check the version and preserved settings. Never uninstall, reset or remove the card. For a first installation only, in the dedicated profile visit `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted kit's `redown-mini/src` directory (or the root of the standalone unpacked ZIP). Verify version **0.1.13** and ID **ajppphdiamdobknpamcheohmdbdbeoal**. Regular and Mini have the same identity. Use separate profiles. A managed browser can disallow unpacked extensions. Use a profile and host where this is permitted.
 
 ## Runs and timing
 
@@ -153,6 +159,6 @@ Local verification correlates destination, operation and output IDs, filename, b
 
 Keep the targeted export private. It includes available Drive object, requested parent, provider parent, operation and output IDs, filenames, sizes, source evidence and run times. For authorized review use exact object IDs in the right account. Check the parent, size and available checksums, allow for delayed visibility, and never infer missing IDs, bytes or pixels from names or time alone. Later presence cannot establish pre-run absence or exact causality.
 
-**Recovery**. Ordinary Start preserves an unresolved marker as `prior-restore.json` in the new run before changing it. The lab checks reversible preferences and History and continues distinguishable work. After losing focus or a tab, it reacquires the verified target and fixture. A closed browser can be relaunched while the run is active. A pending click or Alt+Q is never blindly repeated. A changed owner setting or uncertain write may leave `RESTORE_PENDING` for review. To run only recovery, use `recover --review RUN`. Add `--resolved` only after independently accounting for all outstanding writes. A normal cloud REVIEW_PENDING needs no recovery command.
+**Recovery**. Inspect both `domains.native` and `domains.screenshot` in the private restore marker. Each records the baseline, last owned values, revisions, pending intent and restoration result. Preserve the marker if another edit, interrupted write or missing readback prevents safe rollback. Check the current Shelf and History against the marker. A conflicting edit belongs to the owner. Never delete the marker to force another Start. Ordinary Start preserves an unresolved marker as `prior-restore.json` in the new run before changing it. The lab checks reversible preferences and History and continues distinguishable work. After losing focus or a tab, it reacquires the verified target and fixture. A closed browser can be relaunched while the run is active. A pending click or Alt+Q is never blindly repeated. A changed owner setting or uncertain write may leave `RESTORE_PENDING` for review. To run only recovery, use `recover --review RUN`. Add `--resolved` only after independently accounting for all outstanding writes. A normal cloud REVIEW_PENDING needs no recovery command.
 
 Maintainers can reproduce both ZIPs with `python package14.py NEW_DIRECTORY SOURCE_COMMIT` from this directory in the repository. Use the source commit in manifest.json. The packager reads tracked Git blobs including the existing XIII test library, checks the extension receipt and refuses to overwrite different release bytes.

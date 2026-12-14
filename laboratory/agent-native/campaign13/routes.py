@@ -90,8 +90,13 @@ def menu_path(key, enabled):
 def observed_choices(nodes, kind):
     heading = "Save screenshots" if kind == "screenshot" else "Right Click +"
     names = {n.name for n in nodes}
-    if "Use saved choices" in names or any(
-        "Screenshot Manifest in use" in n for n in names
+    tab = "Screenshots" if kind == "screenshot" else "Settings"
+    selected = [n.name for n in nodes if n.role == "tab" and n.selected]
+    if selected and selected != [tab]:
+        raise ValueError("WRONG_CARD")
+    if kind == "screenshot" and (
+        "Use saved choices" in names
+        or any("Screenshot Manifest in use" in n for n in names)
     ):
         raise ValueError("IMPORTED_RULES")
     if heading not in names:
@@ -201,6 +206,7 @@ class Transitions:
     def apply(self, current, desired):
         current = set(current)
         desired = set(desired)
+        changed = current != desired
         for k in sorted(desired - current) + sorted(current - desired):
             for attempt in range(self.retries + 1):
                 start = self.clock()
@@ -248,6 +254,132 @@ class Transitions:
                     raise ValueError("WRITE_UNCERTAIN")
             else:
                 raise ValueError("RETRIES_EXHAUSTED")
-        if self.ui.read(reopen=True) != desired:
+        # A successful write already has a fresh, reopened readback. Repeating
+        # the close/reopen after every single row consumes the cleanup reserve.
+        if (current if changed else self.ui.read(reopen=True)) != desired:
             raise ValueError("READBACK_MISMATCH")
         return desired
+
+
+class Choices:
+    """One domain of the Operator checkpoint, using the same checkbox transaction."""
+
+    def __init__(self, operator, name):
+        self.op, self.name = operator, name
+        self.ui = operator.ui
+        self.native = name == "native"
+        self.tx = Transitions(
+            self, operator.plan["timing"], self.save, operator.wait, operator.log
+        )
+        self.state = dict(
+            baseline=None, owned=None, pending=None, restoration="UNOBSERVED"
+        )
+
+    def settlement(self):
+        return self.ui.settlement()
+
+    def observe(self, reopen=False):
+        ui = self.ui
+        if self.native:
+            selected = ui.native(reopen)
+            revision, mode = ui.native_revision, "menu"
+            self.available = ui.native_available
+            self.op.topology = list(ui.topology)
+        else:
+            selected = ui.read(reopen)
+            revision, mode = ui.choice_revision, ui.mode
+            self.available = ui.available
+        if type(revision) is not int or revision < 0:
+            raise ValueError("REVISION_UNKNOWN")
+        return dict(
+            selected=sorted(selected),
+            revision=revision,
+            mode=mode,
+            manifest=revision if self.native else ui.revision,
+        )
+
+    def begin(self):
+        self.state.update(
+            baseline=None, owned=None, pending=None, restoration="UNOBSERVED"
+        )
+        first = self.observe()
+        self.state.update(baseline=first, owned=first, restoration="UNCHANGED")
+
+    def read(self, reopen=False):
+        record = self.state
+        if record["pending"] and not self.inflight:
+            raise ValueError("WRITE_UNCERTAIN")
+        expected = record["pending"] or record["owned"]
+        actual = self.observe(reopen)
+        if actual != expected:
+            raise ValueError("OWNERSHIP_CONFLICT")
+        return set(actual["selected"])
+
+    inflight = False
+
+    def save(self, **changes):
+        record = self.state
+        if changes["transition"] == "checkbox":
+            old = record["owned"]
+            key = changes["row"]
+            if key not in self.available:
+                raise ValueError("CONTROL_DISABLED")
+            after = dict(
+                old,
+                selected=sorted(set(old["selected"]) ^ {key}),
+                revision=old["revision"] + 1,
+            )
+            if self.native:
+                after["manifest"] = after["revision"]
+            record.update(pending=after, row=key, restoration="RESTORE_PENDING")
+        elif changes["transition"] == "readback":
+            record.update(owned=record["pending"], pending=None)
+        self.op.checkpoint(domain=self.name, **changes)
+
+    def toggle(self, key, previous):
+        self.ui.toggle(key, previous, "menu" if self.native else "screenshot")
+        self.inflight = True
+
+    def apply(self, desired):
+        record = self.state
+        if record["baseline"] is None:
+            raise ValueError("SELECTION_UNKNOWN")
+        if record["owned"]["mode"] not in ("saved", "paused", "menu"):
+            raise ValueError("IMPORTED_RULES")
+        if record["pending"]:
+            raise ValueError("WRITE_UNCERTAIN")
+        desired = set(desired)
+        current = set(record["owned"]["selected"])
+        if current == desired:
+            return self.read()
+        for key in sorted(desired - current) + sorted(current - desired):
+            # A new grant or unreadable provider never authorizes a click.
+            if self.ui.provider(key) != "ready":
+                raise ValueError("PROVIDER_UNCONFIRMED")
+            try:
+                current = self.tx.apply(current, current ^ {key})
+            finally:
+                self.inflight = False
+        if current != desired:
+            raise ValueError("READBACK_MISMATCH")
+        return current
+
+    def restore(self):
+        record = self.state
+        if record["baseline"] is None or record["restoration"] in (
+            "UNCHANGED",
+            "VERIFIED",
+        ):
+            return
+        try:
+            self.apply(record["baseline"]["selected"])
+            if self.native:
+                for key in record["baseline"]["selected"]:
+                    if route(key).provider == "local" and key not in self.op.topology:
+                        raise ValueError("MENU_CHANGED")
+            record.update(restoration="VERIFIED", conflict=None)
+        except Exception as ex:
+            record.update(restoration="RESTORE_PENDING", conflict=error(ex))
+            raise
+        finally:
+            self.op.checkpoint(domain=self.name, transition="restore-domain")

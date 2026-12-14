@@ -110,7 +110,7 @@ class Observer:
             bytes(value.value).decode() if value else self.window.get_wm_name() or ""
         )
 
-    def nodes(self, scope="page"):
+    def nodes(self, scope="page", match=None):
         # Reacquire by process and active frame for every observation. Never
         # invoke accessible actions. A stale or hidden node cannot be targeted.
         result = []
@@ -120,6 +120,16 @@ class Observer:
         def visit(obj, inside=False, popup=()):
             kind = string(role, obj)
             r = ROLES.get(kind, kind)
+            # A panel check must not query all the geometry and text of the
+            # surrounding browser or of an unrelated document.
+            if (
+                scope in ("panel", "page", "presence")
+                and not inside
+                and r != "document"
+            ):
+                for ch in children(obj):
+                    visit(ch, inside, popup)
+                return
             label = string(name, obj)
             state = states(obj)
             try:
@@ -129,7 +139,7 @@ class Observer:
                 if r == "document":
                     if scope in ("menu", "chrome"):
                         return
-                    if scope in ("page", "panel"):
+                    if scope in ("page", "panel", "presence"):
                         inside = (
                             label.startswith("Bungle Research Lab |")
                             if scope == "page"
@@ -141,7 +151,7 @@ class Observer:
                     self.focused.append(r)
                     if r == "tab" and inside and has(23):
                         self.focused_tabs.append(label)
-                if (
+                if (match is None or match(r, label)) and (
                     inside
                     or scope in ("window", "chrome")
                     or scope == "menu"
@@ -177,6 +187,8 @@ class Observer:
                     )
             finally:
                 unref(state)
+            if scope == "presence" and r == "document":
+                return
             for ch in children(obj):
                 visit(ch, inside, popup)
 
@@ -209,6 +221,16 @@ class Observer:
                 "DOCUMENT_MISSING",
             )
         return result
+
+    def panel_visible(self):
+        docs = [
+            n
+            for n in self.nodes("presence")
+            if n.role == "document" and not n.offscreen
+        ]
+        if len(docs) > 1:
+            raise ValueError("PANEL_AMBIGUOUS")
+        return bool(docs)
 
     def popup_at(self, x, y):
         root = self.server.screen().root
@@ -260,5 +282,11 @@ class Observer:
                 and (expected is None or n.name == expected)
             )
 
-        if not any(matches(n) for n in self.nodes(scope)):
+        candidate = (
+            None
+            if scope == "menu"
+            else lambda role, name: role in roles
+            and (expected is None or name == expected)
+        )
+        if not any(matches(n) for n in self.nodes(scope, candidate)):
             raise ValueError("TARGET_CHANGED")

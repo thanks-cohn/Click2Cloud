@@ -124,10 +124,13 @@ class Diagnostics(unittest.TestCase):
         path = self.run_one(True)
         r = json.loads(path.read_bytes())
         original = json.loads(path.read_bytes())
-        for kit in ("0.1.14", "0.1.12", "0.1.13", plan14.KIT):
+        for kit in ("0.1.14", "0.1.12", "0.1.13", "0.1.15", plan14.KIT):
             r = json.loads(json.dumps(original))
             p = r["plan"]
-            if kit != plan14.KIT:
+            if kit == "0.1.15":
+                r.update(kit=kit, build="0.1.12")
+                p.update(kit=kit, build="0.1.12", buildHash=plan14.DIAGNOSTICS_RECEIPT)
+            elif kit != plan14.KIT:
                 old, release = photos.historical(kit)
                 r.update(kit=kit, build="0.1.11")
                 p.update(

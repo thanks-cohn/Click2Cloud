@@ -4,18 +4,20 @@ import json, math
 from pathlib import Path
 from journeys import REGISTRY, PROFILES
 import photos
-from routes import route, timing, seconds, TIMES, OPTIONAL
+from routes import ROUTES, route, timing, seconds, TIMES, OPTIONAL
 from evidence import digest
 
-KIT = "0.1.15"
-BUILD = "0.1.12"
-HISTORICAL = ("0.1.12", "0.1.13", "0.1.14")
+KIT = "0.1.16"
+BUILD = "0.1.13"
+LEGACY_SITES = ("0.1.12", "0.1.13", "0.1.14")
+HISTORICAL = (*LEGACY_SITES, "0.1.15")
+DIAGNOSTICS_RECEIPT = "7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb"
 OLD_RECEIPT = "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4"
 INSTRUMENT_RECEIPT = "1c4ef2efb7acfea0d524b905ef2a73c0b6c55d2607a669ce55b6cbbec3f6e65c"
 
 
 def check_identity(p, receipt):
-    if p["kit"] in HISTORICAL:
+    if p["kit"] in LEGACY_SITES:
         site, release = photos.historical(p["kit"])
         if (p["build"], p["buildHash"], p["site"], p["release"]) != (
             "0.1.11",
@@ -25,10 +27,12 @@ def check_identity(p, receipt):
         ):
             raise ValueError("PIN_MISMATCH")
     elif (
-        p["kit"] == KIT
-        and p["build"] == BUILD
-        and p["buildHash"] in (digest(receipt), INSTRUMENT_RECEIPT)
+        p["kit"] == "0.1.15"
+        and p["build"] == "0.1.12"
+        and p["buildHash"] in (DIAGNOSTICS_RECEIPT, INSTRUMENT_RECEIPT)
     ):
+        photos.check_site(p["site"], p["release"])
+    elif p["kit"] == KIT and p["build"] == BUILD and p["buildHash"] == digest(receipt):
         photos.check_site(p["site"], p["release"])
     else:
         raise ValueError("BUILD_MISMATCH")
@@ -49,7 +53,24 @@ ACTIONS = {
 }
 
 
+FILTERS = {"all": KINDS, "right-click": KINDS[:2], **{k: [k] for k in KINDS}}
+PROVIDERS = {"All": "all", "Local": "local", "Google Drive": "google"}
+LABELS = {
+    "All": "all",
+    "Right-click only": "right-click",
+    "Screenshots only": "screenshot",
+    "Originals only": "original",
+    "Thumbnails only": "thumbnail",
+}
+
+
+def filtered(a):
+    return a.provider != "all" or a.action != "all"
+
+
 def add_flags(q):
+    q.add_argument("--provider", choices=PROVIDERS.values(), default="all")
+    q.add_argument("--action", choices=FILTERS, default="all")
     for key, default in TIMES.items():
         q.add_argument(
             "--" + key.replace("_", "-"),
@@ -98,6 +119,12 @@ def add_flags(q):
 def plan(a, cfg, receipt, home=None):
     if a.drive_witness and a.retrospective:
         raise ValueError("CONFLICTING_EVIDENCE_MODE")
+    if filtered(a) and (a.replay or a.remaining or a.command == "recover"):
+        raise ValueError("FILTER_CONFLICT_REPLAY_OR_RECOVERY")
+    if (a.replay or a.remaining) and (
+        a.kind or a.route or a.format or a.sequential or a.count is not None
+    ):
+        raise ValueError("REPLAY_SCOPE_CONFLICT")
     old = {}
     if a.replay or a.remaining:
         data = json.loads((a.replay or a.remaining).read_bytes())
@@ -106,7 +133,7 @@ def plan(a, cfg, receipt, home=None):
             raise ValueError("REPLAY_VERSION")
         check_identity(old, receipt)
         site = dict(old["site"])
-        if old["kit"] in HISTORICAL:
+        if old["kit"] in LEGACY_SITES:
             site.update(
                 contract="photo-v2", historical=old["kit"], releaseSha256=old["release"]
             )
@@ -166,10 +193,23 @@ def plan(a, cfg, receipt, home=None):
     ):
         raise ValueError("INVALID_LIMIT")
     keys = a.route or old.get("routes", [])
+    provider = old.get("provider", a.provider)
+    action = old.get("action", a.action)
+    focused = provider != "all" or action != "all"
+    if (
+        provider not in PROVIDERS.values()
+        or action not in FILTERS
+        or (old and old["kit"] in HISTORICAL and focused)
+    ):
+        raise ValueError("INVALID_REPLAY")
     if len(set(keys)) != len(keys):
         raise ValueError("DUPLICATE_ROUTE")
     for k in keys:
         route(k)
+    if focused:
+        keys = [k for k in (keys or ROUTES) if provider in ("all", route(k).provider)]
+        if not keys:
+            raise ValueError("FILTER_CONFLICT_DESTINATION")
     kind = a.kind or old.get("kind", "all")
     fmt = a.format or old.get("format", "all")
     if kind not in KINDS + ["all"] or fmt not in ("all", "jpeg", "png", "webp"):
@@ -197,6 +237,8 @@ def plan(a, cfg, receipt, home=None):
         ids = a.journey
     elif a.tag:
         ids = [k for k, r in REGISTRY.items() if r["tier"] == a.tag]
+    elif profile == "rotation" and focused:
+        ids = ["FOCUS"]
     elif profile == "rotation":
         ids = ["SWEEP", "J07", "J03", "J04", "J05", "J06", "J08"]
         ids += [j for j in REGISTRY if j not in ids]
@@ -215,32 +257,48 @@ def plan(a, cfg, receipt, home=None):
     cases = []
     for j in ids:
         titles = {
+            "FOCUS": "Individual photo destinations",
             "SWEEP": "Original saves and individual screenshots",
             "ROUND": "Rounded Campaign",
             "A14": "Sequential acquisition",
             "RESTORE": "Baseline recovery",
         }
+        if j == "FOCUS" and not focused:
+            raise ValueError("INVALID_REPLAY")
         if j not in titles and j not in REGISTRY:
             raise ValueError("UNKNOWN_JOURNEY")
         kinds = (
             (KINDS if kind == "all" else [kind])
-            if j in ("ROUND", "A14")
+            if j in ("ROUND", "A14", "FOCUS")
             else ACTIONS.get(j, [])
         )
+        destinations = keys
+        if focused:
+            kinds = [k for k in kinds if k in FILTERS[action] and kind in ("all", k)]
+            required = {"J03": "local", "J04": "google"}.get(j)
+            destinations = [
+                key for key in keys if not required or route(key).provider == required
+            ]
+            if not kinds or not destinations or j == "J05":
+                if a.journey or old or j in ("A14", "FOCUS", "ROUND"):
+                    raise ValueError("FILTER_CONFLICT_" + j)
+                continue
         reason = (
             None if kinds or j in READS or j == "RESTORE" else "NO_PHYSICAL_HANDLER"
         )
-        steps = [dict(routes=keys, kinds=kinds)] if kinds or j == "J33" else []
-        width = len(keys) or 4
+        steps = [dict(routes=destinations, kinds=kinds)] if kinds or j == "J33" else []
+        width = len(destinations) or 4
         files = count * sum(
             (
                 width
-                if j == "SWEEP" or (j in ("J07", "J08", "J14") and t != "screenshot")
+                if focused
+                or j == "SWEEP"
+                or (j in ("J07", "J08", "J14") and t != "screenshot")
                 else 4 if t == "screenshot" else 1
             )
             for t in kinds
         )
-        if j == "ROUND" and len(kinds) == 3:
+        if not focused and j == "ROUND" and len(kinds) == 3:
             extra = max(0, count - 2)
             files -= 5 * (extra // 2) + extra % 2
         cases.append(
@@ -253,6 +311,12 @@ def plan(a, cfg, receipt, home=None):
                 maxFiles=files,
             )
         )
+    if not cases:
+        raise ValueError("FILTER_CONFLICT_NO_COMPATIBLE_PHOTO_JOURNEY")
+    if old:
+        recorded = {c["id"]: c["steps"] for c in old["cases"]}
+        if any(c["steps"] != recorded[c["id"]] for c in cases):
+            raise ValueError("INCOMPATIBLE_REPLAY_STEPS")
     files = sum(c["maxFiles"] for c in cases) * (campaigns or 1)
     return dict(
         schemaVersion=1,
@@ -266,6 +330,10 @@ def plan(a, cfg, receipt, home=None):
         delay=a.delay,
         timeout=a.timeout,
         seed=old.get("seed", a.seed),
+        provider=provider,
+        action=action,
+        focused=focused,
+        replayKit=old.get("replayKit") or old.get("kit"),
         routes=keys,
         count=count,
         campaigns=campaigns,

@@ -11,7 +11,7 @@ from tkinter import ttk, messagebox, simpledialog, filedialog
 import research as lab
 from sites import canonical
 from routes import ROUTES
-import daily14, acquire, uuid
+import daily14, acquire, uuid, plan14
 
 WORK = {
     "Research rotation": "rotation",
@@ -57,7 +57,7 @@ class Launcher:
         frame.pack(fill="both", expand=True)
         for i in [0, 1]:
             frame.columnconfigure(i, weight=1, uniform="controls")
-        frame.rowconfigure(12, weight=1)
+        frame.rowconfigure(13, weight=1)
 
         def label(text, row, col=0, span=1, **kwargs):
             item = ttk.Label(frame, text=text, **kwargs)
@@ -71,7 +71,7 @@ class Launcher:
             font=("TkDefaultFont", 19, "bold"),
         )
         label(
-            "KIT  0.1.15     /     MINI  0.1.12     /     Photo v2     /     Hold F8 to stop, even when minimized",
+            f"KIT  {plan14.KIT}     /     MINI  {plan14.BUILD}     /     Photo v2     /     Hold F8 to stop, even when minimized",
             1,
             span=2,
             foreground="#006654",
@@ -142,9 +142,22 @@ class Launcher:
         ttk.Button(limits, text="Export Latest", command=self.export).pack(
             side="left", padx=5
         )
+        filters = ttk.Frame(frame)
+        filters.grid(row=9, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        for field, choices in [
+            ("Provider", plan14.PROVIDERS),
+            ("Action", plan14.LABELS),
+        ]:
+            ttk.Label(filters, text=field).pack(side="left")
+            box = ttk.Combobox(
+                filters, values=list(choices), state="readonly", width=20
+            )
+            box.current(0)
+            box.pack(side="left", padx=(5, 16))
+            setattr(self, field.lower(), box)
         self.reload()
         bar = ttk.Frame(frame)
-        bar.grid(row=9, column=0, columnspan=2, sticky="ew", pady=9)
+        bar.grid(row=10, column=0, columnspan=2, sticky="ew", pady=9)
         self.route = tk.StringVar(value="general")
         self.kind = tk.StringVar(value="all")
         self.bind_witness = tk.BooleanVar()
@@ -168,7 +181,7 @@ class Launcher:
         ttk.Button(bar, text="Acquire", command=self.acquire_dialog).pack(side="left")
         self.status = label(
             "F8 Stop · F9 Pause / resume · Manual recorder defaults to 4 h, 8 reports, 20,000 events",
-            10,
+            11,
             span=2,
             foreground="#006654",
             wraplength=710,
@@ -186,9 +199,9 @@ class Launcher:
                     text="RESTORE_PENDING · Review private/restore.json · recover --review "
                     + prior["run"]
                 )
-        label("Research Console", 11, font=("TkDefaultFont", 12, "bold"))
+        label("Research Console", 12, font=("TkDefaultFont", 12, "bold"))
         tools = ttk.Frame(frame)
-        tools.grid(row=11, column=1, sticky="e")
+        tools.grid(row=12, column=1, sticky="e")
         for title, fn in [
             ("Copy", self.copy),
             ("Clear", lambda: self.issue(["clear"])),
@@ -208,9 +221,9 @@ class Launcher:
             wrap="word",
             state="disabled",
         )
-        self.console.grid(row=12, column=0, columnspan=2, sticky="nsew", pady=5)
+        self.console.grid(row=13, column=0, columnspan=2, sticky="nsew", pady=5)
         line = ttk.Frame(frame)
-        line.grid(row=13, column=0, columnspan=2, sticky="ew")
+        line.grid(row=14, column=0, columnspan=2, sticky="ew")
         self.input = ttk.Entry(line)
         self.input.pack(side="left", fill="x", expand=True, ipady=6)
         self.input.bind("<Return>", self.enter)
@@ -296,6 +309,14 @@ class Launcher:
         if messagebox.askyesno("Remove entry", "Remove this local profile only?"):
             self.issue(["website", "remove", self.site_id(), "confirm"])
 
+    def filters(self):
+        return [
+            "--provider",
+            plan14.PROVIDERS[self.provider.get()],
+            "--action",
+            plan14.LABELS[self.action.get()],
+        ]
+
     def quick(self, command, extra=None):
         if self.running or self.busy:
             return self.log("Wait for completion.")
@@ -319,7 +340,9 @@ class Launcher:
             args.append("--drive-witness")
         if not self.minimize.get():
             args.append("--no-minimize")
-        self.issue(args + ["--website", self.site_id()] + (extra or []))
+        self.issue(
+            args + self.filters() + ["--website", self.site_id()] + (extra or [])
+        )
 
     def acquire_dialog(self):
         if self.running or self.busy:
@@ -348,7 +371,8 @@ class Launcher:
             variable=self.bind_witness,
         ).pack(padx=15, pady=8)
         ttk.Label(
-            dialog, text="Destination applies to native saves. Alt+Q uses the Shelf."
+            dialog,
+            text="All + All uses Shelf screenshots. Filters isolate individual destinations.",
         ).pack(padx=15)
         ttk.Button(
             dialog, text="Preview", command=lambda: self.quick("acquire", ["--preview"])
@@ -719,7 +743,7 @@ class Launcher:
             argv += ["--profile", p]
         if self.bind_witness.get() and self.site_id() not in ("local", "canonical"):
             argv.append("--drive-witness")
-        self.issue(argv)
+        self.issue(argv + self.filters())
 
     def enter(self, event=None):
         text = self.input.get()

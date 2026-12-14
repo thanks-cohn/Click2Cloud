@@ -5,8 +5,8 @@ import witness
 from collections import Counter
 from pathlib import Path
 from datetime import datetime
-from plan14 import KIT, DAILY
-from routes import route
+from plan14 import KIT, DAILY, LEGACY_SITES
+from routes import route, ROUTES
 from journeys import REGISTRY
 import evidence as ev
 
@@ -20,6 +20,8 @@ def summary(r):
     workload = dict(
         routes=targets, count=p["count"], format=p["format"], clean=p["clean"]
     )
+    if p.get("focused"):
+        workload.update(provider=p["provider"], action=p["action"], kind=p["kind"])
     build = r.get("installedKit", {}).get("manifest")
     # Keep field values that may identify a host or account out of the export.
     series = hashlib.sha256(
@@ -238,7 +240,7 @@ def dispatch(lab, a, token):
         if not ids:
             raise ValueError("ORIGINAL_REQUIRED")
         site = dict(report["plan"]["site"], releaseSha256=report["plan"]["release"])
-        if report["kit"] != KIT:
+        if report["kit"] in LEGACY_SITES:
             site.update(historical=report["kit"])
         rows = [
             r
@@ -258,7 +260,7 @@ def dispatch(lab, a, token):
 def validate(report, path):
     import jsonschema
     from sites import HERE
-    from routes import route
+    from routes import route, ROUTES
     import plan14, acquire, research
 
     jsonschema.validate(
@@ -297,6 +299,19 @@ def validate(report, path):
         key = (action["campaignId"], action["journey"])
         if key not in by_case or action["actionId"] in seen:
             raise ValueError("UNPLANNED_ACTION")
+        if report["kit"] == KIT and p.get("focused"):
+            step = next(
+                c["steps"][0] for c in p["cases"] if c["id"] == action["journey"]
+            )
+            targets = action["routes"]
+            if (
+                len(targets) != 1
+                or targets[0] not in step["routes"]
+                or action["kind"] not in step["kinds"]
+                or action["kind"] not in plan14.FILTERS[p["action"]]
+                or p["provider"] not in ("all", route(targets[0]).provider)
+            ):
+                raise ValueError("OUT_OF_SCOPE")
         seen.add(action["actionId"])
         by_case[key].append(action)
     for key, result in zip(expected, report["cases"]):
@@ -313,6 +328,12 @@ def validate(report, path):
                 or result.get("missing")
             ):
                 raise ValueError("INCOMPLETE_CASE")
+            if report["kit"] == KIT and p.get("focused"):
+                step = entry["steps"][0]
+                for kind in step["kinds"]:
+                    selected = result["screens" if kind == "screenshot" else "menu"]
+                    if sorted(selected) != sorted(step["routes"]):
+                        raise ValueError("INCOMPLETE_CASE")
             planned = [
                 (kind, targets)
                 for i in range(p["count"])
@@ -322,10 +343,10 @@ def validate(report, path):
                     result["screens"],
                     p,
                     i,
-                    entry["id"] if report["kit"] in ("0.1.14", KIT) else None,
+                    entry["id"] if report["kit"] in ("0.1.14", "0.1.15", KIT) else None,
                 )
             ]
-            if report["kit"] in ("0.1.14", KIT):
+            if report["kit"] in ("0.1.14", "0.1.15", KIT):
                 ids_seen = result.get("images", [])
                 expected_ids = [
                     photo
@@ -422,7 +443,7 @@ def validate(report, path):
                 ):
                     raise ValueError("SCREENSHOT_PROOF")
                 if (
-                    report["kit"] in ("0.1.13", "0.1.14", KIT)
+                    report["kit"] in ("0.1.13", "0.1.14", "0.1.15", KIT)
                     and o["provider"] == "local"
                     and not o.get("dimensions")
                 ):
@@ -470,7 +491,11 @@ def diagnostic_events(root, partial=False):
                             "Providers",
                         ):
                             event["stage"] = row["target"]
-                        if row["phase"] == "selection":
+                        if row["phase"] in ("selection", "native-selection"):
+                            event["topology"] = [
+                                k for k in row.get("topology", []) if k in ROUTES
+                            ]
+                            event["choices"] = row.get("choices")
                             event["observed"] = [
                                 k
                                 for k in row.get("observed", [])
@@ -770,6 +795,27 @@ def export(lab, a):
         blocker=r["blocker"],
         endReason=r.get("endReason") or r["blocker"] or "PLAN_COMPLETE",
         cleanup=r.get("cleanup", "not needed"),
+        scope={
+            k: r["plan"].get(k)
+            for k in (
+                "provider",
+                "action",
+                "focused",
+                "routes",
+                "kind",
+                "count",
+                "format",
+                "replayKit",
+            )
+        },
+        domains={
+            k: {
+                field: v.get(field)
+                for field in ("baseline", "owned", "pending", "restoration", "conflict")
+            }
+            for k, v in r.get("domains", {}).items()
+            if k in ("native", "screenshot")
+        },
         coverage=r["coverage"],
         totals=r["totals"],
         counts=r["counts"],
@@ -791,6 +837,12 @@ def export(lab, a):
                     "failures",
                     "menu",
                     "screens",
+                    "topology",
+                    "authorized",
+                    "intended",
+                    "unavailable",
+                    "unselected",
+                    "formats",
                     "completedPhotos",
                     "images",
                     "cursor",
