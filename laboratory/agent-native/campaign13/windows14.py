@@ -181,6 +181,17 @@ class Observer:
                 )
         return result
 
+    def tab_focused(self, label):
+        e = self.u.GetFocusedElement()
+        return bool(
+            e.CurrentHasKeyboardFocus
+            and e.CurrentProcessId == self.pid
+            and e.CurrentControlType == 50019
+            and e.CurrentName == label
+            and not e.CurrentIsOffscreen
+            and find(self.nodes("panel"), label, "tab").selected
+        )
+
     def key_safe(self):
         e = self.u.GetFocusedElement()
         if (
@@ -451,23 +462,40 @@ class Physical(Desktop):
         return self.nodes("panel")
 
     def tab(self, name):
-        n = self.show("panel", lambda nodes: find(nodes, name, "tab"))
-        if not n.selected:
-            self.control(n)
+        def target():
+            return self.show("panel", lambda nodes: find(nodes, name, "tab"))
 
         def check():
             if not find(self.panel_nodes(), name, "tab").selected:
                 raise ValueError("LOADING")
 
+        tab = target()
+        if tab.selected:
+            return
+        # The Settings command explicitly focuses its selected tab. Use the
+        # Shelf's own arrow-key navigation when that focus is still provable.
+        # A History read can immediately follow a Chrome download notification.
+        if name == "History" and self.os.tab_focused("Settings"):
+            for current in ("Settings", "Screenshots"):
+                if not self.os.tab_focused(current):
+                    break
+                self.key("history-navigation", "left")
+                self.wait(self.settle)
+            tab = target()
+        if not tab.selected:
+            self.control(tab)
         try:
             self.poll(check, self.times["shelf_timeout"])
         except ValueError as exc:
             if str(exc) != "LOADING" or not self.tab_retries:
                 raise
-            # Selection can be lost while Chrome finishes opening the panel.
-            # Only repeat idempotent navigation, never the save or a checkbox.
-            tab = self.show("panel", lambda ns: find(ns, name, "tab"))
             self.log("tab-retry", stage=name, reason="SELECTION_UNCONFIRMED")
+            # Reacquire a fresh panel instead of resending a click to a
+            # possibly stale region. Never reissue Alt+Q or a menu save.
+            if name == "History" and self.shelf_key:
+                self.close()
+                self.open()
+            tab = target()
             if not tab.selected:
                 self.control(tab)
             self.poll(check, self.times["shelf_timeout"])

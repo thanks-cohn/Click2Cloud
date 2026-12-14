@@ -1,33 +1,48 @@
-# ReDown Mini 0.1.11 · Research Kit 0.1.14
+# ReDown Mini 0.1.12 · Research Kit 0.1.15
 
 ## Start once
 
-Extract the research kit in a new folder. Keep the installed Mini 0.1.11, its source folder and your previous reports. Launch **launch.cmd** on Windows or **sh launch.sh** on Linux. On the prepared desktop press **Start** once. Chrome can be closed or in the background. Leave the desktop unlocked, awake and available to the kit. Keep the pointer away from the corners. The kit uses the mouse, keyboard and text clipboard.
+Extract the research kit in a new folder. Update Mini in place and point the new launcher to the existing private directory as described below. Launch **launch.cmd** on Windows or **sh launch.sh** on Linux. On the prepared desktop press **Start** once. Chrome can be closed or in the background. Leave the desktop unlocked, awake and available to the kit. Keep the pointer away from the corners. The kit uses the mouse, keyboard and text clipboard.
 
-**Research rotation** and **Navigate automatically** are the defaults. The lab activates the prepared Chrome window, launches Chrome only when absent, selects or opens [Bungle Research Lab](https://thanks-cohn.github.io/ReDown-Research-Site/), verifies the address and returns to Images / All formats. Use a dedicated English-language profile on the primary display. The normal system Chrome and its default profile are used unless configured. For a special installation, set `REDOWN_CHROME` to the executable path and, as needed, `REDOWN_USER_DATA_DIR` and `REDOWN_PROFILE_DIRECTORY` to the same Chrome launch options used for your test profile. For running Chrome, those directory options must agree with its process. The kit leaves an ambiguous window or profile alone. Manual navigation and the optional **Inspect** command expect you to focus the catalog during the delay.
+**Research rotation** and **Navigate automatically** are the defaults. The lab activates the prepared Chrome window, launches Chrome only when absent, selects or opens [Bungle Research Lab](https://redown-research-lab.pages.dev/), verifies the address and returns to Images / All formats. Use a dedicated English-language profile on the primary display. The normal system Chrome and its default profile are used unless configured. For a special installation, set `REDOWN_CHROME` to the executable path and, as needed, `REDOWN_USER_DATA_DIR` and `REDOWN_PROFILE_DIRECTORY` to the same Chrome launch options used for your test profile. For running Chrome, those directory options must agree with its process. The kit leaves an ambiguous window or profile alone. Manual navigation and the optional **Inspect** command expect you to focus the catalog during the delay.
 
-**One-time shortcut migration**. In the dedicated profile open `chrome://extensions/shortcuts`. Under ReDown set **Toggle ReDown Settings** to **Ctrl+Shift+H** and keep **Save screenshot using binding 1** on **Alt+Q**. Leave conflicting commands alone. Pin ReDown to Chrome's toolbar for fallback. The lab reads the Shelf's Chrome assignment, checks for actual panel changes and uses the accessible toolbar and native side-panel close control when needed. The extension bytes and manifest shortcut suggestion are unchanged. The test environment blocked an installed Mini, so check the H binding on your profile once.
+**One-time shortcut migration**. In the dedicated profile open `chrome://extensions/shortcuts`. Under ReDown set **Toggle ReDown Settings** to **Ctrl+Shift+H** and keep **Save screenshot using binding 1** on **Alt+Q**. Leave conflicting commands alone. Pin ReDown to Chrome's toolbar for fallback. The lab reads the Shelf's Chrome assignment, checks for actual panel changes and uses the accessible toolbar and native side-panel close control when needed. The manifest still suggests Ctrl+Shift+8. Preserve any owner assignment and use the pinned button if H conflicts.
 
 In Settings / Right Click +, enable the native destinations you want. The lab leaves them unchanged. Connect Google in Providers for Drive testing. Disable per-download prompts. **Setup** lets you override the Downloads folder. Screenshots have independent choices. During the first journey the lab can temporarily enable unchecked, authorized choices. It records the original set and restores it before legacy work and during cleanup. Active imported screenshot rules stay intact and skip individual trials. The original rules can still apply to legacy captures.
 
-**Images** defaults to 5 per image journey. **Active seconds** defaults to 7200. Leave **Passes** empty to repeat for the selected time. For count alone, clear Active seconds and set Passes to 1 or more. Hold **F8** to stop, or press **F9** to pause or resume. The console also has Pause, Resume and Stop. Already admitted writes may settle after a limit. Reports go to `private/reports/RUN/`. Choose **Export JSON** to save a portable copy. For optional browser evidence, start Recording Sessions in Mini before Start, then stop and export the recording yourself.
+**Images** defaults to 5 per image journey. **Active seconds** defaults to 7200. Leave **Passes** empty to repeat for the selected time. For count alone, clear Active seconds and set Passes to 1 or more. Hold **F8** to stop, or press **F9** to pause or resume. The console also has Pause, Resume and Stop. Already admitted writes may settle after a limit. Reports go to `private/reports/RUN/`. After cleanup, **Export Latest** saves this run. **Choose Run** lists retained earlier runs. For optional browser evidence, start Recording Sessions in Mini before Start, then stop and export the recording yourself.
+
+## Upgrade and rollback
+
+Stop the old launcher, wait for settlement and close it. Back up the complete old private directory and unpacked extension files privately. Keep the same machine, Chrome profile, settings, anchors, restore marker, checkpoints, reports, streams and previous exports. Extract the kit separately. **Before launching**, set REDOWN_LAB to the original absolute private directory as shown below. Confirm the Reports path in the launcher. Without this override each kit uses its own private directory. A new empty path starts a new history. Never combine unrelated histories or run two desktop operators. For rollback, stop the new kit, restore the previous unpacked files in the same directory, Reload, and launch the previous kit with the same override. Export newer evidence using its matching kit. Never discard unresolved work.
+
+## Website
+
+Cloudflare is preselected. Press Start normally. For another compatible photo-v2 mirror, Add its display name and HTTPS base URL or select an existing entry. Selection persists. **Edit** on a built-in creates a separate entry. For example, use `website add Mirror https://example.org/photos/` with your actual URL. Use `website list`, `website select ID` or a one-run `--website ID`. Use `website select photo-v2` to switch back. The canonical and local legacy profiles retain their original workflows.
+
+Start snapshots the URL and resolves release-checksums.json and its inventory.json during existing site acquisition. The kit validates the supported version, declared photo count, IDs, formats, inventory digest, sizes and expected file hashes. Relative originals and thumbnails use the selected origin. Source attribution can still name S3. An unrecognized release is site-declared. A digest from that same site cannot independently authenticate it. The shipped references cover Cloudflare 2.0.1 and historical GitHub Pages 2.0.0. Replay checks the recorded URL and release when observed. A changed or unavailable historical deployment may prevent new acquisition. Existing reports remain exportable offline.
+
+## Stop and evidence
+
+Use Stop or hold F8 at any point, including setup, pauses and the first action. Wait for the worker to finish settlement and safe restoration. Export Latest names the returned run and time. Choose Run refreshes history, including missing, invalid and partial entries. Each export contains the entire run across all started passes. You can export during RESTORE_PENDING after the worker exits. A partial export is explicitly unvalidated and contains only available evidence. If a start record could not be written, no export can reconstruct it. Use a new filename on a volume supporting atomic hard links. The kit refuses existing destinations.
+
+Mini Settings → Pop Out Console opens a separate window. CAPPED keeps the last 5,000 events or 10 MiB. The next capped interval replaces disposable capped history. UNCAPPED retains its own interval subject to real storage and queue limits. Mode changes or close end the interval. Python identifies the window separately, can wheel through its event region at a settled boundary and verifies Chrome again. If unavailable, use structured exports. Recording and console are optional. For both instruments, use Settings → Debug Mode → Recording Sessions → Session Reports. Select the desired session and export JSON or JSONL during or after capture. Keep the panel open while saving. UNCAPPED needs a writable file picker. Forget requires confirmation for an ended session. Recorder files are private and can include filenames and Drive identifiers. Review them before sharing.
 
 ## Windows 11 · Command Prompt
 
 Use a new extraction folder and the ZIP and SHA256SUMS from the same delivery. Compare the printed SHA-256 with the research-kit entry before extracting. Change the paths for your machine.
 
 ```cmd
-set "LAB=%USERPROFILE%\ReDownLab-0.1.14"
-set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.14-research-kit.zip"
+set "LAB=%USERPROFILE%\ReDownLab-0.1.15"
+set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.15-research-kit.zip"
 certutil -hashfile "%ZIP%" SHA256
 mkdir "%LAB%" && tar -xf "%ZIP%" -C "%LAB%"
-cd /d "%LAB%" && call launch.cmd
 ```
 
 To reuse XIII or XIV, run the following **before** the first launch, replacing the example path. Use the private directory for this same test machine and profile, especially if recovery is outstanding. Back it up locally first. An active compatible venv is also detected. Keep these variables in the same CMD window when issuing commands.
 
 ```cmd
-set "OLD=C:\ReDownLab-0.1.13"
+set "OLD=C:\ReDownLab-0.1.14"
 set "REDOWN_PYTHON=%OLD%\.venv\Scripts\python.exe"
 set "REDOWN_LAB=%OLD%\private"
 cd /d "%LAB%" && call launch.cmd
@@ -49,16 +64,15 @@ From the folder with both ZIPs, manifest.json, build-receipt.json and SHA256SUMS
 
 ```sh
 sha256sum -c SHA256SUMS
-LAB="$HOME/ReDownLab-0.1.14"
-mkdir "$LAB" && unzip -q redown-mini-0.1.14-research-kit.zip -d "$LAB"
-cd "$LAB" && sh launch.sh
+LAB="$HOME/ReDownLab-0.1.15"
+mkdir "$LAB" && unzip -q redown-mini-0.1.15-research-kit.zip -d "$LAB"
 ```
 
 For optional reuse, set these before launch or activate a compatible existing venv.
 
 ```sh
-export REDOWN_PYTHON="$HOME/ReDownLab-0.1.13/.venv/bin/python"
-export REDOWN_LAB="$HOME/ReDownLab-0.1.13/private"
+export REDOWN_PYTHON="$HOME/ReDownLab-0.1.14/.venv/bin/python"
+export REDOWN_LAB="$HOME/ReDownLab-0.1.14/private"
 cd "$LAB" && sh launch.sh
 ```
 
@@ -80,7 +94,7 @@ On Garuda or another distro, prefer an existing native X11 session if these capa
 
 ## Load or update the extension
 
-In the dedicated profile, visit `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted kit's `redown-mini/src` directory (or the root of the standalone unpacked ZIP). Verify version **0.1.11** and ID **ajppphdiamdobknpamcheohmdbdbeoal**. Regular and Mini have the same identity. Use separate profiles. A managed browser can disallow unpacked extensions. Use a profile and host where this is permitted.
+For an upgrade, extract the standalone Mini ZIP directly over the **same** unpacked directory containing manifest.json. In `chrome://extensions` click **Reload** on the existing ReDown card. Check the version and preserved settings. Never uninstall, reset or remove the card. For a first installation only, in the dedicated profile visit `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted kit's `redown-mini/src` directory (or the root of the standalone unpacked ZIP). Verify version **0.1.12** and ID **ajppphdiamdobknpamcheohmdbdbeoal**. Regular and Mini have the same identity. Use separate profiles. A managed browser can disallow unpacked extensions. Use a profile and host where this is permitted.
 
 ## Runs and timing
 

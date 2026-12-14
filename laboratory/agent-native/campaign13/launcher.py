@@ -360,7 +360,7 @@ class Launcher:
         ).pack(side="right", padx=15)
 
     def setup(self):
-        if self.running:
+        if self.running or self.busy:
             return
         data = lab.config()
         window = tk.Toplevel(self.root)
@@ -448,6 +448,8 @@ class Launcher:
         ).pack(anchor="w")
 
         def save():
+            if self.running or self.busy:
+                return
             if not folder.get() or not lab.Path(folder.get()).is_dir():
                 return messagebox.showerror(
                     "Setup", "Choose your Chrome download folder.", parent=window
@@ -508,7 +510,7 @@ class Launcher:
         )
 
     def job(self, kind, work):
-        if self.busy or self.running:
+        if self.busy or self.running or lab.state().get("run"):
             return self.log("Wait for the current job to finish.")
         self.busy = True
 

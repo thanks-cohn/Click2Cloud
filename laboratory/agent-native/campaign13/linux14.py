@@ -115,6 +115,7 @@ class Observer:
         # invoke accessible actions. A stale or hidden node cannot be targeted.
         result = []
         self.focused = []
+        self.focused_tabs = []
 
         def visit(obj, inside=False, popup=()):
             kind = string(role, obj)
@@ -138,6 +139,8 @@ class Observer:
                             return
                 if has(12):
                     self.focused.append(r)
+                    if r == "tab" and inside and has(23):
+                        self.focused_tabs.append(label)
                 if (
                     inside
                     or scope in ("window", "chrome")
@@ -224,6 +227,10 @@ class Observer:
                 for kind in ("MENU", "POPUP_MENU", "DROPDOWN_MENU")
             )
         )
+
+    def tab_focused(self, label):
+        self.nodes("panel")
+        return self.focused_tabs == [label]
 
     def key_safe(self):
         self.nodes("window")

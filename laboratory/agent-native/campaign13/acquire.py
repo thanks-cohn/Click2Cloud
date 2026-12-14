@@ -1218,7 +1218,7 @@ def run(lab, a, notify, token=None, accepted=None):
             for stream in streams:
                 if not stream.out.closed:
                     try:
-                        stream.close()
+                        stream.out.close()
                     except Exception:
                         pass
             try:

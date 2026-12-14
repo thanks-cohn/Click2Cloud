@@ -175,3 +175,74 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual(
             lab.dispatch(["plan", "--replay", str(path)])["site"], plan["site"]
         )
+
+    def test_compatible_manifest_and_wrong_origin(self):
+        import io, hashlib
+
+        row = next(r for r in SAMPLE if r["format"] == "jpeg").copy()
+        row["url"] = "photo-originals/" + row["source_image_id"] + ".jpg"
+        inventory = json.dumps(dict(version="2.3.9", resources=[row])).encode()
+        meta = json.dumps(
+            dict(
+                algorithm="SHA-256",
+                inventory_version="2.3.9",
+                photographs=1,
+                technical_resources=0,
+                artifacts=[
+                    dict(
+                        path="inventory.json",
+                        size_bytes=len(inventory),
+                        sha256=hashlib.sha256(inventory).hexdigest(),
+                    )
+                ],
+            )
+        ).encode()
+        base = "https://next.example.org/test/"
+        key = lab.dispatch(["website", "add", "Compatible", base])["selected"]
+        site = photos.resolve(self.home, key)
+
+        class Client:
+            def open(self, url, timeout):
+                f = io.BytesIO(
+                    {
+                        base + "inventory.json": inventory,
+                        base + "release-checksums.json": meta,
+                    }[url]
+                )
+                f.status = 200
+                f.geturl = lambda: url
+                return f
+
+        rows = photos.verify(lambda *args, **kw: None, client=Client(), site=site)
+        self.assertEqual(site["manifest"]["formats"], {"jpeg": 1})
+        photos.check_site(site, site["releaseSha256"])
+        self.assertEqual(
+            photos.representation(rows[0], "original", site)["url"], base + row["url"]
+        )
+        with self.assertRaises(ValueError):
+            photos.validate(dict(row, url="//another.example.org/photo.jpg"))
+        with self.assertRaises(ValueError):
+            photos.check_site(
+                dict(site, url="https://127.0.0.1/"), site["releaseSha256"]
+            )
+
+    def test_stop_during_wait_and_final_write_failure(self):
+        def pause(log, guard, site):
+            lab.dispatch(["stop"])
+            guard()
+            self.fail("admitted more work after Stop")
+
+        with patch("photos.verify", side_effect=pause):
+            result = lab.dispatch(["run", "--delay", "0"])
+        self.assertEqual(self.export(Path(result["report"]))["blocker"], "STOPPED")
+        write = evidence.write
+
+        def fail_report(path, value):
+            if path.name == "report.json":
+                raise OSError("write failed")
+            write(path, value)
+
+        with patch("evidence.write", side_effect=fail_report):
+            path = self.run_one()
+        self.assertTrue(self.export(path)["partial"])
+        self.assertEqual(self.export(path)["blocker"], "SITE_UNREACHABLE")
