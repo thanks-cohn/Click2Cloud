@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { createRequire } from 'node:module';
+const { IDBFactory, IDBKeyRange, IDBObjectStore } = createRequire(import.meta.url)('fake-indexeddb');
 import { recorder, exportReport, pages } from '../../../redown-mini/src/recorder.mjs';
 globalThis.IDBKeyRange = IDBKeyRange;
 test('independent intervals, eviction, restart, snapshot and entire-range Forget', async () => {
@@ -70,7 +71,6 @@ test('a failed write keeps the actual durable prefix and exposes the boundary', 
   const factory = new IDBFactory();
   const r = recorder('0.1.12', { factory });
   const start = await r.observe(9);
-  const { IDBObjectStore } = await import('fake-indexeddb');
   const add = IDBObjectStore.prototype.add;
   IDBObjectStore.prototype.add = function (...args) {
     const call = add.apply(this, args);
