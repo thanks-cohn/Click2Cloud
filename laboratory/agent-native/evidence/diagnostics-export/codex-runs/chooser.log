@@ -1,0 +1,13 @@
+unwritten current, no substitution
+('20261214-083631-89ec4c80', '2026-12-14T08:36:31.378361+00:00', 'STOPPED', '1')
+('20261214-083125-90d741d8', '2026-12-14T08:31:25.784429+00:00', 'STOPPED', '1')
+('20261214-082751-43b2e053', '2026-12-14T08:27:51.527706+00:00', "{'PASS': 1}", '1')
+('20261214-082447-98258611', '2026-12-14T08:24:47.054979+00:00', "{'PARTIAL': 1}", '1')
+('20261214-082105-81fa3028', '2026-12-14T08:21:05.371975+00:00', 'STOPPED', '1')
+20261214-082105-81fa3028 selected, validated, exported
+20261214-082447-98258611 selected, validated, exported
+20261214-082751-43b2e053 selected, validated, exported
+20261214-083125-90d741d8 selected, validated, exported
+20261214-083631-89ec4c80 selected, validated, exported
+original hashes and earlier exports unchanged
+{'phase': 'python', 'utc': '2026-12-14T08:38:01Z', 'seconds': 3.351, 'aggregate': 578.154, 'code': 0}

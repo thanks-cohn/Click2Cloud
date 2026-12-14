@@ -1,0 +1,10 @@
+initial 20261214-082105-81fa3028 {'planned': 1, 'attempted': 1, 'verified': 0, 'pending': 1} RESTORE_PENDING 3 3 PARTIAL 135 137 None
+recovery 20261214-082447-98258611 {'planned': 1, 'attempted': 1, 'verified': 0, 'pending': 0} VERIFIED 3 3 MATCHED 136 141 None
+formats 20261214-082751-43b2e053 {'planned': 1, 'attempted': 1, 'verified': 1, 'pending': 0} VERIFIED 6 6 MATCHED 181 183 None
+early 20261214-083125-90d741d8 {'planned': 1, 'attempted': 0, 'verified': 0, 'pending': 0} UNCHANGED 0 0 PARTIAL 7 9 None
+inflight 20261214-083631-89ec4c80 {'planned': 1, 'attempted': 1, 'verified': 0, 'pending': 1} RESTORE_PENDING 1 1 PARTIAL 38 41 0bec1bf0f680386e9fd56fc91b5646d045a1ee0bd0afd3b4ff74fc4332b424be
+settled 20261214-083911-d06c9c66 {'planned': 1, 'attempted': 1, 'verified': 0, 'pending': 0} VERIFIED 1 1 MATCHED 38 40 aa48839526ebdb306a9896ed484fa632a02a85e0531804abd27d2d137dfa6045
+sweep 20261214-084012-2899d421 {'planned': 1, 'attempted': 1, 'verified': 0, 'pending': 0} VERIFIED 3 3 MATCHED 132 138 aa48839526ebdb306a9896ed484fa632a02a85e0531804abd27d2d137dfa6045
+final 20261214-084204-d683d253 {'planned': 1, 'attempted': 1, 'verified': 1, 'pending': 0} VERIFIED 9 9 MATCHED 285 290 aa48839526ebdb306a9896ed484fa632a02a85e0531804abd27d2d137dfa6045
+Distinct files 26 {'PASS': 24, 'UNLINKED': 2}
+{'phase': 'repair', 'utc': '2026-12-14T13:10:14Z', 'seconds': 0.508, 'aggregate': 882.514, 'code': 0}

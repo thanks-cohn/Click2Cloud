@@ -1,0 +1,511 @@
+{
+  "version": 2,
+  "series": "71eae17dd7d2701e714a559cc5b681c0a2a2c186ffbb898441cb059ce6507b4b",
+  "package": "b56e38874645f7f86a291163b36988319faa8203742be8c18cc0d25be7c0a52c",
+  "workload": {
+    "routes": [],
+    "count": 1,
+    "format": "all",
+    "clean": false
+  },
+  "pending": 0,
+  "interrupted": true,
+  "physical": true,
+  "kit": "0.1.14",
+  "extension": "0.1.11",
+  "machine": "9540ba4af30c42eba1ef0cdd79feec33",
+  "run": "20261214-083224-09b6ef31",
+  "day": "2026-12-14",
+  "start": "2026-12-14T08:32:24.494711+00:00",
+  "profile": "rotation",
+  "site": "b596c0b054c6ab96e2ea759d45a7d87fdf6fc8bb",
+  "hash": "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4",
+  "restoration": "UNCHANGED",
+  "ramMiB": 9968,
+  "peakMiB": 30,
+  "elapsedMs": 275,
+  "verified": 0,
+  "timing": {
+    "retry": "10s",
+    "readiness_timeout": "120s",
+    "menu_settle": "2s",
+    "menu_timeout": "5s",
+    "submenu_settle": "1s",
+    "shelf_timeout": "4s",
+    "view_timeout": "12s",
+    "settings_settle": "400ms",
+    "screenshot_settle": "500ms",
+    "history_timeout": "15s",
+    "output_timeout": "3s",
+    "poll_interval": "160ms",
+    "action_delay": "0s",
+    "ui_settle": "200ms",
+    "max_retries": 2,
+    "sources": {
+      "retry": "default",
+      "readiness_timeout": "default",
+      "menu_settle": "default",
+      "menu_timeout": "default",
+      "submenu_settle": "default",
+      "shelf_timeout": "default",
+      "view_timeout": "default",
+      "settings_settle": "default",
+      "screenshot_settle": "default",
+      "history_timeout": "default",
+      "output_timeout": "default",
+      "poll_interval": "default",
+      "action_delay": "default",
+      "ui_settle": "default",
+      "max_retries": "default"
+    }
+  },
+  "cases": [
+    {
+      "id": "SWEEP",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "end": {
+        "utc": "2026-12-14T08:32:24.769894+00:00",
+        "epochMs": 1797237144769.894,
+        "monotonicNs": 1624652217867,
+        "uncertaintyNs": 237,
+        "precisionNs": 1.0
+      },
+      "attempted": false,
+      "status": "PARTIAL",
+      "reason": "REQUEST_LIMIT"
+    },
+    {
+      "id": "J07",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J03",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J04",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J05",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J06",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J08",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J00",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J01",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J02",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J09",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J10",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J11",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J12",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J13",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J14",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J15",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J16",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J17",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J18",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J19",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J20",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J21",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J22",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J23",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J24",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J25",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J26",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J27",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J28",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J29",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J30",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J31",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J32",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J33",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J34",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J35",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J36",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J37",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J38",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J39",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J40",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    },
+    {
+      "id": "J41",
+      "campaignId": "6b11456a4e144fac85ec81726e7da178",
+      "attempted": false,
+      "status": "NOT_RUN",
+      "reason": "NO_PHYSICAL_HANDLER"
+    }
+  ],
+  "events": [
+    {
+      "producer": "driver",
+      "context": "29a61aed8fc3455d8d46289dadd74518",
+      "sequence": 1,
+      "run": "20261214-083224-09b6ef31",
+      "phase": "site-byte",
+      "utc": "2026-12-14T08:32:24.766152+00:00",
+      "epochMs": 1797237144766.1523,
+      "monotonicNs": 1624648475416,
+      "size": 2158,
+      "observedSha256": "75457260472b703eb88c10c8adb20232d09c031ecffc8b7339f666c89c1cfe89"
+    },
+    {
+      "producer": "driver",
+      "context": "29a61aed8fc3455d8d46289dadd74518",
+      "sequence": 2,
+      "run": "20261214-083224-09b6ef31",
+      "phase": "blocked",
+      "utc": "2026-12-14T08:32:24.769838+00:00",
+      "epochMs": 1797237144769.8384,
+      "monotonicNs": 1624652161846,
+      "reason": "REQUEST_LIMIT"
+    }
+  ],
+  "streamGaps": [],
+  "website": {
+    "id": "photo-v2",
+    "name": "Photo v2 \u00b7 Images",
+    "url": "https://thanks-cohn.github.io/ReDown-Research-Site/",
+    "revision": "b596c0b054c6ab96e2ea759d45a7d87fdf6fc8bb",
+    "fragments": [
+      "library"
+    ]
+  },
+  "release": "75457260472b703eb88c10c8adb20232d09c031ecffc8b7339f666c89c1cfe89",
+  "wallSeconds": null,
+  "markerError": null,
+  "settlementError": null,
+  "stopObserved": null,
+  "activeStart": null,
+  "restorationStart": null,
+  "tier": "physical",
+  "end": "2026-12-14T08:32:24.770196+00:00",
+  "activeSeconds": 0,
+  "activeBudgetSeconds": null,
+  "startupDelay": 0.0,
+  "handoffTimeout": 2.0,
+  "pausedSeconds": 0,
+  "overrunSeconds": 0,
+  "host": {
+    "platform": "Linux",
+    "resolution": null,
+    "dpi": null
+  },
+  "unresolvedOperations": 0,
+  "baselineConfirmed": false,
+  "originalExpansion": null,
+  "blocker": "REQUEST_LIMIT",
+  "endReason": "REQUEST_LIMIT",
+  "cleanup": "not needed",
+  "coverage": {
+    "kinds": {},
+    "formats": [],
+    "native": [],
+    "screenshots": [],
+    "verdicts": {},
+    "requestedCampaigns": 1,
+    "startedCampaigns": 0,
+    "nativeNotReached": [],
+    "formatsNotReached": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ]
+  },
+  "totals": {
+    "planned": 43,
+    "attempted": 0,
+    "verified": 0,
+    "pending": 0
+  },
+  "counts": {
+    "PARTIAL": 1,
+    "NOT_RUN": 42
+  },
+  "counters": {
+    "skipped": 42,
+    "duplicates": 0,
+    "mismatches": 0
+  },
+  "diagnostics": {
+    "contexts": 1,
+    "gaps": []
+  },
+  "campaigns": [
+    {
+      "id": "6b11456a4e144fac85ec81726e7da178",
+      "start": {
+        "utc": "2026-12-14T08:32:24.494738+00:00",
+        "epochMs": 1797237144494.7383,
+        "monotonicNs": 1624377061856,
+        "uncertaintyNs": 265,
+        "precisionNs": 1.0
+      },
+      "end": {
+        "utc": "2026-12-14T08:32:24.770196+00:00",
+        "epochMs": 1797237144770.196,
+        "monotonicNs": 1624652519415,
+        "uncertaintyNs": 333,
+        "precisionNs": 1.0
+      }
+    }
+  ],
+  "settings": null,
+  "observed": null,
+  "mode": null,
+  "resources": {
+    "requests": 1,
+    "files": 0,
+    "localBytes": 0,
+    "reportedCloudBytes": 0,
+    "artifactBytes": 11819,
+    "availableRAM": 9425154048,
+    "freeBytes": 6943567872
+  },
+  "unavailable": [],
+  "artifacts": {
+    "plan.json": "d5d5aacc059cf0719964d13d9f385041237a3cd8367bd2f56ee9e0249a38497c",
+    "files.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "actions.jsonl": "b85479160f645c1d470fc26064608d31890b19ad001fb96a46f65ba9120bb2e6"
+  },
+  "reportSha256": "a5ccf53c2a072bb2eeb28ceaf8f9156602eaf84f09bbb2559d760d34e3891964",
+  "actions": [],
+  "review": "redacted",
+  "recorder": {
+    "status": "UNKNOWN",
+    "warning": "Owner recording is separate. Default 4 hours, 8 retained sessions, 20000 events, reduced detail after 16000."
+  }
+}

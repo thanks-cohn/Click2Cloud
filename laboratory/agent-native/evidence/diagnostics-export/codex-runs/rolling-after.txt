@@ -1,0 +1,12 @@
+✔ independent intervals, eviction, restart, snapshot and entire-range Forget (3529.46818ms)
+✔ a failed write keeps the actual durable prefix and exposes the boundary (7.305589ms)
+✔ a capped export snapshots the rolling range atomically while the producer continues (260.369612ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3958.365226
+{'phase': 'repair', 'utc': '2026-12-14T08:35:12Z', 'seconds': 4.004, 'aggregate': 513.988, 'code': 0}

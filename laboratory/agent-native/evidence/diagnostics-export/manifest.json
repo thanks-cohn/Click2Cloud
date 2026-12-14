@@ -1,0 +1,21 @@
+{
+  "source": "0ca75472a46f3b40e0a62c9b306be5ff9b583d72",
+  "kit": "0.1.15",
+  "extension": "0.1.12",
+  "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+  "site": "7badf56a06a3ae20d668373620411c7aadc0a2c6",
+  "website": "https://redown-research-lab.pages.dev/",
+  "buildHash": "7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb",
+  "artifacts": [
+    {
+      "file": "redown-mini-0.1.12-unpacked.zip",
+      "sha256": "18833466cce5f6424209e58f4232f6baa50df9c610fad85237d07a78e983ca3a",
+      "bytes": 266619
+    },
+    {
+      "file": "redown-mini-0.1.15-research-kit.zip",
+      "sha256": "3312d6ada3e485d8a7c53b80165a594571ccb2bf6efe416f54678c7b0ec511a5",
+      "bytes": 503136
+    }
+  ]
+}

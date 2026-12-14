@@ -1,0 +1,47 @@
+{
+  "valid": true
+}
+{
+  "valid": true
+}
+{
+  "file": "TEST-DIR/upgrade-history/reports/20261214-083224-09b6ef31/research-31f321e7cd29.json",
+  "sha256": "545a5c798c1752b325317c56c317095e1d547304e95a27424421c139e526235c",
+  "actions": 0,
+  "recorder": {
+    "status": "UNKNOWN",
+    "warning": "Owner recording is separate. Default 4 hours, 8 retained sessions, 20000 events, reduced detail after 16000."
+  }
+}
+{
+  "kit": "0.1.15",
+  "build": "0.1.12",
+  "site": {
+    "id": "photo-v2",
+    "name": "Photo v2 · Images",
+    "url": "https://thanks-cohn.github.io/ReDown-Research-Site/",
+    "revision": "b596c0b054c6ab96e2ea759d45a7d87fdf6fc8bb",
+    "fragments": [
+      "library"
+    ],
+    "contract": "photo-v2",
+    "historical": "0.1.14",
+    "releaseSha256": "75457260472b703eb88c10c8adb20232d09c031ecffc8b7339f666c89c1cfe89"
+  },
+  "release": "75457260472b703eb88c10c8adb20232d09c031ecffc8b7339f666c89c1cfe89"
+}
+{
+  "id": "photo-v2",
+  "url": "https://redown-research-lab.pages.dev/",
+  "contract": "photo-v2",
+  "fragments": [
+    "library"
+  ],
+  "revision": null
+}
+{
+  "valid": true
+}
+TEST-DIR/upgrade-history/reports/20261214-083224-09b6ef31/report.json: OK
+TEST-DIR/upgrade-history/machine.json: OK
+{'phase': 'python', 'utc': '2026-12-14T08:32:35Z', 'seconds': 1.082, 'aggregate': 471.535, 'code': 0}
