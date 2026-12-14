@@ -463,6 +463,25 @@ def diagnostic_events(root, partial=False):
                                 and re.fullmatch(r"[\w.+: -]{1,128}", v)
                             )
                         }
+                        if row["phase"] == "attempt" and row.get("target") in (
+                            "History",
+                            "Settings",
+                            "Screenshots",
+                            "Providers",
+                        ):
+                            event["stage"] = row["target"]
+                        if row["phase"] == "selection":
+                            event["observed"] = [
+                                k
+                                for k in row.get("observed", [])
+                                if k
+                                in (
+                                    "general",
+                                    "redown",
+                                    "general-cloud",
+                                    "redown-folder",
+                                )
+                            ]
                         act = row.get("action")
                         if isinstance(act, dict):
                             for k in (
@@ -704,6 +723,7 @@ def export(lab, a):
         release=r["plan"]["release"],
         wallSeconds=r.get("wallSeconds"),
         markerError=r.get("markerError"),
+        settlementError=r.get("settlementError"),
         stopObserved=r.get("stopObserved"),
         activeStart=r.get("activeStart"),
         restorationStart=r.get("restorationStart"),
@@ -824,6 +844,19 @@ def export(lab, a):
         )
         item = {k: act[k] for k in fields if k in act}
         item["sourceSha256"] = item.pop("sha256", None)
+        from urllib.parse import urlsplit
+
+        u = urlsplit(act.get("url", ""))
+        if (
+            not u.query
+            and not u.fragment
+            and not u.username
+            and re.fullmatch(r"/[a-zA-Z0-9_./-]+", u.path)
+        ):
+            item["sourcePath"] = u.path
+            item["sourceSameOrigin"] = (
+                u.netloc == urlsplit(r["plan"]["site"]["url"]).netloc
+            )
         item["outputs"] = []
         receipt = act.get("receipt", {})
         item["receiptCode"] = receipt.get("code")

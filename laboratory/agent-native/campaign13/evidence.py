@@ -68,6 +68,8 @@ class Stream:
             **stamp(),
             **fields,
         )
+        if hasattr(self, "campaign_id"):
+            row.setdefault("campaignId", self.campaign_id)
         print(json.dumps(row), file=self.out)
         return row
 

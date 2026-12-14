@@ -225,6 +225,7 @@ class Physical(Desktop):
         self.action_delay = self.times["action_delay"]
         self.settle = self.times["ui_settle"]
         self.in_menu = False
+        self.tab_retries = min(1, (plan or {}).get("timing", {}).get("max_retries", 0))
         guard()
         if self.automatic:
             chrome_window(self.session, self.log)
@@ -254,9 +255,23 @@ class Physical(Desktop):
                     self.navigate()
         self.os.title()
         self.orienting = False
-        self.session["navigating"] = False
         self.viewport()
-        self.address()
+        try:
+            self.address()
+        except ValueError as ex:
+            if (
+                not self.automatic
+                or str(ex) != "WRONG_ADDRESS"
+                or self.session.get("navigating")
+            ):
+                raise
+            # A matching catalog title can belong to a different mirror. Open
+            # the selected site once and redo normal handoff and verification.
+            self.session["navigating"] = True
+            self.orienting = True
+            self.navigate()
+            raise ValueError("TAB_CHANGED") from ex
+        self.session["navigating"] = False
         self._in_panel = self.visible()
         self.shelf_key = self.session.get("shelf_key")
         if self.automatic:
@@ -444,7 +459,18 @@ class Physical(Desktop):
             if not find(self.panel_nodes(), name, "tab").selected:
                 raise ValueError("LOADING")
 
-        self.poll(check, self.times["shelf_timeout"])
+        try:
+            self.poll(check, self.times["shelf_timeout"])
+        except ValueError as exc:
+            if str(exc) != "LOADING" or not self.tab_retries:
+                raise
+            # Selection can be lost while Chrome finishes opening the panel.
+            # Only repeat idempotent navigation, never the save or a checkbox.
+            tab = self.show("panel", lambda ns: find(ns, name, "tab"))
+            self.log("tab-retry", stage=name, reason="SELECTION_UNCONFIRMED")
+            if not tab.selected:
+                self.control(tab)
+            self.poll(check, self.times["shelf_timeout"])
 
     def visible(self):
         return any(
@@ -769,7 +795,18 @@ class Physical(Desktop):
             n = find(nodes, name, "button")
             if n.checked != 1:
                 raise ValueError("SELECT_IMAGES_ALL_FORMATS")
-        if not any(n.name.startswith("1,040 resources") for n in nodes):
+        expected = self.site.get("manifest", {}).get("photographs")
+        counts = [
+            int(m[1].replace(",", ""))
+            for n in nodes
+            if (m := re.match(r"^([0-9][0-9,]*) resources?\b", n.name))
+        ]
+        if (
+            len(counts) != 1
+            or counts[0] < 1
+            or expected is not None
+            and counts[0] != expected
+        ):
             raise ValueError("CATALOG_COUNT")
         return self.os.title().vision
 

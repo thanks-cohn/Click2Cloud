@@ -1020,6 +1020,7 @@ class Operator:
             tasks = list(workload(kinds, menu, screens, self.plan, i, j))
             searched = False
             for kind, targets in tasks:
+                task_index = result["cursor"]
                 self.admit(targets)
                 self.notify(
                     f"Pass {number+1} · {j} · {i+1}/{len(photoset)} {row['id']} · {kind} {targets} · "
@@ -1078,8 +1079,10 @@ class Operator:
                         break
                     except Exception as ex:
                         self.settling = False
-                        if len(self.actions) != offset and isinstance(ex, Abort):
-                            result["cursor"] += 1
+                        if len(self.actions) != offset:
+                            # A stop during reorientation must not describe
+                            # an already issued action as work to retry.
+                            result["cursor"] = task_index + 1
                         if (
                             isinstance(ex, (Abort, MemoryError))
                             or type(ex).__name__ == "FailSafeException"
@@ -1126,7 +1129,7 @@ class Operator:
                         self.wait(duration(self.plan["timing"]["retry"]))
                     finally:
                         self.settling = False
-                result["cursor"] += 1
+                result["cursor"] = task_index + 1
             try:
                 ui.close()
                 ui.escape(filtered=True)
@@ -1283,6 +1286,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
 
     def campaign():
         cid = uuid.uuid4().hex
+        stream.campaign_id = cid
         report["campaigns"].append(
             dict(id=cid, sequence=len(report["campaigns"]) + 1, start=ev.stamp())
         )
@@ -1309,6 +1313,9 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
     next_key = 0
 
     def log(phase, **kw):
+        kw.setdefault("campaignId", cid)
+        if current:
+            kw.setdefault("journey", current["id"])
         return (files if phase in ("before", "after") else stream).log(phase, **kw)
 
     def update(msg):
@@ -1739,6 +1746,18 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                 overrunSeconds=max(0, elapsed - (p["durationBudget"] or elapsed)),
                 restorationStart=ev.stamp(),
             )
+        if operator and operator.baseline is not None and operator.outstanding:
+            # Re-read visible History once, retaining the original snapshots.
+            # Give restoration its own part of the same bounded cleanup.
+            end = cleanup_deadline
+            cleanup_deadline = min(end, time.monotonic() + 9)
+            try:
+                operator.ui.history()
+                operator.reconcile()
+            except Exception as ex:
+                report["settlementError"] = lab.error(ex)
+            finally:
+                cleanup_deadline = end
         if operator:
             try:
                 report["restoration"] = operator.restore()
@@ -1825,7 +1844,10 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
                 }
             ),
             formatsNotReached=sorted(
-                {"image/jpeg", "image/webp", "image/png"}
+                {
+                    "image/" + fmt
+                    for fmt in p["site"].get("manifest", {}).get("formats", {})
+                }
                 - {a["mime"] for a in report["actions"] if a["kind"] == "original"}
             ),
         )
