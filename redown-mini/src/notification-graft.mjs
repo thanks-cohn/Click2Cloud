@@ -1,5 +1,5 @@
 // Experimental graft: presentation only. No provider or journal writes.
-import quotes from './graft-art/screenshot-quotes.json' with { type: 'json' };
+import quotes from './graft-art/screenshot-quotes.mjs';
 
 export const definitions = Object.freeze({
   capture: Object.freeze({title:'Screenshot Captured.', art:['graft-art/cluddy-screenshot.png'], phrases:Object.freeze([...quotes.quotes]), hold:3000}),

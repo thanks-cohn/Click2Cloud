@@ -34,3 +34,10 @@ test('noncomplete result does not generate success; master mute prevents paint',
  const f=g.begin('native',null);g.bind(f,'two');g.outcome({type:'save',kind:'native',operationId:'two',state:'failed'});await f.chain;
  assert.equal(messages.length,0);
 });
+
+// Runtime uses a plain JS module, but the donor remains the source of truth.
+import { readFile } from 'node:fs/promises';
+test('runtime quote pool exactly matches retained V4 JSON', async()=>{
+ const donor=JSON.parse(await readFile(new URL('../../../redown-mini/src/graft-art/screenshot-quotes.json',import.meta.url),'utf8'));
+ assert.deepEqual(definitions.capture.phrases,donor.quotes);
+});

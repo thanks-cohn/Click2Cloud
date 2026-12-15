@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ReDown",
   "description": "Save selected files and visible-tab screenshots to Local, Google Drive, Dropbox or OneDrive.",
-  "version": "0.1.16.1",
+  "version": "0.1.16.2",
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {
