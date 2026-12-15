@@ -1,6 +1,6 @@
 import { commands, initialMenu, issue, manifestLimit, ordinaryPage, screenshotManifest } from './contract.mjs';
 import { inactivePreference, preferenceFields, validPreference } from './menu-preferences.mjs';
-import { defaultLocalDownloads, dropboxBlock, googleDrive, localDownloads } from './destinations.mjs';
+import { defaultLocalDownloads, dropboxBlock, onedriveBlock, googleDrive, localDownloads } from './destinations.mjs';
 
 const text = (value, max = Infinity) =>
   typeof value === 'string' && Boolean(value) && value.length <= max && !/[\x00-\x1f\x7f]/u.test(value);
@@ -316,6 +316,11 @@ function extended(kind, raw, version, priorLimit) {
     requireField(kind === 'menu', '$.dropbox');
     try { dropboxBlock(raw.dropbox); } catch { requireField(false, '$.dropbox'); }
   }
+  delete legacy.onedrive;
+  if (Object.hasOwn(raw, 'onedrive')) {
+    requireField(kind === 'menu', '$.onedrive');
+    try { onedriveBlock(raw.onedrive); } catch { requireField(false, '$.onedrive'); }
+  }
   requireField(Object.hasOwn(raw, 'localDownloads'), '$.localDownloads');
   try { localDownloads(raw.localDownloads); }
   catch { requireField(false, '$.localDownloads'); }
@@ -324,6 +329,7 @@ function extended(kind, raw, version, priorLimit) {
     catch { requireField(false, '$.googleDrive'); }
   } else requireField(!Object.hasOwn(raw, 'googleDrive'), '$.googleDrive');
   const excluded = [];
+  const driveReferences = [];
   const unavailable = [];
   const inactive = raw.localDownloads.positions.filter(row => !['general', 'redown'].includes(row.id))
     .map(row => '$.localDownloads.positions.' + row.id);
@@ -340,6 +346,13 @@ function extended(kind, raw, version, priorLimit) {
         if (!row.enabled || !['general', 'redown'].includes(row.id)) unavailable.push(field);
         delete locate(legacy, path).positionId;
         excluded.push({ path, positionId: target.positionId });
+      } else if (target?.provider === 'onedrive') {
+        if (Object.hasOwn(target,'driveId')) {
+          requireField(text(target.driveId,512),field+'.driveId');
+          delete locate(legacy,path).driveId;
+          driveReferences.push({path,driveId:target.driveId});
+        }
+        if (!target.location || !target.driveId) unavailable.push(field);
       } else if (!target?.location || !(target.provider === 'google' || (target.provider === 'dropbox' && target.rootId))) unavailable.push(field);
     }
     screenshot(legacy);
@@ -352,7 +365,7 @@ function extended(kind, raw, version, priorLimit) {
     unavailable.push(...old.unavailable);
     inactive.push(...old.inactive);
   }
-  return { legacy, excluded, value: raw, unavailable, inactive };
+  return { legacy, excluded, driveReferences, value: raw, unavailable, inactive };
 }
 
 export function inspectManifest(kind, input, { version = '0.1.0', priorLimit = 3 } = {}) {
@@ -374,9 +387,10 @@ export async function convertManifest(kind, input) {
   requireField(['screenshot', 'menu'].includes(kind), '$.kind');
   const raw = parse(kind, input);
   requireField(raw.schemaVersion === 2, '$.schemaVersion');
-  const { legacy, excluded } = extended(kind, raw, '0.1.7', 3);
+  const { legacy, excluded, driveReferences } = extended(kind, raw, '0.1.7', 3);
   const projection = canonical(legacy);
   const extraction = { schemaVersion: 1, kind, localDownloads: raw.localDownloads,
+    ...(raw.onedrive && {onedrive:raw.onedrive}), ...(driveReferences.length && {driveReferences}),
     ...(raw.dropbox && {dropbox:raw.dropbox}), ...(raw.googleDrive && { googleDrive: raw.googleDrive }), localReferences: excluded,
     legacySha256: await checksum(projection), extendedSha256: await checksum(canonical(raw)) };
   return { projection, extraction: canonical(extraction), receipt: {
@@ -384,7 +398,9 @@ export async function convertManifest(kind, input) {
     included: Object.keys(legacy).sort(), excluded: [
       { field: 'localDownloads', reason: 'LEGACY_SCHEMA_CLOSED' },
       ...(raw.dropbox ? [{field:'dropbox',reason:'LEGACY_SCHEMA_CLOSED'}] : []),
+      ...(raw.onedrive ? [{field:'onedrive',reason:'LEGACY_SCHEMA_CLOSED'}] : []),
       ...(raw.googleDrive ? [{ field: 'googleDrive', reason: 'LEGACY_SCHEMA_CLOSED' }] : []),
+      ...driveReferences.map(({path}) => ({field:path.join('.')+'.driveId',reason:'LEGACY_SCHEMA_CLOSED'})),
       ...excluded.map(({ path }) => ({ field: path.join('.') + '.positionId', reason: 'LEGACY_LOCAL_IS_IMPLICIT' }))
     ]
   } };
@@ -399,7 +415,7 @@ export async function recombineManifest(kind, projection, extractionText) {
   let extraction;
   try { extraction = JSON.parse(extractionText); }
   catch { requireField(false, '$.extraction'); }
-  record(extraction, ['schemaVersion', 'kind', 'localDownloads', 'googleDrive', 'dropbox', 'localReferences', 'legacySha256', 'extendedSha256'],
+  record(extraction, ['schemaVersion', 'kind', 'localDownloads', 'googleDrive', 'dropbox', 'onedrive', 'driveReferences', 'localReferences', 'legacySha256', 'extendedSha256'],
     ['schemaVersion', 'kind', 'localDownloads', 'localReferences', 'legacySha256', 'extendedSha256'], '$.extraction');
   requireField(extraction.kind === kind && extraction.schemaVersion === 1 && Array.isArray(extraction.localReferences) &&
     await checksum(canonical(raw)) === extraction.legacySha256, '$.extraction', 'MANIFEST_CONVERSION_CONFLICT');
@@ -412,9 +428,21 @@ export async function recombineManifest(kind, projection, extractionText) {
     allowed.get(key).positionId = ref.positionId;
     allowed.delete(key);
   }
+  if (Object.hasOwn(extraction,'driveReferences')) {
+    requireField(kind === 'screenshot' && Array.isArray(extraction.driveReferences),'$.extraction.driveReferences');
+    const actors = new Map(targetsOf(raw).filter(([t]) => t.provider === 'onedrive').map(([t,p]) => [JSON.stringify(p),t]));
+    for (const ref of extraction.driveReferences) {
+      record(ref,['path','driveId'],['path','driveId'],'$.extraction.driveReferences');
+      const key = JSON.stringify(ref.path);
+      requireField(actors.has(key),'$.extraction','MANIFEST_CONVERSION_CONFLICT');
+      actors.get(key).driveId = ref.driveId;
+      actors.delete(key);
+    }
+  }
   raw.schemaVersion = 2;
   raw.localDownloads = extraction.localDownloads;
   if (Object.hasOwn(extraction, 'dropbox')) raw.dropbox = extraction.dropbox;
+  if (Object.hasOwn(extraction, 'onedrive')) raw.onedrive = extraction.onedrive;
   if (Object.hasOwn(extraction, 'googleDrive')) raw.googleDrive = extraction.googleDrive;
   const text = canonical(raw);
   requireField(await checksum(text) === extraction.extendedSha256, '$.extraction', 'MANIFEST_CONVERSION_CONFLICT');

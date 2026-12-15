@@ -43,7 +43,7 @@ export async function mountRates(root) {
           }
         } else
           text +=
-            'Menu selections share one budget. Local 24, Drive 12 and Dropbox 12 pending. Provider limits can reduce throughput.';
+            'Menu selections share one budget. Local 24, Drive 12, Dropbox 12 and OneDrive 12 pending. Provider limits can reduce throughput.';
         note.textContent = text;
         return p;
       } catch {

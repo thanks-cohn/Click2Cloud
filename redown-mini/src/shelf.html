@@ -12,7 +12,7 @@
 <main class="shell">
   <header class="rail">
     <img src="icon.png" class="brand-art" width="70" height="70" alt="">
-    <div><h1>ReDown</h1><small>LOCAL + DRIVE + DROPBOX</small></div>
+    <div><h1>ReDown</h1><small>LOCAL + DRIVE + DROPBOX + ONEDRIVE</small></div>
   </header>
   <nav class="tabs" role="tablist" aria-label="ReDown sections">
     <button id="t-providers" role="tab" aria-controls="providers" aria-selected="true">Providers</button>
@@ -45,6 +45,16 @@
       <p class="subtle" role="status" id="dropbox-note"></p>
       <button type="button" id="dropbox-prepare" hidden>Retry folder preparation</button>
       <button type="button" id="dropbox-forget" hidden>Forget saved Dropbox session</button>
+    </article>
+    <article class="provider drive disconnected" id="onedrive-card">
+      <div class="heading">
+        <span class="logo drive-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 10h7l3 3h8v12H7Z"/><path d="M7 10V7h7l3 3h8v3"/></svg></span>
+        <div class="provider-copy"><h2>OneDrive</h2><span class="state" id="onedrive-state">Not connected</span></div>
+        <button class="action" id="onedrive-connect" type="button">Connect</button>
+      </div>
+      <p class="subtle" role="status" id="onedrive-note"></p>
+      <button type="button" id="onedrive-prepare" hidden>Retry folder preparation</button>
+      <button type="button" id="onedrive-forget" hidden>Forget saved OneDrive session</button>
     </article>
     <article class="provider local" id="local-card">
       <div class="heading">
@@ -85,6 +95,10 @@
         <fieldset class="choices" data-group="dropbox"><legend>Dropbox</legend>
           <label class="choice"><input type="checkbox" id="screenshot-dropbox-root" data-kind="screenshot" data-provider="dropbox" data-id="dropbox-root"><span>General Cloud<small>Dropbox</small></span></label>
           <label class="choice"><input type="checkbox" id="screenshot-dropbox-folder" data-kind="screenshot" data-provider="dropbox" data-id="dropbox-folder"><span>ReDown Folder<small>Dropbox/redown</small></span></label>
+        </fieldset>
+        <fieldset class="choices" data-group="onedrive"><legend>OneDrive</legend>
+          <label class="choice"><input type="checkbox" id="screenshot-onedrive-root" data-kind="screenshot" data-provider="onedrive" data-id="onedrive-root"><span>General Cloud<small>OneDrive</small></span></label>
+          <label class="choice"><input type="checkbox" id="screenshot-onedrive-folder" data-kind="screenshot" data-provider="onedrive" data-id="onedrive-folder"><span>ReDown Folder<small>OneDrive/redown</small></span></label>
         </fieldset>
         <p class="subtle selection-status" role="status"></p>
       </article>
@@ -129,6 +143,10 @@
         <fieldset class="choices" data-group="dropbox"><legend>Dropbox</legend>
           <label class="choice"><input type="checkbox" id="menu-dropbox-root" data-kind="menu" data-provider="dropbox" data-id="dropbox-root"><span>General Cloud<small>Dropbox</small></span></label>
           <label class="choice"><input type="checkbox" id="menu-dropbox-folder" data-kind="menu" data-provider="dropbox" data-id="dropbox-folder"><span>ReDown Folder<small>Dropbox/redown</small></span></label>
+        </fieldset>
+        <fieldset class="choices" data-group="onedrive"><legend>OneDrive</legend>
+          <label class="choice"><input type="checkbox" id="menu-onedrive-root" data-kind="menu" data-provider="onedrive" data-id="onedrive-root"><span>General Cloud<small>OneDrive</small></span></label>
+          <label class="choice"><input type="checkbox" id="menu-onedrive-folder" data-kind="menu" data-provider="onedrive" data-id="onedrive-folder"><span>ReDown Folder<small>OneDrive/redown</small></span></label>
         </fieldset>
         <p class="subtle selection-status" role="status"></p>
       </article>
@@ -199,7 +217,7 @@
       <span id="console-error" role="status"></span>
     </div>
   </section>
-  <footer class="foot"><span>Independent app for Local, Google Drive and Dropbox</span><span>Experimental <span id="version"></span></span></footer>
+  <footer class="foot"><span>Independent app for Local, Google Drive, Dropbox and OneDrive</span><span>Experimental <span id="version"></span></span></footer>
 </main>
 </body>
 </html>

@@ -74,11 +74,11 @@ function validFilename(output) {
   catch { return false; }
 }
 
-export function createOperations(storage, downloads, { extensionId, google, dropbox, outcome, emit = () => {}, clock = Date.now,
+export function createOperations(storage, downloads, { extensionId, google, dropbox, onedrive, outcome, emit = () => {}, clock = Date.now,
   id = crypto.randomUUID.bind(crypto) }) {
   let pending = Promise.resolve();
-  const providers = {google,dropbox};
-  const cloud = output => ['google','dropbox'].includes(output.provider);
+  const providers = {google,dropbox,onedrive};
+  const cloud = output => ['google','dropbox','onedrive'].includes(output.provider);
   const inFlight = new Set();
 
   async function read() {
@@ -293,9 +293,9 @@ export function createOperations(storage, downloads, { extensionId, google, drop
     };
   }
   const providerSlot = semaphore(2);
-  const acquisition = { local: semaphore(2), google: semaphore(2), dropbox: semaphore(2), screenshot: semaphore(1) };
-  const maxPending = { local: 24, google: 12, dropbox: 12, screenshot: 4 };
-  const counts = { local: 0, google: 0, dropbox: 0, screenshot: 0 };
+  const acquisition = { local: semaphore(2), google: semaphore(2), dropbox: semaphore(2), onedrive: semaphore(2), screenshot: semaphore(1) };
+  const maxPending = { local: 24, google: 12, dropbox: 12, onedrive: 12, screenshot: 4 };
+  const counts = { local: 0, google: 0, dropbox: 0, onedrive: 0, screenshot: 0 };
   const metrics = { accepted: 0, settledOnReturn: 0, rejected: 0, highWater: 0, peakDecodedBytes: 0 };
   let decodedBytes = 0;
   let screenshotDrive = 0;
@@ -311,7 +311,7 @@ export function createOperations(storage, downloads, { extensionId, google, drop
         });
         return settle(row.id, output.index, { ...proof, state: 'complete', code: null });
       } catch (error) {
-        return settle(row.id, output.index, { state: published && !(output.provider === 'dropbox' && error.definitive) ? 'uncertain' : 'failed',
+        return settle(row.id, output.index, { state: published && !(['dropbox','onedrive'].includes(output.provider) && error.definitive) ? 'uncertain' : 'failed',
           ...(error.category && {conflict:error.category}), code: codeOf(error, output.provider.toUpperCase() + '_DELIVERY_UNAVAILABLE') });
       }
     });
@@ -384,6 +384,8 @@ export function createOperations(storage, downloads, { extensionId, google, drop
               const outputId = operationId + '-' + (index + 1);
               let filename = outputFilename(payload.name, outputId, mime, bytes);
               if (target) filename = localFilename(target.path ?? '', basename(filename));
+              if (target?.provider === 'onedrive') filename = filename.replace(/_vti_/giu,'-vti-')
+                .replace(/^(?:forms|desktop\.ini|\.lock)(?=[.-])/iu,'_$&');
               return { id: outputId, index, contributors, filename, mime,
                 ...(target && { provider: target.provider, position: target.id, ...(target.provider === 'local' && { path: target.path ?? '' }),
                   ...(target.authority && { authority: target.authority }) }),
@@ -512,6 +514,8 @@ export function createOperations(storage, downloads, { extensionId, google, drop
         id: output.id, index: output.index, contributors: output.contributors, filename: output.filename,
         bytes: output.bytes, sha256: output.sha256, state: output.state, code: output.code, downloadId: output.downloadId,
         objectId: output.objectId ?? null, parentId: output.authority?.parentId ?? null,
+        ...(output.provider === 'onedrive' && {driveId:output.authority?.driveId, rev:output.rev,
+          observedPath:output.observedPath,providerStage:output.providerStage}),
         ...(output.provider === 'dropbox' && {dropboxContentHash:output.dropboxContentHash, rev:output.rev,
           observedPath:output.observedPath, conflict:output.conflict, providerStage:output.providerStage}),
         provider: output.provider ?? 'local', position: output.position ?? 'legacy',

@@ -41,8 +41,31 @@ const errors = {
   DROPBOX_NETWORK: 'Dropbox is unreachable. Check the connection.',
   DROPBOX_ROOT_UNAVAILABLE: 'Cannot verify Dropbox home. Check metadata permission.',
   DROPBOX_STORAGE_FULL: 'Dropbox is full. Free space before a new save.',
-  PROVIDER_RATE_LIMIT: 'Dropbox is throttling requests. Wait and review History.',
-  REDOWN_FOLDER_UNVERIFIED: 'Check that /redown is a writable Dropbox folder.',
+  ONEDRIVE_LOGIN_TIMEOUT: 'Sign-in timed out. Close the old sign-in window before retrying.',
+  ONEDRIVE_CALLBACK_INVALID: 'Invalid OneDrive response. Close other sign-in windows and reconnect.',
+  ONEDRIVE_TOKEN_REJECTED: 'OneDrive did not grant offline access. Review app access and reconnect.',
+  ONEDRIVE_CANCELLED: 'Sign-in cancelled. Connect again when ready.',
+  ONEDRIVE_RECONNECT: 'Connect the original OneDrive account again.',
+  ONEDRIVE_SCOPE_REQUIRED: 'Allow Files.ReadWrite and User.Read at Microsoft and reconnect.',
+  ONEDRIVE_WINDOW_FAILED: 'Chrome could not complete sign-in. Check the network and registered OneDrive redirect.',
+  ONEDRIVE_CONFIG_REQUIRED: 'Check the Microsoft public client, redirect platform and https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/onedrive',
+  ONEDRIVE_AUTH_CHANGED: 'Account, drive or root changed. Reconnect the original account or forget the old session first.',
+  ONEDRIVE_TOKEN_EXPIRED: 'OneDrive rejected the session. Reconnect the same account.',
+  ONEDRIVE_ENDPOINT_INVALID: 'Microsoft returned an unsupported transfer address. Check the file in OneDrive.',
+  ONEDRIVE_PROOF_UNCERTAIN: 'OneDrive metadata changed or is incomplete. Check the file and refresh History.',
+  ONEDRIVE_RECEIPT_UNCERTAIN: 'The final receipt is incomplete. Check OneDrive and refresh History before saving again.',
+  ONEDRIVE_BYTES_MISMATCH: 'The OneDrive bytes differ. Inspect the saved file and refresh History.',
+  ONEDRIVE_READBACK_UNAVAILABLE: 'Could not read the saved bytes. Check OneDrive and refresh History.',
+  ONEDRIVE_SESSION_EXPIRED: 'Upload session expired. Inspect OneDrive and refresh History.',
+  ONEDRIVE_RANGE_UNCERTAIN: 'OneDrive did not acknowledge the expected upload range.',
+  ONEDRIVE_DESTINATION_UNAVAILABLE: 'Check the connected OneDrive account and selected destination.',
+  ONEDRIVE_STORAGE_FAILED: 'Chrome could not confirm local session storage. Check the profile and reconnect.',
+  PROVIDER_PERMISSION: 'Check the selected account and its permission to access this location.',
+  ONEDRIVE_NETWORK: 'OneDrive is unreachable. Check the connection.',
+  ONEDRIVE_ROOT_UNAVAILABLE: 'Cannot verify your OneDrive root. Check file permissions.',
+  ONEDRIVE_STORAGE_FULL: 'OneDrive is full. Free space before a new save.',
+  PROVIDER_RATE_LIMIT: 'The provider is throttling requests. Wait and review History.',
+  REDOWN_FOLDER_UNVERIFIED: 'Check that /redown is a writable folder in the selected account.',
   GOOGLE_ABOUT_NOT_FOUND: 'Drive account lookup returned 404. Check the signed-in Chrome profile and Drive availability.',
   GOOGLE_OBJECT_NOT_FOUND: 'Drive could not find the requested file or folder. Check History and retry folder setup.',
   GOOGLE_ACTOR_UNVERIFIED: 'Drive did not identify the account. Check Chrome sign-in and reconnect.',
@@ -85,7 +108,7 @@ let pendingTimer;
 
 function renderLoading() {
   const loading = $('loading');
-  const pending = Object.values(state?.capacity?.pending ?? {}).some(Boolean) || state?.google.folderPending || state?.dropbox.folderPending || state?.dropbox.state === 'connecting';
+  const pending = Object.values(state?.capacity?.pending ?? {}).some(Boolean) || state?.google.folderPending || state?.onedrive.folderPending || state?.onedrive.state === 'connecting' || state?.dropbox.folderPending || state?.dropbox.state === 'connecting';
   const visible = busy || connectionBusy || pending || state?.google.state === 'connecting';
   loading.hidden = !visible;
   if (!visible || reducedMotion.matches) {
@@ -179,9 +202,9 @@ function renderActivity() {
         'browser-source-digest': 'Browser complete · full source metadata',
         'browser-source-truncated-prefix': 'Browser complete · retained source prefix',
         'provider-checksum': output.provider === 'dropbox' ? 'Dropbox complete · provider checksum' : 'Drive complete · provider checksum',
-        'provider-content-readback': 'Drive complete · content readback'
+        'provider-content-readback': output.provider === 'onedrive' ? 'OneDrive complete · SHA-256 readback' : 'Drive complete · content readback'
       };
-      const label = { 'dropbox-root':'Dropbox home', 'dropbox-folder':'Dropbox/redown', general: 'Downloads', redown: 'Downloads/ReDown', 'general-cloud': 'My Drive',
+      const label = { 'onedrive-root':'OneDrive root', 'onedrive-folder':'OneDrive/redown', 'dropbox-root':'Dropbox home', 'dropbox-folder':'Dropbox/redown', general: 'Downloads', redown: 'Downloads/ReDown', 'general-cloud': 'My Drive',
         'redown-folder': 'Drive folder', legacy: 'Local' }[output.position] ?? output.provider;
       line.textContent = label + ' · ' + (output.actualBasename ?? output.filename) + ' · ' + (output.code ? errors[output.code] ?? output.code :
         output.state === 'complete' ? evidence[output.evidence] ?? 'Browser complete' : output.state);
@@ -202,7 +225,9 @@ function renderActivity() {
         proof.append(identity);
         if (output.objectId) {
           const object = document.createElement('p');
-          object.textContent = output.provider === 'dropbox'
+          object.textContent = output.provider === 'onedrive'
+            ? ['OneDrive object ' + output.objectId, output.id, output.parentId, output.driveId, output.rev, output.observedPath, output.evidence].join(' · ')
+            : output.provider === 'dropbox'
             ? ['Dropbox object ' + output.objectId, output.id, output.parentId, output.rev, output.dropboxContentHash, output.observedPath].join(' · ')
             : 'Drive object ' + output.objectId + ' · ' + output.id + ' · ' + (output.parentId || 'unknown');
           proof.append(object);
@@ -216,19 +241,22 @@ function renderActivity() {
 }
 
 function renderProviders() {
-  const db = state.dropbox;
-  const ready = db.state === 'connected';
-  $('dropbox-card').classList.toggle('disconnected', !ready);
-  $('dropbox-state').classList.toggle('ready', ready);
-  $('dropbox-state').textContent = ready ? 'Connected' : db.state === 'connecting' ? 'Connecting' : 'Not connected';
-  $('dropbox-connect').textContent = ready ? 'Log out' : 'Connect';
-  $('dropbox-connect').disabled = db.state === 'connecting';
-  $('dropbox-forget').hidden = ready || !db.connectionError;
-  const problem = db.connectionError || (state.dropboxSelected && db.folderError);
-  $('dropbox-note').textContent = (ready ? db.label + ' · ' : '') + (problem ? explain(Error(problem)) + ' (' + problem + ')' :
-    ready ? db.folderPending ? 'Preparing /redown…' : db.folderReady ? 'Home and /redown ready.' :
-      'Home ready. Choose Dropbox in Settings or Screenshots.' : 'Connect with your Dropbox account.');
-  $('dropbox-prepare').hidden = !ready || !state.dropboxSelected || db.folderReady || db.folderPending;
+  for (const [provider,label] of [['dropbox','Dropbox'],['onedrive','OneDrive']]) {
+    const home = provider === 'onedrive' ? 'Drive root' : 'Home';
+    const db = state[provider];
+    const ready = db.state === 'connected';
+    $(provider+'-card').classList.toggle('disconnected', !ready);
+    $(provider+'-state').classList.toggle('ready', ready);
+    $(provider+'-state').textContent = ready ? 'Connected' : db.state === 'connecting' ? 'Connecting' : 'Not connected';
+    $(provider+'-connect').textContent = ready ? 'Log out' : 'Connect';
+    $(provider+'-connect').disabled = db.state === 'connecting';
+    $(provider+'-forget').hidden = ready || !db.connectionError;
+    const problem = db.connectionError || (state[provider+'Selected'] && db.folderError);
+    $(provider+'-note').textContent = (ready ? db.label + ' · ' : '') + (problem ? explain(Error(problem)) + ' (' + problem + ')' :
+      ready ? db.folderPending ? 'Preparing /redown…' : db.folderReady ? home + ' and /redown ready.' :
+        home + ' ready. Choose ' + label + ' in Settings or Screenshots.' : 'Connect with your ' + label + ' account.');
+    $(provider+'-prepare').hidden = !ready || !state[provider+'Selected'] || db.folderReady || db.folderPending;
+  }
   const connected = state.google.state === 'connected';
   $('drive-card').classList.toggle('disconnected', !connected);
   $('drive-state').classList.toggle('ready', connected);
@@ -420,13 +448,16 @@ for (const input of document.querySelectorAll('[data-provider]')) input.addEvent
   });
 });
 
-for (const id of ['connect', 'prepare-folder', 'dropbox-connect', 'dropbox-prepare', 'dropbox-forget']) {
+for (const id of ['connect', 'prepare-folder', 'dropbox-connect', 'dropbox-prepare', 'dropbox-forget', 'onedrive-connect', 'onedrive-prepare', 'onedrive-forget']) {
   const button = $(id);
   button.addEventListener('click', async () => {
     if (connectionBusy) return;
     const action = id === 'dropbox-prepare' ? 'dropbox.folder' :
       id === 'dropbox-forget' ? 'dropbox.disconnect' :
       id === 'dropbox-connect' ? (state?.dropbox.state === 'connected' ? 'dropbox.disconnect' : 'dropbox.connect') :
+      id === 'onedrive-prepare' ? 'onedrive.folder' :
+      id === 'onedrive-forget' ? 'onedrive.disconnect' :
+      id === 'onedrive-connect' ? (state?.onedrive.state === 'connected' ? 'onedrive.disconnect' : 'onedrive.connect') :
       id === 'prepare-folder' ? 'google.folder' :
       state?.google.state === 'connected' ? 'google.disconnect' : 'google.connect';
     const started = Date.now();
@@ -470,7 +501,7 @@ const reports = mountReports($, () => { select($('t-settings')); $('t-settings')
 let timer;
 chrome.runtime.onMessage?.addListener(message => {
   if (message?.event === 'redown-outcome') notify(message.detail, message.started);
-  if (['redown-google-status','redown-dropbox-status'].includes(message?.event)) refresh().catch(() => {});
+  if (['redown-google-status','redown-dropbox-status','redown-onedrive-status'].includes(message?.event)) refresh().catch(() => {});
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !(changes['redown-mini.operations.v1'] || changes['redown-mini.config.v1'])) return;

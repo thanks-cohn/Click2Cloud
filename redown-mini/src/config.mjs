@@ -1,6 +1,6 @@
 import { equalData, initialMenu, initialScreenshot, issue, menuManifest, screenshotManifest } from './contract.mjs';
 import { inspectManifest } from './portable.mjs';
-import { defaultDropbox, dropboxBlock, defaultGoogleDrive, defaultLocalDownloads, googleDrive, localDownloads, providerPositions, usesDefaultScreenshot } from './destinations.mjs';
+import { defaultDropbox, dropboxBlock, defaultOneDrive, onedriveBlock, defaultGoogleDrive, defaultLocalDownloads, googleDrive, localDownloads, providerPositions, usesDefaultScreenshot } from './destinations.mjs';
 
 export const configKey = 'redown-mini.config.v1';
 const draftLifetime = 15 * 60 * 1000;
@@ -20,6 +20,11 @@ function defaultScreenshot(choices, readiness) {
     else if (target.provider === 'dropbox') {
       const auth = readiness?.['dropbox-root'];
       if (auth) destinations.push({provider:'dropbox',accountId:auth.accountId,rootId:auth.rootId,location:target.location});
+      else omitted.push(target.id);
+    }
+    else if (target.provider === 'onedrive') {
+      const auth = readiness?.['onedrive-root'];
+      if (auth) destinations.push({provider:'onedrive',accountId:auth.accountId,driveId:auth.driveId,rootId:auth.rootId,location:target.location});
       else omitted.push(target.id);
     }
     else if (actor) destinations.push({ provider: 'google', accountId: actor, location: target.id });
@@ -82,6 +87,7 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
       localDownloads(screenshot.choices.localDownloads);
       googleDrive(screenshot.choices.googleDrive);
       if (Object.hasOwn(screenshot.choices, 'dropbox')) dropboxBlock(screenshot.choices.dropbox);
+      if (Object.hasOwn(screenshot.choices, 'onedrive')) onedriveBlock(screenshot.choices.onedrive);
       return stored;
     } catch {
       throw issue('CONFIG_UNAVAILABLE');
@@ -114,10 +120,11 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           const { provider, id, enabled } = message;
           const local = provider === 'local';
           const block = local ? row.choices.localDownloads : provider === 'dropbox'
-            ? (row.choices.dropbox ??= defaultDropbox()) : row.choices.googleDrive;
+            ? (row.choices.dropbox ??= defaultDropbox()) : provider === 'onedrive'
+            ? (row.choices.onedrive ??= defaultOneDrive()) : row.choices.googleDrive;
           let position = block.positions.find(entry => entry.id === id);
           if (!position) {
-            position = (local ? defaultLocalDownloads() : provider === 'dropbox' ? defaultDropbox() : defaultGoogleDrive()).positions.find(entry => entry.id === id);
+            position = (local ? defaultLocalDownloads() : provider === 'dropbox' ? defaultDropbox() : provider === 'onedrive' ? defaultOneDrive() : defaultGoogleDrive()).positions.find(entry => entry.id === id);
             if (!position) throw issue('DESTINATION_INVALID');
             block.positions.push(position);
           }

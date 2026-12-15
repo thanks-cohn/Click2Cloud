@@ -8,6 +8,7 @@ import { commands, issue, nativeSource } from './contract.mjs';
 import { createConfig } from './config.mjs';
 import { screenshotOutputs, wantsFolder } from './destinations.mjs';
 import { createDropbox } from './dropbox.mjs';
+import { createOneDrive } from './onedrive.mjs';
 import { createGoogle } from './google.mjs';
 import { presenter } from './notifications.mjs';
 import { createOperations } from './operations.mjs';
@@ -36,7 +37,12 @@ export function start(api, options = {}) {
       background(project());
       void api.runtime.sendMessage?.({event:'redown-dropbox-status'})?.catch(() => {});
     }});
-  const combined = () => ({...google.readiness(),...dropbox.readiness()});
+  const onedrive = options.onedrive ?? createOneDrive({identity:api.identity, extensionId:api.runtime.id, storage, emit,
+    changed: () => {
+      background(project());
+      void api.runtime.sendMessage?.({event:'redown-onedrive-status'})?.catch(() => {});
+    }});
+  const combined = () => ({...google.readiness(),...dropbox.readiness(),...onedrive.readiness()});
   function badge(text, title) {
     if (!api.action) return;
     void Promise.all([api.action.setBadgeText({ text }), api.action.setTitle({ title })]).catch(() => {});
@@ -49,7 +55,7 @@ export function start(api, options = {}) {
     feedback.notify(event, started);
     void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});
   }
-  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, dropbox, outcome, emit });
+  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, dropbox, onedrive, outcome, emit });
   const menu = createMenu(api);
   const shelfUrl = api.runtime.getURL('shelf.html');
   let nextCapture = 0;
@@ -93,8 +99,8 @@ export function start(api, options = {}) {
 
   async function snapshot(withScreenshot = false) {
     const { menu: row, screenshot } = await config.read();
-    const { schemaVersion, localDownloads, googleDrive, dropbox } = row.value;
-    return { menu: { revision: row.revision, value: { schemaVersion, localDownloads, googleDrive, dropbox } },
+    const { schemaVersion, localDownloads, googleDrive, dropbox, onedrive } = row.value;
+    return { menu: { revision: row.revision, value: { schemaVersion, localDownloads, googleDrive, dropbox, onedrive } },
       readiness: combined(), ...(withScreenshot && { screenshot }) };
   }
 
@@ -115,6 +121,15 @@ export function start(api, options = {}) {
           wantsFolder(await config.read(), readiness, 'dropbox')) await dropbox.prepareFolder();
     } catch { /* The account and folder have separate status on the Shelf. */ }
     return dropbox.readiness();
+  }
+
+  async function restoreOneDrive(prepare = false) {
+    try {
+      const readiness = await onedrive.restore();
+      if (prepare && readiness['onedrive-root'] && !readiness['onedrive-folder'] &&
+          wantsFolder(await config.read(), readiness, 'onedrive')) await onedrive.prepareFolder();
+    } catch { /* The account and folder have separate status on the Shelf. */ }
+    return onedrive.readiness();
   }
 
   api.commands.onCommand.addListener((command, tab) => {
@@ -139,7 +154,7 @@ export function start(api, options = {}) {
       emit('worker','snapshot',{revision:state.screenshot.revision,outputs:targets.length});
       const needed = new Set(targets.filter(t => t.code).map(t => t.provider));
       const recovery = needed.size ? Promise.all([needed.has('google') && restoreGoogle(),
-        needed.has('dropbox') && restoreDropbox()]).then(()=>combined()) : null;
+        needed.has('dropbox') && restoreDropbox(), needed.has('onedrive') && restoreOneDrive()]).then(()=>combined()) : null;
       return { ...state, gesture, recovery };
     } : undefined;
     background(rates.run(async()=>{
@@ -170,7 +185,7 @@ export function start(api, options = {}) {
 
   api.contextMenus.onClicked.addListener((info, tab) => {
     const item = String(info.menuItemId);
-    const match = item.length <= 160 && /^redown-mini\.local\.(\d+)\.(local|google|dropbox)\./u.exec(item);
+    const match = item.length <= 160 && /^redown-mini\.local\.(\d+)\.(local|google|dropbox|onedrive)\./u.exec(item);
     if (!match || handledClicks.has(info)) return;
     handledClicks.add(info);
     const lane = match[2];
@@ -189,6 +204,7 @@ export function start(api, options = {}) {
       // subtree failure cannot veto an acknowledged sibling.
       if (lane === 'google') await restoreGoogle();
       if (lane === 'dropbox') await restoreDropbox();
+      if (lane === 'onedrive') await restoreOneDrive();
       const readiness = combined();
       await menu.project(row.revision, row.value, readiness).catch(() => {});
       const target = menu.target(item, row.revision);
@@ -197,6 +213,7 @@ export function start(api, options = {}) {
       const payload = await acquireSelected(api, source, tabId);
       if ((await config.read()).menu.revision !== row.revision ||
           (lane === 'dropbox' && dropbox.readiness()['dropbox-root']?.epoch !== target.authority.epoch) ||
+          (lane === 'onedrive' && onedrive.readiness()['onedrive-root']?.epoch !== target.authority.epoch) ||
           (lane === 'google' && google.readiness()['general-cloud']?.epoch !== target.authority.epoch)) {
         throw issue('MENU_AUTHORITY_REQUIRED');
       }
@@ -211,7 +228,7 @@ export function start(api, options = {}) {
       if (await debug.get() !== enabled) throw issue('DEBUG_WRITE_UNCONFIRMED');
       return { enabled };
     } };
-  const dispatch = createApi({ config, menu, operations, version, extensionId: api.runtime.id, google, dropbox, debug,
+  const dispatch = createApi({ config, menu, operations, version, extensionId: api.runtime.id, google, dropbox, onedrive, debug,
     shortcuts: async () => { await api.tabs.create({ url: 'chrome://extensions/shortcuts' }); return { opened: true }; },
     assignments: async () => {
       const all = await api.commands.getAll();
@@ -263,6 +280,7 @@ export function start(api, options = {}) {
   });
 
   background(restoreDropbox(true).then(() => Promise.all([project(), operations.reconcile(true)])));
+  background(restoreOneDrive(true).then(() => Promise.all([project(), operations.reconcile(true)])));
   if (google.status().state !== 'unregistered') {
     background(restoreGoogle(true).then(() => Promise.all([project(), operations.reconcile(true)])));
   }

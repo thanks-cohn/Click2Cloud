@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ReDown",
-  "description": "Save selected web files and visible-tab screenshots to Local, Google Drive or Dropbox destinations.",
-  "version": "0.1.14",
+  "description": "Save selected files and visible-tab screenshots to Local, Google Drive, Dropbox or OneDrive.",
+  "version": "0.1.15",
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {
@@ -32,7 +32,14 @@
   "host_permissions": [
     "https://www.googleapis.com/*",
     "https://api.dropboxapi.com/*",
-    "https://content.dropboxapi.com/*"
+    "https://content.dropboxapi.com/*",
+    "https://login.microsoftonline.com/*",
+    "https://graph.microsoft.com/*",
+    "https://*.1drv.com/*",
+    "https://*.sharepoint.com/*",
+    "https://*.onedrive.com/*",
+    "https://*.sharepoint-df.com/*",
+    "https://*.my.microsoftpersonalcontent.com/*"
   ],
   "commands": {
     "screenshot.capture.alt-q": {
