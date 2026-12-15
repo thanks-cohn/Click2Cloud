@@ -6,6 +6,7 @@
   <title>ReDown</title>
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="shelf.css">
+  <link rel="stylesheet" href="presentation.css">
   <script type="module" src="shelf.mjs"></script>
 </head>
 <body>
@@ -128,6 +129,14 @@
     <h2>Settings<span class="heading-dot">.</span></h2>
     <div class="settings-stack">
 
+      <article class="setting-card" id="presentation" hidden>
+        <h2>Notifications</h2>
+        <div class="p-grid"><b>Delivery</b><b>Shelf open</b><b>Shelf closed</b></div>
+        <div id="presentation-master"></div>
+        <p>Closed notices need a visible Observation Console with space. N/A means unavailable. Toolbar and protected messages stay on.</p>
+        <p id="presentation-status" role="status"></p>
+      </article>
+      <article class="setting-card" id="presentation-design" hidden><h2>Presentation</h2></article>
       <article class="setting-card destinations" id="menu-choices">
         <h2>Right Click +</h2>
         <p class="subtle">Choose what appears when you right-click an image, link, audio or video.</p>

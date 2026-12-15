@@ -8,8 +8,13 @@ import { manifestLimit } from './contract.mjs';
 const $ = id => document.getElementById(id);
 const expand = disclosures(document, chrome.storage);
 const panels = [...document.querySelectorAll('.manifest')];
+let presentation, operationId;
 const notice = $('notice');
 const { notify, dismiss } = presenter(row => {
+  // Keep the original winner, replacement and timer even for a muted paint.
+  try {
+    if (presentation && !presentation.show(row, operationId)) { notice.hidden = true; return; }
+  } catch { /* baseline paint */ }
   notice.dataset.severity = row.severity;
   notice.dataset.id = row.id;
   $('notice-text').textContent = row.message;
@@ -272,6 +277,7 @@ function renderProviders() {
       '. Reconnect the same account. Check History before attempting another save.';
   }
   $('prepare-folder').hidden = !connected || !state.folderSelected || state.google.folderReady || state.google.folderPending;
+  updatePresentation();
   const { providerDefaults, hasManifest, activeRules } = state.config.screenshot;
   $('toggle-rules').hidden = !hasManifest;
   $('toggle-rules').textContent = providerDefaults ? 'Resume imported rules' : 'Use saved choices';
@@ -500,7 +506,10 @@ tabs.forEach((tab, index) => {
 const reports = mountReports($, () => { select($('t-settings')); $('t-settings').focus(); });
 let timer;
 chrome.runtime.onMessage?.addListener(message => {
-  if (message?.event === 'redown-outcome') notify(message.detail, message.started);
+  if (message?.event === 'redown-outcome') {
+    operationId = message.detail?.operationId;
+    try { notify(message.detail, message.started); } finally { operationId = undefined; }
+  }
   if (['redown-google-status','redown-dropbox-status','redown-onedrive-status'].includes(message?.event)) refresh().catch(() => {});
 });
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -518,3 +527,18 @@ void perform(async () => {
 });
 
 void mountRates($('concurrency'));
+
+// Only project descriptive flags. Never give presentation access to live state.
+function updatePresentation() {
+  if (!presentation || !state) return;
+  try {
+    presentation.providers(Object.fromEntries(['google','dropbox','onedrive'].map(id => {
+      const { state: phase, folderReady, folderPending, folderError, connectionError } = state[id];
+      return [id, { state: phase, folderReady, folderPending, folderError: !!folderError, connectionError: !!connectionError }];
+    })));
+  } catch { /* authoritative provider text already rendered */ }
+}
+void import('./presentation-ui.mjs').then(({ mount }) => {
+  presentation = mount(dismiss);
+  updatePresentation();
+}).catch(() => {});
