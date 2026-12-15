@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 0.5 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 0.6 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -134,6 +134,27 @@ Illustrative filenames and tags only; not claims about current asset inventory. 
 
 Apply restrictions only to the relevant presentation/slot and condition; do not delete, alter or globally disable the PNG or tag. Independently authored rules can accumulate exclusions. The editor should preview remaining candidates and reasons for exclusion, including overlapping matches, and flag exhausted pools. Audit test cases: one exact filename excluded while other same-tag PNGs remain eligible; entire tag excluded including a newly tagged PNG; combined filename and tag exclusion; duplicate filenames; renamed or missing asset; unrelated notifications unaffected. No operational code changes are authorized.
 
+## 4.4 Owner-agreed selection order and simple pool mode
+
+Owner agrees to the consistent text-first hierarchy for headline-led notifications: (1) actual operational event and mandatory facts; (2) primary/headline text (fixed or drawn); (3) secondary/bottom text and any additional copy in declared dependency order; (4) PNG/artwork; (5) per-component motion, styling and compatible layout; (6) final validation and rendering. Layout feasibility and mandatory constraints may be checked earlier, before drawing candidates. Earlier selections can constrain later slots; a PNG must not spontaneously rewrite the text that selected it. Reverse-looking compatibility rules may be expressed as restrictions on a combination and evaluated before committing the later selection. If no feasible continuation exists, use bounded deterministic retry of an eligible earlier candidate or a known-good static fallback, never circular reactive updates. Other explicitly approved notification families may define an acyclic dependency order; this is the standard order for the headline-led family.
+
+**Simple pool mode (owner direction):** Advanced rules are optional, not the price of entry for dynamic presentation. The owner may simply place arbitrary approved text candidates into a named text pool and PNGs into a named artwork pool, associate those pools with an eligible headline/event, and let the engine draw from them. No per-pair authoring, no mandatory aesthetic tags or exception rules, and no need to assign individual animation pools; safe defaults apply when absent. Newly added valid candidates participate after the approved configuration/catalog is updated. Both text and artwork pools independently support this simple behavior; one slot can use advanced rules while another remains unrestricted. All eligible combinations are allowed by default within the selected pools, subject to mandatory factual, safety, layout, accessibility and resource validation. Aesthetic compatibility restrictions are opt-in. Static notifications remain available.
+
+Illustrative simple configuration:
+```text
+IF actual outcome is success AND headline IS "Success!"
+    THEN bottomText DRAW FROM Pool A
+    AND mascot DRAW FROM Pool B
+```
+
+With 100 eligible PNGs and 50 eligible text entries, this provides 5,000 nominal pairings without authoring a single pairing rule. A simple draw is uniform among eligible candidates by default unless explicit weights or repetition constraints are configured. Text-first resolution does not imply a dependency between independent pools: absent restrictions, the artwork draw is independent of the selected bottom text.
+
+**USUALLY / PREFER:** The owner may also assign preferred pools and optional alternative pools, with explicit relative weights or probabilities rather than an ambiguous word that has no defined runtime meaning. For example (illustrative defaults, not mandated values), choose Pool A for bottom text 90% of eligible draws and alternative Pool C 10%; choose Pool B for PNG 95% and alternative Pool D 5%. These are separate per-slot choices unless the owner deliberately defines a shared weighted composition profile. Within a chosen eligible pool, draw uniformly or using approved candidate weights. Do not implicitly draw from the whole library when a preferred pool is unavailable; only configured alternatives or static fallback may be used. Normalize weights over feasible eligible options and report actual selection behavior; configured percentages are targets conditional on eligibility, not guarantees across constrained events. Hard exclusions always outrank preferences and cannot be overridden by chance.
+
+Ani-Lab should provide a simple authoring path: choose eligible event/headline, choose text pool, choose image pool, optionally choose usual/alternative pool weights, save and preview. Allow bulk asset/text additions with optional tags. The advanced rule editor is an optional layer for specific exceptions, conditional routes, candidate-level weights, animation choices and constraints. No requirement to enter advanced mode or invent rules just to make ordinary randomized notifications. The same resolver and declarative definition model should serve both paths; avoid a parallel framework.
+
+Audit: demonstrate fixed Success! headline with two independent unrestricted pools and no aesthetic rules; add new candidates and verify eligibility; constrain only one slot without requiring restrictions on others; verify preferred/alternative weights and missing-pool fallback; verify deterministic replay, hard exclusions and truthful outcomes. These are proposed acceptance criteria, not authorization to implement.
+ 
 ## 5. Illustrative declarative schema (not finalized)
 
 ```json
