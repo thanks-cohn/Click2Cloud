@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 0.6 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 0.7 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -154,6 +154,24 @@ With 100 eligible PNGs and 50 eligible text entries, this provides 5,000 nominal
 Ani-Lab should provide a simple authoring path: choose eligible event/headline, choose text pool, choose image pool, optionally choose usual/alternative pool weights, save and preview. Allow bulk asset/text additions with optional tags. The advanced rule editor is an optional layer for specific exceptions, conditional routes, candidate-level weights, animation choices and constraints. No requirement to enter advanced mode or invent rules just to make ordinary randomized notifications. The same resolver and declarative definition model should serve both paths; avoid a parallel framework.
 
 Audit: demonstrate fixed Success! headline with two independent unrestricted pools and no aesthetic rules; add new candidates and verify eligibility; constrain only one slot without requiring restrictions on others; verify preferred/alternative weights and missing-pool fallback; verify deterministic replay, hard exclusions and truthful outcomes. These are proposed acceptance criteria, not authorization to implement.
+ 
+## 4.5 Universal exception layer over simple and advanced draws — explicit owner direction
+
+Simple randomization must remain extensible: the owner can later add a prohibition without converting the pools to a manually curated pairing matrix or rewriting their existing routing rules. An explicit hard incompatibility takes precedence over every random draw, preferred pool, weight, alternative route, and repetition policy within its declared scope.
+
+```text
+IF headline IS "Success!"
+    THEN bottomText DRAW FROM Pool A
+    AND mascot DRAW FROM Pool B
+
+NEVER COMBINE bottomText "Shhh..." WITH FILE megaphone.png
+```
+
+This is a persistent pairwise compatibility constraint, not a requirement to remove either candidate from its pool. Both remain individually eligible with other compatible partners. The engine resolves bottom text first, filters the PNG pool using every applicable hard prohibition (including exact filename, resolved stable asset ID, or tag), then draws among the remaining feasible options. An equivalent rule written with the PNG on the left must have the same forbidden-pair semantics and must not introduce a reverse selection dependency. Allow exact candidate pairs, candidate-to-tag pairs, tag-to-tag pairs and compound predicates. The same concept applies to animations, additional text slots and other components. Scope is explicit (one definition, a designated notification family, or the shared presentation library); a library-wide prohibition applies wherever both relevant candidates occur. No implicit global deletion.
+
+Hard constraints accumulate; no random outcome, ELSE branch, preference, fallback pool or manual preview randomization may reintroduce a prohibited pair. If a restriction leaves no eligible continuation, follow the bounded feasibility/retry and validated static fallback policy; the fallback must also satisfy all hard constraints applicable to it. If no safe presentation exists, preserve operational truth and completion, use the existing safe minimal notification where possible, and report the presentation error without exposing private content. Do not relax a prohibition to make a draw succeed.
+
+Ani-Lab should allow adding an exception to an existing simple pool configuration through an optional compact editor: NEVER COMBINE [component/candidate or tag] WITH [component/candidate or tag], plus scope. This must not require changing the default pool configuration. Seeded previews and audit diagnostics should expose the reason a pairing was rejected. Test both directions of the same prohibition, weighted and uniform draws, alternate pools, newly added tagged assets, scope, exhausted pools and preservation of unrelated combinations. No code changes or implementation authorization.
  
 ## 5. Illustrative declarative schema (not finalized)
 
