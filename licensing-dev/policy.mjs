@@ -1,58 +1,99 @@
-// Pure development starter, NOT integrated. Caller must serialize and durably persist before effects.
-// Merge requires caller-validated same enrollment/period and complete journals.
-// Entitlement/payment inputs must be independently authenticated. No live I/O.
-export const POOLS=["google_drive.right_click","google_drive.screenshot","dropbox.right_click","dropbox.screenshot","onedrive.right_click","onedrive.screenshot"];
-function requireRule(ok,code){if(!ok)throw Error(code)}
+// Isolated pure policy starter. Not integrated or security-qualified.
+// Caller supplies authenticated state, canonical immutable destinationKey (provider/account/target identity), and durable serialized commits before dispatch.
+// Do not call this from the Local or verified-premium fast path. Over-reserved pools deny new admission but retain existing reservations; late verified success clamps at zero.
+export const POOLS=Object.freeze(["google_drive.right_click","google_drive.screenshot","dropbox.right_click","dropbox.screenshot","onedrive.right_click","onedrive.screenshot"]);
+function rule(ok,code){if(!ok)throw Error(code)}
 
-function validId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(id)}
+function id(s){return typeof s==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(s)}
 
-export function poolOf(provider,action){if(provider==="local")return null;const p=provider+"."+action;requireRule(POOLS.includes(p),"UNCLASSIFIED_REMOTE");return p}
+function key(s){return typeof s==="string"&&s.length>0&&s.length<=512&&!/[\u0000-\u001f]/.test(s)}
+
+function clone(s){return JSON.parse(JSON.stringify(s))}
+
+export function poolOf(provider,action){if(provider==="local")return null;const p=provider+"."+action;rule(POOLS.includes(p),"UNCLASSIFIED_REMOTE");return p}
 
 export function validate(s){
- requireRule(s&&validId(s.periodId)&&s.remaining&&Array.isArray(s.entries),"LEDGER_INVALID");
- requireRule(Object.keys(s.remaining).length===6&&POOLS.every(p=>Number.isInteger(s.remaining[p])&&s.remaining[p]>=0&&s.remaining[p]<=10),"COUNTS_INVALID");
- const ids=new Set();for(const e of s.entries){requireRule(e&&validId(e.id)&&validId(e.periodId)&&POOLS.includes(e.pool)&&["reserved","confirmed","released"].includes(e.status)&&!ids.has(e.id),"ENTRY_INVALID");ids.add(e.id)}
- for(const p of POOLS)requireRule(s.entries.filter(e=>e.periodId===s.periodId&&e.pool===p&&e.status==="reserved").length<=s.remaining[p],"RESERVATION_OVERFLOW");
+ rule(s&&id(s.periodId)&&s.remaining&&Array.isArray(s.entries),"LEDGER_INVALID");
+ rule(Object.keys(s.remaining).length===6&&POOLS.every(p=>Number.isInteger(s.remaining[p])&&s.remaining[p]>=0&&s.remaining[p]<=10),"COUNTS_INVALID");
+ const ids=new Set();
+ for(const e of s.entries){rule(e&&id(e.id)&&id(e.periodId)&&POOLS.includes(e.pool)&&key(e.destinationKey)&&["reserved","confirmed","released"].includes(e.status)&&!ids.has(e.id),"ENTRY_INVALID");ids.add(e.id)}
+ for(const p of POOLS){const confirmed=s.entries.filter(e=>e.periodId===s.periodId&&e.pool===p&&e.status==="confirmed").length;rule(s.remaining[p]<=Math.max(0,10-confirmed),"CONFIRMED_COUNT_INCONSISTENT")}
 }
+
+export function available(s,p){return Math.max(0,s.remaining[p]-s.entries.filter(e=>e.periodId===s.periodId&&e.pool===p&&e.status==="reserved").length)}
 
 export function reserveGroups(state,outputs){
- validate(state);requireRule(Array.isArray(outputs),"PLAN_INVALID");
- const next=JSON.parse(JSON.stringify(state)),decisions=[],groups=new Map(),seen=new Map();
+ rule(Array.isArray(outputs),"PLAN_INVALID");
+ const decisions=[],seen=new Map(),groups=new Map(),conflicts=new Set(),badPools=new Set();
  for(const o of outputs){
-  requireRule(o&&validId(o.id),"OUTPUT_ID_INVALID");let p;try{p=poolOf(o.provider,o.action)}catch{p="unknown"}
-  if(seen.has(o.id)){requireRule(seen.get(o.id)===p,"OUTPUT_ID_CONFLICT");continue}seen.set(o.id,p);
-  if(p===null||p==="unknown"){decisions.push({id:o.id,code:p===null?"LOCAL_UNGATED":"UNCLASSIFIED_REMOTE"});continue}
-  if(!groups.has(p))groups.set(p,[]);groups.get(p).push(o.id);
+  rule(o&&id(o.id),"OUTPUT_ID_INVALID");
+  let p;try{p=poolOf(o.provider,o.action)}catch{p="unknown"}
+  rule(key(o.destinationKey),"DESTINATION_ID_INVALID");
+  const prior=seen.get(o.id);
+  if(prior){if(prior.pool!==p||prior.destinationKey!==o.destinationKey){conflicts.add(o.id);badPools.add(prior.pool);badPools.add(p)}continue}
+  seen.set(o.id,{...o,pool:p});
  }
- for(const [pool,ids] of groups){
-  const existing=ids.map(id=>next.entries.find(e=>e.id===id));
-  const held=next.entries.filter(e=>e.pool===pool&&e.periodId===next.periodId&&e.status==="reserved").length;
-  const code=existing.some(Boolean)?"RECONCILE_EXISTING_GROUP":ids.length>next.remaining[pool]-held?"GROUP_QUOTA_EXHAUSTED":"RESERVED";
-  for(const id of ids){if(code==="RESERVED")next.entries.push({id,pool,periodId:next.periodId,status:"reserved"});decisions.push({id,pool,code})}
+ let next=null,ledgerError=null;
+ const hasRemote=[...seen.values()].some(o=>POOLS.includes(o.pool));
+ if(hasRemote){try{validate(state);next=clone(state)}catch(e){ledgerError=e.message}}
+ for(const o of seen.values()){
+  if(conflicts.has(o.id)){decisions.push({id:o.id,code:"OUTPUT_ID_CONFLICT"});continue}
+  if(o.pool===null||o.pool==="unknown"){decisions.push({id:o.id,code:o.pool===null?"LOCAL_UNGATED":"UNCLASSIFIED_REMOTE"});continue}
+  if(!groups.has(o.pool))groups.set(o.pool,[]);
+  groups.get(o.pool).push(o);
  }
- validate(next);return {state:next,decisions};
+ for(const [pool,items] of groups){
+  const existing=next?items.map(o=>next.entries.find(e=>e.id===o.id)):[];
+  const conflict=badPools.has(pool)||existing.some((e,i)=>e&&(e.pool!==pool||e.destinationKey!==items[i].destinationKey));
+  const code=conflict?"OUTPUT_ID_CONFLICT":ledgerError?"LEDGER_RECOVERY_REQUIRED":existing.some(Boolean)?"RECONCILE_EXISTING_GROUP":items.length>available(next,pool)?"GROUP_QUOTA_EXHAUSTED":"RESERVED";
+  for(const o of items){if(code==="RESERVED")next.entries.push({id:o.id,pool,destinationKey:o.destinationKey,periodId:next.periodId,status:"reserved"});decisions.push({id:o.id,pool,code})}
+ }
+ if(next)validate(next);
+ return {state:next??state,decisions,...(ledgerError?{ledgerError}:{})};
 }
 
-export function settle(state,id,result){
- validate(state);requireRule(["verified_success","definite_failure","ambiguous"].includes(result),"OUTCOME_INVALID");
- const next=JSON.parse(JSON.stringify(state)),e=next.entries.find(e=>e.id===id);requireRule(e,"RESERVATION_NOT_FOUND");
- if(e.status!=="reserved"){requireRule(result===(e.status==="confirmed"?"verified_success":"definite_failure"),"SETTLEMENT_CONFLICT");return {state:next,code:"ALREADY_SETTLED"}}
+export function settle(state,outputId,result){
+ validate(state);rule(["verified_success","definite_failure","ambiguous"].includes(result),"OUTCOME_INVALID");
+ const next=clone(state),e=next.entries.find(e=>e.id===outputId);rule(e,"RESERVATION_NOT_FOUND");
+ if(e.status!=="reserved"){
+  if(result==="ambiguous")return {state:next,code:"STALE_OBSERVATION_IGNORED"};
+  return {state:next,code:result===(e.status==="confirmed"?"verified_success":"definite_failure")?"ALREADY_SETTLED":"SETTLEMENT_CONFLICT_REVIEW"};
+ }
  if(result==="ambiguous")return {state:next,code:"RESERVATION_RETAINED"};
  e.status=result==="verified_success"?"confirmed":"released";
- if(e.status==="confirmed"&&e.periodId===next.periodId)next.remaining[e.pool]--;
+ if(e.status==="confirmed"&&e.periodId===next.periodId)next.remaining[e.pool]=Math.max(0,next.remaining[e.pool]-1);
  validate(next);return {state:next,code:e.status==="confirmed"?"CONFIRMED":"RELEASED"};
 }
 
 export function mergeCompletePool(replicas){
- requireRule(Array.isArray(replicas)&&replicas.length>0,"EVIDENCE_REQUIRED");const ids=new Set();let min=10;
- for(const r of replicas){requireRule(r&&Array.isArray(r.confirmedIds)&&Number.isInteger(r.remaining)&&r.remaining>=0&&r.remaining<=10,"REPLICA_INVALID");requireRule(r.confirmedIds.every(validId)&&new Set(r.confirmedIds).size===r.confirmedIds.length,"REPLICA_IDS_INVALID");min=Math.min(min,r.remaining);for(const id of r.confirmedIds)ids.add(id)}
+ rule(Array.isArray(replicas)&&replicas.length>0,"EVIDENCE_REQUIRED");const ids=new Set();let min=10;
+ for(const r of replicas){
+  rule(r&&Array.isArray(r.confirmedIds)&&Number.isInteger(r.remaining)&&r.remaining>=0&&r.remaining<=10,"REPLICA_INVALID");
+  rule(r.confirmedIds.every(id)&&new Set(r.confirmedIds).size===r.confirmedIds.length,"REPLICA_IDS_INVALID");
+  rule(r.remaining<=Math.max(0,10-r.confirmedIds.length),"REPLICA_COUNT_INCONSISTENT");
+  min=Math.min(min,r.remaining);for(const v of r.confirmedIds)ids.add(v)
+ }
  return {remaining:Math.max(0,Math.min(min,10-ids.size)),confirmedIds:[...ids].sort()};
 }
 
-export function anniversaryUtc(anchor,months){
- const d=new Date(anchor);requireRule(typeof anchor==="string"&&Number.isFinite(+d)&&Number.isSafeInteger(months)&&months>=0&&months<=12000,"DATE_INVALID");const r=new Date(+d),day=d.getUTCDate();r.setUTCDate(1);r.setUTCMonth(r.getUTCMonth()+months);const last=new Date(+r);last.setUTCMonth(last.getUTCMonth()+1);last.setUTCDate(0);r.setUTCDate(Math.min(day,last.getUTCDate()));return r.toISOString();
+export function parseUtc(anchor){
+ rule(typeof anchor==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(anchor),"DATE_INVALID");
+ const normalized=anchor.includes(".")?anchor:anchor.replace("Z",".000Z"),d=new Date(anchor);
+ rule(Number.isFinite(+d)&&d.toISOString()===normalized,"DATE_INVALID");return d;
 }
 
-export function entitlementDecision(provider,status){if(provider==="local")return "LOCAL_UNGATED";requireRule(["google_drive","dropbox","onedrive"].includes(provider),"UNCLASSIFIED_REMOTE");if(status==="verified_premium")return "PREMIUM_BYPASS_RDATA";if(status==="conclusive_free")return "CHECK_RDATA";return "HOLD_REMOTE"}
+export function anniversaryUtc(anchor,months){
+ const d=parseUtc(anchor);rule(Number.isSafeInteger(months)&&months>=0&&months<=12000,"MONTH_INVALID");
+ const r=new Date(+d),day=d.getUTCDate();r.setUTCDate(1);r.setUTCMonth(r.getUTCMonth()+months);
+ const last=new Date(+r);last.setUTCMonth(last.getUTCMonth()+1);last.setUTCDate(0);r.setUTCDate(Math.min(day,last.getUTCDate()));return r.toISOString()
+}
 
-export function paymentTransition(status){if(status==="partial_refund")return {license:"no_change",free:"no_change",review:true};if(["full_refund","lost_dispute"].includes(status))return {license:"revoke",free:"zero_until_anniversary"};if(status==="open_dispute")return {license:"suspend_new_leases",free:"hold"};return {license:"no_change",free:"no_change"}}
+export function entitlementDecision(provider,status){if(provider==="local")return "LOCAL_UNGATED";rule(["google_drive","dropbox","onedrive"].includes(provider),"UNCLASSIFIED_REMOTE");if(status==="verified_premium")return "PREMIUM_BYPASS_RDATA";if(status==="conclusive_free")return "CHECK_RDATA";return "HOLD_REMOTE"}
+
+export function paymentTransition(status){
+ if(status==="partial_refund")return {license:"no_change",free:"no_change",review:true};
+ if(["full_refund","lost_dispute"].includes(status))return {license:"revoke",free:"zero_until_anniversary"};
+ if(status==="open_dispute")return {license:"suspend_new_leases",free:"hold"};
+ if(["invalid_event","mismatched_event","unknown_event"].includes(status))return {license:"no_change",free:"no_change",review:true,code:"PAYMENT_EVIDENCE_REJECTED"};
+ return {license:"no_change",free:"no_change",review:true,code:"PAYMENT_STATE_RECONCILE"};
+}
