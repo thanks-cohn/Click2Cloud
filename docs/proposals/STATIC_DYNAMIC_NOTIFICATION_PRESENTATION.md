@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 0.3 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 0.4 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -76,6 +76,40 @@ Illustrative declarative rule:
 Support conditions on candidate IDs and tags, and actions routing whole pools or fixing individual candidates, selecting allowed styles or motion pools, or enabling optional slots. Other notification families may explicitly designate a different driver or use a fixed composition; do not hardcode every notification to this one layout. Propose a bounded dependency order (driver -> dependent slots), reject cycles, validate conflicting rules and define explicit priority and default routes before runtime integration. Hard factual and safety constraints always win. Missing routes, invalid pools or unsatisfiable selections use a compatible default or known-good static fallback; never invent an outcome or block operations. No executable IF/THEN scripts from imported JSON.
 
 Ani-Lab should eventually offer a visual rule editor: IF [headline entry or tag] THEN [target component] [property] [pool/candidate], with additional THEN rows, preview, seeded randomization, and validation. Adding a new phrase, PNG or secondary text to an eligible pool should expand the available scenarios automatically, without changes to functional code. Audit must verify that headline selection occurs first for this family and that dependent slots only draw from the routed, compatible pools, including per-entry animation restrictions.
+
+## 4.2 Compound conditional rules and downstream exclusions — explicit owner direction
+
+A dynamic composition does not require a dynamic headline. A fixed large top-right headline, such as "Success!", can remain identical while the PNG, bottom text, per-element animations and other eligible properties vary independently. The headline may establish an initial candidate pool; subsequent selected components may further narrow other pools.
+
+Example (illustrative pseudocode, not executable configuration):
+
+```text
+IF headline IS Success!
+    THEN bottomText SELECT FROM success.messages
+    AND mascot SELECT FROM success.pngs
+
+IF bottomText IS "Shhh... all tucked away."
+    THEN mascot EXCLUDE cheering-megaphone.png
+    AND mascot EXCLUDE TAG loud
+ELSE IF bottomText IS "Another one in the clouds!"
+    OR bottomText HAS TAG celebration
+    THEN mascot PREFER TAG celebratory
+ELSE
+    mascot USE remaining eligible success.pngs
+
+IF bottomText HAS TAG quiet AND NOT mascot HAS TAG energetic
+    THEN artworkMotion SELECT FROM motions.gentle
+```
+
+The first mascot selection above establishes a provisional pool, not a committed draw: resolve headline, then bottom text, then the relevant mascot restrictions, then select the mascot, and finally resolve dependent motion. Excluding an individual PNG must not remove it from its library or unrelated notifications. For example, a fixed Success! headline with 100 PNGs and 50 bottom-text entries gives 5,000 nominal pairings before exclusions, even without layout or animation variation.
+
+Support a declarative rule model with IF, THEN, ELSE IF (IF ELSE), ELSE, AND, OR, NOT and nested/grouped conditions with explicit evaluation order. Include equality/inequality, membership in a set or pool, candidate IDs, tags and presence/absence checks. Actions may select or narrow a pool, include/exclude candidates or tags within authorized bounds, require/prefer candidates, set eligible motion/style pools and enable optional slots. A rule may depend on a previously resolved slot, not merely the headline. Conditions use stable IDs/tags rather than literal displayed wording as identity; text labels remain convenient in the editor.
+
+Distinguish exclusive IF/ELSE IF/ELSE branches (first matching branch in a chain, ELSE only if none match) from independent rules whose matching restrictions accumulate. Hard factual and safety constraints are immutable; apply exclusions before weighted selection. An ELSE branch must not undo mandatory exclusions from other rules. Audit deterministic precedence for conflicting pool assignments; reject unresolved conflicts, cycles, missing references and forward dependencies. NOT must not treat unresolved or unknown values as confirmed false. Bound evaluation and candidate retries; if a dependent pool is exhausted, use a validated alternative composition or known-good static fallback. No unbounded backtracking or arbitrary code execution from imported definitions.
+
+Ani-Lab's future visual rule editor should allow adding, grouping, ordering and removing condition rows and action rows, including AND/OR groups, NOT, ELSE IF and ELSE, pool selection and candidate/tag exclusions. Show the resulting eligible candidates, explain why excluded candidates were rejected, identify conflicting/empty rules, and offer seeded preview/replay. Authoring changes are versioned presentation data; no edits to functional code are needed to create new scenarios once the approved contract is implemented.
+
+Audit examples: fixed headline with independently randomized text and PNG; exact bottom-text candidate excludes a single PNG; tag-based NOT/OR condition; ELSE IF and ELSE branch coverage; nested grouping; independent rule accumulation; per-entry motion restrictions; empty pool and cycle rejection; operational parity even when rule evaluation fails. This is a proposed capability, not an implementation requirement for an active campaign.
 
 ## 5. Illustrative declarative schema (not finalized)
 
