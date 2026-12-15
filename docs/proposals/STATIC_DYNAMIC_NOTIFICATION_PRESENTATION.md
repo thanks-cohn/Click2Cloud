@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 0.4 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 0.5 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -110,6 +110,29 @@ Distinguish exclusive IF/ELSE IF/ELSE branches (first matching branch in a chain
 Ani-Lab's future visual rule editor should allow adding, grouping, ordering and removing condition rows and action rows, including AND/OR groups, NOT, ELSE IF and ELSE, pool selection and candidate/tag exclusions. Show the resulting eligible candidates, explain why excluded candidates were rejected, identify conflicting/empty rules, and offer seeded preview/replay. Authoring changes are versioned presentation data; no edits to functional code are needed to create new scenarios once the approved contract is implemented.
 
 Audit examples: fixed headline with independently randomized text and PNG; exact bottom-text candidate excludes a single PNG; tag-based NOT/OR condition; ELSE IF and ELSE branch coverage; nested grouping; independent rule accumulation; per-entry motion restrictions; empty pool and cycle rejection; operational parity even when rule evaluation fails. This is a proposed capability, not an implementation requirement for an active campaign.
+
+## 4.3 Tag-based and exact-filename exclusions — explicit owner direction
+
+Eligible pools are permissive by default with respect to aesthetic compatibility: do not require an owner to approve every pair individually. Mandatory event-truth, accessibility, layout, resource and security constraints still apply. The owner supplies exceptions for undesirable combinations.
+
+Every PNG candidate should expose its filename, catalog path, stable asset ID and owner-maintained tags (for example sleepy, energetic, crying, gentle, celebratory). Tags may overlap and be reused across pools. The owner must be able to target either an entire tag or one exact filename directly in conditional rules, including combined exclusions and NOT/AND/OR conditions.
+
+```text
+IF headline IS "Success!"
+    THEN bottomText FROM success.messages
+    AND mascot FROM success.pngs
+
+IF bottomText IS "Shhh..."
+    THEN mascot EXCLUDE TAG energetic
+    AND mascot EXCLUDE FILE megaphone.png
+
+IF bottomText HAS TAG playful
+    THEN mascot EXCLUDE (TAG sleepy OR FILE crying.png)
+```
+
+Illustrative filenames and tags only; not claims about current asset inventory. An exact-filename exclusion matches a specific catalog asset within its declared scope; tag exclusion matches all eligible assets bearing the tag, including newly added assets when the definition and catalog are validated. The authoring UI should support a filename picker/search, tag picker, and an explicit choice of matching mode (filename, tag, stable ID). Resolve filenames to stable asset references at validation; duplicate basenames require a unique path or ID rather than silently selecting the wrong asset. Report missing or renamed files, tag changes and zero-match rules; do not silently broaden an exact exclusion. Preserve the human-readable filename and resolved reference in export data. Tag and filename filters may be used for positive selection, preference and requirement as well as exclusion.
+
+Apply restrictions only to the relevant presentation/slot and condition; do not delete, alter or globally disable the PNG or tag. Independently authored rules can accumulate exclusions. The editor should preview remaining candidates and reasons for exclusion, including overlapping matches, and flag exhausted pools. Audit test cases: one exact filename excluded while other same-tag PNGs remain eligible; entire tag excluded including a newly tagged PNG; combined filename and tag exclusion; duplicate filenames; renamed or missing asset; unrelated notifications unaffected. No operational code changes are authorized.
 
 ## 5. Illustrative declarative schema (not finalized)
 
