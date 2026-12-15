@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 1.0 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 1.1 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -241,6 +241,16 @@ A Liquid Button definition references a stable allowlisted action ID and approve
 Keep button content, appearance and animation individually modular and compatible with existing per-slot pools. Button labels must accurately describe the selected action, and not be randomly paired with an incompatible handler. Maintain visible focus, keyboard activation, readable labels, safe placement and click targets. Use existing functional interfaces rather than parallel action systems. The actual action registry, available handler IDs and existing recovery obligations must be identified in the later source audit; no new login, reconnect, logout or other functional capability is authorized by this proposal.
 
 Audit cases: same primary header in alternate physical positions resolves the same dependencies; fixed secondary-text-to-PNG link still overrides random pools subject to exceptions; header enables a permitted reconnect/login button; unsupported action rejected; success with no optional button; required action preserved even if header requests absence; stale provider/session context rejected; repeated clicks respect existing single-flight; preview/animation never dispatches action; missing PNG or animation failure does not disable a required control. No code changes.
+
+### 4.10.1 Liquid Button fault containment and segmentation — owner requirement
+
+The Liquid Button is a separately identifiable, independently testable and replaceable presentation module, with a narrow functional action bridge. Its rendering, event listeners, styling, animation, local state, asynchronous work and cleanup must remain contained within its own component boundary. Use existing component isolation mechanisms if sufficient; stronger isolation is required if source review or fault injection demonstrates leakage. Do not introduce a separate process, iframe, framework or duplicated functional handler merely for theoretical isolation; select the simplest proven boundary that meets the requirement.
+
+A Liquid Button failure must never crash or block the notification renderer, other text/artwork/motion slots, notification lifecycle, unrelated Liquid Buttons, or any ReDown operation. A missing/invalid optional button, failed mount, animation exception, rejected handler request, stale context, timeout or failed cleanup must be contained. Keep the remainder of the notification intact and readable; omit or degrade the faulty optional control independently. Where the action is mandatory for recovery, fall back to an existing independently owned functional control or safe recovery surface. Never silently remove the only required recovery path. Functional handler failures remain genuine functional outcomes; presentation does not conceal, reinterpret or duplicate them.
+
+Separate the button presentation module from the trusted app-owned action dispatch/authorization boundary. The visual component has no unrestricted access to app state or arbitrary execution; it receives only the minimal validated context and dispatches an allowed request on explicit activation. Its failure cannot compromise other actions or functional state. Avoid shared mutable UI state, global listeners/styles and uncaught asynchronous failures. Validate per-button lifecycle, cancellation, stale-result handling, and isolation from siblings; maintain the established functional deduplication and recovery mechanisms.
+
+Required later audit/fault-injection examples: optional button fails to mount while text and PNG continue rendering; button animation or event listener throws while sibling controls remain responsive; dispatch rejects or times out without blocking unrelated operations; one button fails while another works; dismissal cancels stale presentation updates; missing mandatory recovery button retains an independent valid recovery path; no duplicate functional action or false success after component failure. These are design requirements pending source verification, not permission to implement.
 
 ## 5. Illustrative declarative schema (not finalized)
 
