@@ -12,6 +12,7 @@ import { createOneDrive } from './onedrive.mjs';
 import { createGoogle } from './google.mjs';
 import { presenter } from './notifications.mjs';
 import { createOperations } from './operations.mjs';
+import { createGraft } from './notification-graft.mjs';
 
 const debugKey = 'redown-mini.debug.v1';
 
@@ -25,6 +26,7 @@ export function start(api, options = {}) {
   const consoleWindow = observation(api, recordings);
   const nav = navigation(api,emit);
   const storage = api.storage.local;
+  const graft = createGraft(api);
   const rates = policies(storage,emit);
   const config = createConfig(storage, { version });
   const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage, emit,
@@ -53,6 +55,7 @@ export function start(api, options = {}) {
   function outcome(event, started = Date.now()) {
     emit('worker','notification',{kind:event.type,state:event.state,code:event.code,operationId:event.operationId});
     feedback.notify(event, started);
+    try { graft.outcome(event); } catch { /* optional visual only */ }
     void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});
   }
   const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, dropbox, onedrive, outcome, emit });
@@ -145,7 +148,8 @@ export function start(api, options = {}) {
     emit('worker','ticket',{state:ticket?'granted':'rejected',remainingMs:Math.max(0,nextCapture-Date.now())});
     const watch = ticket ? watchVisibleDocument(api, delivered) : null;
     if (ticket) captureTicket = ticket;
-    const releaseCapture = () => { if (ticket && captureTicket === ticket) { captureTicket = undefined; emit('worker','ticket',{state:'released'}); } };
+    const visual = ticket ? graft.begin('screenshot', null, true) : null;
+    const releaseCapture = () => { graft.release(visual); if (ticket && captureTicket === ticket) { captureTicket = undefined; emit('worker','ticket',{state:'released'}); } };
     const plan = ticket ? async () => {
       const [state, gesture] = await Promise.all([snapshot(true), activeDocument(api, delivered)]);
       watch.pin(gesture);
@@ -164,12 +168,17 @@ export function start(api, options = {}) {
       if (!ticket) throw issue('SCREENSHOT_CAPTURE_BUSY');
       watch.verify();
       const gesture = state.gesture;
+      graft.bind(visual, operationId, gesture);
       let result;
       try {
         result = await capture(api, delivered, command, state.screenshot, state.readiness, gesture, watch,
           (phase,data)=>emit('browser',phase,{...data,operationId}));
       } finally {
         nextCapture = Date.now() + 550;
+        graft.release(visual);
+      }
+      if (typeof result.data === 'string' && result.data.startsWith('data:image/png;base64,')) {
+        graft.captured(visual, result.targets.some(t=>t.provider!=='local') ? 'Uploading…' : 'Saving…');
       }
       const resolveCloud = state.recovery ? async () => {
         const readiness = { ...await state.recovery, ...state.readiness };
@@ -191,13 +200,15 @@ export function start(api, options = {}) {
     const lane = match[2];
     emit('worker','input',{kind:'native',provider:lane,revision:Number(match[1])});
     const tabId = tab?.id;
+    const visual = graft.begin('native', activeDocument(api, tab).catch(()=>null));
     let source;
     try { source = nativeSource(info); }
     catch { /* Keep only the bounded typed rejection in the queued closure. */ }
     const received=performance.now();
     background(rates.run(async()=>{
       if (!rates.allow('native',received)) throw issue('USER_RATE_LIMIT');
-      return operations.run('native', Number(match[1]), async state => {
+      return operations.run('native', Number(match[1]), async (state, operationId) => {
+      graft.bind(visual, operationId);
       const { menu: row } = state;
       if (row.revision !== Number(match[1])) throw issue('MENU_AUTHORITY_REQUIRED');
       // A cold worker rebuilds the exact acknowledged generation. A provider

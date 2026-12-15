@@ -143,3 +143,6 @@ html { scrollbar-gutter:stable }
 .over-quota { background:#ffe082; color:#191919; padding:8px; font-weight:bold }
 #pop-console, #console-window { display:block; width:fit-content; margin:12px auto 0 0; justify-self:start; }
 #console-error:empty { display:none }
+
+/* Keep each plus sign attached to its provider; Local is a separate line. */
+.rail .provider-subtitle span { display:inline-block; white-space:nowrap; }

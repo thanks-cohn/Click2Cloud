@@ -2,7 +2,7 @@ import { byteLimit, issue, nativeSource, ordinaryPage } from './contract.mjs';
 import { dispositionFilename } from './filename.mjs';
 import { menuProjection, screenshotOutputs } from './destinations.mjs';
 
-export async function activeDocument(api, delivered) {
+export async function activeDocument(api, delivered, clearGraft = false) {
   const window = await api.windows.getLastFocused({ windowTypes: ['normal'] });
   const [tab] = window.focused ? await api.tabs.query({ active: true, windowId: window.id }) : [];
   if (!tab || !Number.isSafeInteger(tab.id) || tab.pendingUrl || !ordinaryPage(tab.url) ||
@@ -11,7 +11,12 @@ export async function activeDocument(api, delivered) {
     throw issue('SCREENSHOT_PAGE_UNSUPPORTED');
   }
   const [report] = await api.scripting.executeScript({
-    target: { tabId: tab.id }, func: () => location.href
+    target: { tabId: tab.id }, ...(clearGraft ? {func: () => {
+      const slot = globalThis.__redownMiniGraftV1 ??= {blockBefore:0};
+      slot.blockBefore = Date.now();
+      slot.remove?.();
+      return location.href;
+    }} : {func: () => location.href})
   }).catch(() => []);
   if (!report?.documentId || report.result !== tab.url || (delivered?.url && delivered.url !== tab.url)) {
     throw issue('SCREENSHOT_DOCUMENT_CHANGED');
@@ -51,12 +56,12 @@ export async function capture(api, delivered, command, config, readiness = {}, g
     watch.pin(before);
     const targets = screenshotOutputs(config, before.url, command, readiness);
     const claims = targets.map(target => target.contributors);
-    async function verify() {
-      const observed = await activeDocument(api, delivered).catch(() => null);
+    async function verify(clearGraft = false) {
+      const observed = await activeDocument(api, delivered, clearGraft).catch(() => null);
       watch.verify();
       if (JSON.stringify(before) !== JSON.stringify(observed)) throw issue('SCREENSHOT_DOCUMENT_CHANGED');
     }
-    await verify();
+    await verify(true);
     const startedAt = Date.now();
     observe('capture.begin',{api:'tabs.captureVisibleTab'});
     const data = await api.tabs.captureVisibleTab(before.windowId, { format: 'png' })

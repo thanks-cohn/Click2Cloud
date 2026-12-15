@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ReDown",
   "description": "Save selected files and visible-tab screenshots to Local, Google Drive, Dropbox or OneDrive.",
-  "version": "0.1.16",
+  "version": "0.1.16.1",
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {
@@ -69,5 +69,19 @@
     "scopes": [
       "https://www.googleapis.com/auth/drive.file"
     ]
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "graft-art/cluddy-screenshot.png",
+        "graft-art/wow.png",
+        "redown-cluddy-outline-lab/originals/success-cloud-mascot.png",
+        "fonts/Schoolbell-Regular.ttf"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
 }
