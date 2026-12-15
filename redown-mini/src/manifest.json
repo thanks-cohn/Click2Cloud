@@ -6,12 +6,19 @@
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {
-    "16": "icon.png",
-    "32": "icon.png",
-    "128": "icon.png"
+    "16": "tray.png",
+    "32": "tray.png",
+    "48": "tray.png",
+    "128": "tray.png"
   },
   "action": {
-    "default_title": "Open ReDown"
+    "default_title": "Open ReDown",
+    "default_icon": {
+      "16": "tray.png",
+      "32": "tray.png",
+      "48": "tray.png",
+      "128": "tray.png"
+    }
   },
   "side_panel": {
     "default_path": "shelf.html"
