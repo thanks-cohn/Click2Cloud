@@ -399,16 +399,9 @@
         "eventDate": "2027-01-20T00:00:00Z"
       },
       "expect": {
-        "license": "revoked",
-        "remaining": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "nextReset": "2027-02-15T00:00:00Z",
+        "license": "active",
+        "review": true,
+        "freeTransition": "none",
         "local": "unlimited"
       }
     },
@@ -440,6 +433,28 @@
         "dropboxAuthorized": 1,
         "localAuthorized": 1,
         "automaticLocalFallback": false
+      }
+    },
+    {
+      "id": "L07-cumulative-full-refund",
+      "type": "transition",
+      "given": {
+        "payment": "authoritative_cumulative_full_refund",
+        "priorEnrollmentAnchor": "2026-12-15T00:00:00Z",
+        "eventDate": "2027-01-20T00:00:00Z"
+      },
+      "expect": {
+        "license": "revoked",
+        "remaining": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nextReset": "2027-02-15T00:00:00Z",
+        "local": "unlimited"
       }
     }
   ]
