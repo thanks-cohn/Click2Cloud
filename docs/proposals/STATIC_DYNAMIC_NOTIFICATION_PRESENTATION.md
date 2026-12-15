@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 1.1 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 1.2 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -8,6 +8,20 @@ Extend the existing Presentation API and Unified Notification API wherever pract
 
 - **Static:** predetermined composition, content templates, layout, appearance and motion. Necessary factual substitutions do not make a notification dynamic.
 - **Dynamic:** controlled runtime selection and recombination of modular components and their properties from approved pools. Both categories are permanent and use shared rendering infrastructure wherever feasible. Dynamic presentations may contain static elements. Preserve all existing presentations as-is until a migration is separately approved.
+
+## 1.1 Event-agnostic scope and canonical relationship contract
+
+Success is only an illustrative event, never a special architectural limitation. Both Static and Dynamic categories are available to all eligible existing customer-facing notification families: success/completion, failure/error, warning, information, progress/pending, connection/login, disconnection, reconnect/recovery, cancellation and any later authorized event types. This list is illustrative, not a claim that each is an implemented event ID. Use the actual event catalog and authoritative facts; do not invent new functional events or convert pending/failure into success. Preserve existing notification families that have no header, secondary text, artwork or button; the following chain applies to header-led compositions, not a mandatory layout for every historical surface.
+
+For header-led compositions the canonical routing contract is:
+- Primary header → any assigned eligible secondary-text pool, or one exact secondary-text entry.
+- Resolved secondary-text entry → any assigned eligible PNG pool, or one exact PNG. A secondary entry may inherit a shared default PNG pool, but it remains the logical source of the artwork selection.
+- Primary header → optional Liquid Button(s), limited to app-authorized capabilities, independently contained.
+- No direct primary-header-to-PNG link or reverse PNG-to-text dependency. Neither physical location nor literal displayed wording determines identity.
+
+All four direct/pool combinations are valid. Pools and candidates are reusable across headers, events and families wherever their eligibility and mandatory facts permit. No need for event-specific duplicate pools or manually authored pairings. A direct link bypasses random selection for that edge only; every hard exception still applies. Text pools may be loaded in full; select PNG references from metadata and load/decode only chosen assets.
+
+This section and Sections 4.6, 4.9, and 4.10 govern earlier illustrative examples. The authoring surface must not imply that a header directly selects a PNG. A shared artwork default is inherited through the resolved secondary entry rather than executed as a parallel header-to-image draw.
 
 ## 2. Ownership and isolation
 
@@ -47,28 +61,34 @@ The purpose is effectively open-ended recombination: adding new eligible assets 
 
 For the proposed headline-led notification family, the primary header text is the primary **composition driver** (not the functional outcome). After the actual event establishes eligible headline candidates, select the headline first. The selected primary header text determines the bottom text, directly or through a pool; the resolved bottom text determines the PNG, directly or through a pool. Headline/event artwork routes only establish an inherited default or permitted envelope; never select artwork ahead of bottom text. The header is an aesthetic root of the composition, not a new operational event. Primary header and secondary text (also called bottom text) are logical roles, not physical positions. The primary header is the larger/main message, e.g. Success!, and may appear anywhere in the layout; the secondary text may also be repositioned. No rule depends on screen coordinates or text being on the right.
 
-| IF selected primary header | THEN choose PNG from (inherited default only) | THEN choose secondary text from | Optional motion routing |
-| --- | --- | --- | --- |
-| "We did it!" / celebratory | cluddy.celebrating | copy.success.celebratory | motion.headline.bounce, motion.artwork.cheer |
-| "All tucked away!" / gentle | cluddy.gentle | copy.success.reassuring | motion.headline.soft, motion.artwork.gentle |
-| "Oh no!" / failure (only for an eligible actual failure) | cluddy.worried | copy.failure.explanation | motion.headline.subtle, motion.artwork.worried |
+| Illustrative event context | Primary header | Secondary route | PNG route of selected secondary entry | Optional button |
+| --- | --- | --- | --- | --- |
+| Completed save | Success! | Pool: completion.copy | Inherited completion.artwork pool | None |
+| Actual failure | Oh no! | Pool: failure.copy | Entry-specific worried PNG or pool | Existing permitted recovery action if applicable |
+| Connection expired | Reconnect needed | Direct: connection.expired | Direct: worried.png | Reconnect, if authorized |
+| Pending operation | Working on it | Pool: progress.copy | Pool: patient.artwork | Only a permitted applicable action |
+| Informational event | Heads up | Direct: info.notice | Pool: neutral.artwork | Optional authorized action |
 
-Names and phrases above are illustrative. Bottom text may include actual event facts (provider, outcome, recovery guidance), and these must remain truthful in every combination. For each row, select secondary text first; that entry determines the PNG route or direct link, inheriting the illustrated default pool if no entry-specific route exists. Additional rules may constrain individual pairings or choose different animation pools for individual entries.
+Names, files and action examples are illustrative. Mandatory facts and event eligibility constrain every route. The secondary text determines the actual image route. A header may provide a shared inherited artwork default through its secondary-text pool, never a direct PNG selection.
 
-Illustrative declarative rule:
-
+Illustrative declarative relationships (not a finalized schema):
 ```json
 {
-  "id": "celebration-routing",
-  "if": {
-    "slot": "headline",
-    "candidateId": "headline.we-did-it"
+  "header": {
+    "id": "header.heads-up",
+    "secondary": {"pool": "info.copy"}
   },
-  "then": [
-    {"slot": "mascot", "contentPool": "cluddy.celebrating"},
-    {"slot": "bottomText", "contentPool": "copy.success.celebratory"},
-    {"slot": "mascot", "motionPool": "motion.artwork.cheer"},
-    {"slot": "bottomText", "motionPool": "motion.detail.celebratory"}
+  "secondaryCandidates": [
+    {
+      "id": "copy.info.notice",
+      "template": "Just a little reminder.",
+      "artwork": {"pool": "neutral.artwork"}
+    },
+    {
+      "id": "copy.info.quiet",
+      "template": "Psst...",
+      "artwork": {"candidateId": "asset.shy"}
+    }
   ]
 }
 ```
@@ -86,7 +106,7 @@ Example (illustrative pseudocode, not executable configuration):
 ```text
 IF headline IS Success!
     THEN bottomText SELECT FROM success.messages
-    AND mascot SELECT FROM success.pngs
+    AND secondaryText INHERITS DEFAULT PNG POOL success.pngs
 
 IF bottomText IS "Shhh... all tucked away."
     THEN mascot EXCLUDE cheering-megaphone.png
@@ -101,7 +121,7 @@ IF bottomText HAS TAG quiet AND NOT mascot HAS TAG energetic
     THEN artworkMotion SELECT FROM motions.gentle
 ```
 
-The first mascot selection above establishes a provisional pool, not a committed draw: resolve headline, then bottom text, then the relevant mascot restrictions, then select the mascot, and finally resolve dependent motion. Excluding an individual PNG must not remove it from its library or unrelated notifications. For example, a fixed Success! headline with 100 PNGs and 50 bottom-text entries gives 5,000 nominal pairings before exclusions, even without layout or animation variation.
+The inherited artwork default above is not a committed draw: resolve headline, then bottom text, then the relevant mascot restrictions, then select the mascot, and finally resolve dependent motion. Excluding an individual PNG must not remove it from its library or unrelated notifications. For example, a fixed Success! headline with 100 PNGs and 50 bottom-text entries gives 5,000 nominal pairings before exclusions, even without layout or animation variation.
 
 Support a declarative rule model with IF, THEN, ELSE IF (IF ELSE), ELSE, AND, OR, NOT and nested/grouped conditions with explicit evaluation order. Include equality/inequality, membership in a set or pool, candidate IDs, tags and presence/absence checks. Actions may select or narrow a pool, include/exclude candidates or tags within authorized bounds, require/prefer candidates, set eligible motion/style pools and enable optional slots. A rule may depend on a previously resolved slot, not merely the headline. Conditions use stable IDs/tags rather than literal displayed wording as identity; text labels remain convenient in the editor.
 
@@ -120,7 +140,7 @@ Every PNG candidate should expose its filename, catalog path, stable asset ID an
 ```text
 IF headline IS "Success!"
     THEN bottomText FROM success.messages
-    AND mascot FROM success.pngs
+    AND secondaryText INHERITS DEFAULT PNG POOL success.pngs
 
 IF bottomText IS "Shhh..."
     THEN mascot EXCLUDE TAG energetic
@@ -144,7 +164,7 @@ Illustrative simple configuration:
 ```text
 IF actual outcome is success AND headline IS "Success!"
     THEN bottomText DRAW FROM Pool A
-    AND mascot DRAW FROM Pool B
+    AND secondaryText INHERITS DEFAULT PNG POOL B
 ```
 
 With 100 eligible PNGs and 50 eligible text entries, this provides 5,000 nominal pairings without authoring a single pairing rule. A simple draw is uniform among eligible candidates by default unless explicit weights or repetition constraints are configured. All bottom-text entries may inherit one shared PNG pool without individual authoring. Absent exceptions, the draws are statistically independent.
@@ -162,7 +182,7 @@ Simple randomization must remain extensible: the owner can later add a prohibiti
 ```text
 IF headline IS "Success!"
     THEN bottomText DRAW FROM Pool A
-    AND mascot DRAW FROM Pool B
+    AND secondaryText INHERITS DEFAULT PNG POOL B
 
 NEVER COMBINE bottomText "Shhh..." WITH FILE megaphone.png
 ```
@@ -197,7 +217,7 @@ Per-slot independent animations must be bounded by the existing notification lif
 
 ## 4.8 Authoring simplicity and staged feasibility
 
-Simple setup requires only eligible event/headline, text pool and artwork pool, with optional weights. No requirement to tag every candidate, specify individual pairings, write conditions or define custom motion. Advanced exception editing adds restrictions to the same model without changing default routes. Show effective hard exclusions, conflicting requirements, empty pools, unreachable branches and an example resolution trace in the advanced editor, while keeping simple setup uncluttered. Distinguish "approved draft" from activated runtime definitions. Exact schema, priority numbers, search budgets, minimal factual renderer ownership and migration/activation mechanism require a later source audit and separate approval. Do not introduce a general-purpose programming language, exhaustive combinatorial enumeration, parallel notification bus or AI runtime in the initial implementation. Future feedback/learning may adjust only approved soft weights and candidate proposals; it cannot alter hard exclusions, factual content rules or operational state without owner approval.
+Simple setup requires only eligible event/header, secondary-text route (pool or direct entry) and inherited or entry-specific PNG route (pool or direct asset), with optional weights. No requirement to tag every candidate, specify individual pairings, write conditions or define custom motion. Advanced exception editing adds restrictions to the same model without changing default routes. Show effective hard exclusions, conflicting requirements, empty pools, unreachable branches and an example resolution trace in the advanced editor, while keeping simple setup uncluttered. Distinguish "approved draft" from activated runtime definitions. Exact schema, priority numbers, search budgets, minimal factual renderer ownership and migration/activation mechanism require a later source audit and separate approval. Do not introduce a general-purpose programming language, exhaustive combinatorial enumeration, parallel notification bus or AI runtime in the initial implementation. Future feedback/learning may adjust only approved soft weights and candidate proposals; it cannot alter hard exclusions, factual content rules or operational state without owner approval.
 
 ## 4.9 Owner-mandated dependency chain, fixed links and loading policy
 
@@ -254,52 +274,60 @@ Required later audit/fault-injection examples: optional button fails to mount wh
 
 ## 5. Illustrative declarative schema (not finalized)
 
+Illustrates a reconnect-related presentation, not a required existing event ID or implementation contract. A direct route selects one candidate; a pool route selects from its eligible members. Exactly one route mode is active for each edge at a time. The declared default is used only when the selected entry has no explicit artwork route. Every route obeys exceptions.
+
 ```json
 {
   "schemaVersion": 1,
-  "id": "example-save-success",
-  "event": "illustrative.save.success",
+  "id": "example-recovery",
+  "event": "illustrative.connection.expired",
   "presentationType": "dynamic",
   "slots": [
     {
-      "id": "greeting",
+      "id": "header",
       "kind": "text",
-      "role": "expressive",
-      "content": {"pool": "greetings.success"},
-      "motion": {"pool": "motions.greeting"},
-      "style": {"pool": "styles.greeting"},
-      "anchor": "text-area.top"
+      "role": "primaryHeader",
+      "content": {"candidateId": "header.reconnect"},
+      "motion": {"pool": "motion.header"}
     },
     {
       "id": "detail",
       "kind": "text",
-      "role": "factual",
-      "content": {"pool": "details.saved"},
-      "motion": {"pool": "motions.detail"},
-      "anchor": "text-area.middle"
-    },
-    {
-      "id": "aside",
-      "kind": "text",
-      "role": "expressive",
-      "optional": true,
-      "content": {"pool": "asides.success"},
-      "motion": {"pool": "motions.aside"}
+      "role": "secondaryText",
+      "content": {"fromSelectedHeader": "secondary"},
+      "motion": {"pool": "motion.detail"}
     },
     {
       "id": "mascot",
       "kind": "artwork",
-      "content": {"pool": "cluddy.success"},
-      "motion": {"pool": "motions.mascot"}
+      "content": {"fromSelectedSecondary": "artwork"},
+      "motion": {"pool": "motion.mascot"}
+    },
+    {
+      "id": "recoveryButton",
+      "kind": "liquidButton",
+      "content": {"fromSelectedHeader": "button"},
+      "motion": {"pool": "motion.button"}
     }
   ],
-  "rules": ["compatible-copy-pairings", "event-truth", "safe-layout"],
-  "selection": {"strategy": "weighted", "avoidRecentRepeats": true},
+  "headerCandidate": {
+    "id": "header.reconnect",
+    "template": "Reconnect needed",
+    "secondary": {"pool": "recovery.copy"},
+    "button": {"actionId": "illustrative.reconnect"}
+  },
+  "secondaryCandidate": {
+    "id": "copy.recovery.expired",
+    "template": "Your connection needs attention.",
+    "artwork": {"candidateId": "asset.worried"}
+  },
+  "rules": ["event-truth", "compatible-pairings", "safe-layout"],
+  "selection": {"strategy": "uniform"},
   "fallback": "known-good-static"
 }
 ```
 
-A separate text candidate might be defined with id, template, tags, eligible events, a candidate-specific motion pool and compatibility references. Candidate and slot references must be validated. Event names and pool IDs above are illustrative, not claims about existing identifiers. Use existing authoritative event identifiers after audit.
+A real catalog may contain many separate entries and independent motion/style definitions. The sample embeds one entry solely to demonstrate the relationships. A header's secondary route may instead name a specific text candidate; the resolved secondary's artwork route may instead name a reusable pool. The button remains isolated, event-authorized and independently validated; it is not a prerequisite for the artwork chain. Identifiers are illustrative. Real registry and schema ownership remain subject to source audit.
 
 ## 6. Containment, safety and determinism
 
