@@ -81,4 +81,4 @@ Working functionality and explainability must advance together. No documentation
 - Predictable failure means explicit typed outcomes, no silent retries of ambiguous writes, bounded recovery and independently reversible checkpoints. Demonstrate same inputs + state + clock produce same pure decisions. Document how to reproduce, inspect and repair each failure with targeted tests, not a reset of user state.
 - Use isolated executable starter under licensing-dev/ (not shipped in extension). Its pure decisions and API boundary are scaffolding, not security-qualified runtime. Extend and test rather than copy an alternate engine into production. Do not mark missing adapter or external authorization as successful.
 
-Q29 clarification: partial refund revokes premium and leaves zero free credits until the next monthly period, under the same anchor/recovery rules as full refund.
+Final Q29: partial refund retains premium and flags review; cumulative full refund invokes ordinary full-refund revocation and zero-until-next-period transition.
