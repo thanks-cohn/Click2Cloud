@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { discover, successMark, preflight, validate } from '../../../redown-mini/src/presentation.mjs';
+const { defaults } = discover();
+const id='consumer.success-mark';
+const cluddy=preflight(defaults,{action:'visual',id:'edition',value:'cluddy'}).next;
+const set=(p,id,value,context='open')=>preflight(p,{action:'set',id,value,context}).next;
+test('fixed celebration for confirmed receipts only; no closed delivery or Standard change',()=>{
+  const one=successMark(cluddy,'saved');
+  assert.deepEqual(one,successMark(cluddy,'captured'));
+  assert.equal(one.text,'Good to Go!');
+  assert.equal(one.mode,'Static');
+  assert.equal(one.path,'redown-cluddy-outline-lab/originals/success-cloud-mascot.png');
+  for(const receipt of ['pending','partial','capture-failed','save-failed','uncertain']) assert.equal(successMark(cluddy,receipt),null);
+  assert.equal(successMark(defaults,'saved'),null);
+  assert.equal(successMark(cluddy,'saved','closed'),null);
+  assert.throws(()=>set(cluddy,id,true,'closed'),/UNAVAILABLE/);
+});
+test('individual and shared gates preserve protected receipts; exact additive migration',()=>{
+  for(const gate of [id,'master','consumer','severity.success']) assert.equal(successMark(set(cluddy,gate,false),'saved'),null);
+  assert.throws(()=>set(cluddy,'saved',false),/PROTECTED/);
+  const old=structuredClone(set(cluddy,'master',false));delete old.open[id];
+  const migrated=validate(old);
+  assert.equal(migrated.open[id],true);
+  assert.equal(migrated.open.master,false);
+  assert.equal(migrated.revision,old.revision);
+  assert.deepEqual(migrated.visual,old.visual);
+  assert.equal(successMark(migrated,'saved'),null);
+  assert.throws(()=>validate({...old,open:{...old.open,unexpected:true}}),/INVALID/);
+});

@@ -1,4 +1,4 @@
-import { client, discover, inspect, resolve, readyCopy, record } from './presentation.mjs';
+import { client, discover, inspect, resolve, readyCopy, record, successMark } from './presentation.mjs';
 const { catalog, groups, contexts, visual, defaults } = discover();
 const $ = (id) => document.getElementById(id);
 function add(parent, tag, text, id) {
@@ -23,7 +23,32 @@ export function mount(dismiss) {
   const card = $('presentation'),
     status = $('presentation-status');
   const updates = [];
-  let busy = false;
+  let busy = false, mark;
+  // Decoration shares the existing protected notice's lifetime and visibility.
+  // No additional popup, event, worker request or timer.
+  function clearMark() {
+    mark?.remove();
+    mark = undefined;
+  }
+  function decorate(row, operationId) {
+    clearMark();
+    const result = successMark(apiClient.read(), row.id);
+    if (!result) return;
+    const notice = $('notice');
+    const node = document.createElement('span');
+    node.className = 'fixed-success-mark';
+    node.setAttribute('aria-hidden', 'true'); // existing receipt already announces success
+    const image = document.createElement('img');
+    image.alt = '';
+    const phrase = document.createElement('span');
+    phrase.textContent = result.text;
+    node.append(image, phrase);
+    image.addEventListener('error', () => { if (mark === node) clearMark(); }, { once: true });
+    image.src = result.path;
+    mark = node;
+    notice.append(node);
+    record(result.id, 'open', 'paint', operationId, { mode: result.mode });
+  }
   async function change(request) {
     if (busy) return;
     busy = true;
@@ -102,6 +127,11 @@ export function mount(dismiss) {
     body.hidden = true;
     return body;
   }
+  const fixed = add(card, 'div', null, 'fixed-success-controls');
+  add(fixed, 'h3', 'Capture & Save Notifications');
+  switches(fixed, 'consumer.success-mark', 'Save success celebration', inspect('consumer.success-mark'));
+  add(fixed, 'small', 'Cluddy Edition · fixed text and artwork. The original save receipt stays on.');
+  add(card, 'hr').className = 'notification-group-divider';
   const review = disclosure(card, 'notification-review', 'Browse ' + catalog.entries.length + ' entries');
   const search = add(review, 'input', null, 'notification-search');
   search.type = 'search';
@@ -147,7 +177,8 @@ export function mount(dismiss) {
     const parent = section(name);
     const node = add(parent, 'article', null, 'entry-' + id);
     const title = row.message ?? 'No match · suppress';
-    if (row.status === 'admitted') switches(node, id, title, row);
+    if (row.consumerVisual) add(node, 'p', title + ' · controlled above');
+    else if (row.status === 'admitted') switches(node, id, title, row);
     else add(node, 'p', title);
     add(node, 'small', id + ' · ' + row.status + ' · ' + row.anchor + ' · ' + row.reason);
     if (row.order)
@@ -251,6 +282,8 @@ export function mount(dismiss) {
       delete status.dataset.error;
     }
     const notice = $('notice');
+    // A preference change may remove an active decoration but never replay it.
+    if (mark && !successMark(p, notice.dataset.id)) clearMark();
     if (
       !notice.hidden &&
       notice.dataset.id &&
@@ -282,6 +315,7 @@ export function mount(dismiss) {
   return {
     providers,
     show(row, operationId) {
+      try { decorate(row, operationId); } catch { clearMark(); }
       if (inspect(row.id).status !== 'admitted') return true;
       if (!apiClient.allowed(row.id, 'open', operationId)) return false;
       record(row.id, 'open', 'paint', operationId, { mode: 'Static' });

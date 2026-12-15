@@ -206,3 +206,26 @@
 [data-edition='night'] :is(.rail, #providers) :focus-visible {
   outline-color: #ffd572;
 }
+
+
+/* Graft 2 Mini: an optional visual attached to the existing receipt, without
+   changing its geometry, lifetime, text or protected feedback. */
+.fixed-success-mark {
+  position: absolute;
+  inset: auto 6px calc(100% + 5px) auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 9px;
+  color: #26352f;
+  background: #e5f2df;
+  border: 1.5px solid currentColor;
+  border-radius: 8px;
+  font: 400 1rem/1.25 'Schoolbell', system-ui, sans-serif;
+  pointer-events: none;
+}
+.fixed-success-mark img { width: 38px; height: 38px; object-fit: contain; }
+[data-edition='night'] .fixed-success-mark { color: #e6eafa; background: #243e37; }
+#fixed-success-controls { margin-top: 12px; }
+.notification-group-divider { border: 0; border-top: 1px solid currentColor; opacity: .45; margin: 12px 0; }
