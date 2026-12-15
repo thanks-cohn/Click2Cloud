@@ -1,0 +1,2 @@
+# Aesthetic references only
+Copied from original .16 e6b183b4579a86899014f43a068362286f51fda5 and Graft 1 aa1fb9332855c2b9015f6d3fbc0fe97d7792327f. Byte-identical source files, not runtime. Discard notification API styles/bindings. Primary approved design donor is ../../cluddy-edition-reference (repository path laboratory/agent-native/cluddy-edition-reference).

@@ -1,0 +1,208 @@
+@font-face {
+  font-family: 'Schoolbell';
+  src: url('fonts/Schoolbell-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Finger Paint';
+  src: url('fonts/FingerPaint-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Just Me Again Down Here';
+  src: url('fonts/JustMeAgainDownHere.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mansalva';
+  src: url('fonts/Mansalva-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Reenie Beanie';
+  src: url('fonts/ReenieBeanie.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+#presentation,
+#presentation-design {
+  background: #eff3ff;
+  font-size: 0.8rem;
+  min-width: 0;
+}
+#presentation .p-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 24%));
+  align-items: center;
+  gap: 4px;
+  margin: 5px 0;
+}
+#presentation .p-grid > :not(:first-child) {
+  text-align: center;
+}
+#presentation label {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  cursor: pointer;
+}
+#presentation input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #284998;
+}
+#presentation input[type='search'],
+#presentation-design select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid;
+  border-radius: 5px;
+  background: white;
+}
+#presentation button,
+#presentation-design button {
+  margin: 4px 4px 4px 0;
+  max-width: 100%;
+}
+#presentation button[aria-expanded] {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+#presentation button[aria-expanded]::before {
+  content: '▸  ';
+}
+#presentation button[aria-expanded='true']::before {
+  content: '▾  ';
+}
+#presentation article {
+  padding: 8px 0;
+  border-top: 1px solid #9199ac;
+  white-space: pre-wrap;
+}
+#presentation small {
+  display: block;
+}
+#presentation-status {
+  min-height: 1.5em;
+}
+#presentation-design label {
+  display: block;
+  margin-top: 7px;
+}
+[data-edition] .rail {
+  gap: 8px;
+  padding-right: 10px;
+}
+[data-edition] .rail > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-edition] .rail small {
+  font-size: 0.56rem;
+}
+[data-title-font] .rail h1 {
+  font: 400 1.8rem/1.1 var(--p-title);
+  letter-spacing: 0;
+}
+[data-edition] .brand-art {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex: 0 0 64px;
+}
+[data-edition] .drive-icon {
+  background: white;
+  color: #202329;
+}
+[data-edition] .logo img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  min-width: 0;
+  min-height: 0;
+}
+[data-edition] .local-art img {
+  width: 100%;
+  height: 100%;
+}
+[data-edition] .logo {
+  grid-template: 100% / 100%;
+  height: clamp(30px, 12vw, 43px);
+}
+#visual-palette,
+#visual-palette:hover,
+#visual-palette:active {
+  margin-left: auto;
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  transform: none;
+}
+#visual-palette img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+[data-description-font] .ready-copy,
+[data-description-font] .provider .subtle:not([data-critical]) {
+  font: 400 1.05rem/1.3 var(--p-description);
+}
+.ready-copy {
+  margin-top: 4px;
+}
+[data-edition='night'] body {
+  background: #141821 radial-gradient(#8795c622 0.65px, transparent 0.65px) 0 0/12px 12px;
+}
+[data-edition='night'] .shell {
+  border-color: #9caad2;
+  box-shadow: 6px 6px #090c14;
+}
+[data-edition='night'] :is(.rail, #providers, .foot) {
+  background: #202632;
+  color: #e6eafa;
+  --quiet: #c5cede;
+  --paper: #202632;
+  --blue: #384b75;
+}
+[data-edition='night'] .provider {
+  box-shadow: 3px 3px #0c1019;
+}
+[data-edition='night'] .drive {
+  background: #243e37;
+}
+[data-edition='night'] .drive.disconnected {
+  background: #28354d;
+}
+[data-edition='night'] .local {
+  background: #473b2a;
+}
+[data-edition='night'] .state.ready {
+  color: #a3e7be;
+}
+[data-edition='night'] .coming {
+  background: #282e3b;
+  color: #c6d0e2;
+}
+[data-edition='night'] :is(.rail, #providers) :focus-visible {
+  outline-color: #ffd572;
+}
