@@ -143,6 +143,14 @@ export function preflight(p, change) {
     allowed: true,
   });
 }
+// Both operands have already passed strict schema validation. Compare values,
+// not object insertion order: storage may return reordered dictionary keys.
+function samePreferences(a, b) {
+  return a.version === b.version && a.revision === b.revision &&
+    ['open', 'closed', 'visual'].every((section) =>
+      shape(a[section], Object.keys(b[section])) &&
+      Object.keys(b[section]).every((key) => a[section][key] === b[section][key]));
+}
 export function preferences(storage = chrome.storage, locks = navigator.locks) {
   async function read() {
     const v = (await storage.local.get(key))[key];
@@ -157,7 +165,7 @@ export function preferences(storage = chrome.storage, locks = navigator.locks) {
       if (checked.confirm && confirmed !== true) fail('CONFIRM_SCOPE');
       await storage.local.set({ [key]: checked.next });
       const result = await read();
-      if (JSON.stringify(result) !== JSON.stringify(checked.next)) fail('WRITE_UNCONFIRMED');
+      if (!samePreferences(result, checked.next)) fail('WRITE_UNCONFIRMED');
       return result;
     });
   }
