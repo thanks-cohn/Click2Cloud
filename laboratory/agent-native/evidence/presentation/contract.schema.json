@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mini 0.1.16 normalized signal, preferences or request",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/signal"
+    },
+    {
+      "$ref": "#/$defs/preferences"
+    },
+    {
+      "$ref": "#/$defs/change"
+    }
+  ],
+  "$defs": {
+    "signal": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "started": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+        },
+        "state": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+        },
+        "action": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+        },
+        "operationId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+        },
+        "folderError": {
+          "type": "boolean"
+        },
+        "menuReady": {
+          "type": "boolean"
+        },
+        "unchanged": {
+          "type": "boolean"
+        },
+        "omitted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "version",
+        "started",
+        "type"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "type": {
+            "const": "save"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "kind",
+          "state"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "native",
+              "screenshot"
+            ]
+          },
+          "state": {
+            "enum": [
+              "preparing",
+              "prepared",
+              "pending",
+              "complete",
+              "partial",
+              "uncertain",
+              "failed",
+              "rejected"
+            ]
+          }
+        }
+      }
+    },
+    "preferences": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "open": {
+          "type": "object",
+          "properties": {
+            "master": {
+              "type": "boolean"
+            },
+            "consumer": {
+              "type": "boolean"
+            },
+            "severity.warning": {
+              "type": "boolean"
+            },
+            "severity.info": {
+              "type": "boolean"
+            },
+            "severity.success": {
+              "type": "boolean"
+            },
+            "severity.error": {
+              "type": "boolean"
+            },
+            "busy": {
+              "type": "boolean"
+            },
+            "empty": {
+              "type": "boolean"
+            },
+            "no-rule": {
+              "type": "boolean"
+            },
+            "pacing": {
+              "type": "boolean"
+            },
+            "pending": {
+              "type": "boolean"
+            },
+            "partial": {
+              "type": "boolean"
+            },
+            "dropbox-folder-warning": {
+              "type": "boolean"
+            },
+            "onedrive-folder-warning": {
+              "type": "boolean"
+            },
+            "dropbox-connect": {
+              "type": "boolean"
+            },
+            "onedrive-connect": {
+              "type": "boolean"
+            },
+            "dropbox-disconnect": {
+              "type": "boolean"
+            },
+            "onedrive-disconnect": {
+              "type": "boolean"
+            },
+            "dropbox-folder": {
+              "type": "boolean"
+            },
+            "onedrive-folder": {
+              "type": "boolean"
+            },
+            "dropbox-error": {
+              "type": "boolean"
+            },
+            "onedrive-error": {
+              "type": "boolean"
+            },
+            "login-folder": {
+              "type": "boolean"
+            },
+            "logout": {
+              "type": "boolean"
+            },
+            "folder": {
+              "type": "boolean"
+            },
+            "routing": {
+              "type": "boolean"
+            },
+            "debug": {
+              "type": "boolean"
+            },
+            "preview": {
+              "type": "boolean"
+            },
+            "undo": {
+              "type": "boolean"
+            },
+            "discard": {
+              "type": "boolean"
+            },
+            "export": {
+              "type": "boolean"
+            },
+            "sign-in-failed": {
+              "type": "boolean"
+            },
+            "folder-retry": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "master",
+            "consumer",
+            "severity.warning",
+            "severity.info",
+            "severity.success",
+            "severity.error",
+            "busy",
+            "empty",
+            "no-rule",
+            "pacing",
+            "pending",
+            "partial",
+            "dropbox-folder-warning",
+            "onedrive-folder-warning",
+            "dropbox-connect",
+            "onedrive-connect",
+            "dropbox-disconnect",
+            "onedrive-disconnect",
+            "dropbox-folder",
+            "onedrive-folder",
+            "dropbox-error",
+            "onedrive-error",
+            "login-folder",
+            "logout",
+            "folder",
+            "routing",
+            "debug",
+            "preview",
+            "undo",
+            "discard",
+            "export",
+            "sign-in-failed",
+            "folder-retry"
+          ],
+          "additionalProperties": false
+        },
+        "closed": {
+          "type": "object",
+          "properties": {
+            "master": {
+              "type": "boolean"
+            },
+            "consumer": {
+              "type": "boolean"
+            },
+            "severity.warning": {
+              "type": "boolean"
+            },
+            "severity.info": {
+              "type": "boolean"
+            },
+            "busy": {
+              "type": "boolean"
+            },
+            "empty": {
+              "type": "boolean"
+            },
+            "no-rule": {
+              "type": "boolean"
+            },
+            "pacing": {
+              "type": "boolean"
+            },
+            "pending": {
+              "type": "boolean"
+            },
+            "partial": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "master",
+            "consumer",
+            "severity.warning",
+            "severity.info",
+            "busy",
+            "empty",
+            "no-rule",
+            "pacing",
+            "pending",
+            "partial"
+          ],
+          "additionalProperties": false
+        },
+        "visual": {
+          "type": "object",
+          "properties": {
+            "edition": {
+              "enum": [
+                "standard",
+                "cluddy"
+              ]
+            },
+            "palette": {
+              "enum": [
+                "day",
+                "night"
+              ]
+            },
+            "title": {
+              "enum": [
+                "Finger Paint",
+                "standard",
+                "Schoolbell",
+                "Mansalva",
+                "Reenie Beanie",
+                "Just Me Again Down Here"
+              ]
+            },
+            "description": {
+              "enum": [
+                "Schoolbell",
+                "standard",
+                "Finger Paint",
+                "Mansalva",
+                "Reenie Beanie",
+                "Just Me Again Down Here"
+              ]
+            }
+          },
+          "required": [
+            "edition",
+            "palette",
+            "title",
+            "description"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "revision",
+        "open",
+        "closed",
+        "visual"
+      ],
+      "additionalProperties": false
+    },
+    "change": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "set"
+            },
+            "id": {
+              "enum": [
+                "master",
+                "consumer",
+                "severity.warning",
+                "severity.info",
+                "severity.success",
+                "severity.error",
+                "busy",
+                "empty",
+                "no-rule",
+                "pacing",
+                "pending",
+                "partial",
+                "dropbox-folder-warning",
+                "onedrive-folder-warning",
+                "dropbox-connect",
+                "onedrive-connect",
+                "dropbox-disconnect",
+                "onedrive-disconnect",
+                "dropbox-folder",
+                "onedrive-folder",
+                "dropbox-error",
+                "onedrive-error",
+                "login-folder",
+                "logout",
+                "folder",
+                "routing",
+                "debug",
+                "preview",
+                "undo",
+                "discard",
+                "export",
+                "sign-in-failed",
+                "folder-retry"
+              ]
+            },
+            "context": {
+              "const": "open"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "context",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "set"
+            },
+            "id": {
+              "enum": [
+                "master",
+                "consumer",
+                "severity.warning",
+                "severity.info",
+                "busy",
+                "empty",
+                "no-rule",
+                "pacing",
+                "pending",
+                "partial"
+              ]
+            },
+            "context": {
+              "const": "closed"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "context",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "visual"
+            },
+            "id": {
+              "const": "edition"
+            },
+            "value": {
+              "enum": [
+                "standard",
+                "cluddy"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "visual"
+            },
+            "id": {
+              "const": "palette"
+            },
+            "value": {
+              "enum": [
+                "day",
+                "night"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "visual"
+            },
+            "id": {
+              "const": "title"
+            },
+            "value": {
+              "enum": [
+                "Finger Paint",
+                "standard",
+                "Schoolbell",
+                "Mansalva",
+                "Reenie Beanie",
+                "Just Me Again Down Here"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "visual"
+            },
+            "id": {
+              "const": "description"
+            },
+            "value": {
+              "enum": [
+                "Schoolbell",
+                "standard",
+                "Finger Paint",
+                "Mansalva",
+                "Reenie Beanie",
+                "Just Me Again Down Here"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "import"
+            },
+            "value": {
+              "$ref": "#/$defs/preferences"
+            }
+          },
+          "required": [
+            "action",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "enum": [
+                "mute",
+                "defaults"
+              ]
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "version": 1,
+      "revision": 0,
+      "open": {
+        "master": true,
+        "consumer": true,
+        "severity.warning": true,
+        "severity.info": true,
+        "severity.success": true,
+        "severity.error": true,
+        "busy": true,
+        "empty": true,
+        "no-rule": true,
+        "pacing": true,
+        "pending": true,
+        "partial": true,
+        "dropbox-folder-warning": true,
+        "onedrive-folder-warning": true,
+        "dropbox-connect": true,
+        "onedrive-connect": true,
+        "dropbox-disconnect": true,
+        "onedrive-disconnect": true,
+        "dropbox-folder": true,
+        "onedrive-folder": true,
+        "dropbox-error": true,
+        "onedrive-error": true,
+        "login-folder": true,
+        "logout": true,
+        "folder": true,
+        "routing": true,
+        "debug": true,
+        "preview": true,
+        "undo": true,
+        "discard": true,
+        "export": true,
+        "sign-in-failed": true,
+        "folder-retry": true
+      },
+      "closed": {
+        "master": true,
+        "consumer": true,
+        "severity.warning": true,
+        "severity.info": true,
+        "busy": false,
+        "empty": false,
+        "no-rule": false,
+        "pacing": false,
+        "pending": false,
+        "partial": false
+      },
+      "visual": {
+        "edition": "standard",
+        "palette": "day",
+        "title": "Finger Paint",
+        "description": "Schoolbell"
+      }
+    }
+  ]
+}

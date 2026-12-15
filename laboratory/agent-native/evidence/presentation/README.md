@@ -1,3 +1,25 @@
+# Mini 0.1.16 and Research Kit 0.1.19 · owner testing candidates
+
+**Partial verification on presentation-automation-cartography.** Mini passed focused delivery and controlled interface checks. Research Kit passed controlled recovery, packaged CLI and idle Tk checks. Installed Chrome, live account and original incident recovery verification remain open. **0 of 48 physical provider actions dispatched.** No merge or production deployment.
+
+[Upgrade, four owner commands and rollback](VERIFICATION.md#upgrade-verify-and-roll-back) · [Coverage and attempts](VERIFICATION.md) · [Technical knowledge and API](KNOWLEDGE.md) · [Schema](contract.schema.json) · [Original decision table](catalog.md) · [Machine inventory](catalog.json) · [Per-context dependency records](channels.json) · [Import and reference crosswalk](dependencies.json) · [Protection register](../../../../untouchable.md) · [Kit operator manual](../../campaign13/README.md) · [Previous release](../onedrive/README.md)
+
+| Verified GitHub bytes at [31a50c3e](https://github.com/thanks-cohn/Click2Cloud/commit/31a50c3e5dba2d81d8e3afaddfc21715b80d3a3d) | Bytes | SHA-256 |
+|---|---:|---|
+| [Mini 0.1.16 unpacked](https://github.com/thanks-cohn/Click2Cloud/raw/31a50c3e5dba2d81d8e3afaddfc21715b80d3a3d/laboratory/agent-native/evidence/presentation/redown-mini-0.1.16-unpacked.zip) | 8795168 | `d8362addf6f1ed61089407655bbd9def83137a9fd0b5da7157a75db8fc9aa835` |
+| [Research Kit 0.1.19](https://github.com/thanks-cohn/Click2Cloud/raw/31a50c3e5dba2d81d8e3afaddfc21715b80d3a3d/laboratory/agent-native/evidence/presentation/redown-mini-0.1.19-research-kit.zip) | 8311661 | `3872c24f0339c5e3f478a41834b10dd161a600992495688d0646be9f2557f08c` |
+
+[Manifest](manifest.json) · [Build receipt](build-receipt.json) · [Package checksums](SHA256SUMS) · [Evidence checksums](EVIDENCE-SHA256SUMS) · [Remote readback](remote.txt) · [Source blob IDs](source-diff.txt) · [Exact binary-capable source diff](source.patch.gz) · [Full change history through packaging](https://github.com/thanks-cohn/Click2Cloud/compare/bda696562e678a5099308e6f0a7c40011d8c5b06...31a50c3e5dba2d81d8e3afaddfc21715b80d3a3d)
+
+The receipt is for clean Mini revision 0736c18ff9ece2d4464e5a36f2cea7d6bcce6f1d. Both archives were assembled from a4ebe57ccc6753535bd3d35db90f7b32e152516e, which adds the clean receipt, recovery fence, tests and evidence. Mini bytes are identical. Kit kit.json pins that source and every packaged input including the Mini receipt. Use the manifest source to reproduce the ZIPs. Download links require repository access.
+
+## Scope at a glance
+
+* 269 inventory records including 45 timed conditions and terminal suppression. Of those 45, 27 have a configurable open presentation, six of those also have closed opt-in. Nine automation-sensitive and nine materially uncertain remain read-only. Of the other 223 occurrences, 184 protected, 23 schema, 15 historical and one external. [Breakdown](counts.txt). No confirmed awaited popup dependency in the examined Mini operation paths. This is a source and controlled finding within the audited scope.
+* Defaults retain original delivery. Protected messages, toolbar signals, inline state, History and diagnostics remain. Closed support needs the existing visible Observation Console. Dynamic is an isolated API demonstration. No live Ani-Lab connection, new authoring tools or forced mutations.
+* Cluddy Edition is opt-in. Header, provider marks, cat, independent fonts and day/night are implemented. Existing provider controls, essential copy and layout constraints limit parity. Verify Standard for calibrated automation first.
+* Recover & Reset is Kit-only. The legacy profile cannot be authenticated from the restore marker alone. Require same-profile confirmation for unresolved recovery. Keep all pending evidence.
+
 # Presentation and recovery • investigation ledger
 
 ## A · Source pins and prior results
@@ -35,3 +57,29 @@ runs/composition.log passes static/dynamic selection, limits, ready states and f
 New Recover & Reset button and reset command → research.dispatch → reset.exclusive. The launcher sets a ticket stop latch, waits for run-done, then dispatches. CLI uses the current run's stop file only after checking its private start record. Separate nonblocking reset lock serializes requests. The existing run lock fences observation and restoration. No new desktop operator until exclusive. No marker means unchanged. An unresolved v2 marker requires run/start, directory identity, plan/site/build pin, original or continuation checkpoint and explicit same-profile confirmation. No implicit --resolved. The legacy marker has no Chrome profile proof. Focus and same-account confirmation remain essential. Manual handoff avoids relaunch/account change. Guard limits observation to 100 s between checkpoints, lock wait 35 s, GUI settlement wait 40 s. Platform calls themselves can block. Require current terminal History plus exact original operation, output IDs, routes, kind and naming via acquire.outcome. Independently retain REVIEW_PENDING. Missing IDs, nested pending markers, legacy or torn writes stop for review. No reliance on title for settlement.
 
 Reuse Operator, Choices.read/restore and Transitions.apply with no retry, current provider check and reopen readback. Both domains attempted independently after settlement. Expansion and catalog use Operator.restore. Preserve private reports, versioned prior-restore and reset checkpoint under reports/RUN/reset-TOKEN, diagnostic recording, selections and workload. No new save path. Operational failures retain marker and exact error. Idle and restored results separately report readiness. An older historical run cannot be diagnosed from a new fixture. Reset tests first exposed a test method naming collision with unittest.run, corrected to runid. Controlled fixture restored two domains, refused mismatched ownership, repeated safely after partial cleanup. X11 real Tk click and console command, then Start preview and separate CLI idle passed. See runs/reset-*, tk-reset.log and cli-reset.log.
+
+## G · Integration and freeze
+
+The [attempt ledger](VERIFICATION.md#controlled-evidence-and-failed-attempts) connects each raw log to method and limits. G found a new adapter bug. Real Mini events can have code null. A strict string guard suppressed a valid closed or preview outcome. The fault workload exposed zero paints even with defaults, despite intact receipts. The correction omits null codes, invalidates delayed context observations and reports unavailable preference storage. No change to the producer. Added a Kit-only guard against contradictory resolved markers. No change to the original dependent automation. [Receipt and package reconciliation](remote.txt) verifies 26 pre-existing Mini files unchanged, the other four limited to the version, Shelf HTML, Shelf optional hooks and one console script import.
+
+| Revision | Purpose and evidence |
+|---|---|
+| b4d61829 | A–C investigation before runtime. Current register replaces the empty template. [Generator](map.py) pins baseline order and anchors. |
+| b891e000 | D page contract, policy, generated map and version. Severity namespaces after negative test. |
+| a6a410a6 | E UI, visual assets and integration. Initial build superseded after fault correction. |
+| da9a3171 | F isolated recovery and matching Kit. No redown-mini diff in this commit. |
+| 0736c18f | G final Mini fixes, [controlled browser](browser.mjs), [faults](faults.mjs) and negative checks. |
+| a4ebe57c | G final Kit correction, receipt and frozen package inputs. |
+| 31a50c3e | H and I archive evidence, two ZIPs, actual preview and skip records. Later commits are documentation and publication evidence only. |
+
+## H · Provider access
+
+[Local](runs/local.json) · [Google](runs/google.json) · [Dropbox](runs/dropbox.json) · [OneDrive](runs/onedrive.json). Each plan produced 12 actions. No installed operator could start. [Readiness, fixture and restoration matrix](VERIFICATION.md#coverage). No provider or account change. Default equivalence on an upgraded physical installation and independent cloud verification remain owner work.
+
+## I · Publication and open risks
+
+A normal fast-forward push to the named branch succeeded. In a fresh empty bare repository a depth-one fetch of that ref returned 31a50c3e5dba2d81d8e3afaddfc21715b80d3a3d. [verify.py](verify.py) compared Git blobs and ZIP members, checksums, receipt, registry, unchanged source and original evidence. [Captured result](remote.txt). No package was overwritten. The exact source patch includes all Mini and campaign13 changes from the requested starting point through freeze. For all artifacts and subsequent evidence use `git diff --binary bda696562e678a5099308e6f0a7c40011d8c5b06 HEAD` in the published branch.
+
+The automatic [package push workflow #3251](https://github.com/thanks-cohn/Click2Cloud/actions/runs/49594367649) failed. [GitHub job and log comparison](runs/ci-comparison.json) shows the same eight failed step names and matching selected errors as #3186, including timeouts and assertion. Cluddy aesthetic and Windows Case 83 succeeded in both. This supports an inherited failure classification at step level. It does not establish identical root causes or green CI. No manual workflow rerun or unrelated repair.
+
+Remaining risks include out-of-tree automation, newly shifted Settings scroll distances, asynchronous presence changes, very early delivery before page cache readiness, actual Chrome accessibility and title observation, installed upgrade persistence, independent storage review and real interrupted operator recovery. See [protection boundaries](../../../../untouchable.md) and [owner checklist](VERIFICATION.md). Send any new dependency report with the affected version, stable ID, channel, context, exact expected state and observation or timeout. Keep private run data and account information out of public reports.

@@ -1,0 +1,16 @@
+Source a4ebe57ccc6753535bd3d35db90f7b32e152516e Mini 0736c18ff9ece2d4464e5a36f2cea7d6bcce6f1d dirty False
+26 unchanged original Mini files, manifest version only, previous release unchanged
+d8362addf6f1ed61089407655bbd9def83137a9fd0b5da7157a75db8fc9aa835 8795168 redown-mini-0.1.16-unpacked.zip
+CRC and member digests checked 54
+3872c24f0339c5e3f478a41834b10dd161a600992495688d0646be9f2557f08c 8311661 redown-mini-0.1.19-research-kit.zip
+CRC and member digests checked 206
+c3ca09a5db72fbf7aad03d7f2bc8c28cd8160ee622d90da12abb19aedddc931f 711 manifest.json
+22e4204785e24ac5814f071852cc194db3d2185982c9d7bc580fe9453e24ee24 10733 build-receipt.json
+Fresh fetch 31a50c3e5dba2d81d8e3afaddfc21715b80d3a3d
+remote byte match 621cd460853404194b47964986f3a60fa20b33e58d292b4ccc1aa6db034d8ea6 365 SHA256SUMS
+remote byte match 0b99ed99ea5b89f6d6f5367698eb39fc232ec7cb2c27b6bcf988b7fe9d138d35 8068382 source.patch.gz
+remote byte match 53b3171bd93ec5dbf406b1f02a0219e7e86ed850c37d888ac08df8b5129218bb 131573 catalog.json
+remote byte match 22e4204785e24ac5814f071852cc194db3d2185982c9d7bc580fe9453e24ee24 10733 build-receipt.json
+remote byte match c3ca09a5db72fbf7aad03d7f2bc8c28cd8160ee622d90da12abb19aedddc931f 711 manifest.json
+remote byte match d8362addf6f1ed61089407655bbd9def83137a9fd0b5da7157a75db8fc9aa835 8795168 redown-mini-0.1.16-unpacked.zip
+remote byte match 3872c24f0339c5e3f478a41834b10dd161a600992495688d0646be9f2557f08c 8311661 redown-mini-0.1.19-research-kit.zip

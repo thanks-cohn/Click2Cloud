@@ -1,0 +1,118 @@
+[
+  {
+    "id": 49486529268,
+    "number": 3186,
+    "revision": "5d151d7538807af87b007eb356cdeb8ea98da818",
+    "url": "https://github.com/thanks-cohn/Click2Cloud/actions/runs/49486529268",
+    "jobs": [
+      {
+        "job": 152342493964,
+        "name": "windows-right-click-case-83",
+        "conclusion": "success",
+        "failedSteps": []
+      },
+      {
+        "job": 152342494220,
+        "name": "screenshot-browser",
+        "conclusion": "failure",
+        "failedSteps": [
+          "Installed Chrome P1 appearance",
+          "Installed Chrome Rename against local Worker and R2 emulator",
+          "Installed Chrome File Explorer against local Worker and R2 emulator",
+          "Installed Chrome screenshot save and retry",
+          "Compare palette and layout browser evidence"
+        ],
+        "selectedErrorExcerpts": [
+          "  \"error\": \"locator.waitFor: Timeout 8000ms exceeded.\\nCall log:\\n  - waiting for locator('#appearance') to be visible\\n\\n    at settings (/home/runner/work/Click2Cl",
+          "locator.click: Timeout 6500ms exceeded.",
+          "  name: 'TimeoutError'",
+          "locator.waitFor: Timeout 6500ms exceeded.",
+          "  - waiting for locator('#appearance') to be visible",
+          "  name: 'TimeoutError'",
+          "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "    \"message\": \"page.waitForFunction: Timeout 30000ms exceeded.\",",
+          "    \"stack\": \"page.waitForFunction: Timeout 30000ms exceeded.\\n    at /home/runner/work/Click2Cloud/Click2Cloud/scripts/test-aesthetic-browser.mjs:17:114\""
+        ]
+      },
+      {
+        "job": 152342494453,
+        "name": "cluddy-aesthetic",
+        "conclusion": "success",
+        "failedSteps": []
+      },
+      {
+        "job": 152342494471,
+        "name": "unit",
+        "conclusion": "failure",
+        "failedSteps": [
+          "Live History burst regression",
+          "REDOWN P1 Shelf appearance and isolation",
+          "CURRENT persistence and native-authority regression"
+        ],
+        "selectedErrorExcerpts": [
+          "    \"message\": \"page.waitForFunction: Timeout 30000ms exceeded.\",",
+          "    \"stack\": \"page.waitForFunction: Timeout 30000ms exceeded.\\n    at /home/runner/work/Click2Cloud/Click2Cloud/scripts/test-customer-history-browser.mjs:11:114\"",
+          "      \"error\": \"page.waitForFunction: Timeout 8000ms exceeded.\\n    at open (/home/runner/work/Click2Cloud/Click2Cloud/scripts/test-redown-p1-browser.mjs:71:14)\\n   "
+        ]
+      }
+    ]
+  },
+  {
+    "id": 49594367649,
+    "number": 3251,
+    "revision": "31a50c3e5dba2d81d8e3afaddfc21715b80d3a3d",
+    "url": "https://github.com/thanks-cohn/Click2Cloud/actions/runs/49594367649",
+    "jobs": [
+      {
+        "job": 152720199420,
+        "name": "unit",
+        "conclusion": "failure",
+        "failedSteps": [
+          "Live History burst regression",
+          "REDOWN P1 Shelf appearance and isolation",
+          "CURRENT persistence and native-authority regression"
+        ],
+        "selectedErrorExcerpts": [
+          "    \"message\": \"page.waitForFunction: Timeout 30000ms exceeded.\",",
+          "    \"stack\": \"page.waitForFunction: Timeout 30000ms exceeded.\\n    at /home/runner/work/Click2Cloud/Click2Cloud/scripts/test-customer-history-browser.mjs:11:114\"",
+          "      \"error\": \"page.waitForFunction: Timeout 8000ms exceeded.\\n    at open (/home/runner/work/Click2Cloud/Click2Cloud/scripts/test-redown-p1-browser.mjs:71:14)\\n   "
+        ]
+      },
+      {
+        "job": 152720199918,
+        "name": "cluddy-aesthetic",
+        "conclusion": "success",
+        "failedSteps": []
+      },
+      {
+        "job": 152720200007,
+        "name": "windows-right-click-case-83",
+        "conclusion": "success",
+        "failedSteps": []
+      },
+      {
+        "job": 152720200056,
+        "name": "screenshot-browser",
+        "conclusion": "failure",
+        "failedSteps": [
+          "Installed Chrome P1 appearance",
+          "Installed Chrome Rename against local Worker and R2 emulator",
+          "Installed Chrome File Explorer against local Worker and R2 emulator",
+          "Installed Chrome screenshot save and retry",
+          "Compare palette and layout browser evidence"
+        ],
+        "selectedErrorExcerpts": [
+          "  \"error\": \"locator.waitFor: Timeout 8000ms exceeded.\\nCall log:\\n  - waiting for locator('#appearance') to be visible\\n\\n    at settings (/home/runner/work/Click2Cl",
+          "locator.click: Timeout 6500ms exceeded.",
+          "  name: 'TimeoutError'",
+          "locator.waitFor: Timeout 6500ms exceeded.",
+          "  - waiting for locator('#appearance') to be visible",
+          "  name: 'TimeoutError'",
+          "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "    \"message\": \"page.waitForFunction: Timeout 30000ms exceeded.\",",
+          "    \"stack\": \"page.waitForFunction: Timeout 30000ms exceeded.\\n    at /home/runner/work/Click2Cloud/Click2Cloud/scripts/test-aesthetic-browser.mjs:17:114\""
+        ]
+      }
+    ]
+  }
+]
