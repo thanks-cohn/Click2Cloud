@@ -13,7 +13,7 @@
 <body>
 <main class="shell">
   <header class="rail">
-    <span class="brand-frame" aria-hidden="true"><img src="theme-icons/cluddy-day.png" class="brand-art brand-day" width="70" height="70" alt=""><img src="theme-icons/cluddy-night.png" class="brand-art brand-night" width="70" height="70" alt=""></span>
+    <span class="brand-frame" aria-hidden="true"><img src="icon.png" class="brand-art" width="70" height="70" alt=""></span>
     <div class="brand-copy"><h1>ReDown</h1><small class="brand-subtitle"><span>DRIVE + DROPBOX + ONEDRIVE</span><span>+ LOCAL</span></small></div>
     <button id="visual-palette" type="button" aria-label="Switch to night"><img src="theme-icons/moon.png" alt=""></button>
   </header>
@@ -67,8 +67,7 @@
       <p class="subtle">Files go to your Chrome downloads directory.</p>
     </article>
     <aside class="freemium-card" aria-label="ReDown free allowances">
-      <details open>
-        <summary>Remaining cloud saves</summary>
+      <div id="freemium-content" class="freemium-content" hidden>
         <p class="freemium-note" role="status">Accounting not connected in this development preview.</p>
         <table class="freemium-pools">
           <thead><tr><th scope="col">Provider</th><th scope="col">Right-click</th><th scope="col">Screenshots</th></tr></thead>
@@ -80,7 +79,8 @@
         </table>
         <p class="freemium-note">Local saves are unlimited.</p>
         <button type="button" disabled>Unlock Unlimited</button>
-      </details>
+      </div>
+      <div class="freemium-bar"><strong>Remaining Saves</strong><button id="freemium-minimize" type="button" aria-label="Minimize Remaining Saves" aria-controls="freemium-content"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11h10"/></svg></button><button id="freemium-expand" type="button" aria-label="Expand Remaining Saves" aria-expanded="false" aria-controls="freemium-content"><svg class="maximize-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10"/></svg><svg class="restore-icon" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M6 5V2h8v8h-3"/><rect x="2" y="5" width="9" height="9"/></svg></button></div>
     </aside>
   </section>
   <section id="history" class="page" role="tabpanel" aria-labelledby="t-history" hidden>
