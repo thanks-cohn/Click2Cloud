@@ -21,3 +21,15 @@ Actual command/target/commit, fixture, expected/observed result, evidence hash, 
 | REG01 | Actual installed before/after provider right-click, Alt+Q, routing, settings, reconnect, shelf, History, queue, existing notifications, Local. No inaccessible provider called PASS. |
 | REL01 | Actual production artifact inspection, no test controls or secrets, hash, permissions, privacy, recovery, independent review. |
 Handoff required even when incomplete. Appearance-first gate in WORK-ORDER is separate and mandatory. No ambiguous termination directive. All runtime tests remain NOT RUN.
+
+## Foundation-04 additional acceptance
+| ID | Required evidence |
+|---|---|
+| R07 | Corrupt ledger cannot gate Local; duplicate output ID with different provider/account/target/source identity is rejected; valid unrelated groups proceed. |
+| R08 | Strict UTC date parsing; invalid dates/offsets rejected; inconsistent records quarantined; stale observations ignored without corrupting confirmed state. |
+| R09 | Over-reserved merge holds existing promises, availability clamps at zero, new affected groups denied; no pursuit of perfect distributed quotas. |
+| R10 | Real single-installation transactional persistence, 100 simultaneous requests, crash/restart/commit-unknown, no publication on unconfirmed reservation; existing queue/folder readiness unchanged. |
+| T01 | Independent research clocks client/server; exact 24/72h boundaries, month end, missed months, rewind, skew, old-period pending, refund/retire; no actual system-clock mutation. |
+| T02 | Customer package and production backend dependency inventory excludes mutable research clock, fake trust roots, test identities, time override commands/endpoints. |
+| KIT01 | Research Kit classifies expected allowance/lease denial separately from actual transfer failures; exports test environment, simulated time and outcomes; existing diagnostics/Start/Stop/Export intact. |
+Starter tests are isolated evidence only; installed transaction/clock integration, deployment and real provider tests remain NOT RUN. Canonical request: ../../CODEX-REQUEST.md (from this tests directory).
