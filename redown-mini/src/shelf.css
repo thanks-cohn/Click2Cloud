@@ -323,3 +323,11 @@ html[data-edition='night'] {
 [data-edition="night"] .freemium-pools tbody tr {border-color:#62728e}
 [data-edition="night"] .freemium-track {background:#62728e}
 @media(max-width:340px){.brand-art{width:44px}.rail{gap:5px}.rail small{font-size:.50rem}#visual-palette{width:25px;height:25px}}
+
+/* Original Cluddy mascot pair, restored at owner request; toolbar remains separate. */
+.brand-frame {flex:none;width:clamp(48px,19vw,70px);aspect-ratio:1;display:grid;place-items:center}
+.brand-frame .brand-art {width:100%;height:100%;object-fit:contain;grid-area:1/1}
+.brand-frame .brand-night {display:none}
+[data-edition="night"] .brand-frame .brand-day {display:none}
+[data-edition="night"] .brand-frame .brand-night {display:block}
+@media(max-width:340px){.brand-frame{width:44px}}
