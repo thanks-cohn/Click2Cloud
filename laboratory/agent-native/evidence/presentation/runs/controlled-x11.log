@@ -1,0 +1,8 @@
+controlled http://localhost/shelf.html
+XTest { x: 212.953125, y: 428.953125, width: 22, height: 22 } { x: 10, y: 153, id: 'notify-pending-open' }
+mixed 2
+closed observed Saving… Check History for the result.
+delayed context query discarded after OFF and ON
+restored 13 no replay
+missing font and art fallback visible
+final restored 15

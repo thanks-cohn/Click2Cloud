@@ -1,0 +1,15 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: ["redown-mini.local.4.root","redown-mini.local.4.local","redown-mini.local.4.local.general","redown-mini.local.4.local.redown","redown-mini.local.4.google.general-cloud.test","redown-mini.local.4.dropbox.dropbox-root.test","redown-mini.local.4.onedrive.onedrive-root.test"]
+    at file:///workspace/Click2Cloud/laboratory/agent-native/evidence/presentation/faults.mjs:63:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

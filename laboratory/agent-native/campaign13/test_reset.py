@@ -128,7 +128,20 @@ class Recovery(unittest.TestCase):
         self.target.assert_not_called()
         self.assertFalse(self.path.exists())
 
+    def test_contradictory_resolution(self):
+        self.marker["resolved"] = True
+        self.save()
+        self.assertEqual(self.reset()["blocker"], "RECONCILE_FIRST")
+        for domain in self.domains.values():
+            domain.update(restoration="VERIFIED", owned=domain["baseline"])
+        self.marker["outstanding"] = [{"actionId": "lost"}]
+        self.save()
+        self.assertEqual(self.reset()["state"], "Needs review")
+        self.target.assert_not_called()
+
     def test_interrupt_running_or_paused(self):
+        for domain in self.domains.values():
+            domain.update(restoration="VERIFIED", owned=domain["baseline"])
         self.marker["resolved"] = True
         self.save()
         for paused in [False, True]:

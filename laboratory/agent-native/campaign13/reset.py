@@ -311,6 +311,16 @@ def reset(lab, notify, same_profile=False):
                 marker = read(path)
                 if type(marker["resolved"]) is not bool:
                     raise ValueError("RESTORE_MARKER_UNKNOWN")
+                if marker["resolved"] and (
+                    marker.get("outstanding")
+                    or marker.get("pending")
+                    or any(
+                        row.get("pending") or row.get("restoration") == "RESTORE_PENDING"
+                        for row in marker.get("domains", {}).values()
+                    )
+                ):
+                    result["restoration"] = "RESTORE_PENDING"
+                    raise ValueError("RECONCILE_FIRST")
                 if not marker["resolved"]:
                     result["restoration"] = "RESTORE_PENDING"
                     if isinstance(marker.get("run"), str) and RUN.fullmatch(

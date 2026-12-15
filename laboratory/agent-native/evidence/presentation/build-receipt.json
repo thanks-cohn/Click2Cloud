@@ -11,8 +11,8 @@
     "keySha256": "09fff7380c3e1adf0c274e7c31314e0baba1cedd67f37b30fc64d5515b422943"
   },
   "git": {
-    "revision": "a6a410a615de88dbd1faaa61889cd62494e1c34a",
-    "tree": "e2c8d9196192325ec0a5ef1667afb01c5bbb3fb0",
+    "revision": "0736c18ff9ece2d4464e5a36f2cea7d6bcce6f1d",
+    "tree": "6dd62a5fc1394fb719c6b259af32943efd0cad7e",
     "dirty": false
   },
   "permissions": [
@@ -36,7 +36,7 @@
     "https://*.sharepoint-df.com/*",
     "https://*.my.microsoftpersonalcontent.com/*"
   ],
-  "membersSha256": "31c00d85b4e87a3be62122552644f61ce6e295b3b8cd9c668c46386ba039e46b",
+  "membersSha256": "02a9765cde8db61f3d0047e4ad7d4d1b8e0353b8f2f91305a1745fdec002cc4d",
   "members": [
     {
       "path": "api.mjs",
@@ -251,14 +251,14 @@
     {
       "path": "presentation-console.mjs",
       "mode": "0644",
-      "bytes": 2848,
-      "sha256": "ded3f086d152ac2c2e5cf4eee197d3651aef73446e1f48a6a923bd5041814f24"
+      "bytes": 3086,
+      "sha256": "7d1f25322f8dda4f4ef91061858cc6853468ca84769aaf297479e1ee1c59689a"
     },
     {
       "path": "presentation-ui.mjs",
       "mode": "0644",
-      "bytes": 10439,
-      "sha256": "981ce263147a4e8cffddca6230967fe740f3ab0b584ebf6287e385dca850f4bf"
+      "bytes": 10846,
+      "sha256": "4870fa08b06b5e8c364417be76ccc4cbe0e83e0ab73291dd5b2d6ff04dd45899"
     },
     {
       "path": "presentation.css",
@@ -269,8 +269,8 @@
     {
       "path": "presentation.mjs",
       "mode": "0644",
-      "bytes": 12596,
-      "sha256": "b9c019bca0d27caa47908c3e93a011bfc1c00dec60b198db396ad2f3d29b2f7d"
+      "bytes": 12628,
+      "sha256": "c03d278735b170ddd8f5e3bc50462c23e13515d7cf9ddf206dd6fc767c15cf67"
     },
     {
       "path": "provider-logos/dropbox.svg",
