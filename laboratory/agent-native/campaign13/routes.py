@@ -23,6 +23,14 @@ PROVIDERS = {
         parent="canonical subdirectory",
         limitations="no external downloads or junctions",
     ),
+    "onedrive": dict(
+        group="OneDrive",
+        witness="extension-history",
+        authorization="extension login",
+        readiness="connected user, drive and root",
+        parent="drive root or managed /redown folder ID",
+        limitations="extension readback requires external review",
+    ),
     "dropbox": dict(
         group="Dropbox",
         witness="extension-history",
@@ -73,6 +81,8 @@ ROUTES = {
         ),
         Route("dropbox", "dropbox-root", "General Cloud", "Dropbox", "home", True),
         Route("dropbox", "dropbox-folder", "ReDown Folder", "Dropbox/redown", "managed", True),
+        Route("onedrive", "onedrive-root", "General Cloud", "OneDrive", "root", True),
+        Route("onedrive", "onedrive-folder", "ReDown Folder", "OneDrive/redown", "managed", True),
     )
 }
 

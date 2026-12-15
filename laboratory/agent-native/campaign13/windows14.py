@@ -471,6 +471,10 @@ class Physical(Desktop):
             ticks = max(2, min(16, distance // 95)) if scope == "panel" else 3
             self.log("scroll-target", stage=scope, distance=distance, ticks=ticks)
             self.scroll(doc, ticks if target.box[1] < doc[1] else -ticks)
+            # Chrome can report stale AT-SPI bounds through several animation ticks.
+            # Wait for the wheel gesture before measuring again or adding more ticks.
+            if scope == "panel":
+                self.wait(0.45)
         raise ValueError("CONTROL_NOT_VISIBLE")
 
     def panel_nodes(self):
@@ -860,7 +864,7 @@ class Physical(Desktop):
         start = next((i for i, n in enumerate(nodes) if n.name == group), len(nodes))
         labels = []
         for n in nodes[start + 1 :]:
-            if n.name in ("Google Cloud", "Local", "Google Drive", "Dropbox") and n.name != group:
+            if n.name in ("Google Cloud", "Local", "Google Drive", "Dropbox", "OneDrive") and n.name != group:
                 break
             if (
                 n.name.casefold()
@@ -1235,6 +1239,7 @@ class Physical(Desktop):
                                         "Local",
                                         "Google Drive",
                                         "Dropbox",
+                                        "OneDrive",
                                         "Save to ",
                                         "General ",
                                     )
@@ -1521,7 +1526,7 @@ def receipts(nodes):
     """Read the Shelf's durable History groups. Never join on a notification or timestamp."""
     records = {}
     objects = {}
-    dropbox = {}
+    details = {}
     outputs = []
     for node in nodes:
         v = node.name.split(" · ")
@@ -1538,9 +1543,15 @@ def receipts(nodes):
             )
         elif len(v) == 7 and v[0].startswith("Output "):
             outputs.append(v)
+        elif len(v) == 7 and v[0].startswith("OneDrive object "):
+            identity = (v[0].removeprefix("OneDrive object "), v[2])
+            detail = dict(driveId=v[3], rev=v[4], observedPath=v[5], proof=v[6])
+            if v[1] in objects and (identity != objects[v[1]] or detail != details.get(v[1])):
+                raise ValueError("IDENTITY_MISMATCH")
+            objects[v[1]], details[v[1]] = identity, detail
         elif len(v) == 6 and v[0].startswith("Dropbox object "):
             objects[v[1]] = (v[0].removeprefix("Dropbox object "), v[2])
-            dropbox[v[1]] = dict(rev=v[3], dropboxContentHash=v[4], observedPath=v[5])
+            details[v[1]] = dict(rev=v[3], dropboxContentHash=v[4], observedPath=v[5])
         elif len(v) == 3 and v[0].startswith("Drive object "):
             objects[v[1]] = (v[0][13:], v[2])
     for v in outputs:
@@ -1560,7 +1571,7 @@ def receipts(nodes):
                 code=v[6],
                 objectId=obj,
                 parentId=parent,
-                **dropbox.get(out, {}),
+                **details.get(out, {}),
             )
         )
     return records

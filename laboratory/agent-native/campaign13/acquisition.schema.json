@@ -3,7 +3,7 @@
  "type":"object",
  "required":["kit","machine","physicalRAM","restoration","actions","totals","latencyMs","plan"],
  "properties":{
-   "kit":{"enum":["0.1.12","0.1.13","0.1.14","0.1.15","0.1.16","0.1.17"]},
+   "kit":{"enum":["0.1.12","0.1.13","0.1.14","0.1.15","0.1.16","0.1.17","0.1.18"]},
    "machine":{"pattern":"^[a-f0-9]{32}$"},
    "restoration":{"enum":["UNCHANGED","RESTORE_PENDING","VERIFIED"]},
    "plan":{"type":"object","required":["timing","baseline","durationBudget","reserve","release","requestLimit","routes","mode"],
@@ -12,6 +12,13 @@
     "type":"object","required":["actionId","id","routes","start","observed","geometry","kind","verdict","semantic","history","attempts"],
     "properties":{"kind":{"enum":["original","thumbnail","screenshot"]},"id":{"pattern":"^IMG-[A-F0-9]{10}$"},
     "routes":{"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string"}},
+    "outputs":{"type":"array","items":{
+      "if":{"required":["provider"],"properties":{"provider":{"const":"onedrive"}}},
+      "then":{"required":["destination","driveId","objectId","parentId","rev","observedPath","proof","sourceSha256","verification"],
+        "properties":{"destination":{"enum":["onedrive-root","onedrive-folder"]},
+          "verification":{"const":"REVIEW_PENDING"},"proof":{"const":"provider-content-readback"},
+          "sourceSha256":{"pattern":"^[0-9a-f]{64}$"}}}
+    }},
     "attempts":{"const":1},"verdict":{"enum":["PENDING","REVIEW_PENDING","PASS","FAIL","BLOCKED"]}},
     "if":{"properties":{"verdict":{"const":"PASS"}}},
     "then":{"required":["outputs","end","returned","routeProof","representation"],"properties":{"history":{"const":"COMPLETE"},

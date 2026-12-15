@@ -73,6 +73,45 @@ class Isolation(unittest.TestCase):
         self.assertEqual(r["actions"], [])
         self.assertEqual(ui.native_revision + ui.choice_revision, 0)
 
+    def test_onedrive_focused_actions_and_cleanup(self):
+        report, ui = reproduce(self.root, count=1, provider="onedrive")
+        self.assertEqual(report["restoration"], "VERIFIED")
+        self.assertEqual(ui.native_values, {"redown"})
+        self.assertEqual(ui.values, {"redown"})
+        self.assertEqual(len(ui.paths), 4)
+        self.assertTrue(all(path[:2] == ["ReDown", "OneDrive"] for path in ui.paths))
+        self.assertEqual(
+            {(a["kind"], *a["routes"]) for a in report["actions"]},
+            {(kind, key) for kind in ("original", "thumbnail", "screenshot")
+             for key in ("onedrive-root", "onedrive-folder")},
+        )
+        self.assertEqual(report["counts"], {"REVIEW_PENDING": 1})
+        public = (self.root / "controlled-research.json").read_text()
+        self.assertNotIn("test-parent", public)
+        self.assertIn("driveId", (self.root / "private.json").read_text())
+
+    def test_onedrive_scope_and_totals(self):
+        for action, width in (("original", 2), ("thumbnail", 2), ("screenshot", 2), ("right-click", 4), ("all", 6)):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as home:
+                report, ui = reproduce(Path(home), flags=["--action", action], count=2, provider="onedrive")
+                totals = report["coverage"]["actionTotals"]
+                for k in ("intended", "attempted", "receiptComplete", "reviewPending"):
+                    self.assertEqual(totals[k], 2 * width)
+                self.assertEqual(totals["independentlyVerified"], 0)
+                self.assertEqual(ui.native_values, {"redown"})
+                self.assertEqual(ui.values, {"redown"})
+
+    def test_historical_routes(self):
+        from plan14 import route_scope
+        self.assertEqual(route_scope("0.1.16"), list(routes.ROUTES)[:4])
+        self.assertEqual(route_scope("0.1.17"), list(routes.ROUTES)[:6])
+        self.assertEqual(route_scope("0.1.18"), list(routes.ROUTES))
+
+    def test_onedrive_unavailable(self):
+        r, ui = reproduce(self.root, count=1, ready=False, provider="onedrive")
+        self.assertEqual(r["actions"], [])
+        self.assertEqual(ui.native_revision + ui.choice_revision, 0)
+
     def test_unchecked_google_mixed_menu_and_receipt_only(self):
         r, ui = reproduce(self.root)
         self.assertEqual(len(r["actions"]), 18)

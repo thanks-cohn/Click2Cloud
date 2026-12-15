@@ -161,6 +161,10 @@ class Fixture:
                 labels.append(
                     f'Dropbox object {o["objectId"]} · {o["id"]} · {o["parentId"]} · {o["rev"]} · {o["dropboxContentHash"]} · {o["observedPath"]}'
                 )
+            elif o["provider"] == "onedrive":
+                labels.append(
+                    f'OneDrive object {o["objectId"]} · {o["id"]} · {o["parentId"]} · {o["driveId"]} · {o["rev"]} · {o["observedPath"]} · {o["evidence"]}'
+                )
             elif o["objectId"]:
                 labels.append(
                     f'Drive object {o["objectId"]} · {o["id"]} · {o["parentId"]}'
@@ -289,7 +293,7 @@ class Campaign(unittest.TestCase):
             data = exercise(
                 root,
                 count=5,
-                flags=["--profile", "rotation", "--max-files", "72"],
+                flags=["--profile", "rotation", "--max-files", "96"],
                 expected_blocker="FILE_LIMIT",
             )
             self.assertEqual(data["restoration"], "VERIFIED")
@@ -301,10 +305,10 @@ class Campaign(unittest.TestCase):
                 prior,
             )
             self.assertEqual(data["totals"]["pending"], 0)
-            sweep = data["actions"][:60]
+            sweep = data["actions"][:80]
             self.assertEqual(len({a["id"] for a in sweep}), 5)
-            for i in range(0, 60, 12):
-                block = sweep[i : i + 12]
+            for i in range(0, 80, 16):
+                block = sweep[i : i + 16]
                 self.assertEqual(len({a["id"] for a in block}), 1)
                 self.assertEqual(
                     [(a["kind"], a["routes"]) for a in block],
@@ -315,11 +319,11 @@ class Campaign(unittest.TestCase):
                     ],
                 )
             self.assertEqual(
-                [a["routes"] for a in data["actions"][66:]],
+                [a["routes"] for a in data["actions"][88:]],
                 [[k] for k in acquire.ROUTES],
             )
-            self.assertEqual({a["kind"] for a in data["actions"][66:]}, {"thumbnail"})
-            self.assertEqual(len(data["cases"][1]["remaining"]), 48)
+            self.assertEqual({a["kind"] for a in data["actions"][88:]}, {"thumbnail"})
+            self.assertEqual(len(data["cases"][1]["remaining"]), 64)
             self.assertEqual(data["cases"][0]["status"], "REVIEW_PENDING")
             self.assertEqual(
                 json.loads((root / "restore.json").read_bytes())["selection"],
@@ -349,7 +353,7 @@ class Campaign(unittest.TestCase):
             self.assertEqual(marker["selection"], ["general-cloud", "redown"])
             self.assertEqual(marker["pending"], prior["pending"])
             self.assertEqual(data["restoration"], "RESTORE_PENDING")
-            self.assertEqual(len(data["cases"][0]["remaining"]), len(acquire.ROUTES))
+            self.assertEqual(len(data["cases"][0]["remaining"]), 2 * len(acquire.ROUTES) - 6)
 
     def test_implicit_limits(self):
         p = research.dispatch(["plan"])
@@ -357,11 +361,11 @@ class Campaign(unittest.TestCase):
             [p["count"], p["navigation"], p["durationBudget"], p["campaigns"]],
             [5, "automatic", 7200, None],
         )
-        self.assertEqual([len(p["cases"]), p["cases"][0]["maxFiles"]], [43, 60])
+        self.assertEqual([len(p["cases"]), p["cases"][0]["maxFiles"]], [43, 80])
         one = research.dispatch(
             ["plan", "--journey", "SWEEP", "--count", "3", "--campaigns", "1"]
         )
-        self.assertEqual([case["maxFiles"] for case in one["cases"]], [36])
+        self.assertEqual([case["maxFiles"] for case in one["cases"]], [48])
         self.assertIsNone(one["durationBudget"])
         for flags in (["--count", "3"], ["--campaigns", "1"]):
             self.assertIsNone(research.dispatch(["plan", *flags])["durationBudget"])
@@ -396,7 +400,7 @@ class Campaign(unittest.TestCase):
             self.assertEqual(data["recorder"]["status"], "MATCHED")
             self.assertNotIn("test-parent", str(data))
             self.assertIn("test-parent", (root / "private.json").read_text())
-            self.assertEqual(len(data["coverage"]["native"]), 6)
+            self.assertEqual(len(data["coverage"]["native"]), 8)
             self.assertEqual(
                 data["coverage"]["screenshots"], ["general-cloud", "redown"]
             )

@@ -285,6 +285,10 @@ def validate(report, path):
     from acquire import workload
 
     p = report["plan"]
+    if report["kit"] == KIT and p.get("focused"):
+        if (report["coverage"]["destinations"] != acquire.denominators(report)
+                or report["coverage"].get("actionTotals") != acquire.focused_totals(report)):
+            raise ValueError("ACTION_TOTALS")
     ids = [c["id"] for c in report["campaigns"]]
     if len(ids) != len(set(ids)) or (
         p["campaigns"] is not None and len(ids) > p["campaigns"]
@@ -299,7 +303,7 @@ def validate(report, path):
         key = (action["campaignId"], action["journey"])
         if key not in by_case or action["actionId"] in seen:
             raise ValueError("UNPLANNED_ACTION")
-        if report["kit"] in ("0.1.16", KIT) and p.get("focused"):
+        if report["kit"] in ("0.1.16", "0.1.17", KIT) and p.get("focused"):
             step = next(
                 c["steps"][0] for c in p["cases"] if c["id"] == action["journey"]
             )
@@ -328,7 +332,7 @@ def validate(report, path):
                 or result.get("missing")
             ):
                 raise ValueError("INCOMPLETE_CASE")
-            if report["kit"] in ("0.1.16", KIT) and p.get("focused"):
+            if report["kit"] in ("0.1.16", "0.1.17", KIT) and p.get("focused"):
                 step = entry["steps"][0]
                 for kind in step["kinds"]:
                     selected = result["screens" if kind == "screenshot" else "menu"]
@@ -343,10 +347,10 @@ def validate(report, path):
                     result["screens"],
                     p,
                     i,
-                    entry["id"] if report["kit"] in ("0.1.14", "0.1.15", "0.1.16", KIT) else None,
+                    entry["id"] if report["kit"] in ("0.1.14", "0.1.15", "0.1.16", "0.1.17", KIT) else None,
                 )
             ]
-            if report["kit"] in ("0.1.14", "0.1.15", "0.1.16", KIT):
+            if report["kit"] in ("0.1.14", "0.1.15", "0.1.16", "0.1.17", KIT):
                 ids_seen = result.get("images", [])
                 expected_ids = [
                     photo
@@ -408,9 +412,13 @@ def validate(report, path):
         for o in a["outputs"]:
             if o["outputId"].rsplit("-", 1)[0] != a["operationId"]:
                 raise ValueError("RECEIPT_MISMATCH")
+            if o["provider"] == "onedrive":
+                witness.onedrive_receipt(o)
+                if o.get("verification") != "REVIEW_PENDING":
+                    raise ValueError("CLOUD_PROOF")
             if o.get("verification") == "REVIEW_PENDING":
                 if (
-                    route(o["destination"]).provider not in ("google", "dropbox")
+                    route(o["destination"]).provider not in ("google", "dropbox", "onedrive")
                     or o["provider"] != route(o["destination"]).provider
                     or not o.get("sourceSha256")
                     or "sha256" in o
@@ -444,7 +452,7 @@ def validate(report, path):
                 ):
                     raise ValueError("SCREENSHOT_PROOF")
                 if (
-                    report["kit"] in ("0.1.13", "0.1.14", "0.1.15", "0.1.16", KIT)
+                    report["kit"] in ("0.1.13", "0.1.14", "0.1.15", "0.1.16", "0.1.17", KIT)
                     and o["provider"] == "local"
                     and not o.get("dimensions")
                 ):
@@ -506,6 +514,8 @@ def diagnostic_events(root, partial=False):
                                     "redown",
                                     "dropbox-root",
                                     "dropbox-folder",
+                                    "onedrive-root",
+                                    "onedrive-folder",
                                     "general-cloud",
                                     "redown-folder",
                                 )
@@ -989,9 +999,11 @@ def export(lab, a):
                 and row.get("sha256") == o.get("sha256", o.get("sourceSha256"))
                 and (row.get("actual") or row.get("filename")) == o["name"]
                 and (
-                    o["provider"] not in ("google", "dropbox")
+                    o["provider"] not in ("google", "dropbox", "onedrive")
                     or row.get("objectId") == o.get("objectId")
                     and o.get("objectId")
+                    and (o["provider"] != "onedrive" or
+                         (row.get("parentId"), row.get("proof")) == (o.get("parentId"), o.get("proof")))
                 )
             )
             if matched:
@@ -999,6 +1011,8 @@ def export(lab, a):
                 result["recorder"]["matched"] += 1
             if o["provider"] == "local":
                 out["name"] = o["name"]
+            if a.targeted and o["provider"] == "onedrive":
+                out.update({k: o[k] for k in ("name", "objectId", "parentId", "driveId", "rev", "proof", "observedPath")})
             if a.targeted and o["provider"] == "dropbox":
                 out.update({k: o[k] for k in ("name", "objectId", "parentId", "rev", "dropboxContentHash", "observedPath")})
             if a.targeted and o["provider"] == "google":

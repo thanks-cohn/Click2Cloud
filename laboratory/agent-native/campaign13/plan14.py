@@ -7,10 +7,10 @@ import photos
 from routes import ROUTES, route, timing, seconds, TIMES, OPTIONAL
 from evidence import digest
 
-KIT = "0.1.17"
-BUILD = "0.1.14"
+KIT = "0.1.18"
+BUILD = "0.1.15"
 LEGACY_SITES = ("0.1.12", "0.1.13", "0.1.14")
-HISTORICAL = (*LEGACY_SITES, "0.1.15", "0.1.16")
+HISTORICAL = (*LEGACY_SITES, "0.1.15", "0.1.16", "0.1.17")
 DIAGNOSTICS_RECEIPT = "7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb"
 OLD_RECEIPT = "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4"
 INSTRUMENT_RECEIPT = "1c4ef2efb7acfea0d524b905ef2a73c0b6c55d2607a669ce55b6cbbec3f6e65c"
@@ -44,6 +44,11 @@ def check_identity(p, receipt):
     ):
         photos.check_site(p["site"], p["release"])
     elif (
+        p["kit"] == "0.1.17" and p["build"] == "0.1.14"
+        and p["buildHash"] == "a354c2adb80d9de1d820cc2ab1781c2f250648cc4fad470b0400659bc1d66862"
+    ):
+        photos.check_site(p["site"], p["release"])
+    elif (
         p["kit"] == KIT
         and p["build"] == BUILD
         and p["buildHash"] == digest(receipt)
@@ -69,7 +74,7 @@ ACTIONS = {
 
 
 FILTERS = {"all": KINDS, "right-click": KINDS[:2], **{k: [k] for k in KINDS}}
-PROVIDERS = {"All": "all", "Local": "local", "Google Drive": "google", "Dropbox": "dropbox"}
+PROVIDERS = {"All": "all", "Local": "local", "Google Drive": "google", "Dropbox": "dropbox", "OneDrive": "onedrive"}
 LABELS = {
     "All": "all",
     "Right-click only": "right-click",
@@ -77,6 +82,11 @@ LABELS = {
     "Originals only": "original",
     "Thumbnails only": "thumbnail",
 }
+
+
+def route_scope(kit):
+    width = 6 if kit == "0.1.17" else 4 if kit in HISTORICAL else len(ROUTES)
+    return list(ROUTES)[:width]
 
 
 def filtered(a):
@@ -219,10 +229,14 @@ def plan(a, cfg, receipt, home=None):
         raise ValueError("INVALID_REPLAY")
     if len(set(keys)) != len(keys):
         raise ValueError("DUPLICATE_ROUTE")
+    replay = old.get("replayKit") or old.get("kit")
+    allowed = route_scope(replay)
     for k in keys:
         route(k)
+        if k not in allowed:
+            raise ValueError("INVALID_REPLAY")
     if focused:
-        keys = [k for k in (keys or ROUTES) if provider in ("all", route(k).provider)]
+        keys = [k for k in (keys or allowed) if provider in ("all", route(k).provider)]
         if not keys:
             raise ValueError("FILTER_CONFLICT_DESTINATION")
     kind = a.kind or old.get("kind", "all")
@@ -302,7 +316,7 @@ def plan(a, cfg, receipt, home=None):
             None if kinds or j in READS or j == "RESTORE" else "NO_PHYSICAL_HANDLER"
         )
         steps = [dict(routes=destinations, kinds=kinds)] if kinds or j == "J33" else []
-        capacity = 4 if old.get("kit") in HISTORICAL else len(ROUTES)
+        capacity = len(allowed)
         width = len(destinations) or capacity
         files = count * sum(
             (
@@ -318,7 +332,9 @@ def plan(a, cfg, receipt, home=None):
             extra = max(0, count - 2)
             files -= (capacity + 1) * (extra // 2) + extra % 2
             if capacity > 4 and extra:
-                files += 1  # Third thumbnail can cover a fifth or sixth route.
+                files += 1
+            if capacity > 6 and extra >= 2:
+                files += capacity  # Fourth screenshot before alternating omissions.
         cases.append(
             dict(
                 id=j,
@@ -374,7 +390,11 @@ def plan(a, cfg, receipt, home=None):
         baseline=None,
         mode="observe",
         recorderOwner="owner",
-        evidence="independent Local + "
-        + ("Dropbox History with external review" if provider == "dropbox" else "live Drive" if a.drive_witness else "retrospective Drive"),
+        evidence=(
+            "OneDrive History with external review" if provider == "onedrive" else
+            "Dropbox History with external review" if provider == "dropbox" else
+            "independent Local + " + ("live Drive" if a.drive_witness else "retrospective Drive")
+            + (", Dropbox and OneDrive History with external review" if provider == "all" else "")
+        ),
         release=site.get("releaseSha256"),
     )

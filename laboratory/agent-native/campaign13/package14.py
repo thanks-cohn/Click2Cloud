@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 LAB = "laboratory/agent-native/"
 HERE = LAB + "campaign13/"
-OUT = ROOT / LAB / "evidence/dropbox"
+OUT = ROOT / LAB / "evidence/onedrive"
 
 
 def git(*args):
@@ -55,7 +55,8 @@ def build(destination, rev="HEAD"):
         LAB + "evidence/diagnostics-export/instrument-receipt.json",
         LAB + "evidence/diagnostics-export/build-receipt.json",
         LAB + "RESEARCH-ISOLATION-REQUEST.md",
-        LAB + "DROPBOX-EXTRACTION-REQUEST.md",
+        LAB + "ONEDRIVE-EXTRACTION-REQUEST.md",
+        LAB + "evidence/onedrive/KNOWLEDGE.md",
         LAB + "evidence/dropbox/KNOWLEDGE.md",
         "tests/fixtures/images/picture.png",
         "redown-mini/build.mjs",
@@ -68,7 +69,7 @@ def build(destination, rev="HEAD"):
     for n in ["launch.cmd", "launch.sh", "README.md"]:
         files[n] = files[HERE + n]
     receipt = files["build-receipt.json"] = blob(
-        LAB + "evidence/dropbox/build-receipt.json"
+        LAB + "evidence/onedrive/build-receipt.json"
     )
     build = json.loads(receipt)
     extension = {

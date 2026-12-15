@@ -18,6 +18,25 @@ with tempfile.TemporaryDirectory() as tmp:
         and view.minimize.get()
         and view.delay.get() == view.placeholder
     )
+    from unittest.mock import patch
+    view.provider.set("OneDrive")
+    view.count.set("1")
+    view.campaigns.set("1")
+    view.seconds.set("")
+    for label, total in [("Right-click only", 4), ("Screenshots only", 2), ("All", 6)]:
+        view.action.set(label)
+        with patch.object(view, "issue") as dispatch:
+            view.start()
+            argv = dispatch.call_args.args[0]
+            plan = launcher.lab.dispatch(argv + ["--preview"])
+            assert plan["routes"] == ["onedrive-root", "onedrive-folder"]
+            assert plan["files"] == total and "--drive-witness" not in argv
+            print("Start", label, total, plan["routes"])
+    view.provider.set("All")
+    view.action.set("All")
+    view.count.set("5")
+    view.campaigns.set("")
+    view.seconds.set("7200")
     view.issue(["status"])
     view.setup()
     root.update()

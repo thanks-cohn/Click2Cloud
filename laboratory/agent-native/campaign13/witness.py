@@ -11,7 +11,7 @@ from vision import unique
 
 LIMIT = 32 * 1024**2
 NAME = re.compile(
-    r"^[\w.-]+-([\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})-([1-9]\d*)(?: \(\d+\))?\.\w+$"
+    r"^[\w.-]+-([\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})-([1-9]\d*)(?: \(\d+\)|[ _-]\d+)?\.\w+$"
 )
 VERSION = 1
 
@@ -22,6 +22,19 @@ class Witness(Protocol):
     def preflight(self, key): ...
     def snapshot(self, stem): ...
     def content(self, row): ...
+
+
+def onedrive_receipt(item):
+    path = "/redown/" if item["destination"] == "onedrive-folder" else "/"
+    if (
+        not all(item.get(k) for k in ("objectId", "driveId", "parentId", "rev"))
+        or item.get("observedPath") != path + item["name"]
+        or item.get("proof") != "provider-content-readback"
+        or item.get("bytes", 0) <= 0
+        or not re.fullmatch("[0-9a-f]{64}", item.get("sourceSha256", ""))
+        or output(item["name"]) != item["outputId"]
+    ):
+        raise ValueError("ONEDRIVE_RECEIPT_INVALID")
 
 
 def output(name):
@@ -416,7 +429,11 @@ def correlate(data, items):
             ):
                 raise ValueError("RECEIPT_MISMATCH")
             verified = []
-            if item["provider"] == "dropbox" and (
+            if item["provider"] == "onedrive":
+                onedrive_receipt(item)
+                if e.get("proof") != item["proof"]:
+                    raise ValueError("IDENTITY_MISMATCH")
+            if item["provider"] in ("dropbox", "onedrive") and (
                 not retrospective or not item.get("objectId") or not item.get("parentId")
                 or any(item[k] != e.get(k) for k in ("objectId", "parentId"))
             ):

@@ -741,7 +741,7 @@ class Launcher:
             ]
         elif p != "a14":
             argv += ["--profile", p]
-        if self.bind_witness.get() and self.site_id() not in ("local", "canonical"):
+        if self.bind_witness.get() and self.provider.get() in ("All", "Google Drive") and self.site_id() not in ("local", "canonical"):
             argv.append("--drive-witness")
         self.issue(argv + self.filters())
 

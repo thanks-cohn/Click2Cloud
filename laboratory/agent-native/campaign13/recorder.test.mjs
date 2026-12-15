@@ -21,9 +21,9 @@ for (const mode of ['light', 'heavy'])
     r.emit('worker', 'input');
     await r.control('start', { mode });
     await assert.rejects(r.control('start'));
-    for (let i = 0; i < 112; i++) {
+    for (let i = 0; i < 28 * Object.keys(adapters).length; i++) {
       const operationId = 'case-' + i;
-      const provider = Object.keys(adapters)[i % 4];
+      const provider = Object.keys(adapters)[i % Object.keys(adapters).length];
       r.emit('operations', 'attempt', { operationId });
       r.emit('operations', 'queue', { operationId });
       r.emit('operations', 'output', {
@@ -43,7 +43,7 @@ for (const mode of ['light', 'heavy'])
     const data = await (await exportReport(current, 'json', factory)).text();
     assert.doesNotMatch(data, /secret|private|https:/);
     const report = JSON.parse(data);
-    assert.equal(Object.keys(report.outputs).length, 112);
+    assert.equal(Object.keys(report.outputs).length, 28 * Object.keys(adapters).length);
     assert.equal(report.inventory.bucket.length, 28);
     assert.equal(
       report.events.some((e) => e.phase === 'queue'),

@@ -7,7 +7,7 @@ import psutil
 import evidence as ev
 import photos, witness
 from routes import Choices, Abort, error, Transitions, route, ROUTES, duration
-from plan14 import KIT, plan
+from plan14 import KIT, plan, route_scope
 from windows14 import Physical, attributed
 from windows14 import inspect as desktop_inspect
 import math, sys, subprocess, itertools
@@ -37,7 +37,7 @@ def receipt(lab):
     packaged = root / "build-receipt.json"
     if packaged.is_file():
         return packaged
-    return lab.HERE.parent / "evidence/dropbox/build-receipt.json"
+    return lab.HERE.parent / "evidence/onedrive/build-receipt.json"
 
 
 def preview(lab, args):
@@ -140,7 +140,7 @@ def bindings(cfg, machine_id, p):
         target = (
             [str(Path(cfg["downloads"]).resolve() / r.parent)]
             if r.provider == "local"
-            else [k, "extension-history"] if r.provider == "dropbox"
+            else [k, "extension-history"] if r.provider in ("dropbox", "onedrive")
             else [ids.get("account"), ids.get(r.parent)]
         )
         result[k] = hashlib.sha256(
@@ -176,7 +176,7 @@ def workload(kinds, menu, screens, p, index, journey=None):
             continue
         if (
             p["profile"] == "rounded"
-            and index >= (3 if len(menu) > 4 else 2)
+            and index >= max(2, (len(menu) + 1) // 2)
             and k == ("screenshot" if index % 2 else "thumbnail")
         ):
             continue
@@ -191,7 +191,7 @@ def workload(kinds, menu, screens, p, index, journey=None):
         elif menu:
             pos = index if p["profile"] == "rounded" else index // 2
             if k == "thumbnail" and "original" in kinds:
-                pos += (3 if len(menu) > 4 else 2) if p["profile"] == "rounded" else 1
+                pos += max(2, (len(menu) + 1) // 2) if p["profile"] == "rounded" else 1
             yield k, [menu[pos % len(menu)]]
 
 
@@ -836,7 +836,9 @@ class Operator:
                     ):
                         raise ValueError("IDENTITY_MISMATCH")
                     item["verification"] = "INDEPENDENT"
-                elif provider in ("google", "dropbox"):
+                elif provider in ("google", "dropbox", "onedrive"):
+                    if provider == "onedrive":
+                        witness.onedrive_receipt(i)
                     if provider == "dropbox" and not (
                         i.get("objectId") and i.get("parentId") and i.get("rev")
                         and re.fullmatch("[0-9a-f]{64}", i.get("dropboxContentHash", ""))
@@ -1028,9 +1030,9 @@ class Operator:
         kinds = step["kinds"]
         focused = self.plan.get("focused", False)
         individual = focused or j == "SWEEP"
-        legacy = self.plan.get("replayKit") in ("0.1.12", "0.1.13", "0.1.14", "0.1.15", "0.1.16")
-        requested = step["routes"] or [k for k in ROUTES if not legacy or route(k).provider != "dropbox"]
-        if legacy and any(k.startswith("dropbox-") for k in requested):
+        allowed = route_scope(self.plan.get("replayKit"))
+        requested = step["routes"] or allowed
+        if set(requested) - set(allowed):
             raise ValueError("INVALID_REPLAY")
         needs_native = any(k != "screenshot" for k in kinds)
         menu = [k for k in (step["routes"] or self.menu) if k in self.menu and k in requested]
@@ -1066,7 +1068,7 @@ class Operator:
             if set(requested) - set(screens):
                 missing.append("SCREENSHOT_ROUTE_UNAVAILABLE")
         if "screenshot" in kinds:
-            if legacy and not individual and (self.mode == "imported" or any(k.startswith("dropbox-") for k in screens)):
+            if len(allowed) < len(ROUTES) and not individual and (self.mode == "imported" or set(screens) - set(allowed)):
                 raise ValueError("REPLAY_DESTINATION_CHANGED")
             if self.selection_error or self.mode == "unknown":
                 screens = []
@@ -1103,7 +1105,7 @@ class Operator:
             providers = {route(k).provider for k in screens if k != "manifest"}
             if (
                 j == "J05"
-                and len(screens) != (4 if legacy else len(ROUTES))
+                and len(screens) != len(allowed)
                 or j == "J03"
                 and "local" not in providers
                 or j == "J04"
@@ -1283,6 +1285,16 @@ class Operator:
         ui.clear_search()
 
 
+def focused_totals(report):
+    """One isolated gesture per destination. Count started passes separately from future plans."""
+    rows = report["coverage"]["destinations"]
+    return {
+        key: sum(bucket[key] for bucket in rows)
+        for key in ("intended", "attempted", "receiptComplete", "failed", "pending",
+                    "independentlyVerified", "reviewPending", "predispatchBlocked", "skipped", "notRun")
+    }
+
+
 def denominators(report):
     """Count destination opportunities, never count a receipt as a witness."""
     plan = report["plan"]
@@ -1306,7 +1318,7 @@ def denominators(report):
         }
         for kind in step["kinds"]:
             eligible = case.get("screens" if kind == "screenshot" else "menu", [])
-            for key in step["routes"] or ROUTES:
+            for key in step["routes"] or route_scope(plan.get("replayKit")):
                 for i in range(plan["count"]):
                     photo = photoset[i] if i < len(photoset) else None
                     fmt = case.get("formats", {}).get(photo, "unknown")
@@ -1502,7 +1514,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
         blocker=None,
         restoration="UNCHANGED",
         internal="Recorder owner controlled, coverage unknown until paired",
-        drive="retrospective",
+        drive="unused" if p.get("provider") == "onedrive" else "retrospective",
         artifacts={},
         peakRSS=0,
         activeSeconds=0,
@@ -1654,7 +1666,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
             reportedCloudBytes=sum(
                 i["bytes"]
                 for i in items
-                if i["destination"] in ("redown-folder", "general-cloud", "dropbox-root", "dropbox-folder")
+                if i["destination"] in ("redown-folder", "general-cloud", "dropbox-root", "dropbox-folder", "onedrive-root", "onedrive-folder")
             ),
             artifactBytes=sum(f.stat().st_size for f in root.iterdir() if f.is_file()),
             availableRAM=psutil.virtual_memory().available,
@@ -1744,7 +1756,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
         if Path(cfg["downloads"]).is_dir():
             witnesses["local"] = witness.Local(cfg["downloads"])
         report["bindings"] = bindings(cfg, mid, p)
-        if a.drive_witness:
+        if a.drive_witness and p.get("provider") in ("all", "google"):
             try:
                 witnesses["google"] = preflight_drive(cfg, token, on_request=request)
                 report["drive"] = "live where authorized, otherwise retrospective"
@@ -2158,6 +2170,8 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
             verified=report["counts"].get("PASS", 0),
             pending=sum(x["verdict"] == "PENDING" for x in report["actions"]),
         )
+        if p.get("focused"):
+            report["coverage"]["actionTotals"] = focused_totals(report)
         durations = sorted(
             (r["end"]["epochMs"] - r["start"]["epochMs"])
             for r in report["actions"]
@@ -2184,6 +2198,7 @@ def _run(lab, a, notify, token, ticket, root, state, streams):
         report=str(root / "report.json"),
         counts=report["counts"],
         totals=report["totals"],
+        actionTotals=report["coverage"].get("actionTotals"),
         blocker=report["blocker"],
         restoration=report["restoration"],
         drive=report["drive"],
