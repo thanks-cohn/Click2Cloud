@@ -10,3 +10,6 @@
 
 ## Scope
 The isolated development project and test Stripe account are the sole authorities for implementation. No production, no actual customer payments, no paid upgrade, no Polar activation, no new Cloudflare infrastructure, no native helper or hardware fingerprint, no cookies. Existing redown.online website only; no new site required. Build the standalone licensing API before integrating into ReDown, with explicit owner authorization and qualification gates. This commit changes documentation and SQL reference only. No runtime code.
+
+## Current handoff supplement
+Q21–Q38 are now recorded in owner-decisions.json; final Q29 retains premium on partial refund and flags review. Historical source specifications and earlier draft questions are retained for provenance, not competing authority. See implementation-contract.md and CODEX-RUNWAY.md section 8. Isolated executable preparation now lives at repository root licensing-dev/; see its README and tests. It is not deployed, integrated or security-qualified.
