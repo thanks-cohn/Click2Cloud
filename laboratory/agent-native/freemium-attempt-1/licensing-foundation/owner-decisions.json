@@ -1,0 +1,79 @@
+{
+  "revision": "foundation-02-branch-handoff",
+  "date": "2026-12-15",
+  "source_precedence": [
+    "latest explicit owner decisions",
+    "existing WORK-ORDER phase ordering and protected baseline",
+    "RData Rev04 and Licensing Rev02 narrative",
+    "implementation contract and applied scaffold"
+  ],
+  "decisions": {
+    "Q1": "Later valid reset date on least-total remote tie.",
+    "Q2": "Merge unique confirmed save IDs and lowest counts; best-effort distributed accounting.",
+    "Q3": "New free enrollment only on confirmed evidence-free absence.",
+    "Q4": "Use sufficient surviving evidence, otherwise hold remote pending recovery.",
+    "Q5": "Reserve ambiguous delivery credit until verified.",
+    "Q6": "UTC anniversary clamp to last day of short month; original day resumes.",
+    "Q7": "One fresh monthly allowance; no accumulation.",
+    "Q8": "Preserve existing credits; defer suspicious renewal until time reconciled.",
+    "Q9": "Three authorized browser installations.",
+    "Q10": "Verified owner required for new activation; license key alone insufficient.",
+    "Q11": "Attempt revalidation every 24 hours; check overdue on startup.",
+    "Q12": "72 hours hard expiry from issuance; later owner correction supersedes seven days.",
+    "Q13": "Retired slot unavailable until last outstanding lease expires.",
+    "Q14": "Verified account login and self-service recovery/installation management.",
+    "Q15": "Full refund zero remaining until preserved next renewal; missing anchor unresolved.",
+    "Q16": "Expired premium and unreachable authority: hold remote, Local unlimited.",
+    "Q17": "Dispute/chargeback suspends new premium authorizations pending resolution.",
+    "Q18": "Price undecided; $6.99 candidate only.",
+    "Q19": "One-time purchase, permanent entitlement subject to valid purchase and authorization.",
+    "Q20": "Public release after freemium, licensing, tests and store approval; separate owner release approval."
+  },
+  "technical_safeguards_approved": true,
+  "policy": {
+    "installation_limit": 3,
+    "refresh_hours": 24,
+    "lease_expiry_hours": 72,
+    "price_usd": null,
+    "candidate_price_usd": 6.99,
+    "billing": "one_time",
+    "purchase_enabled": false,
+    "environment": "test_only",
+    "free_pools": {
+      "google_drive": {
+        "right_click": 10,
+        "screenshot": 10
+      },
+      "onedrive": {
+        "right_click": 10,
+        "screenshot": 10
+      },
+      "dropbox": {
+        "right_click": 10,
+        "screenshot": 10
+      }
+    },
+    "local_unlimited": true,
+    "free_server_accounting": false,
+    "valid_premium_rdata_reads": 0,
+    "cloudflare": false,
+    "native_helper": false,
+    "hardware_fingerprinting": false,
+    "cookies": false,
+    "customer_file_proxy": false,
+    "automatic_local_fallback": false,
+    "polar": "fallback_not_enabled",
+    "live_payments": false,
+    "public_release": false
+  },
+  "open_gates": [
+    "Missing refund renewal anchor / direct-to-premium buyer",
+    "Partial refund and definitive dispute-loss transition",
+    "Production identity and exact Chrome callback, SMTP if email",
+    "Sufficient recovery evidence, legacy journal and pending operation semantics",
+    "Cross-installation cleanup and ownership metadata",
+    "Actual delivery path inventory, scopes and output counting",
+    "Stripe sandbox catalog tax decision and API runtime tests",
+    "Final price, Stripe eligibility, tax, website/support, production release"
+  ]
+}

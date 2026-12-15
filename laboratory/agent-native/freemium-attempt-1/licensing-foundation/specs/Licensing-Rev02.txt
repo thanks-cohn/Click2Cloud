@@ -1,0 +1,424 @@
+Tinker & Co. Licensing API — ReDown Unlimited
+
+TINKER & CO.  /  ENGINEERING PROPOSALS                                      REDOWN
+PROPOSAL  /  01
+Tinker & Co. Licensing API
+Stripe + Supabase | ReDown Unlimited
+Draft 0.2 • Owner decisions incorporated • Design audit; no deployment
+Objective: sell one-time premium access with a bounded number of authorized Chrome installations, verified purchase ownership and recoverable licenses. Protect the existing ReDown remote-save architecture and avoid unnecessary operating costs.
+Decision summary
+	Scope
+	Proposed design
+
+	Payments
+	Stripe Checkout, one-time payment. Price undecided; $6.99 candidate.
+
+	Authority
+	Supabase Auth, PostgreSQL and Edge Functions; reusable across Tinker & Co. products.
+
+	Installation limit
+	Three authorized Chrome installations per license; no native helper, hardware fingerprinting or cookies.
+
+	Free tier
+	RData Rev. 0.4: six monthly pools, 10 each; Local unlimited.
+
+	Premium
+	Verified entitlement takes precedence. Unlimited ReDown remote saves; provider limits still apply.
+
+	Boundaries
+	No Cloudflare. No customer-file proxy, cloud-token custody or quota database for free users.
+
+	Rollout
+	Separate test project and Stripe test mode; no public release before independent audit and owner signoff.
+
+
+Authority and status
+Owner decisions approved 15 December 2026: Stripe + Supabase for premium licensing only; RData Rev. 0.4 for free quotas. Three slots, 24h refresh, 72h expiry, strict slot replacement, verified account recovery, and full-refund zero allowance until preserved renewal. Price remains undecided.
+Commercial-grade access control is the goal, not unbreakable DRM. Server authority controls issuance and activations; an altered extension can still bypass its own local upload gates. No production work or purchases are authorized by this document.
+
+
+PROPOSAL  /  02
+01 / Trust boundaries and system flow
+Architecture
+	Component
+	Responsibilities / trust boundary
+
+	Chrome extension
+	Bundled verifier, installation key pair, cached signed lease, existing free save gate. Untrusted input to all server APIs.
+
+	Stripe
+	Hosted payment collection, payment/refund/dispute evidence. Never rely on browser redirects for payment proof.
+
+	Supabase Auth
+	Stable authenticated owner UUID; verified email, session management and recovery. Free saves need no licensing account.
+
+	Edge Functions
+	Authenticated checkout, activation, validation, deactivation and verified webhook processing. Secret credentials stay server-side.
+
+	PostgreSQL
+	Durable purchases, licenses, slots, challenges, idempotency, audit records. Transactional authorization.
+
+	Cloud providers
+	Existing Google Drive, OneDrive and Dropbox paths. No licensing service access to file contents or cloud OAuth tokens.
+
+
+Customer journey
+1. Unlock Unlimited → verify owner account → Stripe hosted checkout. 2. Verified webhook records purchase and license. 3. Extension proves installation key possession and receives signed lease. 4. Premium bypasses RData; cleanup independent. 5. Periodic revalidation; extension Settings provides self-service recovery. No manual key entry needed by default (proposed UI).
+Security invariants
+L01: No customer-supplied paid flag, license number, RData state, checkout success URL or local installation ID alone authorizes premium. L02: only verified owner plus active purchase plus registered installation may receive a new lease. L03: slot count and activation are one atomic decision. L04: only server-held signing key can issue authentic leases. L05: Local saves and cloud-provider connections remain independent of licensing availability.
+L06: Product, environment and issuer are explicit in every authorization. No test token can authorize the production product. No remotely downloaded executable code; the extension receives data only.
+
+
+PROPOSAL  /  03
+02 / Purchase and license issuance
+Payment flow and idempotency
+Authenticated checkout: server allowlists SKU, price, amount, currency and mode; binds owner and purchase reference. One outstanding checkout per owner/product; use idempotency keys and serialize concurrent attempts. Expire or reconcile old sessions before retry. Detect and resolve duplicate successful charges; never issue duplicate licenses.
+Webhook: disable gateway JWT check only for this route; verify raw-body Stripe signature and timestamp. Verify account, environment, authoritative session/payment state, product and amount/currency. Delayed payments stay pending. Browser return never activates. Other licensing endpoints require their own authorization.
+	Incoming evidence
+	Required result
+
+	Paid, verified, matched purchase
+	Transaction creates exactly one purchase/license, binds owner UUID, records event; successful repeat returns existing result.
+
+	Unpaid / pending / failed
+	No license; display pending or failure; do not consume activation slots.
+
+	Duplicate webhook or retry
+	Unique event ID and payment/session ID prevent duplicate issuance; acknowledge only after durable commit.
+
+	Out-of-order event
+	Reconcile current authoritative payment/refund/dispute state; never reactivate from an older success event.
+
+	Invalid signature, mismatched amount or product
+	Confirmed revoke; increment generation and refuse new leases.
+
+	Full successful refund / lost dispute
+	Open dispute: suspend new leases pending resolution. Partial refund policy remains open.
+
+	Partial refund / open dispute
+	Proposed review or suspend policy; do not silently revoke until policy is approved.
+
+
+License identifier vs. secret
+Recommended: automatic account-owned license record; show a human-readable reference and optional random recovery code, never a bearer-only premium key. If manual license codes are offered, generate at least 128 random bits (256 preferred), store a keyed hash server-side, display once, rate-limit lookups, and require the authenticated owner. Use account recovery rather than repeatedly emailing reusable secrets.
+Receipt and license availability must survive a lost redirect, delayed webhook, or temporary outage. Provide reconciliation tooling for verified paid purchases without licenses and an audited support workflow. Do not issue a second license simply because the customer retries.
+
+
+PROPOSAL  /  04
+03 / Installation identity and slot limits
+No native application required
+On first use, generate an installation UUID and an ECDSA P-256 key pair through Web Crypto. Private key is non-exportable through the normal API and stored as a CryptoKey in extension-origin IndexedDB; public key and UUID are registered with Supabase. Prove persistence across service-worker restarts and updates in the actual Chrome candidate. Never place private keys or bearer tokens in chrome.storage.sync, exports or logs.
+Activation protocol: authenticated owner requests a short-lived random server nonce scoped to operation, owner, license, product, installation and key fingerprint. Sign canonical, domain-separated bytes. Server verifies signature against supplied public key, validates challenge binding, then atomically consumes the nonce and allocates the slot. Existing active key returns its existing slot; UUID collision with a different key requires recovery, not replacement.
+Atomic allocation
+Under one license lock, verify owner, active state, nonce and slot limit; count active plus retired slots with outstanding leases. Consume nonce and record lease ID/expiry before signing. Serialize refresh, retirement and revocation; retry committed issuance idempotently only if still authorized. Lost response never releases an outstanding lease reservation.
+	Scenario
+	Expected result
+
+	3 active slots; fourth installation
+	Deny; offer retirement, with slot unavailable until old lease expires.
+
+	100 concurrent first activations
+	At most 3 active rows; remaining requests denied or safely retried.
+
+	Chrome restart / update
+	Same key and slot; no new activation.
+
+	New profile or browser install
+	New key and slot; separate from physical hardware identity.
+
+	Uninstall / lost key
+	Verify owner; retire old slot; wait for its latest outstanding lease expiry before replacement if full.
+
+	Copied license ID, UUID or public key
+	No entitlement; owner authentication and private-key proof required.
+
+	Copied profile / malware / willing owner
+	May share or use keys/session; residual risk, not hardware attestation.
+
+
+Strict replacement approved: fresh owner authentication, rate limits and audit history. Retired slot remains occupied until all issued leases expire (up to 72h). No new lease after retirement. Show earliest replacement availability; uninstall/reinstall requires recovery if key lost.
+
+
+PROPOSAL  /  05
+04 / Premium leases and state machine
+Signed entitlement contract
+Use standard signed JWS (ES256 with a separate server key, fixed algorithm allowlist). Claims: issuer, audience/product, environment, license ID, activation ID, public-key thumbprint, entitlement generation, issued-at, refresh-after, hard expiry, key ID and schema version. No email, cloud credentials or payment data in lease. Bundle trusted verification keys; reject unknown keys, algorithms, signatures, malformed claims and mismatched installation. Verify local key possession before accepting cached authorization.
+Approved timing: attempt refresh after 24h; hard expiry 72h from issuance. Jitter and bounded retry; startup checks overdue validation. Persist last verified server time; rollback detection best effort. No indefinite grace. Definitive revocation clears cached authorization; unreachable authority is not revocation.
+	Entitlement / condition
+	Remote decision (proposed unless marked R)
+
+	Local destination, any state
+	R: allow existing local behavior; no license or RData gate.
+
+	Valid bound lease; provider ready
+	R: allow unlimited; never read or parse RData. Metadata-only cleanup independent.
+
+	Refresh due; network unavailable; lease unexpired
+	Allow cached premium until hard expiry; show retry status unobtrusively.
+
+	Lease expired; authority unavailable
+	Premium unresolved. Hold remote saves; reconnect licensing; no new free grant or deletion.
+
+	New purchase pending / no premium activated
+	Free path if conclusively free; pending purchase is not proof of paid status.
+
+	Definitive revocation / deactivation
+	Full refund: clear premium; zero free credits until preserved renewal. Retired installation: recover/replace, not automatic new enrollment.
+
+	Invalid signature or wrong environment/key
+	Reject token; require verified recovery; no premium cleanup.
+
+	Provider unavailable, any entitlement
+	R: existing provider errors/reconnect, no implicit Local fallback.
+
+
+Revocation and rotation
+Revocation prevents new leases immediately; offline copies may remain usable until hard expiry. Key rotation ships overlapping trusted public keys before switching signer; emergency compromise may require store update and online verification. Do not promise instantaneous offline revocation. Protect server keys with restricted access; rotate and rehearse recovery.
+
+
+PROPOSAL  /  06
+05 / RData integration and regression boundary
+Free users: preserve RData Rev. 0.4
+	Provider
+	Right-click/month
+	Screenshots/month
+	Replicas
+
+	Google Drive
+	10
+	10
+	Root, /redown, appDataFolder
+
+	OneDrive
+	10
+	10
+	Root, /redown
+
+	Dropbox
+	10
+	10
+	Root, /redown
+
+	Local
+	Unlimited
+	Unlimited
+	Local accounting copy only
+
+
+Free accounting: lowest valid per-pool counts plus deduplicated successful save IDs; least-free remote supplies reset date, later valid date wins ties. Calendar-month clamp, no accumulation; suspicious time defers renewal. No server-side free quota or free-user login. Uncertain delivery retains reservation. See RData Rev. 0.4 for details.
+Premium is the first remote entitlement decision
+Valid premium bypasses all counter reads, reconciliation, reset scheduling and quota enforcement. Even if stale or corrupted RData exists, never inspect its contents. Delete only app-owned replicas identified by known IDs or ownership metadata, including Google appDataFolder; no unrelated user file deletion. Failed cleanup, missing scopes or disconnected providers cannot gate premium. Resume safe cleanup after reconnect; cancel outstanding free writes before cleanup and fence late completions by entitlement generation.
+Confirmed full refund: zero free allowance until preserved renewal date; apply transition once. Proposed: preserve previously known enrollment anchor only as purchase-linked transition metadata before premium bypass; no free counters in Supabase. If anchor is absent or buyer never enrolled, fallback requires approval. Open dispute suspends new leases; outage never implies refund or free enrollment.
+Repair, not reinvent
+Inventory every actual write seam before integration. Authorize after destination resolution, before remote delivery. Preserve right-click menu shape, screenshot default and overrides, provider routing, persistent login, same-provider /redown → root fallback, retries and notification toggles. Quota/entitlement denial is not 401, not a provider disconnect and never triggers Local fallback. Shelf/card UI reflects state but cannot authorize saves. Keep research clock out of production artifacts.
+
+
+PROPOSAL  /  07
+06 / Data, API and operational controls
+	Record / endpoint
+	Minimum contract
+
+	owners / products
+	Auth UUID; approved SKU, environment, Stripe price and activation limit.
+
+	purchases / licenses
+	Unique Stripe payment reference, owner/product, verified state, entitlement generation, max slots; unique issuance.
+
+	activations / challenges
+	License + key thumbprint unique; status, dates, label; scoped nonce hash, expiry, consumed state.
+
+	webhook_events / audit
+	Unique event ID, processing state; redacted action/outcome, actor, time; no secrets or file data.
+
+	POST checkout / webhook
+	Owner session required for checkout; webhook signature required instead of owner session.
+
+	POST challenge / activate / refresh
+	Owner or narrowly scoped activation credential; nonce proof; atomic slot/state checks; replay resistance.
+
+	GET licenses / activations
+	Owner-scoped reads; no cross-account enumeration; sensitive values excluded.
+
+	POST deactivate / recover
+	Fresh owner authentication, rate limits, audited slot retirement. Admin actions separately authorized.
+
+
+Database and secret handling
+Enable RLS and deny direct client mutations on authoritative tables. Restrict privileged RPC execution; pin search_path, qualify names, check owner inside transactions, test grants and default privileges. Supabase publishable key is not a secret; privileged keys, Stripe secret/webhook keys and lease signer remain server-only. Never trust unverified JWTs, CORS, extension origin or caller-supplied owner IDs as authorization.
+Limit challenge, login, activation and refresh traffic per owner/installation and abuse signals; use bounded retries, generic errors and redacted logs. Separate test/live Stripe keys, webhook secrets, Supabase projects and signing keys. Admin MFA, least privileges, encrypted backups and restore rehearsal. No public SQL write access. Use an authenticated portal with session protections and no raw key exposure.
+Recovery uses verified owner account, preferably from extension Settings. Choose production identity provider (Google OAuth or verified email with production SMTP); test exact Chrome callback and PKCE. The existing forwarding address does not provide SMTP. License ownership is independent of cloud storage accounts.
+
+
+PROPOSAL  /  08
+07 / Threat model and customer experience
+	Threat / failure
+	Control and residual risk
+
+	Stolen reference or activation ID
+	Owner authentication and proof of possession; identifier alone cannot activate.
+
+	Posted purchased license key
+	Account binding + slots + fresh auth for new activation. Voluntary account sharing still possible.
+
+	Replay / racing activations
+	Scoped single-use nonce, expiry, unique constraints, lock and idempotency.
+
+	Copied signed lease
+	Product/environment and installation binding; local proof. Cloned profiles and modified clients remain risks.
+
+	Malicious extension modification
+	Can skip client checks; server cannot prevent direct use of user-owned cloud credentials. No DRM guarantee.
+
+	Webhook forgery / replay
+	Raw-body signature check, expected account/amount/product, durable deduplication and reconciliation.
+
+	Database / signer compromise
+	Restricted secrets, RLS, rotation, audit, backups; serious incident response still required.
+
+	Service pause / outage
+	Cached bounded lease; recovery status; no premature downgrade, no free resets; support recovery.
+
+	Clock tampering / test leakage
+	Server clock for issued leases; rollback detection best effort. No production fake-clock switch.
+
+
+Customer-facing UI
+Free card reflects RData; premium shows Unlimited without quota reads. Upgrade and Restore purchase appear in Settings/shelf as approved. Account UI shows ownership, slot count, labels, retirement wait, validation and recovery. Proposed no manual key entry: sign in once and use background proof of possession; prompt again only when required.
+Terms must disclose installation rather than hardware limits, bounded online verification, provider limits, one-time purchase scope, refund and recovery policy, data retention and contact information. Use Tinker & Co. / ReDown branding, redown.online and developer@tinker.services subject to verifying live website and outbound support/email delivery. No payment data collected inside extension.
+
+
+PROPOSAL  /  09
+08 / Acceptance and research laboratory
+Isolated test Stripe and Supabase environments; dedicated disposable Chrome profiles and provider folders. Test signed leases with separate keyring. Inject deterministic time in research code only; assert production package cannot accept test URLs, flags, keys or commands.
+	Test ID
+	Required observable result
+
+	L-T01 Purchase
+	Paid verified session yields 1 license; unpaid, mismatched, forged and wrong-environment events yield 0.
+
+	L-T02 Idempotency
+	500 duplicate/reordered webhook deliveries yield one correct license; refund remains revoked.
+
+	L-T03 Slot stress
+	1/5/10/100 concurrent attempts; at most 3 occupied slots including retired unexpired leases.
+
+	L-T04 Replays
+	Expired, duplicate, wrong-operation, wrong-owner or wrong-key challenges rejected.
+
+	L-T05 Ownership
+	Known IDs, stolen code, foreign JWT, unauthorized DB/RPC calls and cross-account reads denied.
+
+	L-T06 Device lifecycle
+	Restart/update retains slot; new profile consumes slot; retirement cannot free a slot early.
+
+	L-T07 Cached lease
+	Invalid, expired, copied, wrong-product/test token rejected; signed valid lease skips RData.
+
+	L-T08 Outage / time
+	Refresh failure before expiry preserves access; hard expiry holds remote; no renewal via test or clock rollback.
+
+	L-T09 Refund / deactivation
+	No new leases after refund/retirement/dispute suspension; connected client handles verified denial; slot reuse delayed to expiry.
+
+	L-T10 Premium cleanup
+	All RData states permit valid premium; zero content reads; delete only verified app-owned IDs; race/failure safe.
+
+	L-T11 Free regression
+	All six pools, reset authority, journal union, replicas, reinstall, bursts and failure refunds pass Rev. 0.4 tests; no backend free gate.
+
+	L-T12 Release inspection
+	No private keys, test handlers or remote executable code; permission and privacy review; artifact hashes recorded.
+
+
+Evidence: deterministic fixtures, redacted request/response and DB state assertions, package hash, exact branch/commit, expected vs observed result, fault-injection traces and repeatable commands. Do not launch unbounded live abuse tests. Report pass/fail/blocked/not run independently; do not claim security from mock-only results.
+
+
+PROPOSAL  /  10
+09 / Cost, rollout and owner decisions
+Cost envelope (illustrative, not a commitment)
+Supabase free plan currently lists 500,000 monthly Edge Function invocations and 500 MB database per project; inactive free projects can pause after seven days. A two-call daily challenge/refresh flow consumes about 60 calls per installation per 30 days: 1,000 installations = 60,000; 5,000 = 300,000; 8,000 = 480,000, before payments, authentication, retries and other requests. Monitor usage, avoid per-save validation and reserve headroom. No automatic paid upgrade authorized.
+Stripe transaction fees, tax obligations, dispute costs, email delivery, backups and future hosting may cost money. Existing Stripe good standing is not proof that this product/business is approved. Verify account/business identity, product eligibility and applicable tax/refund obligations before going live. Free-tier operations cannot be guaranteed indefinitely.
+Execution sequence and handoff
+A. Resolve remaining engineering gates; obtain implementation approval. B. Build isolated test licensing API and extension-side management UI. C. Independently test payment, identity, keys, slots and recovery. D. Integrate narrow adapter; regression-test providers. E. Private store candidate and review. F. Real payments/public release only after owner signoff and qualification.
+	Decision
+	Proposed default / blocker
+
+	D01 Commercial
+	One-time permanent entitlement; 3 installations. Price undecided ($6.99 candidate).
+
+	D02 Identity
+	Verified ownership approved; concrete OAuth/SMTP and recovery UX still need validation.
+
+	D03 Lease policy
+	24h refresh / 72h hard expiry / strict slot reuse approved.
+
+	D04 Refunds
+	Full refund zero until preserved renewal; disputes suspend issuance. Missing anchor and partial refund unresolved.
+
+	D05 Launch / costs
+	Verify Stripe eligibility, tax, cost, website and store approval before public launch.
+
+	D06 Engineering
+	Narrow R01 exception recorded. Source, permissions and acceptance tests still unverified.
+
+
+Handoff must include pinned source and package, test results, unresolved risks, deployment/recovery commands, redacted configuration inventory and next-step ownership. No code, Stripe account or Supabase project was changed in preparing this document.
+
+
+PROPOSAL  /  11
+10 / Sources and audit notes
+Primary inputs: RData Rev. 0.3, owner questionnaire Q1–Q20 and subsequent 72-hour correction, 15 December 2026. RData Rev. 0.4 is the aligned companion. Historical original RData plan not directly verified. Supabase is solely a premium licensing exception; no Cloudflare or free quota server.
+Official technical references
+Stripe: checkout/payment confirmation and asynchronous payment
+https://docs.stripe.com/payments/existing-customers?platform=web&ui=stripe-hosted
+Stripe: webhook verification and delivery
+https://docs.stripe.com/webhooks
+Stripe: checkout fulfillment
+https://docs.stripe.com/checkout/fulfillment
+Supabase: secure data and RLS
+https://supabase.com/docs/guides/database/secure-data
+Supabase: API keys and client/server boundary
+https://supabase.com/docs/guides/getting-started/api-keys
+Supabase: Edge Function authentication
+https://supabase.com/docs/guides/functions/auth
+Supabase: SMTP requirements
+https://supabase.com/docs/guides/auth/auth-smtp
+Supabase: pricing and function usage
+https://supabase.com/pricing
+Supabase: free-project pausing
+https://supabase.com/docs/guides/platform/free-project-pausing
+Chrome: extension storage and IndexedDB
+https://developer.chrome.com/docs/extensions/develop/concepts/storage-and-cookies
+Chrome: remotely hosted code
+https://developer.chrome.com/docs/extensions/develop/migrate/remote-hosted-code
+MDN: non-exportable CryptoKey semantics
+https://developer.mozilla.org/en-US/docs/Web/API/CryptoKey/extractable
+Audit disposition
+This is a design proposal, not an implementation, penetration test, security certification, payment approval or store approval. Official references establish platform capabilities; they do not validate the proposed system. Exact Stripe event handling, database permissions, supported Chrome builds, email delivery, RData seams and cost assumptions must be confirmed during implementation audit.
+
+
+11 / Owner decisions & final audit
+Q9–Q14 / Licensing
+Three authorized installations; new activation requires verified owner, not key alone. Every 24 hours attempt validation; maximum 72 hours from issuance (supersedes 7 days). Strict replacement after previous lease expires. Recover purchase by verified account and self-service installation management. Chrome alarms can be delayed; check on startup and before remote use if overdue.
+Q15–Q20 / Commercial and transition
+Confirmed full refund: zero remaining until preserved next renewal; expired lease during outage holds remote saves, not Local. Dispute/chargeback suspends new leases pending resolution; existing offline lease cannot be instantly revoked. One-time purchase; price undecided, $6.99 candidate. Public launch after freemium, licensing, tests and store approval. Technical safeguards approved; no implementation authorization.
+Q1–Q8 / RData companion
+Approved later date on tie, operation-ID union and minima, new enrollment only on confirmed absence, sufficient surviving evidence or hold, durable pending credit for ambiguous delivery, month-end clamp, no accumulation, suspicious time defers renewal. See RData Rev. 0.4 for proposed implementation contract and residual limitations.
+Remaining P0 implementation gates
+Missing/never-established refund anchor fallback and partial refund policy; concrete verified identity and production SMTP/OAuth; duplicate-payment and out-of-order webhook reconciliation; lease reservation and signing races; owned replica identification and cleanup races across installations; exact remote-write and OAuth inventory; production research-clock exclusion. All require evidence before release.
+
+
+12 / Minimal website and recovery flow
+No new website required
+Keep redown.online for product information, privacy, terms, support and a static checkout-return page. Checkout is hosted by Stripe. Supabase hosts Auth, database and licensing functions. Extension Settings contains purchase status, restore and installation management. No new Cloudflare Pages site or separate customer web portal is required for initial release.
+Proposed account-first flow
+User chooses Unlock Unlimited or Restore purchase; verify account through Supabase Auth using a user-initiated Chrome identity flow. Exact production callback allowlist, state/PKCE, token storage and session recovery need testing. Authenticate before creating checkout; webhook is authority. On return to existing site, instruct user to reopen ReDown; extension checks authenticated purchase status. No payment secrets or executable remote code in extension.
+Key handling and outages
+License ID is an optional support reference, not proof of ownership. Background installation-key proof renews signed lease without repeated interactive login when session/activation credential remains valid. Reauthenticate if revoked or required for recovery. Keep privileged secrets server-side. A non-exportable key is not physical hardware attestation; modified clients remain a limitation.
+References and verification
+Chrome Identity: https://developer.chrome.com/docs/extensions/reference/api/identity
+Supabase redirect URLs: https://supabase.com/docs/guides/auth/redirect-urls
+Supabase PKCE: https://supabase.com/docs/guides/auth/sessions/pkce-flow
+Stripe fulfillment: https://docs.stripe.com/checkout/fulfillment
+The public site could not be opened by the verification tool; confirm reachability and policies before release. No project, repository or payment account has been changed.
+REVIEW DRAFT  •  15 DEC 2026     |

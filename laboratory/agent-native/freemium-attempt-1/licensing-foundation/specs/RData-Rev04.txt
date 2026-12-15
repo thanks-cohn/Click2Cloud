@@ -1,0 +1,495 @@
+ReDown — RData Continuity & Freemium Enforcement, Draft 0.2
+
+REDOWN  /  ENGINEERING SPECIFICATION                                      FREEMIUM ATTEMPT 1
+RData continuity & freemium enforcement
+Review draft 0.4 • 15 December 2026 • Owner decisions incorporated; design only
+Purpose: preserve working remote-save behavior while limiting free use through redundant, provider-hosted accounting. This is client-side circumvention resistance, not tamper-proof DRM.
+01 / Owner decisions and scope
+	ID
+	Rule
+
+	R01
+	Existing cloud connections and local accounting only for free saves. Supabase is permitted solely for premium licensing; no Cloudflare, cookies or new free-quota backend.
+
+	R02
+	Local saves remain unlimited. Free remote saves use six independent monthly pools.
+
+	R03
+	RData replicas: local, provider root (General Cloud), /redown, plus Google appDataFolder.
+
+	R04
+	Lowest valid count per pool plus deduplicated save-ID reconciliation; never average or select newest blindly.
+
+	R05
+	Valid premium takes precedence: never read, parse, reconcile or enforce RData. Delete identifiable ReDown-owned replicas as independent cleanup, not as an access condition.
+
+	R06
+	Failed saves do not permanently consume allowance; maintenance is exempt; retries cannot count twice.
+
+	R07
+	Preserve existing routing, login, menus and notification settings. No automatic Local fallback.
+
+	R12
+	For free users, the valid remote record with the least free allowance establishes the next reset; individual pool minima still reconcile independently. Test time acceleration is research-only.
+
+
+02 / Allowances
+	Provider
+	Right-click / month
+	Screenshot / month
+
+	Google Drive
+	10
+	10
+
+	OneDrive
+	10
+	10
+
+	Dropbox
+	10
+	10
+
+	Local
+	Unlimited
+	Unlimited
+
+
+Up to 60 free remote saves per period; pools are non-transferable. Premium removes ReDown limits, not provider limits. Monthly enrollment anniversary; no carryover.
+R = owner rule; P = technical proposal; Q = open implementation detail. The owner decision register of 15 December 2026 governs conflicting prior drafts.
+
+
+03 / Storage and permissions
+	Replica location
+	Required capability
+	Notes
+
+	Local extension storage
+	Read/write durable state
+	Lost on uninstall; not authoritative alone.
+
+	Google root /rdata.txt
+	drive.file for app-created file
+	Discover by ID/parent and app ownership metadata.
+
+	Google /redown/rdata.txt
+	drive.file
+	Independent of chosen save destination.
+
+	Google appDataFolder/rdata.txt
+	drive.appdata
+	Private app space; can be removed by user.
+
+	OneDrive root and /redown
+	Files.ReadWrite or applicable scope
+	Use stable item IDs and exact parent.
+
+	Dropbox root and /redown
+	Read/write content scopes
+	True root requires Full Dropbox access.
+
+
+R08: For free users, all connected provider locations participate in recovery regardless of save destination. Do not change destination rules. Limit access to authorized accounts and app-owned records; no recursive scan of personal cloud contents. Premium skips content reads entirely.
+P01 / Record format and identity
+Use a versioned UTF-8 JSON payload named rdata.txt: schema_version, enrollment_id, period_id, enrollment_anchor_utc, next_reset_utc, six integer remaining values, revision, updated_at_utc, record marker, and bounded operation IDs/journal metadata. No passwords, OAuth tokens, file contents, URLs, or raw personal identifiers. Keep account bindings and replica IDs local where possible.
+Stable enrollment ID is random; bind recovery to the connected account and recognized record namespace. Same-name files alone are not proof of ownership. Google supports duplicate names: enumerate only app-owned exact-name records in expected parents. Never overwrite or delete unrelated files. Unsupported schema: preserve and flag; no fresh grant.
+P02 / Integrity and privacy
+Validate bounds (0–10), schema, identity, dates and pool keys before merging. Checksums detect accidental corruption, not malicious editing. A secret embedded in the extension cannot prove authenticity. Disclose files, purpose, retention, cleanup and user deletion rights. Do not attempt hidden persistence or evade user deletion.
+
+
+04 / Recovery and reconciliation
+R09: Resolve premium entitlement first. Only free accounting reads local and all accessible expected replicas before a fresh grant. Distinguish confirmed absence from timeout, revocation, missing scope, throttling or corruption; a failed read is not absence.
+	State / evidence
+	Decision (P unless owner rule)
+
+	Valid records, same identity and period
+	R: per-pool minimum plus unique operation union; repair reachable replicas.
+
+	Local absent, cloud valid
+	R: restore existing enrollment and counts.
+
+	Cloud absent, local valid
+	R: preserve local counts; recreate app-owned replicas if free.
+
+	All required reads confirm absence
+	R: evidence-free enrollment is new; grant once; persist before remote save.
+
+	No valid record; any read uncertain
+	P: hold remote free save; retry/reconnect; never assume new.
+
+	One valid record; another unreadable
+	R: use sufficient surviving evidence; otherwise hold remote delivery pending recovery.
+
+	Conflicting enrollment IDs
+	P: quarantine conflict; do not merge unrelated people automatically.
+
+	Malformed / unknown version only
+	P: preserve record; repair/recovery notice; no reset.
+
+	Valid premium (any RData state)
+	R: Bypass all RData content reads, parsing, merging, resets and quota gates. Cleanup uses ownership metadata only.
+
+
+Example: component-wise minimum
+	Copy
+	G right
+	G shot
+	O right
+	O shot
+	D right
+	D shot
+
+	Local
+	8
+	6
+	4
+	10
+	7
+	9
+
+	Cloud A
+	10
+	5
+	4
+	9
+	8
+	10
+
+	Cloud B
+	7
+	8
+	6
+	10
+	7
+	8
+
+	Result
+	7
+	5
+	4
+	9
+	7
+	8
+
+
+P03: Compare only valid records of the same enrollment and applicable period. Prior-period zeros must not suppress a legitimate renewal. Future or implausible records are quarantined. For the reset-date source, apply R12 and the selection procedure in section 07; do not pick a newer date blindly.
+Q2 approved: merge unique save IDs as well as lowest counts. Concurrent devices may still overspend or lose unreplicated events; no global atomicity is promised. See section 11 for the proposed merge contract.
+
+
+05 / Save authorization and transaction rules
+	Local?
+	Entitlement
+	Auth / accounting
+	Decision
+
+	Yes
+	Any
+	Any
+	Allow existing local flow.
+
+	No
+	Verified premium
+	Provider ready; any RData state
+	Allow; no RData read or debit. Cleanup independent.
+
+	No
+	Free
+	Ready; remaining > 0
+	Reserve one; then deliver.
+
+	No
+	Free
+	Ready; remaining = 0
+	Deny before upload; upgrade notice.
+
+	No
+	Free
+	Accounting unknown
+	Hold; recover; no reset.
+
+	No
+	Unknown premium
+	Any
+	Resolve entitlement separately; no paid grant based on missing RData.
+
+	No
+	Any
+	Provider not ready
+	Existing reconnect/error flow; no debit.
+
+
+P04 / Shared authorization boundary
+Resolve destination first. Local is exempt. For a remote save, resolve entitlement before accessing RData. Valid premium routes directly to the existing provider delivery flow. Free users classify by final provider and originating action; root and /redown share one pool. Gate all remote writes before upload; inventory alternate handlers, retries, shortcuts, shelf and other paths. Unclassified free operations must not bypass enforcement. No implicit Local fallback.
+	Operation outcome
+	Accounting action
+
+	New eligible save
+	Persist operation ID and reserve 1 under per-pool local lock.
+
+	Confirmed remote success
+	Commit exactly once; replicate updated state; notify success.
+
+	Definite failure before delivery
+	Release reservation exactly once.
+
+	Timeout / ambiguous delivery
+	Keep pending; reconcile provider result before refund or retry.
+
+	Duplicate operation ID
+	Return prior state; no new debit or duplicate upload.
+
+	429 / transient failure
+	Honor Retry-After; retain reservation during retry.
+
+	Same-provider folder fallback
+	Reuse original reservation; no second debit.
+
+	RData read/write/delete
+	Exempt; narrowly scoped internal maintenance only.
+
+
+P05: Durable journal survives service-worker restart. Serialize reservations in a single installation (including tabs and bursts). Use provider conditional writes where supported; merge before retrying conflicts. Replication failures must not refund a successful save. Exact cross-device enforcement is not guaranteed without an authoritative coordinator.
+
+
+06 / Premium, cleanup and period renewal
+R10 / Premium transition
+Valid premium unlocks all pools immediately; never read or parse RData contents. Fence pending free writes and drain in-flight replica mutations before cleanup. Delete only app-owned IDs or ownership metadata; never delete user content. Cleanup cannot gate premium. Preserve only the previously established renewal anchor for a possible refund (section 11).
+	Condition
+	Required response
+
+	Premium verified; provider connected
+	Identify by known IDs or trusted ownership metadata; delete without fetching file contents.
+
+	Provider disconnected / permission missing
+	Track pending cleanup; retry after authorized reconnect. Premium remains unlocked.
+
+	Delete returns confirmed not found
+	Treat as idempotent success.
+
+	Delete throttled / transient
+	Retry with backoff; premium stays unlocked.
+
+	Same name, ownership uncertain
+	Do not read contents to establish ownership; do not delete. Report cleanup exception.
+
+	Any RData remains or reappears
+	Never read contents or enforce counts; retry safe metadata-only cleanup; never downgrade.
+
+	Premium expires or refunded
+	R: expired + unreachable = hold remote. Confirmed full refund = zero until preserved renewal; see section 11.
+
+
+Google appDataFolder files cannot be trashed; API deletion is permanent. OneDrive ordinary delete moves items to recycle bin. Do not empty trash or purge provider backups. A deleted record may remain recoverable by provider retention; never promise complete erasure beyond our access.
+R12 / Renewal authority
+Free only: the least-free valid remote record supplies the renewal anchor and next-reset evidence. Six pool minima are independent of this date selection. If premium is valid, skip this entire path. Section 07 defines the proposed selection, boundary and research-clock rules.
+R13 / Premium entitlement
+Stripe + Supabase licensing proposal Rev. 0.2 governs signed, installation-bound premium authorization. Revalidate every 24h; hard expiry 72h after issuance. Verified premium bypasses RData. Expired authorization with unreachable authority holds remote saves; Local is unlimited. Confirmed full refund transitions to zero until the preserved renewal date.
+
+
+07 / Reset-date authority & research clock
+R12 — Owner rule: the least-free valid remote RData copy governs the next reset date. Local state is a recovery aid, not a way to override a surviving remote date. Premium never reads or evaluates this data.
+R12 / Deterministic selection
+1. Validate identity, period, six counts and reset metadata. Require next_reset_utc to agree with the enrollment anchor and period; reject impossible or malformed dates. Treat uncertain remote reads as uncertain, not missing.
+2. Rank eligible remote records by sum of their six remaining counts (0–60); smaller wins. For ties, prefer the later consistent next-reset date, then a stable replica ID. Merge each pool separately by minimum. Do not use local counts to select the date when valid remote evidence survives.
+3. If no remote record survives but local evidence is valid, preserve the local schedule provisionally. If no evidence exists and all required reads confirm absence, establish a new enrollment. Conflicting identities or irreconcilable schedules require recovery; never manufacture an earlier reset.
+	Remote evidence
+	Pool total
+	Reset result (illustrative)
+
+	Google root: next Jan 15
+	42
+	Not selected
+
+	OneDrive /redown: next Jan 15
+	18
+	Selected: Jan 15
+
+	Dropbox root: next Jan 15
+	23
+	Not selected
+
+	Local: next Jan 10
+	12
+	Not eligible for remote date selection
+
+
+P09 / Calendar and boundary rules
+Use UTC calendar-month anniversaries, clamped to the last day of short months without shifting the original anchor. At the verified boundary, renew once to 10 per pool; no carryover. Missed months do not accumulate. Pending operations retain their original period. Never restore credits from stale copies. Do not renew from an implausible forward clock jump alone; require consistent remote evidence where available, or hold renewal for recovery. Provider timestamps are supporting evidence, not a guaranteed trusted clock.
+Q1 and Q6–Q8 approved: later valid date breaks ties; short months clamp; no carryover; suspicious clock preserves existing credits and defers renewal.
+
+
+Research-only accelerated time
+P10 / Test architecture
+Inject a Clock interface into the pure quota/renewal logic. Production binds to the ordinary runtime clock and any verified provider time evidence already available. Unit tests and a separately built research harness bind to a deterministic fake clock; advance or set time without altering the operating system clock. No customer-visible setting, message handler, URL flag, storage override or hidden command can select the fake clock.
+Use isolated fixtures, disposable test profiles and dedicated test-provider folders/accounts. Never advance time against a customer ledger or production entitlement. Research records carry a separate namespace and cannot be imported as production RData. Capture before/after timestamps, pool values, source selection and operation outcomes in redacted test reports.
+Acceptance tests for period and clock logic
+	Test
+	Expected result
+
+	T16 — Least-free remote
+	Select lowest valid remote total for date; component minima still apply.
+
+	T17 — Boundary −1 ms / +0 ms
+	No early renewal; six pools reset exactly once at eligible boundary.
+
+	T18 — Multiple months / leap year
+	Correct UTC anniversary, February clamp, March anchor restored; no carryover.
+
+	T19 — Clock rollback / forward jump
+	No duplicate or unsupported early grant; uncertain time enters recovery.
+
+	T20 — Reinstall / offline / stale copies
+	Recover original schedule; no false new enrollment or expired-record suppression.
+
+	T21 — Pending save across reset
+	Original-period reservation and result; new period unaffected.
+
+	T22 — Premium with arbitrary clock
+	No RData content reads, date selection or renewal; premium remains unlimited.
+
+	T23 — Production artifact inspection
+	Fake clock and test handlers absent; attempts to inject test flags have no effect.
+
+
+Release gate: compare research and production package manifests and bundled dependency graphs, inspect source and compiled JS for test-clock entry points, run negative tests against the actual store candidate, and archive evidence. This is not proof against a user modifying their own installation or system clock.
+
+
+08 / Exceptions, security and UI
+	Scenario
+	Expected treatment
+
+	Cloud storage full
+	Normal provider error; do not charge failed save; record replication degradation.
+
+	Token revoked / 401
+	Existing reconnect behavior; never interpret as absent RData.
+
+	403 / scope denied
+	Explain authorization issue; no new broad scope without review.
+
+	Clock forward / rollback
+	Preserve existing credits; defer renewal if time is suspicious. No guarantee against malicious clock.
+
+	All records deliberately removed
+	Evidence-free install may get fresh allowance; known limitation.
+
+	User modifies extension / calls provider directly
+	Bypass possible; not solvable by RData alone.
+
+	User changes a count upward
+	Lower surviving valid copy wins; if all copies altered, bypass possible.
+
+	User changes a count downward
+	Lowest valid count wins; can reduce own allowance; no automatic refund.
+
+	Two concurrent installations
+	Union unique saves plus minimum counts; exact distributed enforcement not guaranteed.
+
+	Different provider accounts
+	Do not grant extra pools silently; binding/merge policy requires audit.
+
+
+R11 / Provider-card presentation
+Place the compact allowance card only where the Google Cloud coming-soon placeholder was, including shelf presentation. White background, black text, one row per provider, two columns, fractions and thin proportional lines. Expand/minimize/close cannot affect enforcement. Premium displays unlimited saves without reading RData. Upgrade uses approved payment flow; no simulated purchase in production.
+P07 / Operational transparency
+Expose accounting state (ready, recovery pending, exhausted, premium, cleanup pending) without exposing tokens or personal content. Quota denial differs from provider failure and from authentication loss. Existing notification toggles remain respected; essential denial must still have a discoverable explanation. Export redacted diagnostics: pool, period, operation ID, decision, result and replica status. Avoid extra polling; reconcile on relevant lifecycle events and bounded cadence.
+
+
+09 / Audit and acceptance matrix
+	Test ID
+	Acceptance condition
+
+	T01
+	Each of six pools allows 10 successful saves; 11th denied; other pools unchanged.
+
+	T02
+	Local save unlimited at zero remote allowance, offline or accounting unavailable.
+
+	T03
+	Root and /redown share a pool; same-provider fallback debits once.
+
+	T04
+	Reinstall with any accessible surviving valid replica restores correct counts.
+
+	T05
+	Mixed replicas reconcile component minima; stale/future/malformed records handled.
+
+	T06
+	Parallel 1/5/10/100/500 requests in one installation never exceed pool; no duplicate IDs.
+
+	T07
+	Crash before upload, after delivery, before replication; recover without double debit.
+
+	T08
+	401/403/429/timeout/full storage: no accidental grant, logout or lost accounting.
+
+	T09
+	Valid premium with zero, missing, malformed or unreadable RData: saves allowed; zero content reads; clean owned replicas only.
+
+	T10
+	Upgrade during free write; no stale replica writes after cleanup. Cleanup failures never gate premium.
+
+	T11
+	Google appDataFolder create/read/update/delete; verify scopes and reinstall access.
+
+	T12
+	Disconnect/reconnect, account switches, simultaneous devices, period boundary and clock changes.
+
+	T13
+	Manifest import/undo, shortcuts, shelf, right-click variants and screenshot routing unchanged.
+
+	T14
+	No new free-accounting backend, cookies or Cloudflare. Supabase only for licensing. Redacted logs and privacy disclosure.
+
+	T15
+	Premium cold start, reconnect and restart with stale copies: no local counter reads or remote content GETs; metadata-only cleanup.
+
+
+Release gates / unresolved decisions
+Open implementation gates: exact branch, remote-write classification, OAuth scopes, ownership evidence, conflict/merge protocol, sufficient recovery evidence, refund anchor handling, production clock isolation and test evidence. Pricing remains undecided; $6.99 is a candidate. No code or cloud changes authorized.
+
+
+10 / Evidence and audit handoff
+Source basis
+Owner conversation, 15 December 2026: six pools; root and /redown replicas; Google appDataFolder; lowest valid remaining count wins for free users; valid premium bypasses RData reads and quotas and deletes owned records independently. New rule: the least-free remote record establishes the next free-month reset; accelerated time is for testing only. Earlier discussion: enrollment anniversary, failed saves and maintenance exempt, evidence-free enrollment treated as new. Reconstructed planning rules, not verified implementation.
+Earlier project audit: ReDown_Next_Request_Audit.md, 6 December 2026, item A22: RData research only; resolve identity, authority, atomicity, concurrency, reconciliation, revocation, privacy and recovery before implementation. Original RData specification and cited historical commits could not be fetched from the repository; do not treat this draft as a verbatim reproduction.
+Provider references (checked 15 December 2026)
+Google: private application data
+https://developers.google.com/workspace/drive/api/guides/appdata
+Google: Drive authorization scopes
+https://developers.google.com/workspace/drive/api/guides/api-specific-auth
+Google: files.delete
+https://developers.google.com/workspace/drive/api/reference/rest/v3/files/delete
+Microsoft: DriveItem delete
+https://learn.microsoft.com/en-us/graph/api/driveitem-delete?view=graph-rest-1.0
+Microsoft: DriveItem get
+https://learn.microsoft.com/en-us/graph/api/driveitem-get?view=graph-rest-1.0
+Dropbox: OAuth guide
+https://developers.dropbox.com/oauth-guide
+Dropbox: error handling
+https://developers.dropbox.com/en-us/error-handling-guide
+Audit disposition
+Owner policy choices are recorded; engineering details and acceptance evidence remain open. Audit the pinned source, map every rule to actual seams and tests, and obtain separate implementation authorization. See section 11.
+
+
+11 / Owner-approved refinements & audit
+Q1–Q8 / Recovery and calendar
+Later valid reset date wins ties among lowest-total eligible remote records; stable replica ID breaks exact ties. Preserve valid local fallback if remote evidence is confirmed absent. Confirmed evidence-free installation receives a new enrollment; unreadable does not mean absent. Suspicious time defers renewal without consuming existing credits. Month-end clamp returns to original day; missed periods grant only one current allowance.
+Proposed merge and reservation contract
+Within the same enrollment and period, union unique confirmed operation IDs per pool. For complete journals, effective remaining = max(0, min(lowest surviving count, 10 − union size)). Legacy/incomplete journals need an explicit baseline; do not prune active-period IDs or double-count migrated saves. Persist reservations before delivery; ambiguous outcomes stay pending; release only on confirmed failure. Hold if surviving evidence cannot safely establish the current enrollment, period or pending outcomes. Replica races can still lose events; document bounded best-effort recovery.
+Premium transition / refund
+No RData content reads after valid premium. Preserve the already-known free renewal anchor before transition; propose storing only that anchor as licensing-transition metadata tied to the verified purchase, not quota counters. Fence writes in each installation; late remote operations from another installation may recreate records and are handled by independent cleanup. On confirmed full refund, initialize zero once per transition, then renew at the preserved next eligible anniversary. Never downgrade merely on outage. Missing anchor or direct-to-premium buyer requires owner-approved fallback; no invented date.
+Release qualification
+Add tests for divergent journals, lost replica writes, unreadable replicas, equal totals with different valid reset dates, month-end and missed periods, ambiguous upload across renewal, late cleanup writes, refund after reinstall and missing anchor. Q2 is mitigation, not a claim of globally exact quotas. Verify app-owned metadata can be identified without content reads and actual provider permissions support deletion.
+
+
+12 / Cross-specification decision record
+Licensing policy / Q9–Q17
+Three authorized browser installations; verified account ownership, not license key alone. Attempt revalidation every 24 hours; 72-hour hard expiry supersedes the originally selected seven days. Strict slot reuse after outstanding lease expiry. Recover via verified account and self-service management. Full refund: zero until preserved renewal. Expired premium during outage: hold remote, allow Local. Open dispute: suspend new leases pending resolution.
+Commercial / Q18–Q20
+Price undecided (owner discussed $6.99 as a candidate). One-time permanent entitlement subject to terms and revocation policy; public launch only after freemium, licensing, testing and store approval. Engineering safeguards approved; not authorization to implement or deploy.
+Website and identity
+No new hosting service required. Prefer existing redown.online for information, policy, support and checkout return; Stripe hosted checkout and Supabase Auth/API handle payment and identity. Extension handles activation and self-service recovery. Website reachability, production authentication method and callback compatibility must be verified. License ownership is separate from connected cloud accounts.
+Audit disposition
+All 20 owner responses incorporated across this revision and Licensing Rev. 0.2. Policy conflicts reduced; remaining blockers are missing refund anchor fallback, concrete authentication choice, sufficient-evidence and journal semantics, multi-installation stale writes, source inventory and actual test results. No implementation or deployment performed.
+Draft 0.4  •  15 December 2026  |
