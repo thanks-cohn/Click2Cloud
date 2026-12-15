@@ -10,7 +10,8 @@ document.body.append(message);
 const footer = document.querySelector('footer'),
   output = footer.querySelector('output');
 let active,
-  epoch = 0;
+  epoch = 0,
+  latest = -1;
 function room(text) {
   if (!footer || output.textContent || document.hidden) return false;
   const edge = footer.querySelector('button').getBoundingClientRect();
@@ -38,6 +39,7 @@ function cancel() {
   slot.dismiss();
 }
 view.subscribe(() => {
+  epoch++; // Invalidate a pending context query even across off → on.
   if (active && !view.allowed(active.id, 'closed')) cancel();
 });
 new MutationObserver(() => {
@@ -51,20 +53,26 @@ document.addEventListener('visibilitychange', cancel);
 const channel = new BroadcastChannel('redown-mini.shelf-presence');
 channel.onmessage = cancel;
 async function offer(m) {
-  const sequence = ++epoch;
   const event = signal(m.detail, m.started);
   const row = decide(event);
-  if (!row || inspect(row.id).closed !== 'off') {
+  if (!row || event.started < latest || event.started > Date.now()) return;
+  latest = event.started;
+  const sequence = ++epoch;
+  const received = performance.now();
+  if (
+    inspect(row.id).closed !== 'off' ||
+    !view.allowed(row.id, 'closed', event.operationId) ||
+    document.hidden
+  ) {
     slot.dismiss();
     return;
   }
-  if (!view.allowed(row.id, 'closed', event.operationId) || document.hidden) return;
   const contexts = await chrome.runtime.getContexts({});
   const count = (name) =>
     contexts.filter((c) => c.documentUrl === chrome.runtime.getURL(name + '.html')).length;
   if (
     sequence !== epoch ||
-    Date.now() - event.started < 0 ||
+    performance.now() - received >= row.lifetime ||
     !context('observation', {
       visible: !document.hidden,
       shelves: count('shelf'),

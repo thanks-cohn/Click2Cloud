@@ -243,6 +243,13 @@ export function mount(dismiss) {
     }
   };
   apiClient.subscribe((p) => {
+    card.hidden = false;
+    $('presentation-design').hidden = false;
+    for (const control of card.querySelectorAll('input,button')) control.disabled = false;
+    if (status.dataset.error) {
+      status.textContent = '';
+      delete status.dataset.error;
+    }
     const notice = $('notice');
     if (
       !notice.hidden &&
@@ -264,15 +271,14 @@ export function mount(dismiss) {
           });
     }
   });
-  void apiClient
-    .refresh()
-    .then(() => {
-      card.hidden = false;
-      $('presentation-design').hidden = false;
-    })
-    .catch(() => {
-      status.textContent = 'Preferences unavailable';
-    });
+  void apiClient.refresh().catch(() => {
+    if (apiClient.read()) return;
+    card.hidden = false;
+    for (const control of card.querySelectorAll('input,button')) control.disabled = true;
+    status.dataset.error = 'storage';
+    status.textContent =
+      'Preferences unavailable. Using original behavior. Check extension storage and reload.';
+  });
   return {
     providers,
     show(row, operationId) {

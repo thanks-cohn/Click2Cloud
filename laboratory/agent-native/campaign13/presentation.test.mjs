@@ -38,6 +38,11 @@ test('inventory, admission and first match', () => {
     lookup(signal({ type: 'save', kind: 'screenshot', state: 'failed', code: 'SCREENSHOT_CAPTURE_BUSY' })).id,
     'pacing',
   );
+  for (const state of ['pending', 'complete']) {
+    const event = signal({ type: 'save', kind: 'native', state, code: null });
+    assert.equal(lookup(event).id, state === 'pending' ? 'pending' : 'saved');
+    assert.ok(!Object.hasOwn(event, 'code'));
+  }
   assert.equal(lookup(signal({ type: 'random' })), null);
   assert.throws(() => signal({ type: 'save', kind: 'native', state: 'invented' }));
   assert.throws(() => signal({}, 0, 2));

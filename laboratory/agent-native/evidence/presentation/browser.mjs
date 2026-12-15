@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 const dir = path.resolve(process.argv[2] ?? 'redown-mini/src');
 const out = path.resolve(process.argv[3] ?? 'laboratory/agent-native/evidence/presentation/runs');
 import { readFile } from 'node:fs/promises';
@@ -107,7 +108,33 @@ try {
     closed = page.locator('#notify-pending-closed');
   assert.ok(await open.isChecked());
   assert.ok(!(await closed.isChecked()));
-  await open.click();
+  if (process.env.PRESENTATION_XTEST === '1') {
+    // Dedicated disposable X display only. Calibrate against an actual pointer event.
+    assert.equal(process.env.DISPLAY, ':107');
+    await open.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const point = await open.boundingBox();
+    const move = (code) => execFileSync('python3', ['-B', '-c', 'import pyautogui as p; ' + code]);
+    await page.evaluate(() =>
+      addEventListener(
+        'mousemove',
+        (e) => (window.pointer = { x: e.screenX - e.clientX, y: e.screenY - e.clientY, id: e.target.id }),
+      ),
+    );
+    move('p.moveTo(210,290); p.moveTo(211,291)');
+    await page.waitForFunction(() => window.pointer);
+    const origin = await page.evaluate(() => window.pointer);
+    move(
+      'p.moveTo(' +
+        Math.round(point.x + origin.x + point.width / 2) +
+        ',' +
+        Math.round(point.y + origin.y + point.height / 2) +
+        ')',
+    );
+    const hovered = await page.evaluate(() => window.pointer);
+    console.log('XTest', point, hovered);
+    assert.equal(hovered.id, 'notify-pending-open');
+    move('p.click()');
+  } else await open.click();
   await page.waitForSelector('#notify-pending-open:not(:checked)');
   await closed.focus();
   await closed.press('Space');
@@ -180,6 +207,24 @@ try {
   await send();
   await consolePage.waitForSelector('span[role=status]:visible', { timeout: 3000 });
   console.log('closed observed', await consolePage.locator('span[role=status]').textContent());
+  await consolePage.keyboard.press('Escape');
+  await consolePage.evaluate(() => {
+    const get = chrome.runtime.getContexts;
+    chrome.runtime.getContexts = () => new Promise((resolve) => (window.releaseQuery = () => resolve(get())));
+  });
+  await send();
+  await consolePage.evaluate(async () => {
+    const api = (await import('./presentation.mjs')).preferences();
+    for (const value of [false, true])
+      await api.apply(
+        { action: 'set', id: 'pending', context: 'closed', value },
+        (await api.read()).revision,
+      );
+    window.releaseQuery();
+  });
+  await consolePage.waitForTimeout(100);
+  assert.ok(await consolePage.locator('span[role=status]').isHidden());
+  console.log('delayed context query discarded after OFF and ON');
   const other = await browser.newPage();
   await other.goto(ext + 'shelf.html');
   await other.evaluate(() => import('./shelf.mjs'));
@@ -204,6 +249,26 @@ try {
   assert.deepEqual({ ...restored, revision: 0 }, { ...original, revision: 0 });
   assert.ok(await other.locator('#notice').isHidden());
   console.log('restored', restored.revision, 'no replay');
+  await other.route(/(\.ttf|success-cloud-mascot\.png|moon\.png|local\.png)$/, (r) => r.abort());
+  await other.reload();
+  await other.evaluate(() => import('./shelf.mjs'));
+  await other.click('#t-settings');
+  await other.click('#visual-options');
+  await other.selectOption('#visual-edition', 'cluddy');
+  await other.waitForSelector('html[data-edition=day]');
+  await other.click('#t-providers');
+  await other.evaluate(() => document.fonts.ready);
+  assert.equal(await other.locator('#visual-palette').innerText(), 'Night');
+  assert.ok(await other.locator('.brand-art').evaluate((i) => i.naturalWidth > 0));
+  assert.ok(await other.locator('#local-card svg').isVisible());
+  assert.ok(await other.locator('.rail h1').isVisible());
+  console.log('missing font and art fallback visible');
+  await other.click('#t-settings');
+  await other.selectOption('#visual-edition', 'standard');
+  await other.waitForSelector('html:not([data-edition])');
+  const end = await other.evaluate(async () => (await import('./presentation.mjs')).preferences().read());
+  assert.deepEqual({ ...end, revision: 0 }, { ...original, revision: 0 });
+  console.log('final restored', end.revision);
 } finally {
   await browser.close();
 }

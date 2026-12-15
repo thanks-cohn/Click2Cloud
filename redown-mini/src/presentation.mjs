@@ -179,7 +179,7 @@ export function signal(event, started = Date.now(), version = 1) {
   const out = { version, started };
   for (const k of ['type', 'kind', 'action', 'code', 'state', 'operationId']) {
     const v = event[k];
-    if (v === undefined) continue;
+    if (v === undefined || (k === 'code' && v === null)) continue;
     if (typeof v !== 'string' || !/^[a-z0-9_.-]{1,80}$/i.test(v)) fail('INVALID_SIGNAL');
     out[k] = v;
   }
