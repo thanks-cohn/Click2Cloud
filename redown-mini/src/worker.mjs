@@ -98,9 +98,15 @@ export function start(api, options = {}) {
   }, () => badge('', 'Open ReDown'));
   function outcome(event, started = Date.now()) {
     emit('worker','notification',{kind:event.type,state:event.state,code:event.code,operationId:event.operationId});
+    // Independent optional observer: neither the badge nor runtime broadcast
+    // may prevent it from seeing the already verified outcome.
+    try {
+      if (event?.type === 'save' && event.state === 'complete' && event.kind === 'native')
+        artDiagnostic('ART_OUTCOME_ENTER',event.operationId);
+      observeArtworkOutcome(event);
+    } catch { artDiagnostic('ART_OBSERVER_FAILED',event?.operationId); }
     feedback.notify(event, started);
     void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});
-    try { observeArtworkOutcome(event); } catch { /* optional artwork only */ }
   }
   const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, dropbox, onedrive, outcome, emit });
   const menu = createMenu(api);
