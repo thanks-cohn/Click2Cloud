@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 1.5 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 1.6 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -11,27 +11,26 @@ Extend the existing Presentation API and Unified Notification API wherever pract
 
 ## 1.1 Event-agnostic scope and canonical relationship contract
 
-Success is only an illustrative event, never a special architectural limitation. Both Static and Dynamic categories are available to all eligible existing customer-facing notification families: success/completion, failure/error, warning, information, progress/pending, connection/login, disconnection, reconnect/recovery, cancellation and any later authorized event types. This list is illustrative, not a claim that each is an implemented event ID. Use the actual event catalog and authoritative facts; do not invent new functional events or convert pending/failure into success. Preserve existing notification families that have no header, secondary text, artwork or button; the following chain applies to header-led compositions, not a mandatory layout for every historical surface.
+Success is only an illustrative event, never a special architectural limitation. Both Static and Dynamic categories are available to all eligible existing customer-facing notification families: success/completion, failure/error, warning, information, progress/pending, connection/login, disconnection, reconnect/recovery, cancellation and any later authorized event types. This list is illustrative, not a claim that each is an implemented event ID. Use the actual event catalog and authoritative facts; do not invent new functional events or convert pending/failure into success. Preserve existing notification families that have no header, secondary text or artwork; the following chain applies to header-led compositions, not a mandatory layout for every historical surface.
 
 For header-led compositions the canonical routing contract is:
 - Primary header → any assigned eligible secondary-text pool, or one exact secondary-text entry.
 - Resolved secondary-text entry → any assigned eligible PNG pool, or one exact PNG. A secondary entry may inherit a shared default PNG pool, but it remains the logical source of the artwork selection.
-- Primary header → optional Liquid Button(s), limited to app-authorized capabilities, independently contained.
 - No direct primary-header-to-PNG link or reverse PNG-to-text dependency. Neither physical location nor literal displayed wording determines identity.
 
 All four direct/pool combinations are valid. Pools and candidates are reusable across headers, events and families wherever their eligibility and mandatory facts permit. No need for event-specific duplicate pools or manually authored pairings. A direct link bypasses random selection for that edge only; every hard exception still applies. Text pools may be loaded in full; select PNG references from metadata and load/decode only chosen assets.
 
-This section and Sections 4.6, 4.9, and 4.10 govern earlier illustrative examples. The authoring surface must not imply that a header directly selects a PNG. A shared artwork default is inherited through the resolved secondary entry rather than executed as a parallel header-to-image draw.
+This section and Sections 4.6 and 4.9 govern earlier illustrative examples. The authoring surface must not imply that a header directly selects a PNG. A shared artwork default is inherited through the resolved secondary entry rather than executed as a parallel header-to-image draw.
 
 ## 2. Ownership and isolation
 
 Proposed flow: functional owner -> existing notification event contract -> canonical decision and visibility policy -> presentation definition lookup -> static/dynamic resolver -> validation -> existing renderer/surface. Ani-Lab is an independent authoring, simulation, preview and export environment, not a runtime dependency.
 
-Operational modules emit factual events and outcomes without choosing artwork, expressive wording, typography, placement or animations. Presentation owns aesthetic selection only. It must not modify authentication, downloads, screenshots, routing, storage, history, receipts or accepted outcomes. No presentation acknowledgement, animation completion or feedback is required for operational completion. Authorized actions (e.g. Reconnect) use validated existing functional handlers; no arbitrary callbacks from configuration. Preserve existing notification priority, overlap, timing, dismissal and recovery semantics unless separately approved.
+Operational modules emit factual events and outcomes without choosing artwork, expressive wording, typography, placement or animations. Presentation owns aesthetic selection only. It must not modify authentication, downloads, screenshots, routing, storage, history, receipts or accepted outcomes. No presentation acknowledgement, animation completion or feedback is required for operational completion. Existing functional controls and recovery mechanisms remain outside composition and retain their original command paths; no action dispatch from presentation definitions, arbitrary callbacks or command bridge. Preserve existing notification priority, overlap, timing, dismissal and recovery semantics unless separately approved.
 
 ## 2.1 One cohesive notification system — Shelf context, Settings and delivery
 
-**Owner clarification:** Static and Dynamic are composition modes of the same consolidated Presentation API, not competing notification systems. Both inherit the existing Universal Presentation API & Communication Cartography proposal (particularly sections 3–5 and 10–15) for authoritative event identity, decision-map precedence, preference ownership, dependency guards, surface routing, delivery, lifecycle and diagnostics. Do not introduce a parallel registry, notification bus, preference store, toggle hierarchy, scheduler, action dispatcher or debug subsystem. GUI, console, agent API and automation are clients of the same contract. Ani-Lab is an authoring client, not a runtime authority.
+**Owner clarification:** Static and Dynamic are composition modes of the same consolidated Presentation API, not competing notification systems. Both inherit the existing Universal Presentation API & Communication Cartography proposal (particularly sections 3–5 and 10–15) for authoritative event identity, decision-map precedence, preference ownership, dependency guards, surface routing, delivery, lifecycle and diagnostics. Do not introduce a parallel registry, notification bus, preference store, toggle hierarchy, scheduler or debug subsystem. GUI, console, agent API and automation are clients of the same contract. Ani-Lab is an authoring client, not a runtime authority.
 
 Every active optional notification identity must support the established two independent Shelf-context switches wherever delivery is supported. A context may be unavailable; this is not the same as user OFF. No fake working switch. Preserve existing defaults and user preferences, existing master/audience/severity/individual gates, and existing separate communication controls where actually present. Settings rows are generated from the canonical registry, not from the creative text/PNG candidates or Static/Dynamic modes. The historical 45 explicit rule rows plus suppression are an inventory starting point, not a fixed ceiling or verified complete inventory. Do not expose the null suppression row as a notification.
 
@@ -67,7 +66,6 @@ A notification is an extensible composition of individually identifiable slots, 
 | text.detail | Factual result templates | Detail entrances | Font, wrapping, alignment |
 | text.aside | Optional playful remarks | Aside animations | Eligibility, duration, spacing |
 | artwork.provider | Provider icons | Icon motion | Position, scale, visibility |
-| action.reconnect | Approved recovery labels | Action-safe motions | Focus, handler ID |
 | container | Surface styles | Container entrance/exit | Border, background, clipping |
 
 No fixed number of text blocks or images. Text and artwork may be left, right, above, below or independently anchored within validated responsive layout constraints. Multiple text blocks may have completely different pools, styling, motion and placement. Preserve reserved text space and avoid accidental reflow when artwork changes.
@@ -88,15 +86,15 @@ The purpose is effectively open-ended recombination: adding new eligible assets 
 
 For the proposed headline-led notification family, the primary header text is the primary **composition driver** (not the functional outcome). After the actual event establishes eligible headline candidates, select the headline first. The selected primary header text determines the bottom text, directly or through a pool; the resolved bottom text determines the PNG, directly or through a pool. Headline/event artwork routes only establish an inherited default or permitted envelope; never select artwork ahead of bottom text. The header is an aesthetic root of the composition, not a new operational event. Primary header and secondary text (also called bottom text) are logical roles, not physical positions. The primary header is the larger/main message, e.g. Success!, and may appear anywhere in the layout; the secondary text may also be repositioned. No rule depends on screen coordinates or text being on the right.
 
-| Illustrative event context | Primary header | Secondary route | PNG route of selected secondary entry | Optional button |
-| --- | --- | --- | --- | --- |
-| Completed save | Success! | Pool: completion.copy | Inherited completion.artwork pool | None |
-| Actual failure | Oh no! | Pool: failure.copy | Entry-specific worried PNG or pool | Existing permitted recovery action if applicable |
-| Connection expired | Reconnect needed | Direct: connection.expired | Direct: worried.png | Reconnect, if authorized |
-| Pending operation | Working on it | Pool: progress.copy | Pool: patient.artwork | Only a permitted applicable action |
-| Informational event | Heads up | Direct: info.notice | Pool: neutral.artwork | Optional authorized action |
+| Illustrative event context | Primary header | Secondary route | PNG route of selected secondary entry |
+| --- | --- | --- | --- |
+| Completed save | Success! | Pool: completion.copy | Inherited completion.artwork pool |
+| Actual failure | Oh no! | Pool: failure.copy | Entry-specific worried PNG or pool |
+| Connection expired | Reconnect needed | Direct: connection.expired | Direct: worried.png |
+| Pending operation | Working on it | Pool: progress.copy | Pool: patient.artwork |
+| Informational event | Heads up | Direct: info.notice | Pool: neutral.artwork |
 
-Names, files and action examples are illustrative. Mandatory facts and event eligibility constrain every route. The secondary text determines the actual image route. A header may provide a shared inherited artwork default through its secondary-text pool, never a direct PNG selection.
+Names and files are illustrative. Mandatory facts and event eligibility constrain every route. The secondary text determines the actual image route. A header may provide a shared inherited artwork default through its secondary-text pool, never a direct PNG selection.
 
 Illustrative declarative relationships (not a finalized schema):
 ```json
@@ -256,55 +254,6 @@ A bottom-text entry can instead use an explicit list of eligible PNGs, a named p
 
 Examples: Success! → random text from A → inherited PNG pool B; Success! → Shhh... → pool B excluding loud images; Success! → Saved safely. → exactly thumbs-up.png every time, unless a hard exception or mandatory constraint forbids it. A fixed link is not a probability weight. Audit direct targets outside default pools, repeat selections, exclusions against fixed links, large text pool loading and selected-only PNG reads/decodes.
 
-## 4.10 Primary header-controlled Liquid Buttons and authorized action bridge — owner direction
-
-The primary header may determine whether an interactive **Liquid Button** component is included in a notification, in addition to determining its secondary text. "Liquid Button" is the proposed owner-facing name for a modular, conditionally included interactive control, not a commitment to a particular animation, position, visual material, or new external library. Multiple independently identified buttons may be supported where appropriate. Header and secondary text are logical roles independent of screen location; "bottom text" is shorthand for the secondary message, not a requirement for physical placement.
-
-Dependency chain:
-- Actual event and authorized action context → primary header → secondary text → PNG (only secondary text may directly bind a PNG).
-- Actual event and authorized action context + primary header → optional Liquid Button presence, eligible action ID and presentation.
-- Resolved components → per-element motion/style → validation → rendering.
-- Actual explicit user activation of a valid button → existing authorized functional handler, through a narrow validated action bridge.
-
-Example (illustrative, not existing handler names):
-```text
-IF primaryHeader IS "Success!"
-    THEN secondaryText FROM success.messages
-    AND liquidButton ABSENT
-
-IF primaryHeader IS "Reconnect needed"
-    AND event AUTHORIZES reconnect
-    THEN liquidButton PRESENT WITH ACTION reconnect
-
-IF primaryHeader IS "Sign in needed"
-    AND event AUTHORIZES login
-    THEN liquidButton PRESENT WITH ACTION login
-```
-
-Header rules select an action only from the event's permitted action capabilities and current functional state, never grant permission or fabricate a new capability. The app owns handlers, authorization, provider/account identity, validated parameters, deduplication, recovery, outcomes and any required confirmation. Presentation owns visibility of optional buttons, label/style/layout/motion and selection among permitted action IDs. Required recovery controls are not optional decoration: a header rule, random choice, exclusion or missing asset may not hide a required action or prevent the user from using an existing truthful recovery path. If a design cannot satisfy these constraints and applicable hard exclusions together, reject the design and retain the existing safe functional recovery surface.
-
-A Liquid Button definition references a stable allowlisted action ID and approved event-context bindings, never executable callbacks, arbitrary URLs, raw API endpoints, credentials, unrestricted DOM access or arbitrary app commands. Only a genuine authorized user activation (click or accessible keyboard equivalent) dispatches the request; rendering, randomization, animation, configuration import and preview never execute actions. The trusted bridge revalidates current event/operation/account/provider context and authorization at dispatch time; rejects stale, mismatched or unsupported requests; and preserves existing single-flight/idempotency, error and cancellation semantics. Functional action results return through the existing authoritative event path, not a fabricated presentation success. No action or button acknowledgement is a prerequisite for unrelated operation completion. Ani-Lab simulates actions without touching real accounts or runtime operations.
-
-Keep button content, appearance and animation individually modular and compatible with existing per-slot pools. Button labels must accurately describe the selected action, and not be randomly paired with an incompatible handler. Maintain visible focus, keyboard activation, readable labels, safe placement and click targets. Use existing functional interfaces rather than parallel action systems. The actual action registry, available handler IDs and existing recovery obligations must be identified in the later source audit; no new login, reconnect, logout or other functional capability is authorized by this proposal.
-
-Audit cases: same primary header in alternate physical positions resolves the same dependencies; fixed secondary-text-to-PNG link still overrides random pools subject to exceptions; header enables a permitted reconnect/login button; unsupported action rejected; success with no optional button; required action preserved even if header requests absence; stale provider/session context rejected; repeated clicks respect existing single-flight; preview/animation never dispatches action; missing PNG or animation failure does not disable a required control. No code changes.
-
-### 4.10.1 Liquid Button fault containment and segmentation — owner requirement
-
-The Liquid Button is a separately identifiable, independently testable and replaceable presentation module, with a narrow functional action bridge. Its rendering, event listeners, styling, animation, local state, asynchronous work and cleanup must remain contained within its own component boundary. Use existing component isolation mechanisms if sufficient; stronger isolation is required if source review or fault injection demonstrates leakage. Do not introduce a separate process, iframe, framework or duplicated functional handler merely for theoretical isolation; select the simplest proven boundary that meets the requirement.
-
-A Liquid Button failure must never crash or block the notification renderer, other text/artwork/motion slots, notification lifecycle, unrelated Liquid Buttons, or any ReDown operation. A missing/invalid optional button, failed mount, animation exception, rejected handler request, stale context, timeout or failed cleanup must be contained. Keep the remainder of the notification intact and readable; omit or degrade the faulty optional control independently. Where the action is mandatory for recovery, fall back to an existing independently owned functional control or safe recovery surface. Never silently remove the only required recovery path. Functional handler failures remain genuine functional outcomes; presentation does not conceal, reinterpret or duplicate them.
-
-Separate the button presentation module from the trusted app-owned action dispatch/authorization boundary. The visual component has no unrestricted access to app state or arbitrary execution; it receives only the minimal validated context and dispatches an allowed request on explicit activation. Its failure cannot compromise other actions or functional state. Avoid shared mutable UI state, global listeners/styles and uncaught asynchronous failures. Validate per-button lifecycle, cancellation, stale-result handling, and isolation from siblings; maintain the established functional deduplication and recovery mechanisms.
-
-Required later audit/fault-injection examples: optional button fails to mount while text and PNG continue rendering; button animation or event listener throws while sibling controls remain responsive; dispatch rejects or times out without blocking unrelated operations; one button fails while another works; dismissal cancels stale presentation updates; missing mandatory recovery button retains an independent valid recovery path; no duplicate functional action or false success after component failure. These are design requirements pending source verification, not permission to implement.
-
-### 4.10.2 Existing functional command reuse — future Reconnect example
-
-The intended future Reconnect button is another authorized caller of the existing app's functional command, not another reconnect implementation. Source inspection on the reviewed Mini branch identifies typed provider-specific connect commands in redown-mini/src/api.mjs (lines 47–55, 277–297) and the Shelf request wrapper and provider-card handlers in redown-mini/src/shelf.mjs (lines 128–135, 451–474). Existing provider-card clicks can select disconnect when already connected, so a Liquid Button must not blindly trigger those DOM controls. Verify the correct explicit action and its authorization, current provider/account binding, consent, gesture, concurrency and lifecycle requirements. The current connect commands require confirmed:true; configuration cannot supply confirmation on the user's behalf. Do not infer that a dedicated reconnect command or safe shared admission mechanism already exists. In addition, worker.mjs lines 238–245 currently reject ordinary runtime requests unless the sender has the extension's own ID and exact Shelf URL (with a distinct narrow console-observation path). Shelf-free presentation eligibility is not command authorization. Any later action-capable surface must preserve sender validation and use a narrowly authorized trusted path, never a generic content-script or webpage command relay. This is a future integration constraint, not authorization to expand sender permissions. If the necessary functional seam is not available, document it and defer the real action rather than modify existing authentication behavior.
-
-The next Codex proposal ([Cartography §§5.1–5.3](../../laboratory/agent-native/PRESENTATION-AUTOMATION-CARTOGRAPHY-PROPOSAL.md)) requires the first-class Static/Dynamic contract, minimal controlled working composition and future-compatible Liquid Button contract/source discovery. This is not an instruction to activate production buttons or execute real authentication. Test an inert/simulated action only if useful. Later, explicitly authorized integration must use the same existing app-owned command, preserve shared admission/deduplication across surfaces and return authoritative outcomes. Closing, muting or dismissing the notification invalidates future clicks and stale visual work; it does not cancel or retry an already authorized functional operation. An action failure never changes an unrelated save or sibling slot. A future button remains optional and subject to the same visibility and exception policy; independent functional recovery remains available.
-
 ## 5. Illustrative declarative schema (not finalized)
 
 Illustrates a reconnect-related presentation, not a required existing event ID or implementation contract. A direct route selects one candidate; a pool route selects from its eligible members. Exactly one route mode is active for each edge at a time. The declared default is used only when the selected entry has no explicit artwork route. Every route obeys exceptions.
@@ -335,19 +284,12 @@ Illustrates a reconnect-related presentation, not a required existing event ID o
       "kind": "artwork",
       "content": {"fromSelectedSecondary": "artwork"},
       "motion": {"pool": "motion.mascot"}
-    },
-    {
-      "id": "recoveryButton",
-      "kind": "liquidButton",
-      "content": {"fromSelectedHeader": "button"},
-      "motion": {"pool": "motion.button"}
     }
   ],
   "headerCandidate": {
     "id": "header.reconnect",
     "template": "Reconnect needed",
-    "secondary": {"pool": "recovery.copy"},
-    "button": {"actionId": "illustrative.reconnect"}
+    "secondary": {"pool": "recovery.copy"}
   },
   "secondaryCandidate": {
     "id": "copy.recovery.expired",
@@ -360,7 +302,7 @@ Illustrates a reconnect-related presentation, not a required existing event ID o
 }
 ```
 
-A real catalog may contain many separate entries and independent motion/style definitions. The sample embeds one entry solely to demonstrate the relationships. A header's secondary route may instead name a specific text candidate; the resolved secondary's artwork route may instead name a reusable pool. The button remains isolated, event-authorized and independently validated; it is not a prerequisite for the artwork chain. Identifiers are illustrative. Real registry and schema ownership remain subject to source audit.
+A real catalog may contain many separate entries and independent motion/style definitions. The sample embeds one entry solely to demonstrate the relationships. A header's secondary route may instead name a specific text candidate; the resolved secondary's artwork route may instead name a reusable pool. Identifiers are illustrative. Real registry and schema ownership remain subject to source audit.
 
 ## 6. Containment, safety and determinism
 
@@ -404,4 +346,4 @@ Future statistical weighting, vectorization, automated aesthetic evaluation, con
 
 The Ani-Lab workshop README at https://github.com/thanks-cohn/ani-lab/blob/main/redown-mini-015-presentation-lab/README.md documents the existing isolated preview, pinned Mini 0.1.15 donor, notification design lab, independently positioned artwork and text, advanced motion proposals and design variants. These are useful prior work, not proof of a production dynamic composition engine. Actual runtime contracts and source boundaries remain to be audited.
 
-This standalone proposal defines the composition model of the Universal Presentation API & Communication Cartography proposal. Its Section 5.1 now includes both modes and a minimal working controlled Dynamic example within the existing campaign's interchangeable presentation demonstration. This is an aspect of the same API, not a competing project. The larger composition capabilities remain staged. Sections 5.2–5.3 require the future-compatible Liquid Button contract, source discovery and this companion design reference without extracting existing functional controls or authorizing real action dispatch. In particular, production Liquid Button integration, new action capabilities, complete advanced dynamic rule authoring and live Ani-Lab integration remain subject to separately authorized implementation; a controlled inert/simulated button example is permissible within the campaign's test scope. This standalone proposal must not supersede any current work order, alter AGENTS.md, modify protected Base V4, change permissions, or initiate implementation. No code changes are authorized by this document. Review and approve separately before converting any portion into a Codex request.
+This standalone proposal defines the composition model of the [Universal Presentation API & Communication Cartography proposal](../../laboratory/agent-native/PRESENTATION-AUTOMATION-CARTOGRAPHY-PROPOSAL.md). Its Sections 5.1–5.2 include both modes and a minimal working controlled Dynamic example within the existing interchangeable presentation demonstration. This is an aspect of the same API, not a competing project. Full advanced authoring, motion orchestration, live Ani-Lab integration and statistical learning remain staged. Current scope is communication only: existing functional controls, action paths, authorization and recovery remain protected, with no new interactive notification components, action references, command bridge or corresponding discovery/demo requirement. Normal dismissal and Settings controls retain their existing scoped presentation responsibilities; Research Kit Recover & Reset is a separate existing work item and is unaffected. Historical designs are not authority for this revision. This standalone proposal must not supersede any current work order, alter AGENTS.md, modify protected Base V4, change permissions, or initiate implementation. No code changes are authorized by this document. Review and approve separately before execution.
