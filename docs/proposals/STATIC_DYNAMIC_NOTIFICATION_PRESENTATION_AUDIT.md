@@ -3,6 +3,7 @@
 **Date:** 2026-12-15  
 **Status:** Standalone design audit, not a Codex request or runtime acceptance certificate.  
 **Reviewed:** Draft 0.7 at f1fae39076700b02b8a9d11c5ae63609781d8bbe and refinements in [Draft 0.8](https://github.com/thanks-cohn/Click2Cloud/blob/4e807a0b3729fa07dca37cb32bcbda04ee6090fa/docs/proposals/STATIC_DYNAMIC_NOTIFICATION_PRESENTATION.md).  
+**Latest reviewed revision:** [Draft 1.2](https://github.com/thanks-cohn/Click2Cloud/blob/21fba321380980b2a442d7afe1c1e72b04ca7f55/docs/proposals/STATIC_DYNAMIC_NOTIFICATION_PRESENTATION.md). Earlier findings and revision-specific notes below are retained as audit history.
 **Decision:** Conceptually coherent after the documented refinements. Ready for owner review and a later source-level feasibility audit; not ready for unconditional implementation/release approval.
 
 ## 1. Audit scope and evidence
@@ -97,3 +98,20 @@ Additional proposed acceptance cases (not executed): header moved to left/right/
 Reviewed [Draft 1.1](https://github.com/thanks-cohn/Click2Cloud/blob/c049cc4421bcb008b5bb720c782965d9a89c14d6/docs/proposals/STATIC_DYNAMIC_NOTIFICATION_PRESENTATION.md), Section 4.10.1. Liquid Button presentation must be independently contained and replaceable; the trusted action bridge remains app-owned and independently validated. No button failure may propagate to notification text, PNG, sibling controls, lifecycle or unrelated functional operations. Optional controls may degrade independently; mandatory recovery must retain an existing functional fallback. Choose the simplest sufficient isolation mechanism based on source review and fault injection rather than assuming a new framework or process is necessary.
 
 Additional proposed fault-injection tests (not executed): failed mount, thrown event listener, animation error, asynchronous timeout/rejection, cleanup failure, stale results after dismissal, one failed button alongside a working sibling, and failed mandatory recovery control with an independently owned recovery path. Verify that other notification components remain readable and responsive, operations complete independently, and no duplicate dispatch or false success is produced. Actual containment, existing fallback ownership and the appropriate implementation boundary remain to be verified. Documentation only; no implementation authorization.
+
+## 10. Draft 1.2 — full text consistency and event-agnostic review
+
+Reviewed the proposal text against the owner's latest relationship decisions. Corrected the following drafting issues (not proven runtime bugs):
+
+| Finding | Disposition |
+| --- | --- |
+| Repeated Success! examples could imply success-only support | Explicit scope covers any eligible existing notification event, including errors, warnings, information, progress, connection/recovery, cancellation and future authorized events. Examples are illustrative, not an asserted event inventory. |
+| Earlier header rules appeared to select artwork directly | Clarified inherited default as a secondary-entry route; revised pseudocode, routing table and sample schema. Only the selected secondary entry owns PNG selection. |
+| Earlier illustrative schema showed unrelated independent slots instead of the required chain | Replaced it with an explicit primary-header → secondary-text → PNG relationship and an independently authorized Liquid Button branch. |
+| Direct and pool choices might be interpreted as mutually exclusive at whole-notification level | All four combinations explicitly allowed. Each edge independently uses one selected route mode; fixed target bypasses random selection only for its edge. |
+| Reusing text or image pools across notification families might be mistaken for forbidden cross-event mixing | Shared eligible pools are allowed; event facts and entry eligibility remain mandatory. No needless duplicate libraries. |
+| Requiring this layout for all existing notifications could cause regressions | Preserve surfaces that lack header, secondary text, artwork or buttons. Apply the mandatory dependency chain to header-led compositions, not force a new layout everywhere. |
+
+Additional acceptance scenarios (not executed): exercise all four direct/pool combinations for non-success events; pending never displays completed-success facts; failure/warning may reuse neutral artwork but not incorrect factual copy; reconnect header selects secondary text and independently permits a validated recovery button; an exact PNG link remains stable across random draws; a forbidden direct link never bypasses the exception; moving header does not affect selection; existing notification without artwork or header retains its behavior. No source implementation or live verification performed.
+
+Remaining source-audit tasks: inspect actual event inventory and event ownership; determine which existing families can adopt the contract without changes to functional semantics; confirm trusted action bridge and independently owned recovery fallback; define precise configuration/schema and resource budgets; prove selected-only image loading and failure containment. No new functional events or permissions authorized. Draft 1.2 is ready for further source-level feasibility review, not an active Codex request.
