@@ -1,5 +1,5 @@
 {
-  "revision": "foundation-03-owner-approved-Q21-Q38",
+  "revision": "foundation-04-owner-approved-hardening",
   "date": "2026-12-15",
   "source_precedence": [
     "latest explicit owner decisions",
@@ -22,7 +22,7 @@
     "Q12": "72 hours hard expiry from issuance; later owner correction supersedes seven days.",
     "Q13": "Retired slot unavailable until last outstanding lease expires.",
     "Q14": "Verified account login and self-service recovery/installation management.",
-    "Q15": "Full refund zero remaining until preserved next renewal; missing anchor unresolved.",
+    "Q15": "Full refund zero remaining until preserved next renewal; Q28 applies if conclusively never enrolled; uncertain historical anchor requires recovery.",
     "Q16": "Expired premium and unreachable authority: hold remote, Local unlimited.",
     "Q17": "Dispute/chargeback suspends new premium authorizations pending resolution.",
     "Q18": "Price undecided; $6.99 candidate only.",
@@ -92,7 +92,11 @@
     "no_prior_anchor_full_refund": "refund_date_zero_until_next_anniversary",
     "hosting": "supabase_edge_functions",
     "sandbox_artificial_price_authorized": true,
-    "transparent_architecture": true
+    "transparent_architecture": true,
+    "free_quota_enforcement": "best_effort_per_installation_cap_10",
+    "distributed_overshoot_accepted": true,
+    "research_clock": "isolated_test_only",
+    "preserve_functionality_first": true
   },
   "open_gates": [
     "Identity Google OAuth credentials and exact callback configuration",
@@ -101,5 +105,10 @@
     "Actual delivery path inventory and justified scope additions",
     "Sandbox catalog tax configuration and runtime tests",
     "Final price, Stripe eligibility, tax, website/support, production release"
-  ]
+  ],
+  "owner_clarifications": {
+    "quota_priority": "Preserve functionality and legitimate saves first. Enforce normal ten-credit caps with simple serialized per-installation reservations; accept occasional distributed undercounting, do not introduce global locks, per-save licensing calls, artificial delays or a central free accounting service.",
+    "research_clock": "Independent client and server test clocks; advance and rewind in isolated research only. Same pure policy as production, no customer-accessible bypass or clock override, no real system-clock changes.",
+    "hardening": "Apply audit fixes and consolidate execution instructions; continue independent work, report blocked tests honestly."
+  }
 }
