@@ -305,7 +305,10 @@ html[data-edition='night'] {
 #visual-palette img { display: block; pointer-events: none; }
 
 [data-appearance="cluddy"] .rail h1 {font:400 1.65rem/1.1 var(--p-title);letter-spacing:0}
-[data-appearance="cluddy"] .provider .subtle {font:400 1rem/1.25 var(--p-description)}
+.provider .state,
+.provider .subtle {font-family:var(--p-description,Schoolbell,system-ui,sans-serif);font-weight:400;letter-spacing:normal;text-transform:none}
+.provider .state {font-size:.9rem;line-height:1.25}
+.provider .subtle {font-size:1rem;line-height:1.25}
 [data-appearance="cluddy"] .provider {padding:8px;margin-bottom:10px}
 [data-appearance="cluddy"] .logo img {width:78%;height:78%;object-fit:contain}
 [data-appearance="cluddy"] .local-art img {width:100%;height:100%}
