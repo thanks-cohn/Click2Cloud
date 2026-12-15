@@ -1,4 +1,4 @@
-import { client, discover, inspect, resolve, readyCopy, record, compose } from './presentation.mjs';
+import { client, discover, inspect, resolve, readyCopy, record } from './presentation.mjs';
 const { catalog, groups, contexts, visual, defaults } = discover();
 const $ = (id) => document.getElementById(id);
 function add(parent, tag, text, id) {
@@ -106,7 +106,7 @@ export function mount(dismiss) {
   const fixedGroup = add(card, 'div', null, 'fixed-notice-group');
   add(fixedGroup, 'h3', 'Capture & Save Notifications');
   switches(fixedGroup, fixedId, 'Right-click Success artwork', inspect(fixedId));
-  add(fixedGroup, 'small', 'Optional Shelf artwork only. Original save confirmation stays on.');
+  add(fixedGroup, 'small', 'Optional artwork in the webpage's bottom-right corner. Original save confirmation stays on.');
   const review = disclosure(card, 'notification-review', 'Browse ' + catalog.entries.length + ' entries');
   const search = add(review, 'input', null, 'notification-search');
   search.type = 'search';
@@ -248,16 +248,7 @@ export function mount(dismiss) {
       aside.hidden = !aside.textContent;
     }
   };
-  const noticeArt = document.createElement('img');
-  noticeArt.id = 'fixed-native-success-art';
-  noticeArt.alt = '';
-  noticeArt.hidden = true;
-  noticeArt.setAttribute('aria-hidden', 'true');
-  noticeArt.addEventListener('error', () => { noticeArt.hidden = true; });
-  $('notice').append(noticeArt);
-  function clearFixed() { noticeArt.hidden = true; }
   apiClient.subscribe((p) => {
-    if (!resolve(p, fixedId, 'open').eligible) clearFixed();
     card.hidden = false;
     $('presentation-design').hidden = false;
     for (const control of card.querySelectorAll('input,button')) control.disabled = false;
@@ -297,19 +288,6 @@ export function mount(dismiss) {
   return {
     providers,
     show(row, operationId) {
-      clearFixed();
-      // The protected text presenter owns admission, dismissal, time and geometry.
-      // Optional composition must never suppress or replace that presenter.
-      if (row.id === 'saved' && apiClient.read()) {
-        try {
-          const result = compose(apiClient.read(), fixedId, 'open');
-          if (result.path) {
-            noticeArt.src = result.path;
-            noticeArt.hidden = false;
-            record(fixedId, 'open', 'paint', operationId, {mode:'Static'});
-          }
-        } catch { clearFixed(); }
-      }
       if (inspect(row.id).status !== 'admitted') return true;
       if (!apiClient.allowed(row.id, 'open', operationId)) return false;
       record(row.id, 'open', 'paint', operationId, { mode: 'Static' });

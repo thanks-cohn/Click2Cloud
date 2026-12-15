@@ -13,6 +13,51 @@ import { createGoogle } from './google.mjs';
 import { presenter } from './notifications.mjs';
 import { createOperations } from './operations.mjs';
 
+// Graft 3: optional isolated-world artwork, no operational dependency.
+async function viewportArtwork(encoded, context, expires, expectedUrl) {
+  const key = 'redown-mini.presentation.v1', slot = '__redownMiniViewportArtworkV1';
+  const allowed = p => p?.version === 1 && Number.isSafeInteger(p.revision) &&
+    ['master','consumer','severity.success','fixed-native-success'].every(k => p[context]?.[k] === true);
+  if (document.hidden || location.href !== expectedUrl || Date.now() >= expires) return;
+  globalThis[slot]?.();
+  let host, timer, cancelled = false;
+  const changed = (changes, area) => { if (area === 'local' && changes[key]) clear(); };
+  function clear() {
+    cancelled = true;
+    host?.remove();
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', clear);
+    removeEventListener('pagehide', clear);
+    chrome.storage.onChanged.removeListener(changed);
+    if (globalThis[slot] === clear) delete globalThis[slot];
+  }
+  globalThis[slot] = clear;
+  try {
+    chrome.storage.onChanged.addListener(changed);
+    document.addEventListener('visibilitychange', clear);
+    addEventListener('pagehide', clear, {once:true});
+    timer = setTimeout(clear, Math.max(0, expires-Date.now()));
+    if (!allowed((await chrome.storage.local.get(key))[key]) || cancelled) return clear();
+    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], {type:'image/png'}));
+    try {
+      if (cancelled || document.hidden || location.href !== expectedUrl || Date.now() >= expires ||
+          !allowed((await chrome.storage.local.get(key))[key]) || cancelled) return clear();
+      host = document.createElement('div');
+      host.setAttribute('aria-hidden','true');
+      host.style.cssText = 'all:initial!important;position:fixed!important;right:12px!important;bottom:12px!important;width:64px!important;height:64px!important;z-index:2147483647!important;pointer-events:none!important;display:block!important;';
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 128;
+      canvas.style.cssText = 'width:64px;height:64px;display:block;pointer-events:none;';
+      const scale = Math.min(128/bitmap.width,128/bitmap.height);
+      const width = bitmap.width*scale, height = bitmap.height*scale;
+      canvas.getContext('2d').drawImage(bitmap,(128-width)/2,(128-height)/2,width,height);
+      host.attachShadow({mode:'closed'}).append(canvas);
+      document.documentElement.append(host);
+    } finally { bitmap.close(); }
+  } catch { clear(); }
+}
+
 const debugKey = 'redown-mini.debug.v1';
 
 export function start(api, options = {}) {
@@ -61,6 +106,42 @@ export function start(api, options = {}) {
   let nextCapture = 0;
   let captureTicket;
   const handledClicks = new WeakSet();
+  let artworkEpoch = 0;
+  async function offerArtwork(row, origin, watch, epoch, began) {
+    if (row?.kind !== 'native' || row.state !== 'complete' ||
+        !row.outputs?.length || !row.outputs.every(o => o.state === 'complete') ||
+        epoch !== artworkEpoch || Date.now()-began > 30000) return;
+    const pinned = await origin;
+    if (!pinned) return;
+    watch.verify();
+    const current = await activeDocument(api,{id:pinned.tabId,windowId:pinned.windowId,url:pinned.url});
+    if (current.documentId !== pinned.documentId || current.url !== pinned.url) return;
+    const contextFor = async () => {
+      const shelves = (await api.runtime.getContexts({contextTypes:['SIDE_PANEL']}))
+        .filter(c => c.documentUrl === shelfUrl);
+      if (shelves.some(c => c.windowId === pinned.windowId)) return 'open';
+      if (shelves.some(c => !Number.isSafeInteger(c.windowId) || c.windowId < 0)) return null;
+      return 'closed';
+    };
+    const context = await contextFor();
+    if (!context) return;
+    const key = 'redown-mini.presentation.v1', p = (await storage.get(key))[key];
+    if (p?.version !== 1 || !Number.isSafeInteger(p.revision) ||
+        !['master','consumer','severity.success','fixed-native-success'].every(k => p[context]?.[k] === true)) return;
+    const response = await fetch(api.runtime.getURL('redown-cluddy-outline-lab/originals/success-cloud-mascot.png'));
+    if (!response.ok) return;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (!bytes.length || bytes.length > 4*1024*1024) return;
+    let binary = '';
+    for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
+    const latestContext = await contextFor();
+    if (epoch !== artworkEpoch || Date.now()-began > 30000 || context !== latestContext) return;
+    watch.verify();
+    await api.scripting.executeScript({
+      target:{tabId:pinned.tabId,documentIds:[pinned.documentId]},
+      func:viewportArtwork,args:[btoa(binary),context,Date.now()+3000,pinned.url]
+    });
+  }
 
   async function project() {
     const { menu: row } = await config.read();
@@ -135,6 +216,7 @@ export function start(api, options = {}) {
   api.commands.onCommand.addListener((command, tab) => {
     if (command === 'open.settings') return nav.open(tab?.windowId);
     if (!commands.includes(command)) return;
+    artworkEpoch++;
     emit('worker','input',{kind:'screenshot',stage:command});
     const received=performance.now();
     const oversizedUrl = typeof tab?.url === 'string' && tab.url.length > 8192;
@@ -195,7 +277,16 @@ export function start(api, options = {}) {
     try { source = nativeSource(info); }
     catch { /* Keep only the bounded typed rejection in the queued closure. */ }
     const received=performance.now();
-    background(rates.run(async()=>{
+    const epoch = ++artworkEpoch, began = Date.now();
+    let artworkWatch, origin;
+    try {
+      if (Number.isSafeInteger(tab?.id) && Number.isSafeInteger(tab?.windowId) && /^https?:\/\//i.test(tab?.url ?? '')) {
+        const delivered = {id:tab.id,windowId:tab.windowId,url:tab.url};
+        artworkWatch = watchVisibleDocument(api, delivered);
+        origin = activeDocument(api, delivered).then(p => { artworkWatch.pin(p); artworkWatch.verify(); return p; }).catch(() => null);
+      }
+    } catch { artworkWatch?.close(); artworkWatch = null; }
+    const work = rates.run(async()=>{
       if (!rates.allow('native',received)) throw issue('USER_RATE_LIMIT');
       return operations.run('native', Number(match[1]), async state => {
       const { menu: row } = state;
@@ -219,7 +310,11 @@ export function start(api, options = {}) {
       }
       return { ...payload, targets: [target], revision: row.revision };
     }, lane, snapshot);
-    }), true);
+    });
+    background(work, true);
+    if (artworkWatch && origin)
+      void work.then(row => offerArtwork(row, origin, artworkWatch, epoch, began))
+        .catch(() => {}).finally(() => artworkWatch.close()).catch(() => {});
   });
 
   const debug = { get: async () => (await storage.get(debugKey))[debugKey] === true,

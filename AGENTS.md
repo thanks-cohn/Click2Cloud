@@ -1,2 +1,3 @@
-# Graft 2 notification proof — experimental only
-Read laboratory/agent-native/graft-2-notifications/README.md. Preserve pre-graft operational runtime. This branch is not an active Codex campaign; do not execute archived requests without new owner authorization. First verify actual Chrome worker registration, provider Connect/Log out, native right-click and Alt+Q; then verify the fixed opt-in Shelf artwork through the existing Presentation API. Preserve all original protected feedback and settings. Do not expand delivery or add worker dependencies without a separate owner-approved work order.
+# ReDown Mini — Graft 3 viewport experiment
+
+Experimental owner branch only; no Codex campaign authorized. Read laboratory/agent-native/graft-3-viewport/README.md. Preserve core functionality; do not merge or deploy. Existing work orders are historical references.

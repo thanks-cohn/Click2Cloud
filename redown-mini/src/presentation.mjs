@@ -55,9 +55,14 @@ const defaults = () => ({
 // Accept exactly the prior version-1 column shape, filling only the new optional field.
 // No unknown keys, invalid values or explicit existing preferences are discarded.
 function migrate(p) {
-  if (!object(p) || p.version !== 1 || !object(p.open) || Object.hasOwn(p.open, 'fixed-native-success')) return p;
-  if (!shape(p.open, switches('open').filter(k => k !== 'fixed-native-success'))) return p;
-  return {...p, open: {...p.open, 'fixed-native-success': false}};
+  if (!object(p) || p.version !== 1) return p;
+  let next = p;
+  for (const c of contexts) {
+    if (!object(next[c]) || Object.hasOwn(next[c], 'fixed-native-success')) continue;
+    if (!shape(next[c], switches(c).filter(k => k !== 'fixed-native-success'))) continue;
+    next = {...next, [c]: {...next[c], 'fixed-native-success': false}};
+  }
+  return next;
 }
 export function validate(p) {
   p = migrate(p);
@@ -86,7 +91,7 @@ export function resolve(p, id, c) {
     eligible: !off,
     stored: p[c][id],
     reason: off || 'on',
-    channel: c === 'open' ? 'Shelf' : 'Observation Console',
+    channel: id === 'fixed-native-success' ? 'Authorized webpage' : c === 'open' ? 'Shelf' : 'Observation Console',
   };
 }
 export function preflight(p, change) {
