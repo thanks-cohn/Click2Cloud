@@ -1,4 +1,4 @@
-# ReDown Mini 0.1.15 · Research Kit 0.1.18
+# ReDown Mini 0.1.16 · Research Kit 0.1.19
 
 ## Start once
 
@@ -43,8 +43,8 @@ Mini Settings → **Pop Out Console** opens or raises the single console. Immedi
 Use a new extraction folder and the ZIP and SHA256SUMS from the same delivery. Compare the printed SHA-256 with the research-kit entry before extracting. Change the paths for your machine.
 
 ```cmd
-set "LAB=%USERPROFILE%\ReDownLab-0.1.18"
-set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.18-research-kit.zip"
+set "LAB=%USERPROFILE%\ReDownLab-0.1.19"
+set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.19-research-kit.zip"
 certutil -hashfile "%ZIP%" SHA256
 mkdir "%LAB%" && tar -xf "%ZIP%" -C "%LAB%"
 ```
@@ -74,8 +74,8 @@ From the folder with both ZIPs, manifest.json, build-receipt.json and SHA256SUMS
 
 ```sh
 sha256sum -c SHA256SUMS
-LAB="$HOME/ReDownLab-0.1.18"
-mkdir "$LAB" && unzip -q redown-mini-0.1.18-research-kit.zip -d "$LAB"
+LAB="$HOME/ReDownLab-0.1.19"
+mkdir "$LAB" && unzip -q redown-mini-0.1.19-research-kit.zip -d "$LAB"
 ```
 
 For optional reuse, set these before launch or activate a compatible existing venv.
@@ -166,3 +166,11 @@ Keep the targeted export private. It includes available Drive object, requested 
 **Recovery**. Inspect both `domains.native` and `domains.screenshot` in the private restore marker. Each records the baseline, last owned values, revisions, pending intent and restoration result. Preserve the marker if another edit, interrupted write or missing readback prevents safe rollback. Check the current Shelf and History against the marker. A conflicting edit belongs to the owner. Never delete the marker to force another Start. Ordinary Start preserves an unresolved marker as `prior-restore.json` in the new run before changing it. The lab checks reversible preferences and History and continues distinguishable work. After losing focus or a tab, it reacquires the verified target and fixture. A closed browser can be relaunched while the run is active. A pending click or Alt+Q is never blindly repeated. A changed owner setting or uncertain write may leave `RESTORE_PENDING` for review. To run only recovery, use `recover --review RUN`. Add `--resolved` only after independently accounting for all outstanding writes. A normal cloud REVIEW_PENDING needs no recovery command.
 
 Maintainers can reproduce both ZIPs with `python package14.py NEW_DIRECTORY SOURCE_COMMIT` from this directory in the repository. Use the source commit in manifest.json. The packager reads tracked Git blobs including the existing XIII test library, checks the extension receipt and refuses to overwrite different release bytes.
+
+## Recover & Reset
+
+Pause preserves the current run. Resume continues it. Stop or F8 interrupts and allows settlement. **Recover & Reset** stops an active or paused run, waits for exclusive ownership and reviews the current marker without repeating a click or screenshot. The Research Console accepts `reset`. From the extracted directory use `call launch.cmd reset` or `sh launch.sh reset`. No run ID is required. Ready with UNCHANGED / NOT_CHECKED means the instrument is idle, without a Chrome readiness claim. Keep workload, recording and private evidence. Reset never ends a recording.
+
+For RESTORE_PENDING use the original private directory. Confirm the original Chrome profile and provider accounts. Focus the original Bungle catalog with Images, All formats, no search and the Shelf already open. Expand Save evidence in History for outstanding rows. After reviewing the displayed run, confirm the same-profile dialog or use `reset --same-profile` and switch to Chrome within three seconds. This flag attests only to the profile and accounts, never to completion of a save. Reset accepts the 0.1.15 and 0.1.16 Shelf contracts. Ordinary successor campaigns require 0.1.16. Journal v2 identifies the machine directory, not a Chrome profile. Do not confirm if unsure.
+
+Check both domain results, original run ID and reset evidence folder in the console. VERIFIED / CATALOG_VERIFIED means settings and catalog readback succeeded. Recheck current login and workload before Start. Needs review or Blocked means stop and follow the reported guidance. Preserve the marker, originals and all reset subdirectories. Check every outstanding operation and output ID against History and files before manual resolution. A missing acknowledgment, changed revision, inaccessible document, unexpanded proof, older page or unresolved prior run may require further review. Do not replay a save. Ordinary REVIEW_PENDING is independent storage review, not permission to retry. Existing `recover --review RUN` remains available. Never use --resolved without independent accounting of every outstanding operation.

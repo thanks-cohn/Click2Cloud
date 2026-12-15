@@ -1,6 +1,7 @@
 """Thin, local Tk views. All actions use the CLI dispatcher."""
 
 import json
+import time
 import os
 import queue
 import shlex
@@ -179,6 +180,9 @@ class Launcher:
             side="left"
         )
         ttk.Button(bar, text="Acquire", command=self.acquire_dialog).pack(side="left")
+        self.resetting = False
+        self.reset_button = ttk.Button(bar, text="Recover & Reset", command=lambda: self.issue(["reset"]))
+        self.reset_button.pack(side="left", padx=4)
         self.status = label(
             "F8 Stop · F9 Pause / resume · Manual recorder defaults to 4 h, 8 reports, 20,000 events",
             11,
@@ -189,14 +193,14 @@ class Launcher:
         if (lab.HOME / "restore.json").exists():
             try:
                 prior = json.loads((lab.HOME / "restore.json").read_bytes())
-                if type(prior["resolved"]) is not bool:
+                if type(prior["resolved"]) is not bool or not isinstance(prior.get("run"), str):
                     raise ValueError()
             except Exception:
                 prior = dict(resolved=False, run="unreadable marker")
             prior.setdefault("run", "unknown")
             if not prior["resolved"]:
                 self.status.config(
-                    text="RESTORE_PENDING · Review private/restore.json · recover --review "
+                    text="RESTORE_PENDING · Recover & Reset · "
                     + prior["run"]
                 )
         label("Research Console", 12, font=("TkDefaultFont", 12, "bold"))
@@ -774,7 +778,49 @@ class Launcher:
             argv += [self.trusted["path"], "--trust", self.trusted["sha256"]]
         self.issue(argv)
 
+    def request_reset(self, argv):
+        if self.busy or self.resetting:
+            return self.log("Wait for completion.")
+        try:
+            lab.parser().parse_args(argv)
+        except Exception as ex:
+            return self.log(lab.error(ex))
+        self.resetting = True
+        self.reset_button.config(state="disabled")
+        self.status.config(text="Recovering · waiting for exclusive ownership")
+        if self.ticket:
+            self.ticket.stop.set()
+        elif self.running:
+            self.issue(["stop"])
+        self.reset_wait = time.monotonic() + 40
+        self.after_settlement(argv)
+
+    def after_settlement(self, argv):
+        if self.running:
+            if time.monotonic() < self.reset_wait:
+                self.root.after(100, self.after_settlement, argv)
+                return
+            self.resetting = False
+            self.reset_button.config(state="normal")
+            self.status.config(text="Blocked · wait for settlement before retrying")
+            return
+        self.busy = True
+        if "--same-profile" in argv:
+            self.root.iconify()
+
+        def work():
+            try:
+                result = lab.dispatch(argv, lambda text: self.events.put(("status", text)))
+            except Exception as ex:
+                result = dict(state="Blocked", blocker=lab.error(ex))
+            self.events.put(("reset-done", result))
+        threading.Thread(target=work).start()
+
     def issue(self, argv):
+        if argv and argv[0] == "reset":
+            return self.request_reset(argv)
+        if self.resetting and argv != ["stop"]:
+            return self.log("Recovering · wait for settlement")
         if argv == ["stop"] and self.ticket:
             self.ticket.stop.set()
             self.status.config(text="Stopping · waiting for cleanup and report")
@@ -921,6 +967,20 @@ class Launcher:
     def pump(self):
         while not self.events.empty():
             kind, msg = self.events.get()
+            if kind == "reset-done":
+                self.busy = self.resetting = False
+                self.reset_button.config(state="normal")
+                self.root.deiconify()
+                self.log(json.dumps(msg, indent=2))
+                self.status.config(text=" · ".join(str(msg[k]) for k in
+                    ("state", "run", "restoration", "readiness", "blocker") if k in msg))
+                if msg.get("blocker") == "PROFILE_REVIEW" and messagebox.askyesno(
+                    "Recover & Reset · " + msg["run"],
+                    "Confirm the original private folder, Chrome profile and provider accounts for this run. "
+                    "Open the original Bungle catalog with ReDown open. After Yes, focus Chrome within three seconds. "
+                    "Only verified settings will be restored. No save will be repeated."):
+                    self.request_reset(["reset", "--same-profile"])
+                continue
             if kind in ("export", "export-error"):
                 self.busy = False
                 self.log("Export or validation · " + str(msg))

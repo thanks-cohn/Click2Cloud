@@ -1,0 +1,42 @@
+✖ inventory, admission and first match (128.678679ms)
+✖ revision fence, atomic guard, import and reversible overrides (10.80334ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 538.073392
+
+✖ failing tests:
+
+test at laboratory/agent-native/campaign13/presentation.test.mjs:7:1
+✖ inventory, admission and first match (128.678679ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/Click2Cloud/laboratory/agent-native/campaign13/presentation.test.mjs:15:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /PROTECTED/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at laboratory/agent-native/campaign13/presentation.test.mjs:33:1
+✖ revision fence, atomic guard, import and reversible overrides (10.80334ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/Click2Cloud/laboratory/agent-native/campaign13/presentation.test.mjs:42:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

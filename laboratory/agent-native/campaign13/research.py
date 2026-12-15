@@ -86,6 +86,9 @@ def parser():
         "preflight",
     ]:
         sub.add_parser(name)
+    q = sub.add_parser("reset", allow_abbrev=False, help="Recover & Reset the instrument")
+    q.add_argument("--same-profile", action="store_true",
+                   help="Confirm original private folder, focused Chrome profile, site and accounts")
     q = sub.add_parser("inspect")
     q.add_argument(
         "--delay",
@@ -700,6 +703,9 @@ def exercise(case, d, watch, test, planrow, info, guard, wait, owned, authorize)
 def dispatch(argv, notify=lambda _: None, token=None, accepted=None):
     a = parser().parse_args(argv)
     c = a.command
+    if c == "reset":
+        from reset import reset
+        return reset(sys.modules[__name__], notify, a.same_profile)
     if c == "inspect":
         import acquire
 
@@ -764,6 +770,7 @@ def dispatch(argv, notify=lambda _: None, token=None, accepted=None):
             "acquisition": "acquire --sequential --count 2 --kind all --route general --retry=1000ms [--preview]",
             "daily": "daily --route general --readiness-timeout=120s --max-retries=2",
             "full": "run --all --retry=10s --readiness-timeout=120s --max-retries=2",
+            "reset": "reset [--same-profile] · interrupt and review current marker without repeating saves",
             "recovery": "recover --review RUN [--resolved] after independent review",
             "research": "pin | witness | reconcile REPORT SESSION | blind REPORT | score REPORT OBSERVATIONS | sanitize REPORT | merge FILE ... | lookup TERM",
             "run": "run --all | --journey J03 --journey J04 | --custom FILE --trust HASH",

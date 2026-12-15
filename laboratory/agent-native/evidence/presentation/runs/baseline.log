@@ -1,0 +1,32 @@
+✔ Chrome consent → screenshot-only folder → cold native root and folder → verified bytes with Shelf closed (358.308464ms)
+✔ every decision row is reachable and uses a unique ID and message (8.487399ms)
+✔ warnings take precedence over successful settings, connection and capture messages (0.420645ms)
+✔ newer activity owns the popup and expiry, duplicate and late results stay quiet (6.866214ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 866.047824
+Injected return new Promise(()=>{});
+✔ Chrome consent → screenshot-only folder → cold native root and folder → verified bytes with Shelf closed (233.099241ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 246.104297
+Injected throw Error('Rejected renderer');
+✔ Chrome consent → screenshot-only folder → cold native root and folder → verified bytes with Shelf closed (344.322554ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 358.974048

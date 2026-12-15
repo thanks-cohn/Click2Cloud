@@ -1,0 +1,11 @@
+✔ inventory, admission and first match (158.188548ms)
+✔ revision fence, atomic guard, import and reversible overrides (84.60414ms)
+✔ Static/Dynamic share identity, gates, selection and error containment (107.405797ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 786.362529

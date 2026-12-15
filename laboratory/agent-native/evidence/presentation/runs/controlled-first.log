@@ -1,0 +1,13 @@
+controlled http://localhost/shelf.html
+mixed 2
+closed observed Saving… Check History for the result.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 30000ms exceeded.
+    at /workspace/Click2Cloud/laboratory/agent-native/evidence/presentation/browser.mjs:119:15 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

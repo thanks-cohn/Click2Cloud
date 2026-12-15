@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "product": "ReDown",
+  "version": "0.1.16",
+  "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+  "oauth": {
+    "clientId": "763628402500-nnvp04squ9dfpbsvp64egvgkhddlb0ff.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.file"
+    ],
+    "keySha256": "09fff7380c3e1adf0c274e7c31314e0baba1cedd67f37b30fc64d5515b422943"
+  },
+  "git": {
+    "revision": "a6a410a615de88dbd1faaa61889cd62494e1c34a",
+    "tree": "e2c8d9196192325ec0a5ef1667afb01c5bbb3fb0",
+    "dirty": false
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "downloads",
+    "sidePanel",
+    "storage",
+    "identity"
+  ],
+  "hostPermissions": [
+    "https://www.googleapis.com/*",
+    "https://api.dropboxapi.com/*",
+    "https://content.dropboxapi.com/*",
+    "https://login.microsoftonline.com/*",
+    "https://graph.microsoft.com/*",
+    "https://*.1drv.com/*",
+    "https://*.sharepoint.com/*",
+    "https://*.onedrive.com/*",
+    "https://*.sharepoint-df.com/*",
+    "https://*.my.microsoftpersonalcontent.com/*"
+  ],
+  "membersSha256": "31c00d85b4e87a3be62122552644f61ce6e295b3b8cd9c668c46386ba039e46b",
+  "members": [
+    {
+      "path": "api.mjs",
+      "mode": "0644",
+      "bytes": 22678,
+      "sha256": "2479278685c572722a17bf44822c7f774047c0691ea86404aca3f29abe23659b"
+    },
+    {
+      "path": "browser.mjs",
+      "mode": "0644",
+      "bytes": 10553,
+      "sha256": "3d2b4d1b32d0aeecd1797e880eca48781f6c01366ab094954ebc41dfc7261348"
+    },
+    {
+      "path": "cluddy.mjs",
+      "mode": "0644",
+      "bytes": 6817,
+      "sha256": "157c9a7bc2baa991ae8d0772a123cadd785af22fb6013bb640d16b04b65c27da"
+    },
+    {
+      "path": "config.mjs",
+      "mode": "0644",
+      "bytes": 12808,
+      "sha256": "cc1510fecc9533d769fac89e4debb41c0233ceedc0ef4bb93aacc4766816670b"
+    },
+    {
+      "path": "contract.mjs",
+      "mode": "0644",
+      "bytes": 10201,
+      "sha256": "108dc4eec9eb8508e561188253f6e4083402921450d03cbbcdbdce5f93d078df"
+    },
+    {
+      "path": "destinations.mjs",
+      "mode": "0644",
+      "bytes": 11567,
+      "sha256": "e0b0dff3f5f676fed7f42998db09c49857ce37aaf27d90224a0c4db9dcb65e85"
+    },
+    {
+      "path": "disclosures.mjs",
+      "mode": "0644",
+      "bytes": 1464,
+      "sha256": "75ad8680eb1cda85033a9ae7d449789674b0c0c0bd94593f36cbd1730e8cc140"
+    },
+    {
+      "path": "dropbox-upload.mjs",
+      "mode": "0644",
+      "bytes": 14914,
+      "sha256": "97556bf45dab17b16491e7887768e801ad55c159c2d295811696816be7ae9aa1"
+    },
+    {
+      "path": "dropbox.mjs",
+      "mode": "0644",
+      "bytes": 13032,
+      "sha256": "e9d1e5c59134855116e4c038efdf669ff07a4a2922294d580bb63cc6af71021d"
+    },
+    {
+      "path": "filename.mjs",
+      "mode": "0644",
+      "bytes": 4759,
+      "sha256": "995d841312e4b6b9db5b901eb7c05d39fc0b5c0e2091c9679351cc7b249d6868"
+    },
+    {
+      "path": "fonts/FingerPaint-Regular.ttf",
+      "mode": "0644",
+      "bytes": 107440,
+      "sha256": "fce000ae028b09ca53949172a838282c678796e1542d259e6da373e257377fc8"
+    },
+    {
+      "path": "fonts/JustMeAgainDownHere.ttf",
+      "mode": "0644",
+      "bytes": 72060,
+      "sha256": "0412aa1e460666d339738991b48e9f4bd51e10b6f04e2e1341fce4d2b3244c31"
+    },
+    {
+      "path": "fonts/Mansalva-Regular.ttf",
+      "mode": "0644",
+      "bytes": 355776,
+      "sha256": "613ca294f0a364fd282a06d5e8a65db5d8f2bb8b834f8b21437a53cf70dafb8a"
+    },
+    {
+      "path": "fonts/ReenieBeanie.ttf",
+      "mode": "0644",
+      "bytes": 147036,
+      "sha256": "0ea608aa325bf9e11c9590cc0b63dcf7cd215e270784f1ebbe6fad4927b31ff8"
+    },
+    {
+      "path": "fonts/Schoolbell-Regular.ttf",
+      "mode": "0644",
+      "bytes": 48904,
+      "sha256": "00ff6655a5eb1eb70d32f2b7351d1bcf3f45f3f9ca40fd5c0d25da79f7f82a50"
+    },
+    {
+      "path": "fonts/fingerpaint-OFL.txt",
+      "mode": "0644",
+      "bytes": 4475,
+      "sha256": "d336c098ea798bf14de111cd90dff7d6bc340852405246511345d0f8564fe76e"
+    },
+    {
+      "path": "fonts/justmeagaindownhere-OFL.txt",
+      "mode": "0644",
+      "bytes": 4362,
+      "sha256": "0e441ae9f18ad0c294cc5b6ae3974c2db1614cab220598578b1b58c4cc334485"
+    },
+    {
+      "path": "fonts/mansalva-OFL.txt",
+      "mode": "0644",
+      "bytes": 4391,
+      "sha256": "14ac0a5413a923c9ad11b6f541df17207fb7a0e0725e43eb29c88eb04c3ea2aa"
+    },
+    {
+      "path": "fonts/reeniebeanie-OFL.txt",
+      "mode": "0644",
+      "bytes": 4452,
+      "sha256": "fbb941b371c6348ee2572ce8c78fb66128a61885f960dec1906c4e44ca4b4d3c"
+    },
+    {
+      "path": "fonts/schoolbell-LICENSE.txt",
+      "mode": "0644",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "google.mjs",
+      "mode": "0644",
+      "bytes": 22785,
+      "sha256": "017409348ce03cc6b7ff4e1e314bfffd095ff4d21426485abf0cc21010b7c35d"
+    },
+    {
+      "path": "icon.png",
+      "mode": "0644",
+      "bytes": 1877,
+      "sha256": "15406f3688932da0e0a32b3fa3f0ef9238a0ba14ded0c6b7bacd45b21c49d078"
+    },
+    {
+      "path": "manifest.json",
+      "mode": "0644",
+      "bytes": 2217,
+      "sha256": "63878c29838e3214bc4357188012b22910387672e46231d808222ccda21e0867"
+    },
+    {
+      "path": "menu-preferences.mjs",
+      "mode": "0644",
+      "bytes": 8803,
+      "sha256": "95d7c94da6a1bd8e33ca2da6409de881d85f8727d03506baa8cbd5f7b80273d1"
+    },
+    {
+      "path": "navigation.mjs",
+      "mode": "0644",
+      "bytes": 3154,
+      "sha256": "8a6ef396a11d86c84eebec4e9aa98d301340a38791b59f9742b61e86236198fb"
+    },
+    {
+      "path": "notifications.mjs",
+      "mode": "0644",
+      "bytes": 6540,
+      "sha256": "3650d4feb01c9b611bce6ff33bbc53c7a33765a30e7a6a0a13df97a87037d2b5"
+    },
+    {
+      "path": "observation-ui.mjs",
+      "mode": "0644",
+      "bytes": 3217,
+      "sha256": "a03809d737447b1ab170e026374f72eec7349dfec0429eecb15fa68b560f5142"
+    },
+    {
+      "path": "observation.html",
+      "mode": "0644",
+      "bytes": 968,
+      "sha256": "ac5bdd9be48479ab43d0148d7f13a1d38720a44cf17b690412fec057a7e6bf04"
+    },
+    {
+      "path": "observation.mjs",
+      "mode": "0644",
+      "bytes": 4028,
+      "sha256": "d66fa8374ca2d02ca587adb9ea3a29ee417fb5c194197b144035030347584213"
+    },
+    {
+      "path": "onedrive-upload.mjs",
+      "mode": "0644",
+      "bytes": 9691,
+      "sha256": "2c8d2cf369fbb424a5f9784b09de9c441b8b5d5dbd12a6851ae3bfcf7a087df1"
+    },
+    {
+      "path": "onedrive.mjs",
+      "mode": "0644",
+      "bytes": 12744,
+      "sha256": "0833e6970f4ea6ef72977ddc569ef4eb98403c2fa7c18fdfd0634b9d9b91f836"
+    },
+    {
+      "path": "operations.mjs",
+      "mode": "0644",
+      "bytes": 29389,
+      "sha256": "7d34efb6908e60a31f2073cdfe38f44b1195f7a0d480d317ca80d2a6b4afc931"
+    },
+    {
+      "path": "policy.mjs",
+      "mode": "0644",
+      "bytes": 2389,
+      "sha256": "32efc6182efed412261fcb432b3f746eafd80a1106e535913a22484647f25004"
+    },
+    {
+      "path": "portable.mjs",
+      "mode": "0644",
+      "bytes": 25632,
+      "sha256": "ba6bfb6172e2306364106026a3f0518f3acfe3e8e517de04021bbcb5c77270c1"
+    },
+    {
+      "path": "presentation-catalog.mjs",
+      "mode": "0644",
+      "bytes": 116060,
+      "sha256": "8bdef71916260f49f1787a408c5474268b134edac9f1f8efb4bdd2c1993d7075"
+    },
+    {
+      "path": "presentation-console.mjs",
+      "mode": "0644",
+      "bytes": 2848,
+      "sha256": "ded3f086d152ac2c2e5cf4eee197d3651aef73446e1f48a6a923bd5041814f24"
+    },
+    {
+      "path": "presentation-ui.mjs",
+      "mode": "0644",
+      "bytes": 10439,
+      "sha256": "981ce263147a4e8cffddca6230967fe740f3ab0b584ebf6287e385dca850f4bf"
+    },
+    {
+      "path": "presentation.css",
+      "mode": "0644",
+      "bytes": 4312,
+      "sha256": "f8aa071c438b416a6246042e66e84231d7aa93a60be25287aee5508c79fe2815"
+    },
+    {
+      "path": "presentation.mjs",
+      "mode": "0644",
+      "bytes": 12596,
+      "sha256": "b9c019bca0d27caa47908c3e93a011bfc1c00dec60b198db396ad2f3d29b2f7d"
+    },
+    {
+      "path": "provider-logos/dropbox.svg",
+      "mode": "0644",
+      "bytes": 752,
+      "sha256": "8dc1193884ddcede885dbe986733df123e854f80273669673d6b7155b18f68e0"
+    },
+    {
+      "path": "provider-logos/google-drive.svg",
+      "mode": "0644",
+      "bytes": 2232,
+      "sha256": "1a8134c0aff57dcaffef7d6c9baab7587fdcd8d999f2c3b45e9647a196b7237e"
+    },
+    {
+      "path": "provider-logos/onedrive.svg",
+      "mode": "0644",
+      "bytes": 1702,
+      "sha256": "4fab5113b4f6ef001af134416ccd54e42e1f3ca66fc9b0c85761643def7915e4"
+    },
+    {
+      "path": "rate-ui.mjs",
+      "mode": "0644",
+      "bytes": 3219,
+      "sha256": "a6776e5f64c58073c2997accca3ee22fbb99c241061a36e43e8bca103c36d000"
+    },
+    {
+      "path": "recorder.mjs",
+      "mode": "0644",
+      "bytes": 24311,
+      "sha256": "c522da2eb871e304dc12d4558ec1f9ecde9f74f97e38f9bbd63c40bf4e6a8f86"
+    },
+    {
+      "path": "redown-cluddy-outline-lab/originals/success-cloud-mascot.png",
+      "mode": "0644",
+      "bytes": 2206350,
+      "sha256": "c1f3fe49bf9abd0f9d918b33add3868c46204cf434b52692569e30501f58db26"
+    },
+    {
+      "path": "redown-cluddy-outline-lab/outlines/success-cloud-mascot.png",
+      "mode": "0644",
+      "bytes": 28111,
+      "sha256": "f11b3c42819df06ffe2e535d513a08768a72b95dcf102f5d7086a89e68934720"
+    },
+    {
+      "path": "reports.mjs",
+      "mode": "0644",
+      "bytes": 8502,
+      "sha256": "48ab3095e1500d1e86362d3858997aac9ffb2016a2e3c51a3c474f5f1297361a"
+    },
+    {
+      "path": "shelf.css",
+      "mode": "0644",
+      "bytes": 10572,
+      "sha256": "e8fe24f5f964a05fe0a100f027dc72fb40720ac76c31dde491cbf8fdd1e5fa69"
+    },
+    {
+      "path": "shelf.html",
+      "mode": "0644",
+      "bytes": 18166,
+      "sha256": "643c0809dd9992074f605c3e990c82b14434b9308b08dac02114be4a068a0b91"
+    },
+    {
+      "path": "shelf.mjs",
+      "mode": "0644",
+      "bytes": 30070,
+      "sha256": "2ce85d673465de6a2999b1e3c65b6bc34c7584789363bd120657b57cce32cb82"
+    },
+    {
+      "path": "theme-icons/local.png",
+      "mode": "0644",
+      "bytes": 1722885,
+      "sha256": "b8e6ee776a15a60f2ea889dd70ed690fbe4a5d906b2747d6d0797587051f0566"
+    },
+    {
+      "path": "theme-icons/moon.png",
+      "mode": "0644",
+      "bytes": 1381859,
+      "sha256": "00f4b43e46bff3413123f5d99e2df3d54cee0860617fbc138fe51d59bb780292"
+    },
+    {
+      "path": "theme-icons/sun.png",
+      "mode": "0644",
+      "bytes": 2185579,
+      "sha256": "980cda29dfd3e2c3b8f89d684069e21c7eb86d398184b76a396a35db1c7b8f29"
+    },
+    {
+      "path": "worker.mjs",
+      "mode": "0644",
+      "bytes": 15275,
+      "sha256": "2c3610f90b573df062772ce8ca311bff8530b6cb8b28fbb529d4396d82e6a442"
+    }
+  ]
+}
+
