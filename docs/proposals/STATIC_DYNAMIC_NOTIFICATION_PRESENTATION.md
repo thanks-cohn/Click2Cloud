@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 0.9 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 1.0 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -45,15 +45,15 @@ The purpose is effectively open-ended recombination: adding new eligible assets 
 
 ## 4.1 Headline-driven IF/THEN pool routing — explicit owner direction
 
-For the proposed headline-led notification family, the large top-right text is the primary **composition driver** (not the functional outcome). After the actual event establishes eligible headline candidates, select the headline first. The selected top text determines the bottom text, directly or through a pool; the resolved bottom text determines the PNG, directly or through a pool. Headline/event artwork routes only establish an inherited default or permitted envelope; never select artwork ahead of bottom text. The headline is an aesthetic root of the composition, not a new operational event. Its logical role remains stable even if a layout moves it elsewhere.
+For the proposed headline-led notification family, the primary header text is the primary **composition driver** (not the functional outcome). After the actual event establishes eligible headline candidates, select the headline first. The selected primary header text determines the bottom text, directly or through a pool; the resolved bottom text determines the PNG, directly or through a pool. Headline/event artwork routes only establish an inherited default or permitted envelope; never select artwork ahead of bottom text. The header is an aesthetic root of the composition, not a new operational event. Primary header and secondary text (also called bottom text) are logical roles, not physical positions. The primary header is the larger/main message, e.g. Success!, and may appear anywhere in the layout; the secondary text may also be repositioned. No rule depends on screen coordinates or text being on the right.
 
-| IF selected large top-right headline | THEN choose PNG from | THEN choose bottom text from | Optional motion routing |
+| IF selected primary header | THEN choose PNG from (inherited default only) | THEN choose secondary text from | Optional motion routing |
 | --- | --- | --- | --- |
 | "We did it!" / celebratory | cluddy.celebrating | copy.success.celebratory | motion.headline.bounce, motion.artwork.cheer |
 | "All tucked away!" / gentle | cluddy.gentle | copy.success.reassuring | motion.headline.soft, motion.artwork.gentle |
 | "Oh no!" / failure (only for an eligible actual failure) | cluddy.worried | copy.failure.explanation | motion.headline.subtle, motion.artwork.worried |
 
-Names and phrases above are illustrative. Bottom text may include actual event facts (provider, outcome, recovery guidance), and these must remain truthful in every combination. For each row, any eligible PNG and any eligible bottom-text candidate may be selected, rather than forcing one exact pairing. Additional rules may constrain individual pairings or choose different animation pools for individual entries.
+Names and phrases above are illustrative. Bottom text may include actual event facts (provider, outcome, recovery guidance), and these must remain truthful in every combination. For each row, select secondary text first; that entry determines the PNG route or direct link, inheriting the illustrated default pool if no entry-specific route exists. Additional rules may constrain individual pairings or choose different animation pools for individual entries.
 
 Illustrative declarative rule:
 
@@ -79,7 +79,7 @@ Ani-Lab should eventually offer a visual rule editor: IF [headline entry or tag]
 
 ## 4.2 Compound conditional rules and downstream exclusions — explicit owner direction
 
-A dynamic composition does not require a dynamic headline. A fixed large top-right headline, such as "Success!", can remain identical while the PNG, bottom text, per-element animations and other eligible properties vary independently. The headline may establish an initial candidate pool; subsequent selected components may further narrow other pools.
+A dynamic composition does not require a dynamic headline. A fixed primary header, such as "Success!", can remain identical while the PNG, bottom text, per-element animations and other eligible properties vary independently. The headline may establish an initial candidate pool; subsequent selected components may further narrow other pools.
 
 Example (illustrative pseudocode, not executable configuration):
 
@@ -201,13 +201,46 @@ Simple setup requires only eligible event/headline, text pool and artwork pool, 
 
 ## 4.9 Owner-mandated dependency chain, fixed links and loading policy
 
-This section governs any earlier ambiguous language. **Actual event → top text → bottom text → PNG → per-component motion/style → validate/render.** Top text determines bottom text; bottom text determines PNG; PNG never determines text. Only the bottom-text entry may directly link to an individual PNG. The large top-right text may select a bottom-text entry or pool, but must never directly link to a PNG. Each edge can be direct or pool-based. A direct bottom-text-to-PNG link bypasses ordinary artwork pool selection entirely: the same selected bottom-text entry always produces the same linked PNG, regardless of default pool weights or anti-repeat preferences. The direct target need not belong to the default random pool, but must be an approved eligible asset within mandatory event/security constraints. An explicit alternative or validated fallback is used if the direct target is missing or forbidden; no silent random substitution. Exceptions ALWAYS win over fixed links as well as random draws. The top text may directly select a specific bottom-text entry, but not an image. Other component animations may still vary independently.
+This section governs any earlier ambiguous language. **Actual event → primary header text → bottom text → PNG → per-component motion/style → validate/render.** Primary header text determines bottom text; bottom text determines PNG; PNG never determines text. Only the bottom-text entry may directly link to an individual PNG. The primary header text may select a bottom-text entry or pool, but must never directly link to a PNG. Each edge can be direct or pool-based. A direct bottom-text-to-PNG link bypasses ordinary artwork pool selection entirely: the same selected bottom-text entry always produces the same linked PNG, regardless of default pool weights or anti-repeat preferences. The direct target need not belong to the default random pool, but must be an approved eligible asset within mandatory event/security constraints. An explicit alternative or validated fallback is used if the direct target is missing or forbidden; no silent random substitution. Exceptions ALWAYS win over fixed links as well as random draws. The primary header text may directly select a specific bottom-text entry, but not an image. Other component animations may still vary independently.
 
 A bottom-text entry can instead use an explicit list of eligible PNGs, a named pool, or inherit the shared default PNG pool. No per-entry rule is required for ordinary randomization. An explicit route supersedes the inherited random default, without overriding hard restrictions. Symmetric forbidden-pair rules are not reverse dependencies. If no feasible PNG exists, use a declared safe alternative or fallback; only explicitly configured bounded pre-render retries of genuinely random text pools are allowed. Never rewrite a fixed/direct text relationship.
 
 **Resource policy:** Entire relevant text pools, including large pools, may be loaded and cached as structured data with their metadata; the owner approves this. Keep lightweight rule and pool indexes available. Use measured resource budgets and bounded caches, not a mandatory per-text lazy read. For PNGs, use lightweight candidate IDs, filenames, tags and other metadata to enforce exceptions and choose one eligible reference. Read/decode only selected artwork required for the presentation; do not eagerly load or decode the entire image pool or instantiate every candidate. Optional bounded recent-asset caching is permissible. Never enumerate all possible combinations; select from filtered pools. Apply every applicable exception before selection and validate again before rendering. This is a design requirement, not proof of measured runtime performance.
 
 Examples: Success! → random text from A → inherited PNG pool B; Success! → Shhh... → pool B excluding loud images; Success! → Saved safely. → exactly thumbs-up.png every time, unless a hard exception or mandatory constraint forbids it. A fixed link is not a probability weight. Audit direct targets outside default pools, repeat selections, exclusions against fixed links, large text pool loading and selected-only PNG reads/decodes.
+
+## 4.10 Primary header-controlled Liquid Buttons and authorized action bridge — owner direction
+
+The primary header may determine whether an interactive **Liquid Button** component is included in a notification, in addition to determining its secondary text. "Liquid Button" is the proposed owner-facing name for a modular, conditionally included interactive control, not a commitment to a particular animation, position, visual material, or new external library. Multiple independently identified buttons may be supported where appropriate. Header and secondary text are logical roles independent of screen location; "bottom text" is shorthand for the secondary message, not a requirement for physical placement.
+
+Dependency chain:
+- Actual event and authorized action context → primary header → secondary text → PNG (only secondary text may directly bind a PNG).
+- Actual event and authorized action context + primary header → optional Liquid Button presence, eligible action ID and presentation.
+- Resolved components → per-element motion/style → validation → rendering.
+- Actual explicit user activation of a valid button → existing authorized functional handler, through a narrow validated action bridge.
+
+Example (illustrative, not existing handler names):
+```text
+IF primaryHeader IS "Success!"
+    THEN secondaryText FROM success.messages
+    AND liquidButton ABSENT
+
+IF primaryHeader IS "Reconnect needed"
+    AND event AUTHORIZES reconnect
+    THEN liquidButton PRESENT WITH ACTION reconnect
+
+IF primaryHeader IS "Sign in needed"
+    AND event AUTHORIZES login
+    THEN liquidButton PRESENT WITH ACTION login
+```
+
+Header rules select an action only from the event's permitted action capabilities and current functional state, never grant permission or fabricate a new capability. The app owns handlers, authorization, provider/account identity, validated parameters, deduplication, recovery, outcomes and any required confirmation. Presentation owns visibility of optional buttons, label/style/layout/motion and selection among permitted action IDs. Required recovery controls are not optional decoration: a header rule, random choice, exclusion or missing asset may not hide a required action or prevent the user from using an existing truthful recovery path. If a design cannot satisfy these constraints and applicable hard exclusions together, reject the design and retain the existing safe functional recovery surface.
+
+A Liquid Button definition references a stable allowlisted action ID and approved event-context bindings, never executable callbacks, arbitrary URLs, raw API endpoints, credentials, unrestricted DOM access or arbitrary app commands. Only a genuine authorized user activation (click or accessible keyboard equivalent) dispatches the request; rendering, randomization, animation, configuration import and preview never execute actions. The trusted bridge revalidates current event/operation/account/provider context and authorization at dispatch time; rejects stale, mismatched or unsupported requests; and preserves existing single-flight/idempotency, error and cancellation semantics. Functional action results return through the existing authoritative event path, not a fabricated presentation success. No action or button acknowledgement is a prerequisite for unrelated operation completion. Ani-Lab simulates actions without touching real accounts or runtime operations.
+
+Keep button content, appearance and animation individually modular and compatible with existing per-slot pools. Button labels must accurately describe the selected action, and not be randomly paired with an incompatible handler. Maintain visible focus, keyboard activation, readable labels, safe placement and click targets. Use existing functional interfaces rather than parallel action systems. The actual action registry, available handler IDs and existing recovery obligations must be identified in the later source audit; no new login, reconnect, logout or other functional capability is authorized by this proposal.
+
+Audit cases: same primary header in alternate physical positions resolves the same dependencies; fixed secondary-text-to-PNG link still overrides random pools subject to exceptions; header enables a permitted reconnect/login button; unsupported action rejected; success with no optional button; required action preserved even if header requests absence; stale provider/session context rejected; repeated clicks respect existing single-flight; preview/animation never dispatches action; missing PNG or animation failure does not disable a required control. No code changes.
 
 ## 5. Illustrative declarative schema (not finalized)
 
