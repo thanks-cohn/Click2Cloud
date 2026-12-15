@@ -6,6 +6,8 @@
   <title>ReDown</title>
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="shelf.css">
+  <script src="appearance-init.js"></script>
+  <script type="module" src="appearance.mjs"></script>
   <script type="module" src="shelf.mjs"></script>
 </head>
 <body>
@@ -13,6 +15,7 @@
   <header class="rail">
     <img src="above-header.png" class="brand-art" width="70" height="70" alt="">
     <div class="brand-copy"><h1>ReDown</h1><small class="brand-subtitle"><span>DRIVE + DROPBOX + ONEDRIVE</span><span>+ LOCAL</span></small></div>
+    <button id="visual-palette" type="button" aria-label="Switch to night"><img src="theme-icons/moon.png" alt=""></button>
   </header>
   <nav class="tabs" role="tablist" aria-label="ReDown sections">
     <button id="t-providers" role="tab" aria-controls="providers" aria-selected="true">Providers</button>
@@ -162,6 +165,7 @@
         </fieldset>
         <p class="subtle selection-status" role="status"></p>
       </article>
+      <article class="setting-card" id="appearance"><h3>Appearance &amp; fonts</h3><label>Edition<select id="appearance-edition"><option value="cluddy">Cluddy Edition</option><option value="standard">Standard</option></select></label><label>Title font<select id="appearance-title"><option>Finger Paint</option><option>Schoolbell</option><option>Mansalva</option><option>Reenie Beanie</option><option>Just Me Again Down Here</option><option>Standard</option></select></label><label>Provider descriptions<select id="appearance-description"><option>Finger Paint</option><option>Schoolbell</option><option>Mansalva</option><option>Reenie Beanie</option><option>Just Me Again Down Here</option><option>Standard</option></select></label></article>
       <div class="manifest" data-kind="menu">
         <div class="setting-heading"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><h3>Right-Click Manifest</h3></div>
         <input id="menu-file" type="file" hidden accept=".json,application/json" aria-label="Right-Click Manifest"><button type="button" class="setting-button" data-picker="menu-file">Upload Manifest <small>JSON</small></button><p class="subtle" id="menu-selected" aria-live="polite"></p>
@@ -229,7 +233,7 @@
       <span id="console-error" role="status"></span>
     </div>
   </section>
-  <footer class="foot"><span>Independent app for Local, Google Drive, Dropbox and OneDrive</span><span>Release <span id="version"></span></span></footer>
+  <footer class="foot"><span>Tinker &amp; Co</span><span>Release <span id="version"></span></span></footer>
 </main>
 </body>
 </html>
