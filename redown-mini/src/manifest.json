@@ -6,18 +6,18 @@
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {
-    "16": "tray.png",
-    "32": "tray.png",
-    "48": "tray.png",
-    "128": "tray.png"
+    "16": "sidepanel-new.png",
+    "32": "sidepanel-new.png",
+    "48": "sidepanel-new.png",
+    "128": "sidepanel-new.png"
   },
   "action": {
     "default_title": "Open ReDown",
     "default_icon": {
-      "16": "tray.png",
-      "32": "tray.png",
-      "48": "tray.png",
-      "128": "tray.png"
+      "16": "tray-new.png",
+      "32": "tray-new.png",
+      "48": "tray-new.png",
+      "128": "tray-new.png"
     }
   },
   "side_panel": {
