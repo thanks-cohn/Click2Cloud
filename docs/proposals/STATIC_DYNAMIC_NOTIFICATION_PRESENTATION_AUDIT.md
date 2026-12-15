@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-15  
 **Status:** Current design audit; not an execution instruction, runtime acceptance report or new release gate.  
-**Reviewed:** [Standalone Draft 1.7](https://github.com/thanks-cohn/Click2Cloud/blob/254e98c40f890e5b127b0f6fd21292f6cf18d399/docs/proposals/STATIC_DYNAMIC_NOTIFICATION_PRESENTATION.md), [revised next Codex proposal](https://github.com/thanks-cohn/Click2Cloud/blob/8c03cc97252399fa696e56d481ed8c97dc4bf159/laboratory/agent-native/PRESENTATION-AUTOMATION-CARTOGRAPHY-PROPOSAL.md), [untouchable.md](../../untouchable.md), existing branch authority and previously inspected source seams.  
+**Reviewed:** [Standalone Draft 1.8](https://github.com/thanks-cohn/Click2Cloud/blob/022d8d8330f808bc077110056bc1b94ac057e745/docs/proposals/STATIC_DYNAMIC_NOTIFICATION_PRESENTATION.md), [revised next Codex proposal](https://github.com/thanks-cohn/Click2Cloud/blob/0051f626539ee452246a18652c2be345ce27f3ee/laboratory/agent-native/PRESENTATION-AUTOMATION-CARTOGRAPHY-PROPOSAL.md), [untouchable.md](../../untouchable.md), existing branch authority and previously inspected source seams.  
 **Disposition:** Communication-only scope is coherent at the design level and suitable for owner approval. Runtime discovery, admission evidence, coverage and activation remain outstanding. Legacy dependency repair is explicitly out of scope.
 
 ## 1. Scope, archive and evidence
@@ -121,3 +121,21 @@ The latest Codex §1.1 and companion §2.2 supersede any prior interpretation th
 - One aggregate 40-minute testing allowance remains. No additional preliminary qualification gate or extra campaign. If protection prevents safe extraction or coverage is incomplete, report partial results honestly.
 
 **Disposition:** The earlier risk register remains applicable subject to this narrower admission policy. The new 12 risks are planning/implementation risks, not newly observed runtime bugs. The work order is ready for owner approval at the document level; actual dependency discovery and proof are the work of Codex. Root AGENTS.md is still inherited from OneDrive and must be explicitly superseded to activate the campaign. No runtime code or tests were changed/executed in this audit.
+
+
+## 9. Owner priority — conservative scope and complete knowledge
+
+Latest Codex §1.2 and companion Draft 1.8 clarify that protection of existing functionality takes priority over admission count. No minimum integration quota. Where material uncertainty remains, protect the affected scope; distinguish precautionary protection from confirmed coupling. A larger untouchable.md is acceptable. Document all actual work, including investigations, failures, abandoned approaches, protected behavior and the separate Research Kit work.
+
+| ID | Additional foreseeable issue | Severity | Disposition |
+| --- | --- | --- | --- |
+| K-01 | Pressure to integrate a large percentage of notifications encourages unsafe classification | Critical | No quota; positive admission evidence; conservative protection and honest partial outcome. |
+| K-02 | A small safe result is misrepresented as a failed campaign or a mock as a working successor | High | Separate research, independently working API/fixture, actual runtime admission and release verification; report each accurately. |
+| K-03 | Documentation describes only successful changes, concealing failed experiments or uncertainty | High | Cumulative change/investigation ledger including attempts, rejected alternatives, reversions, tests, limitations and evidence. |
+| K-04 | Documentation and runtime diverge or lose revision provenance | High | Source-anchored indexed knowledge, machine-readable crosswalks, exact package/source revisions and schema/API examples; reconcile at publication. |
+| K-05 | Pursuit of total transparency prompts invasive instrumentation or unrelated functional changes | Critical | Document protected internals from existing source and evidence; no invasive modification solely to explain or test them. |
+| K-06 | Documentation expands scope, exhausts the testing allowance or exposes private data | High | Maintain records alongside work; reuse existing knowledge, bound and redact traces, preserve the existing testing allowance; explicitly report unexamined paths. |
+
+Acceptance requires a navigable knowledge index, complete record of work actually undertaken, source-to-contract/dependency mappings, matching admission metadata and untouchable.md, exact changes and rollback, reproducible tests/evidence and a coverage/uncertainty report. No invented completeness. These are documentation obligations, not a new functional refactor or testing campaign. Existing defaults, reversible switches for admitted paths, automation preservation, isolated Recover & Reset, four provider verification campaigns and the single 40-minute testing allowance are unchanged.
+
+**Disposition:** Conservative protection and comprehensive documentation are mutually consistent. This reduces pressure to migrate unsafe paths while increasing the value of research even when admission coverage is small. The actual classified dependencies and runtime evidence remain pending; this is a planning audit only. No campaign activation or functional changes.
