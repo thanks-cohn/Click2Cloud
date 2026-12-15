@@ -13,6 +13,21 @@ const loadHeaderImage = async (src) => {
   await image.decode();
   return image;
 };
+// Predecode the exact Ani-Lab pair of toggle icons. Never show a stale icon
+// with the new palette; commit all visual changes together after decode.
+const themeIcons = new Map();
+function themeIcon(night) {
+  const path = 'theme-icons/' + (night ? 'sun' : 'moon') + '.png';
+  if (!themeIcons.has(path)) {
+    themeIcons.set(path, loadHeaderImage(path).catch(() => {
+      themeIcons.delete(path);
+      return null;
+    }));
+  }
+  return themeIcons.get(path);
+}
+void themeIcon(false);
+void themeIcon(true);
 function colorForeground(image) {
   const scale = Math.min(1, 384 / Math.max(image.naturalWidth, image.naturalHeight)),
     w = Math.max(1, Math.round(image.naturalWidth * scale)),
@@ -167,14 +182,15 @@ export async function paint(theme, button) {
     src = original.art;
   if (enabled) {
     const pair = normalizeHeaderPair();
-    icon = await loadHeaderImage('theme-icons/' + (night ? 'sun' : 'moon') + '.png').catch(() => null);
+    icon = await themeIcon(night);
     await pair;
-    if (normalizedPair) {
-      src = normalizedPair[Number(night)];
-      await loadHeaderImage(src).catch(() => {
-        src = original.art;
-      });
-    }
+    const candidate = normalizedPair?.[Number(night)] ?? headerPairPaths[Number(night)];
+    // If normalization fails, try the corresponding original donor asset
+    // rather than displaying the obsolete Standard R icon for Cluddy Edition.
+    src = await loadHeaderImage(candidate).then(() => candidate).catch(async () => {
+      const raw = headerPairPaths[Number(night)];
+      return loadHeaderImage(raw).then(() => raw).catch(() => original.art);
+    });
   }
   if (generation !== token) return;
   if (enabled) root.dataset.edition = theme.palette;
@@ -189,7 +205,10 @@ export async function paint(theme, button) {
   root.toggleAttribute('data-description-font', enabled && theme.description !== 'standard');
   button.hidden = !enabled;
   button.setAttribute('aria-label', night ? 'Switch to day' : 'Switch to night');
-  if (icon) icon.alt = '';
+  if (icon) {
+    icon.alt = '';
+    icon.setAttribute('aria-hidden', 'true');
+  }
   button.replaceChildren(icon ?? (night ? 'Day' : 'Night'));
   art.src = src;
   tagline.textContent = enabled ? 'All Your Providers' : original.title;
