@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-15  
 **Status:** Current design audit; not an execution instruction, runtime acceptance report or new release gate.  
-**Reviewed:** [Standalone Draft 1.9](https://github.com/thanks-cohn/Click2Cloud/blob/0d81bc1fae79beefef67fca30aa0431247029f1a/docs/proposals/STATIC_DYNAMIC_NOTIFICATION_PRESENTATION.md), [revised next Codex proposal](https://github.com/thanks-cohn/Click2Cloud/blob/cbde376210292a14a7c48c2b1e89df376ed63019/laboratory/agent-native/PRESENTATION-AUTOMATION-CARTOGRAPHY-PROPOSAL.md), [untouchable.md](../../untouchable.md), existing branch authority and previously inspected source seams.  
+**Reviewed:** [Standalone Draft 1.10](https://github.com/thanks-cohn/Click2Cloud/blob/88e0eab9ea9570cbdb48708488a2b751378c1a20/docs/proposals/STATIC_DYNAMIC_NOTIFICATION_PRESENTATION.md), [revised next Codex proposal](https://github.com/thanks-cohn/Click2Cloud/blob/359dcca50621581dcd53ed1d8885f5a831b171ed/laboratory/agent-native/PRESENTATION-AUTOMATION-CARTOGRAPHY-PROPOSAL.md), [untouchable.md](../../untouchable.md), existing branch authority and previously inspected source seams.  
 **Disposition:** Communication-only scope is coherent at the design level and suitable for owner approval. Runtime discovery, admission evidence, coverage and activation remain outstanding. Legacy dependency repair is explicitly out of scope.
 
 ## 1. Scope, archive and evidence
@@ -157,3 +157,17 @@ The Codex request now begins with a governing Stage A–I execution sequence (§
 | S-08 | Research completeness becomes an unlimited prerequisite or forces dangerous diagnostics | High | Complete discoverable map within scope; explicitly protect unknowns, use safe bounded isolated diagnostics, preserve partial outcomes and existing 40-minute allowance. |
 
 **Disposition:** Ordering resolves the identified rework and premature-edit risks at the document level. No new release gate or approval checkpoint is introduced; the existing requirements are sequenced to reuse earlier outputs. Final campaigns are explicitly after implementation and focused verification, with at least two photos per provider. Actual source research, dependency classifications and execution remain pending. No runtime change or test performed by this audit.
+
+
+## 11. Owner-authorized provider access skip
+
+Latest Codex §15 supersedes earlier interpretations requiring all four live/end-to-end provider campaigns to finish before continuation or partial-coverage publication. Plan all four; run the accessible families. If a provider is inaccessible, document the blocker, skip its workload, continue the others and supply owner verification instructions. No forced login, authentication repair, repeated retries or mandatory substitute campaign. Prior Google Drive difficulty is an example, not evidence of present inaccessibility.
+
+| ID | Foreseeable issue | Resolution |
+| --- | --- | --- |
+| P-01 | One inaccessible provider consumes the shared testing allowance or blocks all other verification | Brief readiness check, explicit skip and continuation; no mandatory alternate campaign. |
+| P-02 | A product regression or untested family is mislabeled as a pass/access issue | Record actual cause/evidence, distinguish failed, access-blocked and unknown, apply existing reversion rules for regressions. |
+| P-03 | Access skip is mistaken for permission to skip source research or admit unproven paths | Complete discoverable source/dependency research; protect affected scope if evidence is insufficient. |
+| P-04 | Owner later cannot reproduce the omitted verification or pending settings affect the next provider | Publish exact candidate/kit versions, commands or steps, expected evidence and restoration status; preserve pending work and stop on common safety blockers. |
+
+The two-image All workload remains required for accessible families. All four families receive a report/status record. The single aggregate 40-minute testing allowance, preservation requirements, cumulative documentation and protected-path rules remain unchanged. An access-blocked family is not a verified family, but its missing live result alone does not prevent publication of a safely tested partial-coverage candidate for owner verification. No runtime changes or tests were performed in this audit.
