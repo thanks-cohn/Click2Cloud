@@ -256,7 +256,9 @@ function renderProviders() {
     $(provider+'-connect').textContent = ready ? 'Log out' : 'Connect';
     $(provider+'-connect').disabled = db.state === 'connecting';
     $(provider+'-forget').hidden = ready || !db.connectionError;
-    const problem = db.connectionError || (state[provider+'Selected'] && db.folderError);
+    // An intentional sign-in cancellation is not a persistent card warning.
+    const connectionProblem = db.connectionError === (provider === 'onedrive' ? 'ONEDRIVE_CANCELLED' : 'DROPBOX_CANCELLED') ? null : db.connectionError;
+    const problem = connectionProblem || (state[provider+'Selected'] && db.folderError);
     $(provider+'-note').textContent = (ready ? db.label + ' · ' : '') + (problem ? explain(Error(problem)) + ' (' + problem + ')' :
       ready ? db.folderPending ? 'Preparing /redown…' : db.folderReady ? home + ' and /redown ready.' :
         home + ' ready. Choose ' + label + ' in Settings or Screenshots.' : 'Connect with your ' + label + ' account.');
@@ -267,7 +269,8 @@ function renderProviders() {
   $('drive-state').classList.toggle('ready', connected);
   $('drive-state').textContent = connected ? 'Connected' : state.google.state === 'connecting' ? 'Connecting' : 'Not connected';
   $('connect').textContent = connected ? 'Log out' : 'Connect';
-  const error = state.google.connectionError ?? (state.folderSelected && state.google.folderError);
+  const driveProblem = state.google.connectionError === 'GOOGLE_CONSENT_CANCELLED' ? null : state.google.connectionError;
+  const error = driveProblem ?? (state.folderSelected && state.google.folderError);
   $('drive-note').textContent = error ? explain(Error(error)) + ' (' + error + ')' : connected
     ? state.google.folderPending ? 'Preparing the Drive folder…' : state.folderSelected && state.google.folderReady
       ? 'My Drive/redown is ready.' : 'Choose Drive in Screenshots or Settings.'
