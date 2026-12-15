@@ -13,6 +13,6 @@ function checks(test){
  test("complete pool merge unique union",()=>{eq(mergeCompletePool([{remaining:8,confirmedIds:["a","b"]},{remaining:8,confirmedIds:["b","c"]}]),{remaining:7,confirmedIds:["a","b","c"]})});
  test("UTC month-end clamp and leap year",()=>{eq(anniversaryUtc("2027-01-31T12:00:00Z",1),"2027-02-28T12:00:00.000Z");eq(anniversaryUtc("2027-01-31T12:00:00Z",2),"2027-03-31T12:00:00.000Z");eq(anniversaryUtc("2028-01-31T12:00:00Z",1),"2028-02-29T12:00:00.000Z")});
  test("entitlement priority",()=>{eq(entitlementDecision("local","expired"),"LOCAL_UNGATED");eq(entitlementDecision("onedrive","verified_premium"),"PREMIUM_BYPASS_RDATA");eq(entitlementDecision("dropbox","expired"),"HOLD_REMOTE")});
- test("partial/full refund and lost dispute revoke until anniversary",()=>{eq(paymentTransition("partial_refund"),{license:"revoke",free:"zero_until_anniversary"});eq(paymentTransition("lost_dispute"),paymentTransition("full_refund"));eq(paymentTransition("invalid_event"),{license:"no_change",free:"no_change"})});
+ test("partial refund retains premium; full refund and lost dispute revoke",()=>{eq(paymentTransition("partial_refund"),{license:"no_change",free:"no_change",review:true});eq(paymentTransition("lost_dispute"),paymentTransition("full_refund"));eq(paymentTransition("invalid_event"),{license:"no_change",free:"no_change"})});
 }
 checks(test);
