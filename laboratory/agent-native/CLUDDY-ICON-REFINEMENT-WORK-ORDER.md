@@ -38,4 +38,8 @@ Implement a single presentation-only rendering path for the primary note; avoid 
 
 Verify in both day and night at narrow side-panel widths: each connected provider with general-cloud-only readiness, selected ready /redown, selected missing /redown, pending and failed folder preparation, disconnected/cancelled/expired login and reconnect; verify transitions, details accessibility, no duplicate copy and no false readiness. Include actual healthy connected provider screenshots or clearly marked controlled fixtures if installed access is blocked. Account identity and error information must remain inspectable without being visually bulky.
 
+## 5. Footer release label
+
+Replace the visible footer label “Experimental 0.1.16” with “Release <version>”, using the actual installed extension version from chrome.runtime.getManifest().version or an existing equivalent authoritative version source. Example: “Release 0.1.16” on version 0.1.16; the successor must display its own actual version automatically. Do not hardcode a release number or retain the Experimental prefix in the Shelf footer. Apply to both editions, both palettes, and all four tabs. Preserve the Tinker & Co footer branding and layout. Verify the packaged manifest version and rendered label match, including after reload and at narrow widths. This is a display-label correction, not a claim of completed physical acceptance or production deployment.
+
 Additional owner requirements will be appended before the work order is finalized.
