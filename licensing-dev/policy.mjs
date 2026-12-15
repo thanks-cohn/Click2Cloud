@@ -55,4 +55,4 @@ export function anniversaryUtc(anchor,months){
 
 export function entitlementDecision(provider,status){if(provider==="local")return "LOCAL_UNGATED";requireRule(["google_drive","dropbox","onedrive"].includes(provider),"UNCLASSIFIED_REMOTE");if(status==="verified_premium")return "PREMIUM_BYPASS_RDATA";if(status==="conclusive_free")return "CHECK_RDATA";return "HOLD_REMOTE"}
 
-export function paymentTransition(status){if(["partial_refund","full_refund","lost_dispute"].includes(status))return {license:"revoke",free:"zero_until_anniversary"};if(status==="open_dispute")return {license:"suspend_new_leases",free:"hold"};return {license:"no_change",free:"no_change"}}
+export function paymentTransition(status){if(status==="partial_refund")return {license:"no_change",free:"no_change",review:true};if(["full_refund","lost_dispute"].includes(status))return {license:"revoke",free:"zero_until_anniversary"};if(status==="open_dispute")return {license:"suspend_new_leases",free:"hold"};return {license:"no_change",free:"no_change"}}
