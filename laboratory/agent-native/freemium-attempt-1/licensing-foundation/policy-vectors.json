@@ -1,0 +1,379 @@
+{
+  "schema": "codex-policy-vectors-v1",
+  "status": "expected outcomes only; not executed against product runtime",
+  "source": "owner-decisions.json and implementation-contract.md; no new policy",
+  "poolOrder": [
+    "google_drive.right_click",
+    "google_drive.screenshot",
+    "dropbox.right_click",
+    "dropbox.screenshot",
+    "onedrive.right_click",
+    "onedrive.screenshot"
+  ],
+  "cases": [
+    {
+      "id": "R01-local-offline",
+      "type": "admission",
+      "given": {
+        "provider": "local",
+        "action": "screenshot",
+        "entitlement": "authority_unreachable",
+        "rdata": "unreadable"
+      },
+      "expect": {
+        "allow": true,
+        "licensingRequests": 0,
+        "rdataContentReads": 0,
+        "creditDelta": 0
+      }
+    },
+    {
+      "id": "R01-free-single",
+      "type": "admission_and_settlement",
+      "given": {
+        "provider": "google_drive",
+        "action": "right_click",
+        "destination": "root",
+        "remaining": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "result": "verified_success",
+        "outputId": "fixture-1"
+      },
+      "expect": {
+        "remaining": [
+          9,
+          10,
+          10,
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "id": "R01-same-pool",
+      "type": "classification",
+      "given": {
+        "provider": "google_drive",
+        "action": "right_click",
+        "destinations": [
+          "root",
+          "redown"
+        ]
+      },
+      "expect": {
+        "pool": "google_drive.right_click"
+      },
+      "note": "Tests classification only; multi-output counting still requires owner-approved interpretation."
+    },
+    {
+      "id": "R01-exhausted",
+      "type": "admission",
+      "given": {
+        "provider": "dropbox",
+        "action": "screenshot",
+        "remaining": 0
+      },
+      "expect": {
+        "allow": false,
+        "remoteSaveDispatches": 0,
+        "automaticLocalFallback": false
+      }
+    },
+    {
+      "id": "R03-concurrent",
+      "type": "reservation",
+      "given": {
+        "provider": "onedrive",
+        "action": "right_click",
+        "remaining": 10,
+        "distinctConcurrentRequests": 100,
+        "installations": 1
+      },
+      "expect": {
+        "maxAuthorized": 10
+      }
+    },
+    {
+      "id": "R03-union",
+      "type": "merge",
+      "given": {
+        "sameEnrollment": true,
+        "samePeriod": true,
+        "completeJournals": true,
+        "replicas": [
+          {
+            "remaining": 8,
+            "confirmedIds": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "remaining": 8,
+            "confirmedIds": [
+              "b",
+              "c"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "remaining": 7,
+        "confirmedIds": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "R03-minimum",
+      "type": "merge",
+      "given": {
+        "sameEnrollment": true,
+        "samePeriod": true,
+        "completeJournals": true,
+        "replicas": [
+          {
+            "remaining": 3,
+            "confirmedIds": [
+              "a"
+            ]
+          },
+          {
+            "remaining": 8,
+            "confirmedIds": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "remaining": 3
+      },
+      "note": "Conservative numeric bound fixture, not proof of record validity; use only after validation."
+    },
+    {
+      "id": "R04-failed",
+      "type": "settlement",
+      "given": {
+        "remainingBeforeReservation": 1,
+        "outputId": "fixture-2",
+        "result": "definite_failure",
+        "repeatedSettlement": 2
+      },
+      "expect": {
+        "remainingAfterSettlement": 1,
+        "reservation": "released_once"
+      }
+    },
+    {
+      "id": "R04-uncertain",
+      "type": "settlement",
+      "given": {
+        "remainingBeforeReservation": 1,
+        "outputId": "fixture-3",
+        "result": "ambiguous",
+        "restart": true
+      },
+      "expect": {
+        "availableForNewReservation": 0,
+        "reservation": "retained",
+        "confirmedDebit": 0
+      }
+    },
+    {
+      "id": "R04-idempotent",
+      "type": "settlement",
+      "given": {
+        "remainingBeforeReservation": 10,
+        "outputId": "fixture-4",
+        "result": "verified_success",
+        "repeatedSettlement": 2
+      },
+      "expect": {
+        "remainingAfterSettlement": 9,
+        "confirmedDebit": 1
+      }
+    },
+    {
+      "id": "R05-anniversary",
+      "type": "anniversary",
+      "given": {
+        "anchor": "2027-01-31T12:00:00Z",
+        "offsetMonths": [
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "dates": [
+          "2027-02-28T12:00:00Z",
+          "2027-03-31T12:00:00Z"
+        ]
+      }
+    },
+    {
+      "id": "R05-leap",
+      "type": "anniversary",
+      "given": {
+        "anchor": "2028-01-31T12:00:00Z",
+        "offsetMonths": [
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "dates": [
+          "2028-02-29T12:00:00Z",
+          "2028-03-31T12:00:00Z"
+        ]
+      }
+    },
+    {
+      "id": "R05-suspicious",
+      "type": "renewal",
+      "given": {
+        "remaining": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "clock": "suspicious"
+      },
+      "expect": {
+        "remaining": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "renewal": "deferred"
+      }
+    },
+    {
+      "id": "R06-premium",
+      "type": "admission",
+      "given": {
+        "provider": "onedrive",
+        "action": "screenshot",
+        "entitlement": "valid_premium",
+        "rdata": "corrupt",
+        "cleanup": "failed"
+      },
+      "expect": {
+        "allow": true,
+        "rdataContentReads": 0,
+        "creditDelta": 0
+      }
+    },
+    {
+      "id": "L06-valid-offline",
+      "type": "admission",
+      "given": {
+        "provider": "dropbox",
+        "entitlement": "valid_premium",
+        "leaseAgeHours": 30,
+        "authority": "unreachable"
+      },
+      "expect": {
+        "allow": true,
+        "refreshDue": true,
+        "rdataContentReads": 0
+      }
+    },
+    {
+      "id": "L06-expired-offline",
+      "type": "admission",
+      "given": {
+        "provider": "google_drive",
+        "entitlement": "previously_premium",
+        "leaseAgeHours": 72,
+        "authority": "unreachable"
+      },
+      "expect": {
+        "allow": false,
+        "newFreeEnrollment": false,
+        "localUnaffected": true
+      }
+    },
+    {
+      "id": "L04-slots",
+      "type": "activation",
+      "given": {
+        "concurrentDistinctKeys": 100,
+        "license": "active",
+        "occupiedSlots": 0
+      },
+      "expect": {
+        "maxOccupiedSlots": 3
+      }
+    },
+    {
+      "id": "L05-retired",
+      "type": "activation",
+      "given": {
+        "activeSlots": 2,
+        "retiredSlots": 1,
+        "lastOutstandingLeaseExpiry": "2027-01-04T00:00:00Z",
+        "now": "2027-01-03T00:00:00Z"
+      },
+      "expect": {
+        "availableSlots": 0
+      }
+    },
+    {
+      "id": "L02-forged",
+      "type": "payment",
+      "given": {
+        "signatureValid": false,
+        "existingLicense": "active"
+      },
+      "expect": {
+        "existingLicense": "active",
+        "newLicenses": 0
+      }
+    },
+    {
+      "id": "L07-refund-no-anchor",
+      "type": "transition",
+      "given": {
+        "payment": "full_refund",
+        "priorEnrollmentAnchor": null
+      },
+      "expect": {
+        "remote": "hold_pending_policy",
+        "local": "unlimited",
+        "newFreeEnrollment": false
+      }
+    },
+    {
+      "id": "R02-unreadable",
+      "type": "enrollment",
+      "given": {
+        "local": "absent",
+        "remote": [
+          "confirmed_absent",
+          "unreadable"
+        ]
+      },
+      "expect": {
+        "newEnrollment": false,
+        "remote": "hold_pending_recovery"
+      }
+    }
+  ]
+}
