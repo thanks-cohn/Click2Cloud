@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-15  
 **Status:** Current design audit; not an execution instruction, runtime acceptance report or new release gate.  
-**Reviewed:** [Standalone Draft 1.8](https://github.com/thanks-cohn/Click2Cloud/blob/022d8d8330f808bc077110056bc1b94ac057e745/docs/proposals/STATIC_DYNAMIC_NOTIFICATION_PRESENTATION.md), [revised next Codex proposal](https://github.com/thanks-cohn/Click2Cloud/blob/0051f626539ee452246a18652c2be345ce27f3ee/laboratory/agent-native/PRESENTATION-AUTOMATION-CARTOGRAPHY-PROPOSAL.md), [untouchable.md](../../untouchable.md), existing branch authority and previously inspected source seams.  
+**Reviewed:** [Standalone Draft 1.9](https://github.com/thanks-cohn/Click2Cloud/blob/0d81bc1fae79beefef67fca30aa0431247029f1a/docs/proposals/STATIC_DYNAMIC_NOTIFICATION_PRESENTATION.md), [revised next Codex proposal](https://github.com/thanks-cohn/Click2Cloud/blob/cbde376210292a14a7c48c2b1e89df376ed63019/laboratory/agent-native/PRESENTATION-AUTOMATION-CARTOGRAPHY-PROPOSAL.md), [untouchable.md](../../untouchable.md), existing branch authority and previously inspected source seams.  
 **Disposition:** Communication-only scope is coherent at the design level and suitable for owner approval. Runtime discovery, admission evidence, coverage and activation remain outstanding. Legacy dependency repair is explicitly out of scope.
 
 ## 1. Scope, archive and evidence
@@ -139,3 +139,21 @@ Latest Codex §1.2 and companion Draft 1.8 clarify that protection of existing f
 Acceptance requires a navigable knowledge index, complete record of work actually undertaken, source-to-contract/dependency mappings, matching admission metadata and untouchable.md, exact changes and rollback, reproducible tests/evidence and a coverage/uncertainty report. No invented completeness. These are documentation obligations, not a new functional refactor or testing campaign. Existing defaults, reversible switches for admitted paths, automation preservation, isolated Recover & Reset, four provider verification campaigns and the single 40-minute testing allowance are unchanged.
 
 **Disposition:** Conservative protection and comprehensive documentation are mutually consistent. This reduces pressure to migrate unsafe paths while increasing the value of research even when admission coverage is small. The actual classified dependencies and runtime evidence remain pending; this is a planning audit only. No campaign activation or functional changes.
+
+
+## 10. Execution-order audit — research before source changes
+
+The Codex request now begins with a governing Stage A–I execution sequence (§0). Its existing numbered requirements remain as detailed specifications rather than separate work streams to repeat. Companion §8 follows the same sequence. The initial read-only investigation must produce the discoverable AS-IS semantic IF/THEN/ELSE map, communication inventory, current defaults and dependency crosswalk, followed by conservative classification and untouchable.md, before implementation edits or implementation-related permission requests.
+
+| ID | Sequencing risk | Severity | Resolution |
+| --- | --- | --- | --- |
+| S-01 | Code extraction precedes understanding actual conditions or functional/automation dependencies | Critical | Stages A–C precede source changes; positive admission evidence, protect uncertain scope, record proposed change boundaries. |
+| S-02 | Inventory, decision map, Settings registry and implementation are independently rebuilt | High | One maintained source-anchored map, identity set and crosswalk; retain AS-IS snapshot and derive later outputs from same evidence. |
+| S-03 | Protected rows are moved into new execution solely to create a uniform map | Critical | Comprehensive descriptive catalog can include protected behavior; runtime retains existing protected paths and first-match semantics. |
+| S-04 | GUI/composition built before shared API and guard causes duplicate state or rework | High | Shared API foundation first, then Static/Dynamic and Settings consumers. |
+| S-05 | Test budget spent early or identical tests repeated by multiple sections | High | Shared ledger, reuse revision-matched evidence, reserve final campaign allowance, repeat only invalidated tests. No added baseline campaign. |
+| S-06 | Reset work or post-verification changes invalidate final provider results | High | Complete bounded Reset and focused checks, freeze candidate and matching kit before four final campaigns; later changes need affected-scope verification or explicit limitation. |
+| S-07 | A generic smoke test is substituted for provider-specific verification | High | Four separate final All workloads, at least two distinct genuine photos per family, one pass, all supported original/thumbnail/screenshot paths and both destinations, actual receipt and automation evidence. Verify planned counts, not assumed symmetry. |
+| S-08 | Research completeness becomes an unlimited prerequisite or forces dangerous diagnostics | High | Complete discoverable map within scope; explicitly protect unknowns, use safe bounded isolated diagnostics, preserve partial outcomes and existing 40-minute allowance. |
+
+**Disposition:** Ordering resolves the identified rework and premature-edit risks at the document level. No new release gate or approval checkpoint is introduced; the existing requirements are sequenced to reuse earlier outputs. Final campaigns are explicitly after implementation and focused verification, with at least two photos per provider. Actual source research, dependency classifications and execution remain pending. No runtime change or test performed by this audit.
