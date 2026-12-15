@@ -11,5 +11,6 @@ async function checks(test){
  await test("second coordinator recovers original reservation without redispatch",async()=>{const store=fixture(),a=createAccounting(store);await a.reserve([output("a")]);const b=createAccounting(store);eq((await b.reserve([output("a")])).decisions[0].code,"RECONCILE_EXISTING_GROUP");await b.settle("a","verified_success");eq(store.snapshot().remaining[POOLS[0]],9)});
  await test("commit uncertainty does not authorize remote and leaves Local eligible",async()=>{const a=createAccounting({transact:async()=>{throw Error("lost response")}});eq((await a.reserve([output("a"),output("b","local")])).decisions.map(d=>d.code),["LOCAL_UNGATED","RESERVATION_COMMIT_UNCERTAIN"])});
  await test("Local alone does not touch accounting store",async()=>{let n=0;const a=createAccounting({transact:async()=>{n++;throw Error("not allowed")}});eq((await a.reserve([output("a","local")])).decisions[0].code,"LOCAL_UNGATED");eq(n,0)});
+ await test("same ID cannot be authorized as Local and remote",async()=>{let n=0;const a=createAccounting({transact:async()=>{n++;throw Error("unexpected")}});eq((await a.reserve([output("a"),output("a","local")])).decisions[0].code,"OUTPUT_ID_CONFLICT");eq(n,0)});
 }
 await checks(test);
