@@ -1,0 +1,1084 @@
+{
+ "base": "bda696562e678a5099308e6f0a7c40011d8c5b06",
+ "imports": {
+  "laboratory/agent-native/campaign13/acquire.py": [
+   "3 import datetime, hashlib, json, os, platform, re, shutil, time, uuid",
+   "4 from collections import Counter",
+   "5 from pathlib import Path",
+   "6 import psutil",
+   "7 import evidence as ev",
+   "8 import photos, witness",
+   "9 from routes import Choices, Abort, error, Transitions, route, ROUTES, duration",
+   "10 from plan14 import KIT, plan, route_scope",
+   "11 from windows14 import Physical, attributed",
+   "12 from windows14 import inspect as desktop_inspect",
+   "13 import math, sys, subprocess, itertools",
+   "72 import winreg",
+   "1382 import threading",
+   "1393 import threading",
+   "1394 from desktop import control_keys",
+   "1467 from desktop import control_keys",
+   "1804 from console14 import observe"
+  ],
+  "laboratory/agent-native/campaign13/auth.test.mjs": [
+   "1 import { test } from 'node:test';",
+   "2 import assert from 'node:assert/strict';",
+   "3 import { createGoogle, origin, scope } from '../../../redown-mini/src/google.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/bench.mjs": [
+   "1 import { createRequire } from 'node:module';",
+   "2 import { resolve } from 'node:path';",
+   "3 import { pathToFileURL } from 'node:url';",
+   "4 import { recorder, exportReport } from '../../../redown-mini/src/recorder.mjs';",
+   "8 const { createOperations } = await import("
+  ],
+  "laboratory/agent-native/campaign13/check-kit.py": [
+   "3 from pathlib import Path",
+   "4 import sys",
+   "5 import hashlib",
+   "6 import subprocess, importlib.util",
+   "7 import json"
+  ],
+  "laboratory/agent-native/campaign13/checks.py": [
+   "3 import json",
+   "4 import shutil",
+   "5 import subprocess",
+   "6 from pathlib import Path",
+   "7 from evidence import write"
+  ],
+  "laboratory/agent-native/campaign13/console.test.mjs": [
+   "1 import test from 'node:test';",
+   "2 import assert from 'node:assert/strict';",
+   "3 import { createRequire } from 'node:module';",
+   "5 import { recorder, exportReport, pages } from '../../../redown-mini/src/recorder.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/console14.py": [
+   "3 import ctypes",
+   "4 import re",
+   "5 import sys",
+   "6 import time",
+   "7 from ctypes import wintypes",
+   "26 from Xlib import display, X",
+   "45 from Xlib import display, X, protocol, Xutil",
+   "63 from desktop import activate, browser_windows, foreground",
+   "64 from windows14 import observer"
+  ],
+  "laboratory/agent-native/campaign13/custom.py": [
+   "3 import ast",
+   "4 import hashlib",
+   "5 import json",
+   "6 import os",
+   "7 import re",
+   "8 import signal",
+   "9 import subprocess",
+   "10 import sys",
+   "11 import tempfile",
+   "12 import time",
+   "13 from pathlib import Path",
+   "17 from evidence import write"
+  ],
+  "laboratory/agent-native/campaign13/daily14.py": [
+   "3 import json, re, hashlib",
+   "4 import witness",
+   "5 from collections import Counter",
+   "6 from pathlib import Path",
+   "7 from datetime import datetime",
+   "8 from plan14 import KIT, DAILY, LEGACY_SITES",
+   "9 from routes import route, ROUTES",
+   "10 from journeys import REGISTRY",
+   "11 import evidence as ev",
+   "152 import acquire, photos, witness",
+   "156 import knowledge",
+   "191 import jsonschema",
+   "192 from sites import HERE",
+   "261 import jsonschema",
+   "262 from sites import HERE",
+   "263 from routes import route, ROUTES",
+   "264 import plan14, acquire, research",
+   "285 from acquire import workload",
+   "582 import tempfile, os",
+   "768 import uuid",
+   "937 from urllib.parse import urlsplit"
+  ],
+  "laboratory/agent-native/campaign13/desktop.py": [
+   "1 import ctypes",
+   "2 import os",
+   "3 import shutil",
+   "4 import subprocess",
+   "5 import psutil",
+   "6 from pathlib import Path",
+   "7 import re",
+   "8 import sys",
+   "9 import time",
+   "10 from console14 import excluded",
+   "11 from sites import allowed, HERE",
+   "14 from physical import unique_anchor",
+   "31 from ctypes import wintypes as w",
+   "50 from Xlib import display, X",
+   "86 from ctypes import wintypes",
+   "94 from Xlib import display, X, protocol",
+   "206 from ctypes import wintypes",
+   "243 from Xlib import display, X",
+   "286 import pyautogui as gui",
+   "287 import pyperclip",
+   "362 from PIL import ImageGrab, Image",
+   "522 from PIL import ImageGrab",
+   "530 import sites",
+   "557 from Xlib import display, XK"
+  ],
+  "laboratory/agent-native/campaign13/disclosures.test.mjs": [
+   "1 import test from 'node:test';",
+   "2 import assert from 'node:assert/strict';",
+   "3 import { disclosures } from '../../../redown-mini/src/disclosures.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/drive.py": [
+   "5 import argparse",
+   "6 import json",
+   "7 import urllib.parse",
+   "8 import urllib.request",
+   "9 from pathlib import Path",
+   "10 from sites import NoRedirect",
+   "11 from evidence import stamp, write, validate_session, Files",
+   "75 import getpass"
+  ],
+  "laboratory/agent-native/campaign13/dropbox.test.mjs": [
+   "1 import test from 'node:test';",
+   "2 import assert from 'node:assert/strict';",
+   "3 import {createHash} from 'node:crypto';",
+   "4 import {createDropbox,scopes,clientId} from '../../../redown-mini/src/dropbox.mjs';",
+   "5 import {dropboxHash} from '../../../redown-mini/src/dropbox-upload.mjs';",
+   "6 import {createOperations} from '../../../redown-mini/src/operations.mjs';",
+   "7 import {createConfig} from '../../../redown-mini/src/config.mjs';",
+   "8 import {createApi} from '../../../redown-mini/src/api.mjs';",
+   "9 import {menuProjection,screenshotOutputs} from '../../../redown-mini/src/destinations.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/evidence.py": [
+   "3 import collections",
+   "4 import datetime as dt",
+   "5 import hashlib",
+   "6 import json",
+   "7 import os",
+   "8 import re",
+   "9 import threading",
+   "10 import time",
+   "11 import uuid",
+   "12 from pathlib import Path",
+   "271 import shutil"
+  ],
+  "laboratory/agent-native/campaign13/example.py": [],
+  "laboratory/agent-native/campaign13/fixtures.py": [
+   "3 import argparse",
+   "4 import json",
+   "5 import subprocess",
+   "6 from functools import partial",
+   "7 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer",
+   "8 from pathlib import Path",
+   "9 from evidence import digest, write",
+   "10 from sites import HERE, REV"
+  ],
+  "laboratory/agent-native/campaign13/generate.mjs": [
+   "1 import { generate } from './scenarios.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/gui-check.py": [
+   "3 import os",
+   "4 import tempfile",
+   "5 import time",
+   "6 import tkinter as tk",
+   "7 from pathlib import Path",
+   "11 import launcher",
+   "21 from unittest.mock import patch"
+  ],
+  "laboratory/agent-native/campaign13/isolation.test.mjs": [
+   "1 import { test } from 'node:test';",
+   "2 import assert from 'node:assert/strict';",
+   "3 import { observation } from '../../../redown-mini/src/observation.mjs';",
+   "4 import { createMenu } from '../../../redown-mini/src/browser.mjs';",
+   "5 import { defaultLocalDownloads, defaultGoogleDrive } from '../../../redown-mini/src/destinations.mjs';",
+   "97 import { consoleControls } from '../../../redown-mini/src/reports.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/journeys.py": [],
+  "laboratory/agent-native/campaign13/knowledge.py": [
+   "3 import csv",
+   "4 import json",
+   "5 import re",
+   "6 import sys",
+   "7 import hashlib",
+   "8 from pathlib import Path",
+   "107 from routes import ROUTES, PROVIDERS, VERSION",
+   "108 from dataclasses import asdict"
+  ],
+  "laboratory/agent-native/campaign13/launcher.py": [
+   "3 import json",
+   "4 import os",
+   "5 import queue",
+   "6 import shlex",
+   "7 import subprocess",
+   "8 import threading",
+   "9 import tkinter as tk",
+   "10 from tkinter import ttk, messagebox, simpledialog, filedialog",
+   "11 import research as lab",
+   "12 from sites import canonical",
+   "13 from routes import ROUTES",
+   "14 import daily14, acquire, uuid, plan14",
+   "401 from acquire import downloads"
+  ],
+  "laboratory/agent-native/campaign13/linux14.py": [
+   "1 import ctypes as c",
+   "62 from Xlib import display, X",
+   "63 from windows14 import Node",
+   "64 from vision import parse, unique, center"
+  ],
+  "laboratory/agent-native/campaign13/manifest14.test.mjs": [
+   "1 import assert from 'node:assert/strict';",
+   "2 import { readFile } from 'node:fs/promises';",
+   "3 import { test } from 'node:test';",
+   "4 import { createConfig } from '../../../redown-mini/src/config.mjs';",
+   "5 import { localDownloads } from '../../../redown-mini/src/destinations.mjs';",
+   "6 import { inspectManifest, convertManifest, recombineManifest } from '../../../redown-mini/src/portable.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/navigation.test.mjs": [
+   "1 import { test } from 'node:test';",
+   "2 import assert from 'node:assert/strict';",
+   "3 import { navigation } from '../../../redown-mini/src/navigation.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/onedrive.test.mjs": [
+   "1 import test from 'node:test';",
+   "2 import assert from 'node:assert/strict';",
+   "3 import {createHash} from 'node:crypto';",
+   "4 import {createOneDrive,clientId,scopes} from '../../../redown-mini/src/onedrive.mjs';",
+   "5 import {microsoftUploadURL} from '../../../redown-mini/src/onedrive-upload.mjs';",
+   "6 import {createOperations,journalKey} from '../../../redown-mini/src/operations.mjs';",
+   "7 import {createConfig} from '../../../redown-mini/src/config.mjs';",
+   "8 import {createApi} from '../../../redown-mini/src/api.mjs';",
+   "9 import {screenshotOutputs,menuProjection} from '../../../redown-mini/src/destinations.mjs';",
+   "10 import {convertManifest,recombineManifest,inspectManifest} from '../../../redown-mini/src/portable.mjs';",
+   "198 const {providerPositions,defaultOneDrive,defaultDropbox,defaultGoogleDrive,defaultLocalDownloads}=await import('../../../redown-mini/src/destinations.mjs');"
+  ],
+  "laboratory/agent-native/campaign13/package.py": [
+   "3 import hashlib",
+   "4 import json",
+   "5 import subprocess",
+   "6 import sys",
+   "7 import zipfile",
+   "8 from pathlib import Path",
+   "9 from fixtures import inspect",
+   "10 from sites import HERE",
+   "11 from evidence import digest"
+  ],
+  "laboratory/agent-native/campaign13/package14.py": [
+   "3 import hashlib, io, json, subprocess, sys, zipfile",
+   "4 from pathlib import Path"
+  ],
+  "laboratory/agent-native/campaign13/paired-control.mjs": [
+   "2 import { createInterface } from 'node:readline';",
+   "3 import { mkdir, writeFile } from 'node:fs/promises';",
+   "4 import { dirname, join } from 'node:path';",
+   "5 import { createRequire } from 'node:module';",
+   "6 import { recorder, exportReport } from '../../../redown-mini/src/recorder.mjs';",
+   "7 import { createOperations } from '../../../redown-mini/src/operations.mjs';",
+   "32 const {dropboxHash}=await import('../../../redown-mini/src/dropbox-upload.mjs');"
+  ],
+  "laboratory/agent-native/campaign13/photos.py": [
+   "3 import hashlib, json, re, urllib.request",
+   "4 from collections import Counter",
+   "5 from urllib.parse import urljoin",
+   "6 from sites import CLOUD, canonical, read as registry, HERE, PUBLIC, NoRedirect",
+   "7 from evidence import stamp",
+   "200 from plan14 import KIT"
+  ],
+  "laboratory/agent-native/campaign13/pin14.py": [
+   "3 import hashlib, json, re, sys",
+   "4 from pathlib import Path"
+  ],
+  "laboratory/agent-native/campaign13/plan14.py": [
+   "3 import json, math",
+   "4 from pathlib import Path",
+   "5 from journeys import REGISTRY, PROFILES",
+   "6 import photos",
+   "7 from routes import ROUTES, route, timing, seconds, TIMES, OPTIONAL",
+   "8 from evidence import digest"
+  ],
+  "laboratory/agent-native/campaign13/policy.test.mjs": [
+   "1 import assert from 'node:assert/strict';",
+   "2 import { test } from 'node:test';",
+   "3 import { generate } from './scenarios.mjs';",
+   "4 import { policies, validate } from '../../../redown-mini/src/policy.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/quiet.mjs": [
+   "1 import assert from 'node:assert/strict';",
+   "2 import { readFile } from 'node:fs/promises';",
+   "3 import { createRequire } from 'node:module';",
+   "4 import { exportReport } from '../../../redown-mini/src/recorder.mjs';",
+   "5 import { writeFile } from 'node:fs/promises';",
+   "6 import { start } from '../../../redown-mini/src/worker.mjs';",
+   "7 import { apiVersion } from '../../../redown-mini/src/api.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/receipt-check.mjs": [
+   "2 import { createRequire } from 'node:module';",
+   "3 import { recorder, exportReport } from '../../../redown-mini/src/recorder.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/recorder.test.mjs": [
+   "1 import { test } from 'node:test';",
+   "2 import assert from 'node:assert/strict';",
+   "3 import { createRequire } from 'node:module';",
+   "4 import { recorder, exportReport, providers, registry } from '../../../redown-mini/src/recorder.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/render14.py": [
+   "3 from pathlib import Path",
+   "4 import argparse, hashlib, json, io",
+   "5 from PIL import Image",
+   "6 from photos import PIN, ASSETS, inventory",
+   "7 import vision",
+   "11 from playwright.sync_api import sync_playwright"
+  ],
+  "laboratory/agent-native/campaign13/research.py": [
+   "3 import argparse",
+   "4 import contextlib",
+   "5 import json",
+   "6 import math",
+   "7 import os",
+   "8 import platform",
+   "9 import re",
+   "10 import shlex",
+   "11 import shutil",
+   "12 import sys",
+   "13 import tempfile",
+   "14 import time",
+   "15 import uuid",
+   "16 from pathlib import Path",
+   "17 import custom",
+   "18 import plan14, daily14",
+   "19 from checks import controlled",
+   "20 import evidence as ev",
+   "21 import sites",
+   "22 from desktop import Desktop, recovery",
+   "23 from journeys import REGISTRY, PROFILES",
+   "24 from routes import Abort, error",
+   "46 import msvcrt",
+   "51 import fcntl",
+   "190 import importlib.util",
+   "378 from acquire import downloads",
+   "681 from physical import verify",
+   "704 import acquire",
+   "720 import acquire",
+   "779 import launcher",
+   "790 import photos",
+   "794 from desktop import calibrate",
+   "900 import jsonschema",
+   "935 import getpass"
+  ],
+  "laboratory/agent-native/campaign13/routes.py": [
+   "3 import math, re, time",
+   "4 from dataclasses import dataclass, asdict",
+   "5 from vision import unique"
+  ],
+  "laboratory/agent-native/campaign13/scenarios.mjs": [
+   "1 import assert from 'node:assert/strict';",
+   "2 import {",
+   "8 import { commands } from '../../../redown-mini/src/contract.mjs';",
+   "9 import { limiter, validate } from '../../../redown-mini/src/policy.mjs';"
+  ],
+  "laboratory/agent-native/campaign13/shelf-check.mjs": [
+   "2 import { createRequire } from 'node:module';",
+   "3 import { readFile } from 'node:fs/promises';",
+   "4 import assert from 'node:assert/strict';",
+   "62 await page.evaluate(() => import('/shelf.mjs'));"
+  ],
+  "laboratory/agent-native/campaign13/site-check.mjs": [
+   "1 import { readFile } from 'node:fs/promises';",
+   "2 import { pathToFileURL } from 'node:url';",
+   "3 import { resolve } from 'node:path';",
+   "4 import assert from 'node:assert/strict';",
+   "6 const { search, prepare } = await import(pathToFileURL(resolve(root, 'search.js')));"
+  ],
+  "laboratory/agent-native/campaign13/sites.py": [
+   "3 import hashlib",
+   "4 import ipaddress",
+   "5 import json",
+   "6 import re",
+   "7 import socket",
+   "8 import urllib.request",
+   "9 from pathlib import Path",
+   "10 from urllib.parse import urlsplit",
+   "11 from evidence import write"
+  ],
+  "laboratory/agent-native/campaign13/test_diagnostics.py": [
+   "3 import json, tempfile, unittest, shutil, threading, time, os",
+   "4 from pathlib import Path",
+   "5 from unittest.mock import patch",
+   "6 import acquire, daily14, evidence, photos, research as lab, plan14, sites",
+   "7 from test_rounded import exercise, Fixture",
+   "8 from test_xiv import SAMPLE",
+   "186 import io, hashlib"
+  ],
+  "laboratory/agent-native/campaign13/test_engine.py": [
+   "1 import json",
+   "2 import tempfile",
+   "3 import unittest",
+   "4 from pathlib import Path",
+   "5 import custom",
+   "6 import sites",
+   "7 from evidence import compare, diagnostics, Stream, Files, write",
+   "88 from desktop import recovery",
+   "105 import research as engine",
+   "143 from unittest.mock import patch",
+   "208 import drive",
+   "209 import time"
+  ],
+  "laboratory/agent-native/campaign13/test_isolation.py": [
+   "3 from pathlib import Path",
+   "4 import json",
+   "5 import tempfile",
+   "6 import unittest",
+   "7 from unittest.mock import patch",
+   "8 import acquire, research, routes",
+   "9 from test_rounded import exercise, Fixture",
+   "105 from plan14 import route_scope"
+  ],
+  "laboratory/agent-native/campaign13/test_rounded.py": [
+   "3 import base64, json, subprocess, tempfile, unittest",
+   "4 from pathlib import Path",
+   "5 from unittest.mock import patch",
+   "6 from PIL import Image",
+   "7 import acquire, photos, research, vision, windows14",
+   "8 from test_xiv import SAMPLE, blob, sha",
+   "9 import io"
+  ],
+  "laboratory/agent-native/campaign13/test_xiv.py": [
+   "3 import argparse, hashlib, io, json, tempfile, unittest, uuid",
+   "4 from pathlib import Path",
+   "5 from unittest.mock import Mock, patch",
+   "6 from PIL import Image, ImageDraw",
+   "7 import acquire, daily14, photos, research, routes, vision, witness, windows14",
+   "8 from evidence import stamp",
+   "506 import shutil, subprocess",
+   "845 import sys"
+  ],
+  "laboratory/agent-native/campaign13/vision.py": [
+   "3 import re",
+   "4 from dataclasses import dataclass",
+   "5 from PIL import ImageChops",
+   "6 from photos import ID"
+  ],
+  "laboratory/agent-native/campaign13/windows14.py": [
+   "3 import ctypes, sys, time, re",
+   "4 from ctypes import wintypes",
+   "5 from dataclasses import dataclass",
+   "6 from PIL import ImageGrab",
+   "7 from desktop import Desktop, chrome_window",
+   "8 from plan14 import BUILD",
+   "9 from routes import duration, Abort, error, TIMES, OPTIONAL",
+   "10 from vision import (",
+   "20 from routes import observed_choices, menu_path, route, ROUTES",
+   "65 import comtypes, comtypes.client",
+   "1363 from linux14 import Observer as Linux",
+   "1372 import os",
+   "1381 import pyautogui, pyperclip",
+   "1386 from Xlib import display",
+   "1399 from shutil import which",
+   "1420 from desktop import foreground"
+  ],
+  "laboratory/agent-native/campaign13/witness.py": [
+   "3 import hashlib, io, json, re, tempfile, urllib.error, urllib.parse, urllib.request, uuid",
+   "4 from pathlib import Path",
+   "5 from typing import Protocol",
+   "6 from PIL import Image, ImageChops, ImageStat",
+   "7 from evidence import digest, stream_digest, stamp, validate_session",
+   "8 from sites import NoRedirect",
+   "9 from routes import ROUTES, route",
+   "10 from vision import unique"
+  ],
+  "redown-mini/src/api.mjs": [
+   "1 import { issue, manifestLimit } from './contract.mjs';",
+   "2 import { compareManifests, convertManifest, inspectManifest, recombineManifest } from './portable.mjs';",
+   "3 import { defaultDropbox, defaultOneDrive, defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs, usesDefaultScreenshot, wantsFolder } from './destinations.mjs';"
+  ],
+  "redown-mini/src/browser.mjs": [
+   "1 import { byteLimit, issue, nativeSource, ordinaryPage } from './contract.mjs';",
+   "2 import { dispositionFilename } from './filename.mjs';",
+   "3 import { menuProjection, screenshotOutputs } from './destinations.mjs';"
+  ],
+  "redown-mini/src/config.mjs": [
+   "1 import { equalData, initialMenu, initialScreenshot, issue, menuManifest, screenshotManifest } from './contract.mjs';",
+   "2 import { inspectManifest } from './portable.mjs';",
+   "3 import { defaultDropbox, dropboxBlock, defaultOneDrive, onedriveBlock, defaultGoogleDrive, defaultLocalDownloads, googleDrive, localDownloads, providerPositions, usesDefaultScreenshot } from './destinations.mjs';"
+  ],
+  "redown-mini/src/contract.mjs": [],
+  "redown-mini/src/destinations.mjs": [
+   "1 import { issue, matchingScreenshotRules, screenshotPlan } from './contract.mjs';"
+  ],
+  "redown-mini/src/disclosures.mjs": [],
+  "redown-mini/src/dropbox-upload.mjs": [],
+  "redown-mini/src/dropbox.mjs": [
+   "2 import { equalData, issue } from './contract.mjs';",
+   "3 import { createAdapters, dropboxHash } from './dropbox-upload.mjs';"
+  ],
+  "redown-mini/src/filename.mjs": [
+   "1 import { issue } from './contract.mjs';"
+  ],
+  "redown-mini/src/google.mjs": [
+   "1 import { byteLimit, equalData, issue } from './contract.mjs';",
+   "2 import { sha256 } from './operations.mjs';"
+  ],
+  "redown-mini/src/menu-preferences.mjs": [],
+  "redown-mini/src/navigation.mjs": [],
+  "redown-mini/src/notifications.mjs": [],
+  "redown-mini/src/observation-ui.mjs": [
+   "1 import { readRange } from './recorder.mjs';"
+  ],
+  "redown-mini/src/observation.html": [],
+  "redown-mini/src/observation.mjs": [],
+  "redown-mini/src/onedrive-upload.mjs": [
+   "2 import { byteLimit, issue } from './contract.mjs';",
+   "3 import { sha256 } from './operations.mjs';"
+  ],
+  "redown-mini/src/onedrive.mjs": [
+   "2 import { equalData, issue } from './contract.mjs';",
+   "3 import { createGraph, validId } from './onedrive-upload.mjs';"
+  ],
+  "redown-mini/src/operations.mjs": [
+   "1 import { byteLimit, equalData, issue } from './contract.mjs';",
+   "2 import { outputFilename } from './filename.mjs';",
+   "3 import { localFilename, relativePath } from './destinations.mjs';"
+  ],
+  "redown-mini/src/policy.mjs": [],
+  "redown-mini/src/portable.mjs": [
+   "1 import { commands, initialMenu, issue, manifestLimit, ordinaryPage, screenshotManifest } from './contract.mjs';",
+   "2 import { inactivePreference, preferenceFields, validPreference } from './menu-preferences.mjs';",
+   "3 import { defaultLocalDownloads, dropboxBlock, onedriveBlock, googleDrive, localDownloads } from './destinations.mjs';"
+  ],
+  "redown-mini/src/rate-ui.mjs": [
+   "1 import { validate, warning } from './policy.mjs';"
+  ],
+  "redown-mini/src/recorder.mjs": [],
+  "redown-mini/src/reports.mjs": [
+   "1 import { exportReport, withReportLock } from './recorder.mjs';"
+  ],
+  "redown-mini/src/shelf.css": [],
+  "redown-mini/src/shelf.html": [],
+  "redown-mini/src/shelf.mjs": [
+   "1 import { disclosures } from './disclosures.mjs';",
+   "2 import { mountRates } from './rate-ui.mjs';",
+   "3 import { mountReports } from './reports.mjs';",
+   "4 import { presenter } from './notifications.mjs';",
+   "5 import { apiVersion, commandRequest } from './api.mjs';",
+   "6 import { manifestLimit } from './contract.mjs';"
+  ],
+  "redown-mini/src/worker.mjs": [
+   "1 import { observation } from './observation.mjs';",
+   "2 import { policies } from './policy.mjs';",
+   "3 import { navigation } from './navigation.mjs';",
+   "4 import { recorder } from './recorder.mjs';",
+   "5 import { apiVersion, createApi } from './api.mjs';",
+   "6 import { acquireSelected, activeDocument, capture, createMenu, watchVisibleDocument } from './browser.mjs';",
+   "7 import { commands, issue, nativeSource } from './contract.mjs';",
+   "8 import { createConfig } from './config.mjs';",
+   "9 import { screenshotOutputs, wantsFolder } from './destinations.mjs';",
+   "10 import { createDropbox } from './dropbox.mjs';",
+   "11 import { createOneDrive } from './onedrive.mjs';",
+   "12 import { createGoogle } from './google.mjs';",
+   "13 import { presenter } from './notifications.mjs';",
+   "14 import { createOperations } from './operations.mjs';"
+  ]
+ },
+ "references": {
+  "laboratory/agent-native/campaign13/acquire.py": [
+   "103 \"DOCUMENT_MISSING\",",
+   "284 self.log(\"selection-unobserved\", domain=name, reason=error(ex))",
+   "356 self.checkpoint(transition=\"observed\")",
+   "382 self.checkpoint(transition=\"expand\")",
+   "385 self.history_ids = ui.history()",
+   "390 self.log(\"history-preflight\", reason=error(ex))",
+   "409 self.log(\"provider-unobserved\", route=key, reason=error(ex))",
+   "461 self.log(\"native-setup-blocked\", route=key, reason=error(ex))",
+   "471 domain.restore()",
+   "476 self.log(\"restore-failed\", stage=name, reason=error(ex))",
+   "510 self.log(\"restore-failed\", stage=fn.__name__, reason=error(ex))",
+   "513 self.checkpoint(",
+   "568 self.log(\"prior-output\", item=evidence)",
+   "570 self.log(\"prior-history\", action=action)",
+   "574 self.log(\"reconcile-pending\", reason=error(ex))",
+   "661 self.log(\"witness-unavailable\", route=k, reason=error(ex))",
+   "674 self.log(\"witness-unavailable\", provider=provider, reason=error(ex))",
+   "716 self.checkpoint(transition=\"capture\", pending=action)",
+   "718 self.log(\"intent\", action=action)",
+   "745 action[\"feedback\"] = ui.feedback()",
+   "749 action.update(feedback=[], feedbackError=error(ex))",
+   "750 record = ui.history(self.history_ids, self.limit)",
+   "805 self.log(\"witness-unavailable\", provider=\"google\", reason=error(ex))",
+   "913 self.checkpoint(",
+   "930 self.log(\"interrupted\", reason=error(ex))",
+   "936 ui.history()",
+   "941 self.log(\"history-pending\", reason=error(ex))",
+   "943 self.log(\"reoriented\", journey=ui.journey)",
+   "951 result[\"notification\"] = (",
+   "952 \"observed\" if self.actions[-1].get(\"feedback\") else \"absent\"",
+   "954 self.log(\"notification\", observed=result[\"notification\"])",
+   "970 status = ui.provider(\"general-cloud\")",
+   "994 previous = ui.history()",
+   "1007 self.checkpoint(transition=\"capture\", pending=probe)",
+   "1012 record = ui.history(previous, self.limit)",
+   "1017 self.log(\"all-off\", receipt=record)",
+   "1019 self.checkpoint(transition=\"settled\", pending=None, resolved=False)",
+   "1051 self.log(\"native-unavailable\", reason=error(ex))",
+   "1150 self.log(\"experiment-failed\", campaignId=self.campaign, journey=j, **detail)",
+   "1251 \"DOCUMENT_MISSING\",",
+   "1706 update(\"Checking installation\")",
+   "1774 update(\"Preparing Chrome and Bungle \u00b7 F8 stops \u00b7 F9 pauses or resumes\")",
+   "1880 \"DOCUMENT_MISSING\",",
+   "2038 operator.ui.history()",
+   "2046 report[\"restoration\"] = operator.restore()",
+   "2066 update(\"RESTORE_PENDING \u00b7 check private/restore.json\")"
+  ],
+  "laboratory/agent-native/campaign13/auth.test.mjs": [],
+  "laboratory/agent-native/campaign13/bench.mjs": [],
+  "laboratory/agent-native/campaign13/check-kit.py": [],
+  "laboratory/agent-native/campaign13/checks.py": [],
+  "laboratory/agent-native/campaign13/console.test.mjs": [
+   "21 r.emit('shelf', 'settings', { operationId: 'op-' + i });",
+   "81 r.emit('worker', 'input');",
+   "99 r.emit('operations', 'settings', { revision: i });",
+   "104 r.emit('operations', 'settings', { revision: 5000 });",
+   "110 r.emit('operations', 'settings', { revision: 5001 });",
+   "135 r.emit('\u754c'.repeat(2700), 'settings', { revision: i });"
+  ],
+  "laboratory/agent-native/campaign13/console14.py": [
+   "153 driver.log(\"console-unavailable\", reason=\"CONSOLE_MINIMIZE_UNVERIFIED\")"
+  ],
+  "laboratory/agent-native/campaign13/custom.py": [
+   "123 while p.poll() is None:",
+   "142 if p.poll() is None:"
+  ],
+  "laboratory/agent-native/campaign13/daily14.py": [
+   "862 \"notification\",",
+   "927 \"feedback\",",
+   "928 \"feedbackError\","
+  ],
+  "laboratory/agent-native/campaign13/desktop.py": [
+   "314 start = self.stream.log(\"attempt\", kind=kind, journey=self.journey, **fields)",
+   "327 self.poll(lambda: True, self.times[\"menu_timeout\"])",
+   "344 self.stream.log(\"address-verified\", site=self.site[\"id\"])",
+   "379 self.stream.log(\"anchor\", name=name, confidence=1, journey=self.journey)",
+   "384 self.anchor(self.site[\"anchor\"])",
+   "389 return self.anchor(name)",
+   "410 x, y = self.anchor(name)",
+   "437 self.anchor(self.site[\"anchor\"])",
+   "443 x, y = self.anchor(\"native\")",
+   "450 self.panel = self.anchor(\"settings\")",
+   "455 self.anchor(\"saved-choices\")",
+   "462 self.anchor(key + suffix)",
+   "499 self.anchor(\"completed\")",
+   "545 d.anchor(name)"
+  ],
+  "laboratory/agent-native/campaign13/disclosures.test.mjs": [
+   "26 assert.equal(first.button.textContent, 'Collapse All (Development)');",
+   "40 assert.equal(shelf.button.textContent, 'Expand All (Development)');"
+  ],
+  "laboratory/agent-native/campaign13/drive.py": [],
+  "laboratory/agent-native/campaign13/dropbox.test.mjs": [
+   "77 f.dropbox=f.provider();f.storage=storage;",
+   "91 const restored=f.provider();",
+   "92 assert.deepEqual(await restored.restore(),f.dropbox.readiness());assert.equal(f.renewals,1);",
+   "93 await restored.disconnect();assert.deepEqual(await f.provider().restore(),{});",
+   "100 assert.deepEqual(await f.provider().restore(),{});",
+   "127 const ops=createOperations(f.storage,{},{dropbox:f.provider()});"
+  ],
+  "laboratory/agent-native/campaign13/evidence.py": [
+   "113 self.stream.log(\"oversize\")",
+   "135 self.stream.log(\"gap\")"
+  ],
+  "laboratory/agent-native/campaign13/example.py": [],
+  "laboratory/agent-native/campaign13/fixtures.py": [],
+  "laboratory/agent-native/campaign13/generate.mjs": [],
+  "laboratory/agent-native/campaign13/gui-check.py": [],
+  "laboratory/agent-native/campaign13/isolation.test.mjs": [
+   "12 runtime: { getURL: () => url, getContexts: async () => contexts, sendMessage: async () => {} },",
+   "116 assert.equal(nodes['console-window'].textContent, 'Minimize Console');"
+  ],
+  "laboratory/agent-native/campaign13/journeys.py": [
+   "18 Notification and History settlement"
+  ],
+  "laboratory/agent-native/campaign13/knowledge.py": [],
+  "laboratory/agent-native/campaign13/launcher.py": [
+   "198 self.status.config(",
+   "252 return self.log(\"Wait for the export or cancel the chooser.\")",
+   "255 self.log(\"Stopping. Close after the report is saved.\")",
+   "282 return self.log(\"Wait for completion.\")",
+   "299 return self.log(\"Invalid website address.\")",
+   "308 return self.log(\"Wait for completion.\")",
+   "322 return self.log(\"Wait for completion.\")",
+   "349 return self.log(\"Wait for completion.\")",
+   "507 self.log(\"Saved download folder and optional preferences\")",
+   "538 return self.log(\"Wait for the current job to finish.\")",
+   "553 return self.job(\"history\", lambda: daily14.history(lab))",
+   "567 return self.log(\"No saved runs in \" + str(lab.RUNS))",
+   "600 return self.log(\"Report unavailable \u00b7 \" + row[\"run\"])",
+   "627 return self.log(\"Wait for completion.\")",
+   "640 return self.log(\"Wait for completion.\")",
+   "660 return self.log(\"Wait for completion.\")",
+   "706 return self.log(\"Wait for completion.\")",
+   "754 return self.log(\"Malformed command\")",
+   "780 self.status.config(text=\"Stopping \u00b7 waiting for cleanup and report\")",
+   "787 return self.log(\"Wait for completion.\")",
+   "865 self.status.config(",
+   "926 self.log(\"Export or validation \u00b7 \" + str(msg))",
+   "948 self.status.config(",
+   "961 self.status.config(text=msg)",
+   "986 return self.log(\"Wait for completion.\")"
+  ],
+  "laboratory/agent-native/campaign13/linux14.py": [
+   "221 \"DOCUMENT_MISSING\","
+  ],
+  "laboratory/agent-native/campaign13/manifest14.test.mjs": [],
+  "laboratory/agent-native/campaign13/navigation.test.mjs": [
+   "14 runtime: { sendMessage: async () => {} },",
+   "34 const api={sidePanel:panel,storage:{session:{get:async()=>stored,set:async o=>Object.assign(stored,o)}},runtime:{sendMessage:async()=>{}}};"
+  ],
+  "laboratory/agent-native/campaign13/onedrive.test.mjs": [
+   "89 f.od=f.provider();",
+   "101 const other=f.provider();",
+   "102 await other.restore();await other.restore();",
+   "105 await other.disconnect();assert.deepEqual(await f.provider().restore(),{});",
+   "111 assert.deepEqual(await f.provider().restore(),{});",
+   "140 const ops=createOperations(f.storage,{},{onedrive:f.provider()});"
+  ],
+  "laboratory/agent-native/campaign13/package.py": [],
+  "laboratory/agent-native/campaign13/package14.py": [],
+  "laboratory/agent-native/campaign13/paired-control.mjs": [],
+  "laboratory/agent-native/campaign13/photos.py": [],
+  "laboratory/agent-native/campaign13/pin14.py": [],
+  "laboratory/agent-native/campaign13/plan14.py": [],
+  "laboratory/agent-native/campaign13/policy.test.mjs": [],
+  "laboratory/agent-native/campaign13/quiet.mjs": [
+   "76 onMessage: event(),",
+   "127 api.downloads.onChanged.emit({ id, state: { current: 'complete' } });",
+   "140 api.runtime.onMessage.emit(",
+   "165 api.commands.onCommand.emit('screenshot.capture.alt-q', tab);",
+   "198 const trigger = () => api.commands.onCommand.emit('screenshot.capture.alt-q', tab);"
+  ],
+  "laboratory/agent-native/campaign13/receipt-check.mjs": [
+   "16 r.emit('worker', 'input', { kind: 'screenshot' });",
+   "17 r.emit('operations', 'attempt', { operationId });",
+   "18 r.emit('operations', 'output', {",
+   "22 r.emit('google', 'verified', { ...fields, parentId: 'test-mydrive-id' });",
+   "23 r.emit('operations', 'output', {",
+   "27 r.emit('operations', 'terminal', { operationId, state: 'complete' });"
+  ],
+  "laboratory/agent-native/campaign13/recorder.test.mjs": [
+   "21 r.emit('worker', 'input');",
+   "27 r.emit('operations', 'attempt', { operationId });",
+   "28 r.emit('operations', 'queue', { operationId });",
+   "29 r.emit('operations', 'output', {",
+   "39 r.emit('operations', 'terminal', { operationId, state: provider === 'bucket' ? 'failed' : 'complete' });",
+   "67 r.emit('operations', 'attempt', { operationId: 'a' });",
+   "72 next.emit('operations', 'attempt', { operationId: 'b' });",
+   "82 for (let i = 0; i < 4300; i++) r.emit('worker', 'input');"
+  ],
+  "laboratory/agent-native/campaign13/render14.py": [],
+  "laboratory/agent-native/campaign13/research.py": [
+   "432 actions.log(\"armed\", deadlineNs=armed + int(a.delay * 1e9))",
+   "433 update(\"Click the Chrome window where ReDown is already connected.\")",
+   "449 report[\"activation\"] = actions.log(\"activated\", size=list(desktop.size))",
+   "461 actions.log(\"case-start\", journey=j)",
+   "485 actions.log(\"case-end\", journey=j, status=result[\"status\"])",
+   "525 actions.log(\"finished\", blocker=report[\"blocker\"])",
+   "626 d.anchor(\"history\")",
+   "637 d.anchor(\"disconnected\")",
+   "639 d.anchor(\"auth-required\")",
+   "641 x, y = d.anchor(\"connect\")",
+   "643 d.stream.log(\"attempt\", kind=\"connect\", journey=d.journey, x=x, y=y)",
+   "645 d.stream.log(\"consent-pause\")",
+   "648 d.anchor(\"connected\")",
+   "650 d.anchor(\"folder-ready\")",
+   "651 d.stream.log(\"authorized-ui\")",
+   "654 d.anchor(\"connected\")",
+   "667 d.stream.log(\"quiet-end\", journey=case[\"id\"])"
+  ],
+  "laboratory/agent-native/campaign13/routes.py": [
+   "223 self.log(\"readiness\", route=key, observed=status)",
+   "357 self.op.checkpoint(domain=self.name, **changes)",
+   "377 if self.ui.provider(key) != \"ready\":",
+   "405 self.op.checkpoint(domain=self.name, transition=\"restore-domain\")"
+  ],
+  "laboratory/agent-native/campaign13/scenarios.mjs": [],
+  "laboratory/agent-native/campaign13/shelf-check.mjs": [
+   "36 onMessage: messages,",
+   "37 sendMessage: (message) =>",
+   "39 messages.emit(message, { id: 'test', url: location.origin + '/shelf.html' }, resolve);",
+   "59 window.navigateSettings = () => api.commands.onCommand.emit('open.settings', { windowId: 1 });"
+  ],
+  "laboratory/agent-native/campaign13/site-check.mjs": [],
+  "laboratory/agent-native/campaign13/sites.py": [],
+  "laboratory/agent-native/campaign13/test_diagnostics.py": [
+   "49 self.assertEqual(set(paths), {r[\"path\"] for r in daily14.history(lab)})",
+   "280 self.assertEqual(len(daily14.history(lab)), 2)"
+  ],
+  "laboratory/agent-native/campaign13/test_engine.py": [],
+  "laboratory/agent-native/campaign13/test_isolation.py": [
+   "227 self.assertEqual(op.restore(), \"RESTORE_PENDING\")",
+   "239 self.assertEqual(op.restore(), \"RESTORE_PENDING\")",
+   "256 self.assertEqual(op.restore(), \"RESTORE_PENDING\")"
+  ],
+  "laboratory/agent-native/campaign13/test_rounded.py": [
+   "107 def feedback(self):",
+   "434 patch.object(Fixture, \"feedback\", side_effect=RuntimeError()),"
+  ],
+  "laboratory/agent-native/campaign13/test_xiv.py": [
+   "357 self.assertEqual(windows14.Physical.provider(ui, \"general-cloud\"), expected)",
+   "358 self.assertEqual(windows14.Physical.provider(ui, \"general\"), \"ready\")"
+  ],
+  "laboratory/agent-native/campaign13/vision.py": [],
+  "laboratory/agent-native/campaign13/windows14.py": [
+   "105 root = unique(choices, \"DOCUMENT_MISSING\")",
+   "296 n = self.poll(lambda: find(self.nodes(), name, \"button\"))",
+   "299 self.poll(self.base)",
+   "325 \"DOCUMENT_MISSING\",",
+   "362 box = unique((n.box for n in nodes if n.role == \"document\"), \"DOCUMENT_MISSING\")",
+   "401 self.log(\"target\", stage=name, status=\"stale\", point=[x, y])",
+   "423 self.log(\"target\", **diagnostic([n]))",
+   "468 self.log(\"scroll-stalled\", **diagnostic([target]))",
+   "472 self.log(\"scroll-target\", stage=scope, distance=distance, ticks=ticks)",
+   "495 # A Chrome download notification may cover the tab strip. Use",
+   "513 self.poll(check, self.times[\"shelf_timeout\"])",
+   "517 self.log(\"tab-retry\", stage=name, reason=\"SELECTION_UNCONFIRMED\")",
+   "524 self.poll(check, self.times[\"shelf_timeout\"])",
+   "536 if str(ex) == \"DOCUMENT_MISSING\":",
+   "564 self.poll(",
+   "572 self.poll(",
+   "576 self.log(\"shortcut\", dispatched=self.shelf_key, shelf=\"open\")",
+   "579 self.log(\"shortcut\", dispatched=self.shelf_key, shelf=\"unobserved\")",
+   "583 self.log(\"toolbar-fallback\", **diagnostic(choices))",
+   "585 self.poll(",
+   "602 self.poll(closed, self.times[\"shelf_timeout\"])",
+   "603 self.log(\"shortcut\", dispatched=self.shelf_key, shelf=\"closed\")",
+   "608 self.log(\"shortcut\", dispatched=self.shelf_key, shelf=\"still-open\")",
+   "616 self.log(\"native-close\", **diagnostic(choices))",
+   "623 self.poll(closed, self.times[\"shelf_timeout\"])",
+   "657 return self.poll(check, self.times[\"shelf_timeout\"])",
+   "706 state = self.poll(inspect, self.times[\"shelf_timeout\"])",
+   "714 self.log(\"settings\", **state)",
+   "753 result = self.poll(observe, self.times[\"shelf_timeout\"])",
+   "804 a = self.poll(observe, self.times[\"shelf_timeout\"])",
+   "883 self.log(\"provider\", group=group, **diagnostic(labels))",
+   "937 return self.poll(read, max(0, deadline - time.monotonic()))",
+   "939 def feedback(self):",
+   "996 self.poll(check)",
+   "1018 self.poll(ready)",
+   "1086 a = self.poll(check)",
+   "1138 return self.poll(check)",
+   "1159 self.poll(returned)",
+   "1178 self.log(\"menu-path\", path=planned, point=xy)",
+   "1207 previous = {n.popup for n in self.poll(visible, self.times[\"menu_timeout\"])}",
+   "1258 n = self.poll(stable, self.times[\"menu_timeout\"])",
+   "1278 for row in self.poll(visible, self.times[\"menu_timeout\"])",
+   "1318 self.log(\"dismiss-failed\", reason=error(ex))",
+   "1446 raise ValueError(\"DOCUMENT_MISSING\")",
+   "1484 \"DOCUMENT_MISSING\",",
+   "1526 \"\"\"Read the Shelf's durable History groups. Never join on a notification or timestamp.\"\"\""
+  ],
+  "laboratory/agent-native/campaign13/witness.py": [],
+  "redown-mini/src/api.mjs": [
+   "303 if (dropbox?.status().connectionError) await dropbox.restore().catch(() => {});",
+   "304 if (onedrive?.status().connectionError) await onedrive.restore().catch(() => {});"
+  ],
+  "redown-mini/src/browser.mjs": [],
+  "redown-mini/src/config.mjs": [],
+  "redown-mini/src/contract.mjs": [],
+  "redown-mini/src/destinations.mjs": [],
+  "redown-mini/src/disclosures.mjs": [
+   "9 button.textContent = (expanded ? 'Collapse' : 'Expand') + ' All (Development)';"
+  ],
+  "redown-mini/src/dropbox-upload.mjs": [],
+  "redown-mini/src/dropbox.mjs": [
+   "73 emit('dropbox','api',{provider:'dropbox', api:path.slice(1).replaceAll('/','.'), http:response.status});",
+   "202 emit('dropbox','api',{provider:'dropbox',api:new URL(url).pathname.slice(1).replaceAll('/','.'),http:response.status});"
+  ],
+  "redown-mini/src/filename.mjs": [],
+  "redown-mini/src/google.mjs": [
+   "82 emit('google','api.begin',info);",
+   "91 emit('google','api',{...info,http:response.status,state:'returned'});",
+   "109 emit('google','api',{...info,http:response?.status,state:'failed',code});",
+   "114 emit('google','auth',{provider:'google',state:'disconnected',code,http:401,stage:info.api});",
+   "177 emit('google','auth',{provider:'google',state:'renewal',code:error.code});",
+   "182 emit('google','auth',{provider:'google',state:'renewed'});",
+   "223 emit('google','auth',{provider:'google',state:interactive?'interactive':'restore'});",
+   "245 emit('google','auth',{provider:'google',state:status().state,code:connectionError}); changed(); });",
+   "376 emit('google','folder',{provider:'google',state:entry?.folder?'ready':'unavailable',code:folderError});",
+   "422 emit('google','verified',{...publicationRefs(output),provider:'google',objectId,"
+  ],
+  "redown-mini/src/menu-preferences.mjs": [
+   "28 const visualFlags = ['cardPulse', 'projectile', 'rapidClicks', 'toolbar', 'notifications', 'notificationMaster',",
+   "30 'welcomeHome', 'debugPopups', 'notificationsWhileOpen', 'notificationHover'];",
+   "32 debugPopupChoice: oneOf(true, false, 'default'), notificationStyle: oneOf('classic', 'cloud'),",
+   "33 notificationPosition: oneOf('center', 'bottom-right'), notificationSize: oneOf('small', 'standard', 'large'),",
+   "54 visualFeedback: value => fields(value, { ...flagFields(visualFlags), ...visualModes }) &&",
+   "100 visualFeedback: value => visualFlags.every(key => value[key]) && value.debugPopupChoice === 'default' &&",
+   "101 value.notificationStyle === 'cloud' && value.notificationPosition === 'bottom-right' && value.notificationSize === 'large' &&"
+  ],
+  "redown-mini/src/navigation.mjs": [
+   "39 emit('worker', 'settings', { code: visible ? 'SETTINGS_OPEN_FAILED' : 'SETTINGS_CLOSE_FAILED' });",
+   "46 void api.runtime.sendMessage({event: 'redown-navigation', windowId}).catch(() => {});",
+   "52 emit('worker', 'settings', {code: 'SETTINGS_WINDOW_UNAVAILABLE'});",
+   "71 emit('worker', 'settings', {state: 'consumed'});"
+  ],
+  "redown-mini/src/notifications.mjs": [
+   "1 // Mini Notifications API. First matching row wins. The lab renders this same",
+   "5 return { id, when, message, severity, source, test: 'notifications.test.mjs',",
+   "55 { id: null, when: {}, message: null, severity: null, lifetime: 0, source: 'notifications.mjs', test: 'notifications.test.mjs' }",
+   "64 // Associate feedback with the original gesture. Reconciliation may complete"
+  ],
+  "redown-mini/src/observation-ui.mjs": [
+   "20 const reply = await chrome.runtime.sendMessage({ channel: 'mini-observation', mode });",
+   "35 button.textContent = s.mode;",
+   "38 status.textContent = [",
+   "55 row.textContent = [",
+   "80 status.textContent = 'Evidence unavailable \u00b7 check storage';",
+   "102 chrome.runtime.onMessage.addListener((m) => {"
+  ],
+  "redown-mini/src/observation.html": [],
+  "redown-mini/src/observation.mjs": [
+   "71 void api.runtime.sendMessage({ event: 'console-state', state }).catch(() => {});"
+  ],
+  "redown-mini/src/onedrive-upload.mjs": [
+   "72 emit('onedrive','api',{provider:'onedrive',api,http:r.status});"
+  ],
+  "redown-mini/src/onedrive.mjs": [
+   "76 emit('onedrive','api',{provider:'onedrive',api:'oauth.token',http:response.status});"
+  ],
+  "redown-mini/src/operations.mjs": [
+   "113 function feedbackState(row) {",
+   "122 previous = feedbackState(row);",
+   "129 const state = feedbackState(result);",
+   "130 emit('operations','journal',{operationId:id,state,revision:result.revision,outputs:result.outputs.length});",
+   "133 emit('operations','output',{operationId:id,outputId:o.id,provider:o.provider??'local',destination:o.position??'legacy',",
+   "140 emit('operations','terminal',{operationId:id,state,code:result.code,startedAt:result.started});",
+   "210 emit('browser','api',{provider:'local',api:'downloads.search',operationId:row.id,outputId:output.id,",
+   "264 emit('operations','dispatch',{provider:'local',operationId:row.id,outputId:output.id});",
+   "274 emit('browser','api',{provider:'local',api:'downloads.download',operationId:row.id,outputId:output.id,",
+   "305 emit('operations','dispatch',{provider:output.provider,operationId:row.id,outputId:output.id});",
+   "322 emit('operations','attempt',{operationId,kind,lane,revision,pending:counts[lane]});",
+   "325 emit('operations','rejection',{operationId,code:'SAVE_QUEUE_FULL'});",
+   "358 emit('operations','admitted',{operationId,lane,pending:counts[lane],highWater:metrics.highWater});",
+   "366 emit('operations','queue',{operationId,lane,startedAt:started,pending:counts[lane]});",
+   "369 emit('operations','source',{operationId,startedAt:acquiring,revision:payload.revision,outputs:payload.claims.length});",
+   "374 emit('operations','queue',{operationId,decodedBytes,bytes:heldBytes});",
+   "452 emit('operations','rejection',{operationId,code:codeOf(error,'JOURNAL_UNAVAILABLE')});",
+   "469 emit('operations','reconcile',{state:'begin',kind:includeCloud?'all':'local'});",
+   "476 })().finally(() => { reconciling = null; emit('operations','reconcile',{state:'end',kind:'local'}); });",
+   "485 })().finally(() => { remoteReconciliation = null; emit('operations','reconcile',{state:'end',kind:'cloud'}); });"
+  ],
+  "redown-mini/src/policy.mjs": [
+   "61 emit('worker', 'policy', {"
+  ],
+  "redown-mini/src/portable.mjs": [],
+  "redown-mini/src/rate-ui.mjs": [
+   "4 const result = await chrome.runtime.sendMessage({ channel: 'mini-settings-v1', action, options });",
+   "47 note.textContent = text;",
+   "50 note.textContent = 'Enter positive whole actions and a positive finite time.';",
+   "64 status.textContent = ' Saved';",
+   "66 status.textContent = ' Storage unavailable';",
+   "70 status.textContent = '';",
+   "80 status.textContent = ' Storage unavailable';"
+  ],
+  "redown-mini/src/recorder.mjs": [
+   "12 'notification',",
+   "371 } else if (id && !s.pending.includes(id) && row.phase !== 'notification') continue;",
+   "437 function emit(producer, phase, data = {}) {"
+  ],
+  "redown-mini/src/reports.mjs": [
+   "5 const reply = await chrome.runtime.sendMessage({ channel: 'mini-settings-v1', action, options });",
+   "17 chrome.runtime.onMessage.addListener(m => { if (m.event === 'console-state') refreshWindow(); });",
+   "27 $('settings-key').textContent = 'Settings \u00b7 ' + key;",
+   "37 $('record-error').textContent = /^[A-Z_]+$/.test(e.message) ? e.message : 'RECORDING_UNAVAILABLE';",
+   "42 $('record-counts').textContent = '';",
+   "47 $('record-counts').textContent = [",
+   "70 $('record-state').textContent = value.failure",
+   "106 chrome.runtime.onMessage?.addListener((message) => {",
+   "116 $('record-error').textContent = '';",
+   "154 $('record-error').textContent =",
+   "204 windowButton.textContent = labels[state] + ' Console';",
+   "206 if (action !== 'state') $('console-error').textContent = '';",
+   "209 $('console-error').textContent = 'Console unavailable \u00b7 ' + error.message;"
+  ],
+  "redown-mini/src/shelf.css": [
+   "118 .notice { position:fixed; z-index:5; bottom:16px; left:50%; transform:translateX(-50%); display:flex; gap:10px; align-items:center;",
+   "122 .notice[data-severity=error] { background:#ffc9c0 }",
+   "123 .notice[data-severity=warning] { background:#ffe6a5 }",
+   "124 .notice[data-severity=info] { background:#d8e3ff }",
+   "127 .notice { animation:arrive .14s ease-out }"
+  ],
+  "redown-mini/src/shelf.html": [
+   "24 <div id=\"notice\" class=\"notice\" hidden>",
+   "25 <p id=\"notice-text\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></p>",
+   "26 <button id=\"dismiss\" type=\"button\" aria-label=\"Dismiss notification\">\u00d7</button>"
+  ],
+  "redown-mini/src/shelf.mjs": [
+   "4 import { presenter } from './notifications.mjs';",
+   "11 const notice = $('notice');",
+   "13 notice.dataset.severity = row.severity;",
+   "14 notice.dataset.id = row.id;",
+   "15 $('notice-text').textContent = row.message;",
+   "16 notice.hidden = false;",
+   "17 }, () => { notice.hidden = true; });",
+   "117 $('loading-dots').textContent = '.';",
+   "120 dotsTimer = setInterval(() => { dots = dots % 3 + 1; $('loading-dots').textContent = '.'.repeat(dots); }, 340);",
+   "130 const response = await chrome.runtime.sendMessage(console ? { surface: 'console', request: message } : message);",
+   "155 $(kind + '-status').textContent = host + ' \u00b7 ' + witness + ' \u00b7 revision ' + revision;",
+   "164 panel.querySelector('.preview-status').textContent = description +",
+   "167 panel.querySelector('[data-action=\"apply\"]').textContent = preview.unavailable.length ? 'Apply available settings' : 'Apply preview';",
+   "183 $('history-page').textContent = 'Page ' + historyPage + ' of ' + pages;",
+   "188 title.textContent = (row.kind === 'screenshot' ? 'Screenshot' : 'Right-click save') + ' \u00b7 ' +",
+   "195 time.textContent = new Date(row.started).toLocaleString();",
+   "209 line.textContent = label + ' \u00b7 ' + (output.actualBasename ?? output.filename) + ' \u00b7 ' + (output.code ? errors[output.code] ?? output.code :",
+   "215 summary.textContent = 'Save evidence';",
+   "217 digest.textContent = output.bytes + ' bytes \u00b7 Source SHA-256 ' + output.sha256;",
+   "221 identity.textContent = 'Output ID ' + output.id;",
+   "228 object.textContent = output.provider === 'onedrive'",
+   "250 $(provider+'-state').textContent = ready ? 'Connected' : db.state === 'connecting' ? 'Connecting' : 'Not connected';",
+   "251 $(provider+'-connect').textContent = ready ? 'Log out' : 'Connect';",
+   "255 $(provider+'-note').textContent = (ready ? db.label + ' \u00b7 ' : '') + (problem ? explain(Error(problem)) + ' (' + problem + ')' :",
+   "263 $('drive-state').textContent = connected ? 'Connected' : state.google.state === 'connecting' ? 'Connecting' : 'Not connected';",
+   "264 $('connect').textContent = connected ? 'Log out' : 'Connect';",
+   "266 $('drive-note').textContent = error ? explain(Error(error)) + ' (' + error + ')' : connected",
+   "271 $('drive-note').textContent+=' HTTP 401 \u00b7 '+state.google.authFailure.stage+",
+   "277 $('toggle-rules').textContent = providerDefaults ? 'Resume imported rules' : 'Use saved choices';",
+   "278 $('routing-note').textContent = !hasManifest ? '' : providerDefaults ? 'Imported rules paused.' :",
+   "289 card.querySelector('.selection-status').textContent = advanced ? '' : !selected.length ?",
+   "299 $('command-result').textContent = '';",
+   "309 $('version').textContent = state.version;",
+   "320 $('assignments').textContent = state.assignments.map((row, index) =>",
+   "322 $('capture-keys').textContent = $('assignments').textContent;",
+   "324 $('capacity').textContent = rejected ? rejected + ' saves were declined during this worker session. Retry when space is available.' : '';",
+   "359 $(kind + '-selected').textContent = file.name;",
+   "415 target.textContent = output.length <= 32768 ? output : output.slice(0, 32768) + '\\nOutput limit reached.';",
+   "502 chrome.runtime.onMessage?.addListener(message => {"
+  ],
+  "redown-mini/src/worker.mjs": [
+   "13 import { presenter } from './notifications.mjs';",
+   "22 void api.runtime.sendMessage?.({event:'redown-reports'})?.catch(()=>{});",
+   "33 void api.runtime.sendMessage?.({ event: 'redown-google-status' })?.catch(() => {});",
+   "38 void api.runtime.sendMessage?.({event:'redown-dropbox-status'})?.catch(() => {});",
+   "43 void api.runtime.sendMessage?.({event:'redown-onedrive-status'})?.catch(() => {});",
+   "46 function badge(text, title) {",
+   "48 void Promise.all([api.action.setBadgeText({ text }), api.action.setTitle({ title })]).catch(() => {});",
+   "50 const feedback = presenter(row => {",
+   "51 badge({ success: 'OK', warning: '?', error: '!', info: '\u2026' }[row.severity], row.message);",
+   "52 }, () => badge('', 'Open ReDown'));",
+   "54 emit('worker','notification',{kind:event.type,state:event.state,code:event.code,operationId:event.operationId});",
+   "55 feedback.notify(event, started);",
+   "56 void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});",
+   "76 if (code==='USER_RATE_LIMIT') emit('worker','rejection',{code});",
+   "119 const readiness = await dropbox.restore();",
+   "128 const readiness = await onedrive.restore();",
+   "138 emit('worker','input',{kind:'screenshot',stage:command});",
+   "145 emit('worker','ticket',{state:ticket?'granted':'rejected',remainingMs:Math.max(0,nextCapture-Date.now())});",
+   "148 const releaseCapture = () => { if (ticket && captureTicket === ticket) { captureTicket = undefined; emit('worker','ticket',{state:'released'}); } };",
+   "154 emit('worker','snapshot',{revision:state.screenshot.revision,outputs:targets.length});",
+   "170 (phase,data)=>emit('browser',phase,{...data,operationId}));",
+   "192 emit('worker','input',{kind:'native',provider:lane,revision:Number(match[1])});",
+   "238 api.runtime.onMessage.addListener((message, sender, sendResponse) => {",
+   "254 if (action==='render') { emit('shelf','render',{stage:options.stage}); return; }",
+   "273 if (/\\.(set|apply|undo)$/.test(request?.operation)) emit('shelf','settings',{stage:request.operation,state:'confirmed'});"
+  ]
+ }
+}

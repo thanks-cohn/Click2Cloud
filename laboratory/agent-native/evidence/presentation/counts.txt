@@ -1,0 +1,5 @@
+ordered incl suppression 46
+status Counter({'protected': 184, 'admitted': 27, 'schema': 23, 'historical': 15, 'automation': 9, 'uncertain': 9, 'suppression': 1, 'external': 1})
+channel Counter({'Inline errors': 72, 'Inline labels': 48, 'Shelf notice': 45, 'Diagnostics': 44, 'Portable': 23, 'Base V4': 15, 'Inline state': 12, 'Settings': 7, 'none': 1, 'External': 1, 'Research Kit': 1})
+audience Counter({'consumer': 223, 'developer': 45, 'operator': 1})
+producer Counter({None: 223, 'shelf.mjs:451-474': 12, 'operations.mjs:113-143 → worker.mjs:53-57': 10, 'shelf.mjs:334,468,509': 8, 'shelf.mjs:357-389': 7, 'worker.mjs:71-78': 3, 'shelf.mjs:426-446': 3, 'shelf.mjs:367-467': 2, 'decide:58-62': 1})
