@@ -108,4 +108,8 @@ Do not treat the conversational card illustration as an approved visual specific
 
 Owner requires Right Click + to be the first Settings card immediately below the Settings heading, followed by Presentation, then Notifications. Move the existing cards in the actual DOM (not merely CSS visual ordering), keeping the existing IDs, controls, event bindings, accessibility and keyboard/tab order. Keep Right-Click Manifest and all other existing Settings sections available below these three, preserving their relative order and functionality. Do not alter routing or selection behavior. Verify the order in both editions and palettes, including after reload and at narrow widths.
 
+## 10. Header provider subtitle order and line break
+
+The current header subtitle `LOCAL + DRIVE + DROPBOX + ONEDRIVE` is incorrect for the owner. Use cloud providers first and Local last, with the entire `+ LOCAL` on the second line (never a dangling plus on the preceding line). Initial interpretation: first line `DRIVE + DROPBOX + ONEDRIVE`, second line `+ LOCAL`; preserve the existing compact header typography and verify fit at narrow widths. Owner noted the order also needs correction; confirm exact cloud ordering against approved reference/owner before final acceptance if different. This is header text/layout only, not provider routing or card order. Keep separate from notification-only graft.
+
 Additional owner requirements will be appended before the work order is finalized.
