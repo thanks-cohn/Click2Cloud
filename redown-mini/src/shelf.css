@@ -17,7 +17,9 @@ button:disabled { cursor:default; opacity:.56 }
 [hidden] { display:none!important }
 .rail { display:flex; align-items:center; gap:11px; border-bottom:2px solid; padding:9px 13px }
 .brand-art { width:clamp(48px,19vw,70px); height:auto; object-fit:contain; flex:none }
-.rail small { display:block; font-size:.61rem; font-weight:800; color:var(--quiet); letter-spacing:.11em; margin-top:3px }
+.brand-copy { min-width:0; flex:1 }
+.brand-subtitle span { display:block; white-space:nowrap }
+.rail small { display:block; font-size:.61rem; font-weight:800; color:var(--quiet); letter-spacing:.035em; margin-top:3px }
 .tabs { display:grid; grid-template-columns:1fr .83fr 1.24fr .9fr; gap:6px; padding:12px 9px 6px }
 .tabs button { font-size:.73rem; padding:7px 2px }
 .tabs [aria-selected=true] { background:var(--blue) }
@@ -53,14 +55,6 @@ button:disabled { cursor:default; opacity:.56 }
 .choice small { display:block; font-weight:500; color:var(--quiet); overflow-wrap:anywhere }
 .choice input,#debug-mode { accent-color:var(--ink); width:17px; height:17px; flex:none }
 #prepare-folder { margin:5px 3px; font-size:.72rem }
-.coming { margin-top:auto; min-height:54px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:9px; border:1px solid #b9bec7; border-radius:9px; background:#f7f6f1 }
-.coming-icon { flex:none; width:29px; height:29px }
-.coming-icon svg { width:100%; fill:none; stroke:#3867ad; stroke-width:2.6; stroke-linecap:round }
-.coming-icon .cloud-accent { stroke:#a74237 }
-.coming-icon .cloud-accent-alt { stroke:#936b14 }
-.coming-copy { flex:1; min-width:min-content }
-.coming-copy small { display:block; color:var(--quiet) }
-.soon { border:1px solid #a5aab2; border-radius:10px; padding:3px 5px; font-weight:800; font-size:.59rem; text-align:center }
 .foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding:9px 12px; border-top:2px solid; background:#f5f1e7; font-size:.64rem; color:#454950 }
 .row { display:flex; justify-content:space-between; align-items:center; gap:7px; flex-wrap:wrap }
 .heading-dot { color:#315de4 }
@@ -143,3 +137,16 @@ html { scrollbar-gutter:stable }
 .over-quota { background:#ffe082; color:#191919; padding:8px; font-weight:bold }
 #pop-console, #console-window { display:block; width:fit-content; margin:12px auto 0 0; justify-self:start; }
 #console-error:empty { display:none }
+
+/* Development-only allowance presentation. No accounting or payment authority. */
+.freemium-card { margin-top:auto; min-width:0; background:#fff; color:#171717; border:1px solid #171717; border-radius:9px; padding:10px; font-size:.72rem; }
+.freemium-card summary { font-size:.85rem; font-weight:850; cursor:pointer; }
+.freemium-note { font-size:.68rem; margin:7px 0; }
+.freemium-pools { width:100%; table-layout:fixed; border-collapse:collapse; text-align:left; }
+.freemium-pools th,.freemium-pools td { padding:6px 3px; vertical-align:top; overflow-wrap:anywhere; }
+.freemium-pools th:first-child { width:34%; }
+.freemium-pools tbody tr { border-top:1px solid #dedede; }
+.freemium-pools td { font-variant-numeric:tabular-nums; }
+.freemium-track { display:block; height:2px; background:#ddd; margin-top:5px; }
+.freemium-card button { background:#fff; color:#171717; box-shadow:none; width:100%; }
+@media (max-width:340px) { .rail { gap:7px; padding-inline:9px; } .rail small { font-size:.56rem; letter-spacing:0; } .freemium-pools { font-size:.65rem; } }
