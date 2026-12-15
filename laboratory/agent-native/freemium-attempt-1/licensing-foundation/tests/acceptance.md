@@ -11,7 +11,7 @@ Actual command/target/commit, fixture, expected/observed result, evidence hash, 
 | L04 | 1/5/10/100 concurrent activations, at most 3 occupied slots; retry same key idempotent; race refresh/retire/refund/signing, lost responses, expired nonce, server time and rotation. |
 | L05 | Restart/update same key; reinstall/new profile new key; retired slot blocked until last reserved expiry; lost installation self-service recovery. |
 | L06 | 24h refresh/72h hard expiry, restart/sleep, valid cached offline, expired hold remote and Local unlimited; wrong claims/signature rejected. |
-| L07 | Full refund zero once until known anniversary; dispute suspension; missing anchor/partial refund/lost dispute gated pending owner. |
+| L07 | Full refund zero once until known anniversary; dispute suspension; partial refund and definitive lost dispute revoke with same zero-until-next-period transition; conclusively never enrolled anchors at refund/loss date; uncertain historical anchor holds recovery. |
 | R01 | Six independent 10-credit pools, unlimited Local, root/folder same pool, all remote routes classified, no Local fallback. |
 | R02 | All owned replicas including Drive appDataFolder, lowest per pool, least-total remote reset date and later tie; uncertainty not absence. |
 | R03 | Unique confirmed ID merge, retries, divergent journals and multi-installation concurrency; disclose global limitation. 100 local concurrent saves with 10 credits cannot authorize more than 10. |
