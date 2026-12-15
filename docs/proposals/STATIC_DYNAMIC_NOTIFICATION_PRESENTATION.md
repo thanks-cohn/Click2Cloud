@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 1.8 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 1.9 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -329,15 +329,20 @@ Ani-Lab should eventually author both static and dynamic definitions with slot-l
 
 Future statistical weighting, vectorization, automated aesthetic evaluation, contextual selection and optional customer feedback may refine approved choices over time. A future system could generate vast numbers of candidate scenarios and learn which combinations are coherent or appealing. Keep feedback voluntary, privacy-preserving, versioned and reversible. No learning system gains operational authority or may autonomously promote unreviewed production definitions. This is a future capability, not a present deliverable.
 
-## 8. Proposed staged progression (not an execution plan)
+## 8. Staged progression — dependency order, governed by Codex §0
 
-1. Audit existing Unified Notification API, Presentation API, event inventory, renderers and Ani-Lab.
-2. Establish minimal compatible contracts for permanent categories and individual component identities.
-3. Catalog existing predetermined notifications as Static; integrate only demonstrated-independent paths with default parity, and preserve protected legacy behavior unchanged.
-4. Establish reusable component/pool registries and controlled compatibility rules.
-5. Introduce dynamic resolution in an isolated, bounded test fixture, then separately approved runtime integration.
-6. Extend Ani-Lab authoring and round-trip validation.
-7. Explore advanced selection and feedback only after separate approval.
+The next campaign's execution order is defined in [Codex §0](../../laboratory/agent-native/PRESENTATION-AUTOMATION-CARTOGRAPHY-PROPOSAL.md). This companion does not add a separate work sequence or approval gate.
+
+1. Pin baseline and collect existing evidence; begin the cumulative knowledge ledger.
+2. Research all discoverable current notification and communication paths read-only. Establish the source-anchored AS-IS semantic IF/THEN/ELSE decision map, inventory and dependency crosswalk before any runtime/kit edits.
+3. Classify functionality, existing automation, shared seams and uncertainty; populate untouchable.md and freeze conservative admission boundaries. No repair of existing coupling.
+4. Build one shared Presentation API foundation from the map and admitted scope, preserving existing semantic rule precedence, protected paths, defaults and user preferences.
+5. Build Static/Dynamic composition and Settings on that foundation; use the same identity, registry, guard, preference and lifecycle contracts. Demonstrate bounded working composition on eligible controlled fixtures; no full editor or live Ani-Lab requirement.
+6. Implement the separately bounded Research Kit Recover & Reset using the earlier research, then verify applicable shared contracts and freeze the test candidate. Do not migrate existing notification-dependent automation.
+7. Run final separate brief end-to-end campaigns for Local, Google Drive, Dropbox and OneDrive, at least two distinct genuine photographs per family, one pass, all applicable actions and destinations. Verify functionality and existing observation behavior; restore settings.
+8. Reconcile and publish actual tested revisions, evidence, map, protection classifications, complete cumulative knowledge and limitations. Reuse valid prior evidence and repeat only affected tests if something changes. Do not imply an untested post-verification change is covered.
+
+Advanced authoring, feedback and live Ani-Lab integration remain future work. All stages share the existing testing allowance and safety constraints; no minimum admission quota.
 
 ## 9. Audit questions and acceptance criteria
 
