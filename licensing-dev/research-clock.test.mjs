@@ -1,5 +1,6 @@
 import {test} from "node:test";
-import {researchClock,leaseTiming,renewalTiming} from "./research-clock.mjs";
+import {researchClock} from "./research-clock.mjs";
+import {leaseTiming,renewalTiming} from "./time-policy.mjs";
 function checks(test){
  const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(JSON.stringify({actual:a,expected:b}))};
  const anchor="2027-01-31T12:00:00Z";
