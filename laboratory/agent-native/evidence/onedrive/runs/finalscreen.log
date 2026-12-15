@@ -1,0 +1,37 @@
+Checking installation
+Preparing Chrome and Bungle · F8 stops · F9 pauses or resumes
+Menu ['redown'] · Screenshots saved ['redown']
+Pass 1 · FOCUS · Individual photo destinations
+Pass 1 · FOCUS · 1/1 IMG-B4F35C3CD4 · screenshot ['onedrive-root'] · 0 processed · 0 failed · 0 pending
+1 · IMG-B4F35C3CD4 screenshot ['onedrive-root'] REVIEW_PENDING
+Pass 1 · FOCUS · 1/1 IMG-B4F35C3CD4 · screenshot ['onedrive-folder'] · 1 processed · 0 failed · 0 pending
+2 · IMG-B4F35C3CD4 screenshot ['onedrive-folder'] REVIEW_PENDING
+FOCUS · REVIEW_PENDING · EXTERNAL_REVIEW · 0 pending · 0 skipped/pass · next end of pass
+Finalizing · checking outstanding operations and restoration
+{
+  "run": "20261215-044705-08f147bd",
+  "counts": {
+    "REVIEW_PENDING": 1
+  },
+  "totals": {
+    "planned": 1,
+    "attempted": 1,
+    "verified": 0,
+    "pending": 0
+  },
+  "actionTotals": {
+    "intended": 2,
+    "attempted": 2,
+    "receiptComplete": 2,
+    "failed": 0,
+    "pending": 0,
+    "independentlyVerified": 0,
+    "reviewPending": 2,
+    "predispatchBlocked": 0,
+    "skipped": 0,
+    "notRun": 0
+  },
+  "blocker": null,
+  "restoration": "VERIFIED",
+  "drive": "unused"
+}

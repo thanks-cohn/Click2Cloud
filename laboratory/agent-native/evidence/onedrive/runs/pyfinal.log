@@ -1,0 +1,99 @@
+test_compatible_manifest_and_wrong_origin (test_diagnostics.Diagnostics.test_compatible_manifest_and_wrong_origin) ... ok
+test_corruption_and_partial (test_diagnostics.Diagnostics.test_corruption_and_partial) ... ok
+test_current_storage_failure_never_uses_older_report (test_diagnostics.Diagnostics.test_current_storage_failure_never_uses_older_report) ... ok
+test_failed_hash_and_corrupt_line_keep_useful_evidence (test_diagnostics.Diagnostics.test_failed_hash_and_corrupt_line_keep_useful_evidence) ... ok
+test_five_passes_restore_failure_and_partial_next (test_diagnostics.Diagnostics.test_five_passes_restore_failure_and_partial_next) ... ok
+test_history_compatibility (test_diagnostics.Diagnostics.test_history_compatibility) ... ok
+test_pause_then_stop_before_first_gesture (test_diagnostics.Diagnostics.test_pause_then_stop_before_first_gesture) ... ok
+test_site_selection_and_snapshot (test_diagnostics.Diagnostics.test_site_selection_and_snapshot) ... ok
+test_stop_during_wait_and_final_write_failure (test_diagnostics.Diagnostics.test_stop_during_wait_and_final_write_failure) ... ok
+test_stop_history_and_collision (test_diagnostics.Diagnostics.test_stop_history_and_collision) ... ok
+test_J24 (test_engine.Contracts.test_J24) ... ok
+test_J35 (test_engine.Contracts.test_J35) ... ok
+test_J39 (test_engine.Contracts.test_J39) ... ok
+test_J41 (test_engine.Contracts.test_J41) ... ok
+test_J36_J38_J40 (test_engine.Frontends.test_J36_J38_J40) ... /workspace/work/deps/pyscreeze/__init__.py:81: ResourceWarning: unclosed file <_io.BufferedReader name=8>
+  whichProc = subprocess.Popen(['which', 'scrot'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/work/deps/pyscreeze/__init__.py:81: ResourceWarning: unclosed file <_io.BufferedReader name=10>
+  whichProc = subprocess.Popen(['which', 'scrot'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_J37 (test_engine.Frontends.test_J37) ... ok
+test_J03_J04_J05_discrepancy (test_engine.Witnesses.test_J03_J04_J05_discrepancy) ... ok
+test_dropbox_focused_actions_and_cleanup (test_isolation.Isolation.test_dropbox_focused_actions_and_cleanup) ... ok
+test_dropbox_unavailable (test_isolation.Isolation.test_dropbox_unavailable) ... ok
+test_historical_routes (test_isolation.Isolation.test_historical_routes) ... ok
+test_imported_rules_block_capture_only (test_isolation.Isolation.test_imported_rules_block_capture_only) ... ok
+test_native_aba_does_not_prevent_screen_restore (test_isolation.Isolation.test_native_aba_does_not_prevent_screen_restore) ... ok
+test_onedrive_focused_actions_and_cleanup (test_isolation.Isolation.test_onedrive_focused_actions_and_cleanup) ... ok
+test_onedrive_scope_and_totals (test_isolation.Isolation.test_onedrive_scope_and_totals) ... ok
+test_onedrive_unavailable (test_isolation.Isolation.test_onedrive_unavailable) ... ok
+test_planner_intersections_and_replay (test_isolation.Isolation.test_planner_intersections_and_replay) ... ok
+test_right_click_only_stop_no_screens (test_isolation.Isolation.test_right_click_only_stop_no_screens) ... ok
+test_screens_only_native_never_touched (test_isolation.Isolation.test_screens_only_native_never_touched) ... ok
+test_screenshot_aba_even_with_equal_manifest (test_isolation.Isolation.test_screenshot_aba_even_with_equal_manifest) ... ok
+test_stop_before_write_and_interrupted_readback (test_isolation.Isolation.test_stop_before_write_and_interrupted_readback) ... ok
+test_unauthorized_keeps_denominators (test_isolation.Isolation.test_unauthorized_keeps_denominators) ... ok
+test_unchecked_google_mixed_menu_and_receipt_only (test_isolation.Isolation.test_unchecked_google_mixed_menu_and_receipt_only) ... ok
+test_unknown_authority_blocks_writes (test_isolation.Isolation.test_unknown_authority_blocks_writes) ... ok
+test_unreadable_card_does_not_block_sibling (test_isolation.Isolation.test_unreadable_card_does_not_block_sibling) ... ok
+test_file_limit_preserves_receipts_and_restores (test_rounded.Campaign.test_file_limit_preserves_receipts_and_restores) ... ok
+test_implicit_limits (test_rounded.Campaign.test_implicit_limits) ... ok
+test_interrupted_singleton_and_prior_pending (test_rounded.Campaign.test_interrupted_singleton_and_prior_pending) ... ok
+test_known_rejection_continues (test_rounded.Campaign.test_known_rejection_continues) ... ok
+test_local_a14 (test_rounded.Campaign.test_local_a14) ... ok
+test_missing_terminal_result_preserves_write_and_exports (test_rounded.Campaign.test_missing_terminal_result_preserves_write_and_exports) ... ok
+test_mixed_and_repeated (test_rounded.Campaign.test_mixed_and_repeated) ... ok
+test_owner_field_pattern_and_continuation (test_rounded.Campaign.test_owner_field_pattern_and_continuation) ... ok
+test_stop_settles (test_rounded.Campaign.test_stop_settles) ... ok
+test_sweep_recovery_and_thumbnails (test_rounded.Campaign.test_sweep_recovery_and_thumbnails) ... ok
+test_time_only_continues_past_failed_journey_and_exports (test_rounded.Campaign.test_time_only_continues_past_failed_journey_and_exports) ... ok
+test_distinct_rows (test_xiv.Cases.test_distinct_rows) ... ok
+test_flags_plan (test_xiv.Cases.test_flags_plan) ... ok
+test_focus (test_xiv.Cases.test_focus) ... ok
+test_fresh_row_scroll (test_xiv.Cases.test_fresh_row_scroll) ... ok
+test_installed_build (test_xiv.Cases.test_installed_build) ... ok
+test_late_history_match (test_xiv.Cases.test_late_history_match) ... ok
+test_mask_discards_background (test_xiv.Cases.test_mask_discards_background) ... ok
+test_menu (test_xiv.Cases.test_menu) ... ok
+test_menu_observed_projection_and_closed_failed_probe (test_xiv.Cases.test_menu_observed_projection_and_closed_failed_probe) ... ok
+test_nested_menu_ignores_old_popup (test_xiv.Cases.test_nested_menu_ignores_old_popup) ... ok
+test_no_blind_toggle (test_xiv.Cases.test_no_blind_toggle) ... ok
+test_no_delay_between_distinct_changes (test_xiv.Cases.test_no_delay_between_distinct_changes) ... ok
+test_plan_replay (test_xiv.Cases.test_plan_replay) ... ok
+test_provider_only_deadline (test_xiv.Cases.test_provider_only_deadline) ... ok
+test_readiness (test_xiv.Cases.test_readiness) ... ok
+test_slow_settle (test_xiv.Cases.test_slow_settle) ... ok
+test_x11_provider_labels_are_scoped (test_xiv.Cases.test_x11_provider_labels_are_scoped) ... ok
+test_drive (test_xiv.Proof.test_drive) ... ok
+test_local_pixels (test_xiv.Proof.test_local_pixels) ... ok
+test_root_receipt_and_independent_clocks (test_xiv.Proof.test_root_receipt_and_independent_clocks) ... ok
+test_session_batches (test_xiv.Proof.test_session_batches) ... ok
+test_synthetic_future_witness (test_xiv.Proof.test_synthetic_future_witness) ... ok
+test_dated_summaries_keep_failures_and_gaps (test_xiv.RunLifecycle.test_dated_summaries_keep_failures_and_gaps) ... ok
+test_failed_preflight_keeps_all_and_summary (test_xiv.RunLifecycle.test_failed_preflight_keeps_all_and_summary) ... ok
+test_inspect_no_input (test_xiv.RunLifecycle.test_inspect_no_input) ... ok
+test_linux_observer (test_xiv.RunLifecycle.test_linux_observer) ... ok
+test_missing_action_cannot_be_reported_as_pass (test_xiv.RunLifecycle.test_missing_action_cannot_be_reported_as_pass) ... ok
+test_no_false_pending (test_xiv.RunLifecycle.test_no_false_pending) ... ok
+test_receipt_not_toast (test_xiv.RunLifecycle.test_receipt_not_toast) ... ok
+test_round_limits (test_xiv.RunLifecycle.test_round_limits) ... ok
+test_stop_pending_no_replay (test_xiv.RunLifecycle.test_stop_pending_no_replay) ... ok
+test_bad_release (test_xiv.Site.test_bad_release) ... ok
+test_blind (test_xiv.Site.test_blind) ... ok
+test_geometry (test_xiv.Site.test_geometry) ... ok
+test_new_pin_and_migration (test_xiv.Site.test_new_pin_and_migration) ... ok
+test_title (test_xiv.Site.test_title) ... ok
+test_wrap_filtered (test_xiv.Site.test_wrap_filtered) ... ok
+
+----------------------------------------------------------------------
+Ran 82 tests in 13.350s
+
+OK
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=9>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=12>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=8>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=11>
+sys:1: ResourceWarning: unclosed <socket.socket fd=10, family=1, type=1, proto=0, raddr=/tmp/.X11-unix/X96>
+sys:1: ResourceWarning: unclosed <socket.socket fd=13, family=1, type=1, proto=0, raddr=/tmp/.X11-unix/X96>

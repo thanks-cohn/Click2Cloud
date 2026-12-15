@@ -1,0 +1,1865 @@
+{
+  "tier": "Physical Chrome input, public catalog, controlled OAuth callback and simulated Microsoft APIs. No independent witness.",
+  "runs": [
+    {
+      "run": "20261215-044532-9f20e8d2",
+      "installedKit": {
+        "source": "04924ee8f3b609fd49de5a8745e807a26018045f",
+        "files": 177,
+        "python": "3.12.14",
+        "manifest": "346264eab6604048cd951be551d97f2d399420664cf6aeb1e7a6aa1592c08923"
+      },
+      "counts": {
+        "REVIEW_PENDING": 1
+      },
+      "totals": {
+        "planned": 1,
+        "attempted": 1,
+        "verified": 0,
+        "pending": 0
+      },
+      "restoration": "VERIFIED",
+      "domains": {
+        "native": {
+          "baseline": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 4,
+            "mode": "menu",
+            "manifest": 4
+          },
+          "owned": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 8,
+            "mode": "menu",
+            "manifest": 8
+          },
+          "pending": null,
+          "restoration": "VERIFIED",
+          "row": "onedrive-root",
+          "conflict": null
+        },
+        "screenshot": {
+          "baseline": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 0,
+            "mode": "saved",
+            "manifest": 0
+          },
+          "owned": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 6,
+            "mode": "saved",
+            "manifest": 0
+          },
+          "pending": null,
+          "restoration": "VERIFIED",
+          "row": "onedrive-folder",
+          "conflict": null
+        }
+      },
+      "blocker": null,
+      "wallSeconds": 91.941496382,
+      "start": {
+        "utc": "2026-12-15T04:45:32.064824+00:00",
+        "epochMs": 1797309932064.8237,
+        "monotonicNs": 1079138407350,
+        "uncertaintyNs": 2724,
+        "precisionNs": 1.0
+      },
+      "end": {
+        "utc": "2026-12-15T04:47:04.006318+00:00",
+        "epochMs": 1797310024006.3179,
+        "monotonicNs": 1171079903732,
+        "uncertaintyNs": 210,
+        "precisionNs": 1.0
+      },
+      "unresolvedOperations": 0,
+      "plan": {
+        "action": "all",
+        "count": 1,
+        "campaigns": 1,
+        "navigation": "automatic",
+        "provider": "onedrive",
+        "release": "cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a",
+        "timing": {
+          "retry": "10s",
+          "readiness_timeout": "120s",
+          "menu_settle": "450ms",
+          "menu_timeout": "5s",
+          "submenu_settle": "750ms",
+          "shelf_timeout": "4s",
+          "view_timeout": "12s",
+          "settings_settle": "200ms",
+          "screenshot_settle": "500ms",
+          "history_timeout": "15s",
+          "output_timeout": "3s",
+          "poll_interval": "160ms",
+          "action_delay": "0s",
+          "ui_settle": "240ms",
+          "max_retries": 2,
+          "sources": {
+            "retry": "default",
+            "readiness_timeout": "default",
+            "menu_settle": "flag",
+            "menu_timeout": "default",
+            "submenu_settle": "flag",
+            "shelf_timeout": "default",
+            "view_timeout": "default",
+            "settings_settle": "flag",
+            "screenshot_settle": "default",
+            "history_timeout": "default",
+            "output_timeout": "default",
+            "poll_interval": "default",
+            "action_delay": "default",
+            "ui_settle": "flag",
+            "max_retries": "default"
+          }
+        }
+      },
+      "actionTotals": {
+        "intended": 6,
+        "attempted": 6,
+        "receiptComplete": 6,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 6,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "actions": [
+        {
+          "kind": "original",
+          "fixture": "IMG-03077178A0",
+          "operationId": "39d2462e-1b13-423f-be64-dbd7a39ab72d",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+          "catalogBytes": 190262,
+          "history": {
+            "outputId": "39d2462e-1b13-423f-be64-dbd7a39ab72d-1",
+            "destination": "onedrive-root",
+            "state": "complete",
+            "name": "03077178a0063394-39d2462e-1b13-423f-be64-dbd7a39ab72d-1.jpg",
+            "bytes": 190262,
+            "sourceSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+            "code": "OK",
+            "objectId": "drive!4",
+            "parentId": "drive!root",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/03077178a0063394-39d2462e-1b13-423f-be64-dbd7a39ab72d-1.jpg",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!4",
+            "parentId": "drive!root",
+            "name": "03077178a0063394-39d2462e-1b13-423f-be64-dbd7a39ab72d-1.jpg",
+            "bytes": 190262,
+            "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe"
+          },
+          "journal": {
+            "id": "39d2462e-1b13-423f-be64-dbd7a39ab72d-1",
+            "state": "complete",
+            "position": "onedrive-root",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 190262,
+            "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+            "objectId": "drive!4",
+            "evidence": "provider-content-readback",
+            "observedPath": "/03077178a0063394-39d2462e-1b13-423f-be64-dbd7a39ab72d-1.jpg",
+            "targetMatches": true,
+            "filename": "03077178a0063394-39d2462e-1b13-423f-be64-dbd7a39ab72d-1.jpg",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "original",
+          "fixture": "IMG-03077178A0",
+          "operationId": "0d7c12c4-569d-4495-aae8-7d9639736b61",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+          "catalogBytes": 190262,
+          "history": {
+            "outputId": "0d7c12c4-569d-4495-aae8-7d9639736b61-1",
+            "destination": "onedrive-folder",
+            "state": "complete",
+            "name": "03077178a0063394-0d7c12c4-569d-4495-aae8-7d9639736b61-1.jpg",
+            "bytes": 190262,
+            "sourceSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+            "code": "OK",
+            "objectId": "drive!5",
+            "parentId": "drive!folder",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/redown/03077178a0063394-0d7c12c4-569d-4495-aae8-7d9639736b61-1.jpg",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!5",
+            "parentId": "drive!folder",
+            "name": "03077178a0063394-0d7c12c4-569d-4495-aae8-7d9639736b61-1.jpg",
+            "bytes": 190262,
+            "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe"
+          },
+          "journal": {
+            "id": "0d7c12c4-569d-4495-aae8-7d9639736b61-1",
+            "state": "complete",
+            "position": "onedrive-folder",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 190262,
+            "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+            "objectId": "drive!5",
+            "evidence": "provider-content-readback",
+            "observedPath": "/redown/03077178a0063394-0d7c12c4-569d-4495-aae8-7d9639736b61-1.jpg",
+            "targetMatches": true,
+            "filename": "03077178a0063394-0d7c12c4-569d-4495-aae8-7d9639736b61-1.jpg",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "thumbnail",
+          "fixture": "IMG-03077178A0",
+          "operationId": "caef08ba-58e4-4c42-88b6-a9c9eb254639",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+          "catalogBytes": 7518,
+          "history": {
+            "outputId": "caef08ba-58e4-4c42-88b6-a9c9eb254639-1",
+            "destination": "onedrive-root",
+            "state": "complete",
+            "name": "03077178a0063394-caef08ba-58e4-4c42-88b6-a9c9eb254639-1.webp",
+            "bytes": 7518,
+            "sourceSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+            "code": "OK",
+            "objectId": "drive!6",
+            "parentId": "drive!root",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/03077178a0063394-caef08ba-58e4-4c42-88b6-a9c9eb254639-1.webp",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!6",
+            "parentId": "drive!root",
+            "name": "03077178a0063394-caef08ba-58e4-4c42-88b6-a9c9eb254639-1.webp",
+            "bytes": 7518,
+            "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660"
+          },
+          "journal": {
+            "id": "caef08ba-58e4-4c42-88b6-a9c9eb254639-1",
+            "state": "complete",
+            "position": "onedrive-root",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 7518,
+            "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+            "objectId": "drive!6",
+            "evidence": "provider-content-readback",
+            "observedPath": "/03077178a0063394-caef08ba-58e4-4c42-88b6-a9c9eb254639-1.webp",
+            "targetMatches": true,
+            "filename": "03077178a0063394-caef08ba-58e4-4c42-88b6-a9c9eb254639-1.webp",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "thumbnail",
+          "fixture": "IMG-03077178A0",
+          "operationId": "f32be43b-62c4-405a-b7fb-27e5b6be99af",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+          "catalogBytes": 7518,
+          "history": {
+            "outputId": "f32be43b-62c4-405a-b7fb-27e5b6be99af-1",
+            "destination": "onedrive-folder",
+            "state": "complete",
+            "name": "03077178a0063394-f32be43b-62c4-405a-b7fb-27e5b6be99af-1.webp",
+            "bytes": 7518,
+            "sourceSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+            "code": "OK",
+            "objectId": "drive!7",
+            "parentId": "drive!folder",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/redown/03077178a0063394-f32be43b-62c4-405a-b7fb-27e5b6be99af-1.webp",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!7",
+            "parentId": "drive!folder",
+            "name": "03077178a0063394-f32be43b-62c4-405a-b7fb-27e5b6be99af-1.webp",
+            "bytes": 7518,
+            "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660"
+          },
+          "journal": {
+            "id": "f32be43b-62c4-405a-b7fb-27e5b6be99af-1",
+            "state": "complete",
+            "position": "onedrive-folder",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 7518,
+            "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+            "objectId": "drive!7",
+            "evidence": "provider-content-readback",
+            "observedPath": "/redown/03077178a0063394-f32be43b-62c4-405a-b7fb-27e5b6be99af-1.webp",
+            "targetMatches": true,
+            "filename": "03077178a0063394-f32be43b-62c4-405a-b7fb-27e5b6be99af-1.webp",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "screenshot",
+          "fixture": "IMG-03077178A0",
+          "operationId": "27617981-7798-4f14-8ec4-df39bfbf9bdf",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": null,
+          "catalogBytes": null,
+          "history": {
+            "outputId": "27617981-7798-4f14-8ec4-df39bfbf9bdf-1",
+            "destination": "onedrive-root",
+            "state": "complete",
+            "name": "Screenshot-27617981-7798-4f14-8ec4-df39bfbf9bdf-1.png",
+            "bytes": 333720,
+            "sourceSha256": "4ea8155dc921549ba108309119d9a25c9f9bc359c834d9e87b931719b3c6de91",
+            "code": "OK",
+            "objectId": "drive!8",
+            "parentId": "drive!root",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/Screenshot-27617981-7798-4f14-8ec4-df39bfbf9bdf-1.png",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!8",
+            "parentId": "drive!root",
+            "name": "Screenshot-27617981-7798-4f14-8ec4-df39bfbf9bdf-1.png",
+            "bytes": 333720,
+            "sha256": "4ea8155dc921549ba108309119d9a25c9f9bc359c834d9e87b931719b3c6de91"
+          },
+          "journal": {
+            "id": "27617981-7798-4f14-8ec4-df39bfbf9bdf-1",
+            "state": "complete",
+            "position": "onedrive-root",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 333720,
+            "sha256": "4ea8155dc921549ba108309119d9a25c9f9bc359c834d9e87b931719b3c6de91",
+            "objectId": "drive!8",
+            "evidence": "provider-content-readback",
+            "observedPath": "/Screenshot-27617981-7798-4f14-8ec4-df39bfbf9bdf-1.png",
+            "targetMatches": true,
+            "filename": "Screenshot-27617981-7798-4f14-8ec4-df39bfbf9bdf-1.png",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "screenshot",
+          "fixture": "IMG-03077178A0",
+          "operationId": "892e1dc8-2ae1-42b9-9af4-2f072dbae7b2",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": null,
+          "catalogBytes": null,
+          "history": {
+            "outputId": "892e1dc8-2ae1-42b9-9af4-2f072dbae7b2-1",
+            "destination": "onedrive-folder",
+            "state": "complete",
+            "name": "Screenshot-892e1dc8-2ae1-42b9-9af4-2f072dbae7b2-1.png",
+            "bytes": 333727,
+            "sourceSha256": "d8d7f05692a080cf3bfc924833428b378a535a446d23887ab68e38b399fab25c",
+            "code": "OK",
+            "objectId": "drive!9",
+            "parentId": "drive!folder",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/redown/Screenshot-892e1dc8-2ae1-42b9-9af4-2f072dbae7b2-1.png",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!9",
+            "parentId": "drive!folder",
+            "name": "Screenshot-892e1dc8-2ae1-42b9-9af4-2f072dbae7b2-1.png",
+            "bytes": 333727,
+            "sha256": "d8d7f05692a080cf3bfc924833428b378a535a446d23887ab68e38b399fab25c"
+          },
+          "journal": {
+            "id": "892e1dc8-2ae1-42b9-9af4-2f072dbae7b2-1",
+            "state": "complete",
+            "position": "onedrive-folder",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 333727,
+            "sha256": "d8d7f05692a080cf3bfc924833428b378a535a446d23887ab68e38b399fab25c",
+            "objectId": "drive!9",
+            "evidence": "provider-content-readback",
+            "observedPath": "/redown/Screenshot-892e1dc8-2ae1-42b9-9af4-2f072dbae7b2-1.png",
+            "targetMatches": true,
+            "filename": "Screenshot-892e1dc8-2ae1-42b9-9af4-2f072dbae7b2-1.png",
+            "rev": "v1"
+          }
+        }
+      ],
+      "inputs": [
+        {
+          "sequence": 118,
+          "utc": "2026-12-15T04:45:53.658774+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "General Cloud"
+          ],
+          "point": [
+            1068,
+            456
+          ]
+        },
+        {
+          "sequence": 119,
+          "utc": "2026-12-15T04:45:53.664725+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 1068,
+          "y": 456,
+          "target": "resource"
+        },
+        {
+          "sequence": 122,
+          "utc": "2026-12-15T04:45:54.244625+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 1245,
+          "y": 911,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 125,
+          "utc": "2026-12-15T04:45:55.090657+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 958,
+          "y": 943,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 128,
+          "utc": "2026-12-15T04:45:55.913908+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 1138,
+          "y": 943,
+          "target": "leaf"
+        },
+        {
+          "sequence": 153,
+          "utc": "2026-12-15T04:46:00.726665+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "ReDown Folder"
+          ],
+          "point": [
+            1068,
+            456
+          ]
+        },
+        {
+          "sequence": 154,
+          "utc": "2026-12-15T04:46:00.734770+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 1068,
+          "y": 456,
+          "target": "resource"
+        },
+        {
+          "sequence": 157,
+          "utc": "2026-12-15T04:46:01.327773+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 1245,
+          "y": 911,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 160,
+          "utc": "2026-12-15T04:46:02.197904+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 958,
+          "y": 943,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 163,
+          "utc": "2026-12-15T04:46:03.026854+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 1138,
+          "y": 975,
+          "target": "leaf"
+        },
+        {
+          "sequence": 190,
+          "utc": "2026-12-15T04:46:07.793841+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "General Cloud"
+          ],
+          "point": [
+            162,
+            430
+          ]
+        },
+        {
+          "sequence": 191,
+          "utc": "2026-12-15T04:46:07.801875+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 162,
+          "y": 430,
+          "target": "resource"
+        },
+        {
+          "sequence": 194,
+          "utc": "2026-12-15T04:46:08.380849+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 339,
+          "y": 659,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 197,
+          "utc": "2026-12-15T04:46:09.210800+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 626,
+          "y": 691,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 200,
+          "utc": "2026-12-15T04:46:10.039101+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 806,
+          "y": 691,
+          "target": "leaf"
+        },
+        {
+          "sequence": 225,
+          "utc": "2026-12-15T04:46:14.381408+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "ReDown Folder"
+          ],
+          "point": [
+            162,
+            430
+          ]
+        },
+        {
+          "sequence": 226,
+          "utc": "2026-12-15T04:46:14.389487+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 162,
+          "y": 430,
+          "target": "resource"
+        },
+        {
+          "sequence": 229,
+          "utc": "2026-12-15T04:46:14.955617+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 339,
+          "y": 659,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 232,
+          "utc": "2026-12-15T04:46:15.789624+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 626,
+          "y": 691,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 235,
+          "utc": "2026-12-15T04:46:16.611069+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 806,
+          "y": 723,
+          "target": "leaf"
+        },
+        {
+          "sequence": 305,
+          "utc": "2026-12-15T04:46:27.735960+00:00",
+          "phase": "attempt",
+          "kind": "screenshot",
+          "keys": "alt+q"
+        },
+        {
+          "sequence": 374,
+          "utc": "2026-12-15T04:46:39.662405+00:00",
+          "phase": "attempt",
+          "kind": "screenshot",
+          "keys": "alt+q"
+        }
+      ]
+    },
+    {
+      "run": "20261215-044705-08f147bd",
+      "installedKit": {
+        "source": "04924ee8f3b609fd49de5a8745e807a26018045f",
+        "files": 177,
+        "python": "3.12.14",
+        "manifest": "346264eab6604048cd951be551d97f2d399420664cf6aeb1e7a6aa1592c08923"
+      },
+      "counts": {
+        "REVIEW_PENDING": 1
+      },
+      "totals": {
+        "planned": 1,
+        "attempted": 1,
+        "verified": 0,
+        "pending": 0
+      },
+      "restoration": "VERIFIED",
+      "domains": {
+        "native": {
+          "baseline": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 8,
+            "mode": "menu",
+            "manifest": 8
+          },
+          "owned": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 8,
+            "mode": "menu",
+            "manifest": 8
+          },
+          "pending": null,
+          "restoration": "UNCHANGED"
+        },
+        "screenshot": {
+          "baseline": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 6,
+            "mode": "saved",
+            "manifest": 0
+          },
+          "owned": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 12,
+            "mode": "saved",
+            "manifest": 0
+          },
+          "pending": null,
+          "restoration": "VERIFIED",
+          "row": "onedrive-folder",
+          "conflict": null
+        }
+      },
+      "blocker": null,
+      "wallSeconds": 46.941320104,
+      "start": {
+        "utc": "2026-12-15T04:47:05.937689+00:00",
+        "epochMs": 1797310025937.6895,
+        "monotonicNs": 1173011273401,
+        "uncertaintyNs": 2164,
+        "precisionNs": 1.0
+      },
+      "end": {
+        "utc": "2026-12-15T04:47:52.879008+00:00",
+        "epochMs": 1797310072879.0076,
+        "monotonicNs": 1219952593505,
+        "uncertaintyNs": 191,
+        "precisionNs": 1.0
+      },
+      "unresolvedOperations": 0,
+      "plan": {
+        "action": "screenshot",
+        "count": 1,
+        "campaigns": 1,
+        "navigation": "manual",
+        "provider": "onedrive",
+        "release": "cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a",
+        "timing": {
+          "retry": "10s",
+          "readiness_timeout": "120s",
+          "menu_settle": "550ms",
+          "menu_timeout": "5s",
+          "submenu_settle": "650ms",
+          "shelf_timeout": "4s",
+          "view_timeout": "12s",
+          "settings_settle": "220ms",
+          "screenshot_settle": "500ms",
+          "history_timeout": "15s",
+          "output_timeout": "3s",
+          "poll_interval": "160ms",
+          "action_delay": "0s",
+          "ui_settle": "250ms",
+          "max_retries": 2,
+          "sources": {
+            "retry": "default",
+            "readiness_timeout": "default",
+            "menu_settle": "flag",
+            "menu_timeout": "default",
+            "submenu_settle": "flag",
+            "shelf_timeout": "default",
+            "view_timeout": "default",
+            "settings_settle": "flag",
+            "screenshot_settle": "default",
+            "history_timeout": "default",
+            "output_timeout": "default",
+            "poll_interval": "default",
+            "action_delay": "default",
+            "ui_settle": "flag",
+            "max_retries": "default"
+          }
+        }
+      },
+      "actionTotals": {
+        "intended": 2,
+        "attempted": 2,
+        "receiptComplete": 2,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 2,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "actions": [
+        {
+          "kind": "screenshot",
+          "fixture": "IMG-B4F35C3CD4",
+          "operationId": "97d42631-2737-4d55-b6e6-477ae72c9c81",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": null,
+          "catalogBytes": null,
+          "history": {
+            "outputId": "97d42631-2737-4d55-b6e6-477ae72c9c81-1",
+            "destination": "onedrive-root",
+            "state": "complete",
+            "name": "Screenshot-97d42631-2737-4d55-b6e6-477ae72c9c81-1.png",
+            "bytes": 228924,
+            "sourceSha256": "85bf0970b430a33fc9e14bc6eb64d1aaff0add17e3f8b3436522f4ccff8dd099",
+            "code": "OK",
+            "objectId": "drive!10",
+            "parentId": "drive!root",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/Screenshot-97d42631-2737-4d55-b6e6-477ae72c9c81-1.png",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!10",
+            "parentId": "drive!root",
+            "name": "Screenshot-97d42631-2737-4d55-b6e6-477ae72c9c81-1.png",
+            "bytes": 228924,
+            "sha256": "85bf0970b430a33fc9e14bc6eb64d1aaff0add17e3f8b3436522f4ccff8dd099"
+          },
+          "journal": {
+            "id": "97d42631-2737-4d55-b6e6-477ae72c9c81-1",
+            "state": "complete",
+            "position": "onedrive-root",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 228924,
+            "sha256": "85bf0970b430a33fc9e14bc6eb64d1aaff0add17e3f8b3436522f4ccff8dd099",
+            "objectId": "drive!10",
+            "evidence": "provider-content-readback",
+            "observedPath": "/Screenshot-97d42631-2737-4d55-b6e6-477ae72c9c81-1.png",
+            "targetMatches": true,
+            "filename": "Screenshot-97d42631-2737-4d55-b6e6-477ae72c9c81-1.png",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "screenshot",
+          "fixture": "IMG-B4F35C3CD4",
+          "operationId": "e61d7f36-60ed-434c-b9ab-8084b024ed1b",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": null,
+          "catalogBytes": null,
+          "history": {
+            "outputId": "e61d7f36-60ed-434c-b9ab-8084b024ed1b-1",
+            "destination": "onedrive-folder",
+            "state": "complete",
+            "name": "Screenshot-e61d7f36-60ed-434c-b9ab-8084b024ed1b-1.png",
+            "bytes": 228924,
+            "sourceSha256": "85bf0970b430a33fc9e14bc6eb64d1aaff0add17e3f8b3436522f4ccff8dd099",
+            "code": "OK",
+            "objectId": "drive!11",
+            "parentId": "drive!folder",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/redown/Screenshot-e61d7f36-60ed-434c-b9ab-8084b024ed1b-1.png",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!11",
+            "parentId": "drive!folder",
+            "name": "Screenshot-e61d7f36-60ed-434c-b9ab-8084b024ed1b-1.png",
+            "bytes": 228924,
+            "sha256": "85bf0970b430a33fc9e14bc6eb64d1aaff0add17e3f8b3436522f4ccff8dd099"
+          },
+          "journal": {
+            "id": "e61d7f36-60ed-434c-b9ab-8084b024ed1b-1",
+            "state": "complete",
+            "position": "onedrive-folder",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 228924,
+            "sha256": "85bf0970b430a33fc9e14bc6eb64d1aaff0add17e3f8b3436522f4ccff8dd099",
+            "objectId": "drive!11",
+            "evidence": "provider-content-readback",
+            "observedPath": "/redown/Screenshot-e61d7f36-60ed-434c-b9ab-8084b024ed1b-1.png",
+            "targetMatches": true,
+            "filename": "Screenshot-e61d7f36-60ed-434c-b9ab-8084b024ed1b-1.png",
+            "rev": "v1"
+          }
+        }
+      ],
+      "inputs": [
+        {
+          "sequence": 113,
+          "utc": "2026-12-15T04:47:24.828380+00:00",
+          "phase": "attempt",
+          "kind": "screenshot",
+          "keys": "alt+q"
+        },
+        {
+          "sequence": 182,
+          "utc": "2026-12-15T04:47:36.923671+00:00",
+          "phase": "attempt",
+          "kind": "screenshot",
+          "keys": "alt+q"
+        }
+      ]
+    },
+    {
+      "run": "20261215-044754-bc9fdcb1",
+      "installedKit": {
+        "source": "04924ee8f3b609fd49de5a8745e807a26018045f",
+        "files": 177,
+        "python": "3.12.14",
+        "manifest": "346264eab6604048cd951be551d97f2d399420664cf6aeb1e7a6aa1592c08923"
+      },
+      "counts": {
+        "REVIEW_PENDING": 1
+      },
+      "totals": {
+        "planned": 1,
+        "attempted": 1,
+        "verified": 0,
+        "pending": 0
+      },
+      "restoration": "VERIFIED",
+      "domains": {
+        "native": {
+          "baseline": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 8,
+            "mode": "menu",
+            "manifest": 8
+          },
+          "owned": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 12,
+            "mode": "menu",
+            "manifest": 12
+          },
+          "pending": null,
+          "restoration": "VERIFIED",
+          "row": "onedrive-root",
+          "conflict": null
+        },
+        "screenshot": {
+          "baseline": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 12,
+            "mode": "saved",
+            "manifest": 0
+          },
+          "owned": {
+            "selected": [
+              "redown"
+            ],
+            "revision": 12,
+            "mode": "saved",
+            "manifest": 0
+          },
+          "pending": null,
+          "restoration": "UNCHANGED"
+        }
+      },
+      "blocker": null,
+      "wallSeconds": 91.411605191,
+      "start": {
+        "utc": "2026-12-15T04:47:54.292562+00:00",
+        "epochMs": 1797310074292.5623,
+        "monotonicNs": 1221366146718,
+        "uncertaintyNs": 1653,
+        "precisionNs": 1.0
+      },
+      "end": {
+        "utc": "2026-12-15T04:49:25.704166+00:00",
+        "epochMs": 1797310165704.1663,
+        "monotonicNs": 1312777751909,
+        "uncertaintyNs": 230,
+        "precisionNs": 1.0
+      },
+      "unresolvedOperations": 0,
+      "plan": {
+        "action": "right-click",
+        "count": 2,
+        "campaigns": 1,
+        "navigation": "automatic",
+        "provider": "onedrive",
+        "release": "cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a",
+        "timing": {
+          "retry": "10s",
+          "readiness_timeout": "120s",
+          "menu_settle": "550ms",
+          "menu_timeout": "5s",
+          "submenu_settle": "650ms",
+          "shelf_timeout": "4s",
+          "view_timeout": "12s",
+          "settings_settle": "220ms",
+          "screenshot_settle": "500ms",
+          "history_timeout": "15s",
+          "output_timeout": "3s",
+          "poll_interval": "160ms",
+          "action_delay": "0s",
+          "ui_settle": "250ms",
+          "max_retries": 2,
+          "sources": {
+            "retry": "default",
+            "readiness_timeout": "default",
+            "menu_settle": "flag",
+            "menu_timeout": "default",
+            "submenu_settle": "flag",
+            "shelf_timeout": "default",
+            "view_timeout": "default",
+            "settings_settle": "flag",
+            "screenshot_settle": "default",
+            "history_timeout": "default",
+            "output_timeout": "default",
+            "poll_interval": "default",
+            "action_delay": "default",
+            "ui_settle": "flag",
+            "max_retries": "default"
+          }
+        }
+      },
+      "actionTotals": {
+        "intended": 8,
+        "attempted": 8,
+        "receiptComplete": 8,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 8,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "actions": [
+        {
+          "kind": "original",
+          "fixture": "IMG-03077178A0",
+          "operationId": "8afc16b4-0fd3-4eac-9b94-d7145c850cb0",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+          "catalogBytes": 190262,
+          "history": {
+            "outputId": "8afc16b4-0fd3-4eac-9b94-d7145c850cb0-1",
+            "destination": "onedrive-root",
+            "state": "complete",
+            "name": "03077178a0063394-8afc16b4-0fd3-4eac-9b94-d7145c850cb0-1.jpg",
+            "bytes": 190262,
+            "sourceSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+            "code": "OK",
+            "objectId": "drive!12",
+            "parentId": "drive!root",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/03077178a0063394-8afc16b4-0fd3-4eac-9b94-d7145c850cb0-1.jpg",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!12",
+            "parentId": "drive!root",
+            "name": "03077178a0063394-8afc16b4-0fd3-4eac-9b94-d7145c850cb0-1.jpg",
+            "bytes": 190262,
+            "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe"
+          },
+          "journal": {
+            "id": "8afc16b4-0fd3-4eac-9b94-d7145c850cb0-1",
+            "state": "complete",
+            "position": "onedrive-root",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 190262,
+            "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+            "objectId": "drive!12",
+            "evidence": "provider-content-readback",
+            "observedPath": "/03077178a0063394-8afc16b4-0fd3-4eac-9b94-d7145c850cb0-1.jpg",
+            "targetMatches": true,
+            "filename": "03077178a0063394-8afc16b4-0fd3-4eac-9b94-d7145c850cb0-1.jpg",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "original",
+          "fixture": "IMG-03077178A0",
+          "operationId": "509ad9e3-8f04-45e1-a794-c82e4b1ba269",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+          "catalogBytes": 190262,
+          "history": {
+            "outputId": "509ad9e3-8f04-45e1-a794-c82e4b1ba269-1",
+            "destination": "onedrive-folder",
+            "state": "complete",
+            "name": "03077178a0063394-509ad9e3-8f04-45e1-a794-c82e4b1ba269-1.jpg",
+            "bytes": 190262,
+            "sourceSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+            "code": "OK",
+            "objectId": "drive!13",
+            "parentId": "drive!folder",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/redown/03077178a0063394-509ad9e3-8f04-45e1-a794-c82e4b1ba269-1.jpg",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!13",
+            "parentId": "drive!folder",
+            "name": "03077178a0063394-509ad9e3-8f04-45e1-a794-c82e4b1ba269-1.jpg",
+            "bytes": 190262,
+            "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe"
+          },
+          "journal": {
+            "id": "509ad9e3-8f04-45e1-a794-c82e4b1ba269-1",
+            "state": "complete",
+            "position": "onedrive-folder",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 190262,
+            "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+            "objectId": "drive!13",
+            "evidence": "provider-content-readback",
+            "observedPath": "/redown/03077178a0063394-509ad9e3-8f04-45e1-a794-c82e4b1ba269-1.jpg",
+            "targetMatches": true,
+            "filename": "03077178a0063394-509ad9e3-8f04-45e1-a794-c82e4b1ba269-1.jpg",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "thumbnail",
+          "fixture": "IMG-03077178A0",
+          "operationId": "27f18e49-9ceb-46ee-9499-e9f9c4297754",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+          "catalogBytes": 7518,
+          "history": {
+            "outputId": "27f18e49-9ceb-46ee-9499-e9f9c4297754-1",
+            "destination": "onedrive-root",
+            "state": "complete",
+            "name": "03077178a0063394-27f18e49-9ceb-46ee-9499-e9f9c4297754-1.webp",
+            "bytes": 7518,
+            "sourceSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+            "code": "OK",
+            "objectId": "drive!14",
+            "parentId": "drive!root",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/03077178a0063394-27f18e49-9ceb-46ee-9499-e9f9c4297754-1.webp",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!14",
+            "parentId": "drive!root",
+            "name": "03077178a0063394-27f18e49-9ceb-46ee-9499-e9f9c4297754-1.webp",
+            "bytes": 7518,
+            "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660"
+          },
+          "journal": {
+            "id": "27f18e49-9ceb-46ee-9499-e9f9c4297754-1",
+            "state": "complete",
+            "position": "onedrive-root",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 7518,
+            "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+            "objectId": "drive!14",
+            "evidence": "provider-content-readback",
+            "observedPath": "/03077178a0063394-27f18e49-9ceb-46ee-9499-e9f9c4297754-1.webp",
+            "targetMatches": true,
+            "filename": "03077178a0063394-27f18e49-9ceb-46ee-9499-e9f9c4297754-1.webp",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "thumbnail",
+          "fixture": "IMG-03077178A0",
+          "operationId": "c5ac2fcc-1bb4-455b-a50d-4c48f5a3012e",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+          "catalogBytes": 7518,
+          "history": {
+            "outputId": "c5ac2fcc-1bb4-455b-a50d-4c48f5a3012e-1",
+            "destination": "onedrive-folder",
+            "state": "complete",
+            "name": "03077178a0063394-c5ac2fcc-1bb4-455b-a50d-4c48f5a3012e-1.webp",
+            "bytes": 7518,
+            "sourceSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+            "code": "OK",
+            "objectId": "drive!15",
+            "parentId": "drive!folder",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/redown/03077178a0063394-c5ac2fcc-1bb4-455b-a50d-4c48f5a3012e-1.webp",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!15",
+            "parentId": "drive!folder",
+            "name": "03077178a0063394-c5ac2fcc-1bb4-455b-a50d-4c48f5a3012e-1.webp",
+            "bytes": 7518,
+            "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660"
+          },
+          "journal": {
+            "id": "c5ac2fcc-1bb4-455b-a50d-4c48f5a3012e-1",
+            "state": "complete",
+            "position": "onedrive-folder",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 7518,
+            "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+            "objectId": "drive!15",
+            "evidence": "provider-content-readback",
+            "observedPath": "/redown/03077178a0063394-c5ac2fcc-1bb4-455b-a50d-4c48f5a3012e-1.webp",
+            "targetMatches": true,
+            "filename": "03077178a0063394-c5ac2fcc-1bb4-455b-a50d-4c48f5a3012e-1.webp",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "original",
+          "fixture": "IMG-B4F35C3CD4",
+          "operationId": "69bf7441-e949-46ed-8767-2a02e4905a46",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "b5633a06da149ffb651384bcf74f3e40a4d8f241f049c305240eb4d5af5e7024",
+          "catalogBytes": 900455,
+          "history": {
+            "outputId": "69bf7441-e949-46ed-8767-2a02e4905a46-1",
+            "destination": "onedrive-root",
+            "state": "complete",
+            "name": "b4f35c3cd42235f2-69bf7441-e949-46ed-8767-2a02e4905a46-1.png",
+            "bytes": 900455,
+            "sourceSha256": "b5633a06da149ffb651384bcf74f3e40a4d8f241f049c305240eb4d5af5e7024",
+            "code": "OK",
+            "objectId": "drive!16",
+            "parentId": "drive!root",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/b4f35c3cd42235f2-69bf7441-e949-46ed-8767-2a02e4905a46-1.png",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!16",
+            "parentId": "drive!root",
+            "name": "b4f35c3cd42235f2-69bf7441-e949-46ed-8767-2a02e4905a46-1.png",
+            "bytes": 900455,
+            "sha256": "b5633a06da149ffb651384bcf74f3e40a4d8f241f049c305240eb4d5af5e7024"
+          },
+          "journal": {
+            "id": "69bf7441-e949-46ed-8767-2a02e4905a46-1",
+            "state": "complete",
+            "position": "onedrive-root",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 900455,
+            "sha256": "b5633a06da149ffb651384bcf74f3e40a4d8f241f049c305240eb4d5af5e7024",
+            "objectId": "drive!16",
+            "evidence": "provider-content-readback",
+            "observedPath": "/b4f35c3cd42235f2-69bf7441-e949-46ed-8767-2a02e4905a46-1.png",
+            "targetMatches": true,
+            "filename": "b4f35c3cd42235f2-69bf7441-e949-46ed-8767-2a02e4905a46-1.png",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "original",
+          "fixture": "IMG-B4F35C3CD4",
+          "operationId": "696a1d57-c99b-48e9-813d-f6ccb76bea74",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "b5633a06da149ffb651384bcf74f3e40a4d8f241f049c305240eb4d5af5e7024",
+          "catalogBytes": 900455,
+          "history": {
+            "outputId": "696a1d57-c99b-48e9-813d-f6ccb76bea74-1",
+            "destination": "onedrive-folder",
+            "state": "complete",
+            "name": "b4f35c3cd42235f2-696a1d57-c99b-48e9-813d-f6ccb76bea74-1.png",
+            "bytes": 900455,
+            "sourceSha256": "b5633a06da149ffb651384bcf74f3e40a4d8f241f049c305240eb4d5af5e7024",
+            "code": "OK",
+            "objectId": "drive!17",
+            "parentId": "drive!folder",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/redown/b4f35c3cd42235f2-696a1d57-c99b-48e9-813d-f6ccb76bea74-1.png",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!17",
+            "parentId": "drive!folder",
+            "name": "b4f35c3cd42235f2-696a1d57-c99b-48e9-813d-f6ccb76bea74-1.png",
+            "bytes": 900455,
+            "sha256": "b5633a06da149ffb651384bcf74f3e40a4d8f241f049c305240eb4d5af5e7024"
+          },
+          "journal": {
+            "id": "696a1d57-c99b-48e9-813d-f6ccb76bea74-1",
+            "state": "complete",
+            "position": "onedrive-folder",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 900455,
+            "sha256": "b5633a06da149ffb651384bcf74f3e40a4d8f241f049c305240eb4d5af5e7024",
+            "objectId": "drive!17",
+            "evidence": "provider-content-readback",
+            "observedPath": "/redown/b4f35c3cd42235f2-696a1d57-c99b-48e9-813d-f6ccb76bea74-1.png",
+            "targetMatches": true,
+            "filename": "b4f35c3cd42235f2-696a1d57-c99b-48e9-813d-f6ccb76bea74-1.png",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "thumbnail",
+          "fixture": "IMG-B4F35C3CD4",
+          "operationId": "2627df3f-7357-40a5-89fd-8dbb5504e750",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "9cc91ab3e65b45cf5ed5657d7a3ca5127854bc2d635974e5d3b473eb08202af0",
+          "catalogBytes": 5264,
+          "history": {
+            "outputId": "2627df3f-7357-40a5-89fd-8dbb5504e750-1",
+            "destination": "onedrive-root",
+            "state": "complete",
+            "name": "b4f35c3cd42235f2-2627df3f-7357-40a5-89fd-8dbb5504e750-1.webp",
+            "bytes": 5264,
+            "sourceSha256": "9cc91ab3e65b45cf5ed5657d7a3ca5127854bc2d635974e5d3b473eb08202af0",
+            "code": "OK",
+            "objectId": "drive!18",
+            "parentId": "drive!root",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/b4f35c3cd42235f2-2627df3f-7357-40a5-89fd-8dbb5504e750-1.webp",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!18",
+            "parentId": "drive!root",
+            "name": "b4f35c3cd42235f2-2627df3f-7357-40a5-89fd-8dbb5504e750-1.webp",
+            "bytes": 5264,
+            "sha256": "9cc91ab3e65b45cf5ed5657d7a3ca5127854bc2d635974e5d3b473eb08202af0"
+          },
+          "journal": {
+            "id": "2627df3f-7357-40a5-89fd-8dbb5504e750-1",
+            "state": "complete",
+            "position": "onedrive-root",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 5264,
+            "sha256": "9cc91ab3e65b45cf5ed5657d7a3ca5127854bc2d635974e5d3b473eb08202af0",
+            "objectId": "drive!18",
+            "evidence": "provider-content-readback",
+            "observedPath": "/b4f35c3cd42235f2-2627df3f-7357-40a5-89fd-8dbb5504e750-1.webp",
+            "targetMatches": true,
+            "filename": "b4f35c3cd42235f2-2627df3f-7357-40a5-89fd-8dbb5504e750-1.webp",
+            "rev": "v1"
+          }
+        },
+        {
+          "kind": "thumbnail",
+          "fixture": "IMG-B4F35C3CD4",
+          "operationId": "0470f34d-f484-4bda-83e9-d15282681a1b",
+          "verdict": "REVIEW_PENDING",
+          "catalogSha256": "9cc91ab3e65b45cf5ed5657d7a3ca5127854bc2d635974e5d3b473eb08202af0",
+          "catalogBytes": 5264,
+          "history": {
+            "outputId": "0470f34d-f484-4bda-83e9-d15282681a1b-1",
+            "destination": "onedrive-folder",
+            "state": "complete",
+            "name": "b4f35c3cd42235f2-0470f34d-f484-4bda-83e9-d15282681a1b-1.webp",
+            "bytes": 5264,
+            "sourceSha256": "9cc91ab3e65b45cf5ed5657d7a3ca5127854bc2d635974e5d3b473eb08202af0",
+            "code": "OK",
+            "objectId": "drive!19",
+            "parentId": "drive!folder",
+            "driveId": "drive",
+            "rev": "v1",
+            "observedPath": "/redown/b4f35c3cd42235f2-0470f34d-f484-4bda-83e9-d15282681a1b-1.webp",
+            "proof": "provider-content-readback",
+            "provider": "onedrive",
+            "verification": "REVIEW_PENDING",
+            "method": "extension-history"
+          },
+          "upload": {
+            "id": "drive!19",
+            "parentId": "drive!folder",
+            "name": "b4f35c3cd42235f2-0470f34d-f484-4bda-83e9-d15282681a1b-1.webp",
+            "bytes": 5264,
+            "sha256": "9cc91ab3e65b45cf5ed5657d7a3ca5127854bc2d635974e5d3b473eb08202af0"
+          },
+          "journal": {
+            "id": "0470f34d-f484-4bda-83e9-d15282681a1b-1",
+            "state": "complete",
+            "position": "onedrive-folder",
+            "providerStage": "acknowledged",
+            "provider": "onedrive",
+            "bytes": 5264,
+            "sha256": "9cc91ab3e65b45cf5ed5657d7a3ca5127854bc2d635974e5d3b473eb08202af0",
+            "objectId": "drive!19",
+            "evidence": "provider-content-readback",
+            "observedPath": "/redown/b4f35c3cd42235f2-0470f34d-f484-4bda-83e9-d15282681a1b-1.webp",
+            "targetMatches": true,
+            "filename": "b4f35c3cd42235f2-0470f34d-f484-4bda-83e9-d15282681a1b-1.webp",
+            "rev": "v1"
+          }
+        }
+      ],
+      "inputs": [
+        {
+          "sequence": 124,
+          "utc": "2026-12-15T04:48:17.842259+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "General Cloud"
+          ],
+          "point": [
+            1068,
+            456
+          ]
+        },
+        {
+          "sequence": 125,
+          "utc": "2026-12-15T04:48:17.851871+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 1068,
+          "y": 456,
+          "target": "resource"
+        },
+        {
+          "sequence": 128,
+          "utc": "2026-12-15T04:48:18.541987+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 1245,
+          "y": 911,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 131,
+          "utc": "2026-12-15T04:48:19.273927+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 958,
+          "y": 943,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 134,
+          "utc": "2026-12-15T04:48:20.006696+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 1138,
+          "y": 943,
+          "target": "leaf"
+        },
+        {
+          "sequence": 159,
+          "utc": "2026-12-15T04:48:24.561778+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "ReDown Folder"
+          ],
+          "point": [
+            1068,
+            456
+          ]
+        },
+        {
+          "sequence": 160,
+          "utc": "2026-12-15T04:48:24.571095+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 1068,
+          "y": 456,
+          "target": "resource"
+        },
+        {
+          "sequence": 163,
+          "utc": "2026-12-15T04:48:25.246158+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 1245,
+          "y": 911,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 166,
+          "utc": "2026-12-15T04:48:25.987492+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 958,
+          "y": 943,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 169,
+          "utc": "2026-12-15T04:48:26.725491+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 1138,
+          "y": 975,
+          "target": "leaf"
+        },
+        {
+          "sequence": 196,
+          "utc": "2026-12-15T04:48:31.520222+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "General Cloud"
+          ],
+          "point": [
+            162,
+            430
+          ]
+        },
+        {
+          "sequence": 197,
+          "utc": "2026-12-15T04:48:31.528964+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 162,
+          "y": 430,
+          "target": "resource"
+        },
+        {
+          "sequence": 200,
+          "utc": "2026-12-15T04:48:32.197512+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 339,
+          "y": 659,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 203,
+          "utc": "2026-12-15T04:48:32.932490+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 626,
+          "y": 691,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 206,
+          "utc": "2026-12-15T04:48:33.649629+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 806,
+          "y": 691,
+          "target": "leaf"
+        },
+        {
+          "sequence": 231,
+          "utc": "2026-12-15T04:48:38.127571+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "ReDown Folder"
+          ],
+          "point": [
+            162,
+            430
+          ]
+        },
+        {
+          "sequence": 232,
+          "utc": "2026-12-15T04:48:38.137011+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 162,
+          "y": 430,
+          "target": "resource"
+        },
+        {
+          "sequence": 235,
+          "utc": "2026-12-15T04:48:38.831217+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 339,
+          "y": 659,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 238,
+          "utc": "2026-12-15T04:48:39.555661+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 626,
+          "y": 691,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 241,
+          "utc": "2026-12-15T04:48:40.276794+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 806,
+          "y": 723,
+          "target": "leaf"
+        },
+        {
+          "sequence": 276,
+          "utc": "2026-12-15T04:48:46.131985+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "General Cloud"
+          ],
+          "point": [
+            1068,
+            456
+          ]
+        },
+        {
+          "sequence": 277,
+          "utc": "2026-12-15T04:48:46.142849+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 1068,
+          "y": 456,
+          "target": "resource"
+        },
+        {
+          "sequence": 280,
+          "utc": "2026-12-15T04:48:46.831653+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 1245,
+          "y": 911,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 283,
+          "utc": "2026-12-15T04:48:47.564762+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 958,
+          "y": 943,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 286,
+          "utc": "2026-12-15T04:48:48.286736+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 1138,
+          "y": 943,
+          "target": "leaf"
+        },
+        {
+          "sequence": 311,
+          "utc": "2026-12-15T04:48:52.771785+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "ReDown Folder"
+          ],
+          "point": [
+            1068,
+            456
+          ]
+        },
+        {
+          "sequence": 312,
+          "utc": "2026-12-15T04:48:52.780190+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 1068,
+          "y": 456,
+          "target": "resource"
+        },
+        {
+          "sequence": 315,
+          "utc": "2026-12-15T04:48:53.458740+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 1245,
+          "y": 911,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 318,
+          "utc": "2026-12-15T04:48:54.199918+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 958,
+          "y": 943,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 321,
+          "utc": "2026-12-15T04:48:54.945956+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 1138,
+          "y": 975,
+          "target": "leaf"
+        },
+        {
+          "sequence": 348,
+          "utc": "2026-12-15T04:49:00.215904+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "General Cloud"
+          ],
+          "point": [
+            162,
+            430
+          ]
+        },
+        {
+          "sequence": 349,
+          "utc": "2026-12-15T04:49:00.223242+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 162,
+          "y": 430,
+          "target": "resource"
+        },
+        {
+          "sequence": 352,
+          "utc": "2026-12-15T04:49:00.908256+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 339,
+          "y": 659,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 355,
+          "utc": "2026-12-15T04:49:01.636981+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 626,
+          "y": 691,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 358,
+          "utc": "2026-12-15T04:49:02.356851+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 806,
+          "y": 691,
+          "target": "leaf"
+        },
+        {
+          "sequence": 383,
+          "utc": "2026-12-15T04:49:06.919753+00:00",
+          "phase": "menu-path",
+          "path": [
+            "ReDown",
+            "OneDrive",
+            "ReDown Folder"
+          ],
+          "point": [
+            162,
+            430
+          ]
+        },
+        {
+          "sequence": 384,
+          "utc": "2026-12-15T04:49:06.929059+00:00",
+          "phase": "attempt",
+          "kind": "click",
+          "button": "right",
+          "x": 162,
+          "y": 430,
+          "target": "resource"
+        },
+        {
+          "sequence": 387,
+          "utc": "2026-12-15T04:49:07.602600+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 339,
+          "y": 659,
+          "target": "ReDown"
+        },
+        {
+          "sequence": 390,
+          "utc": "2026-12-15T04:49:08.330668+00:00",
+          "phase": "attempt",
+          "kind": "hover",
+          "button": "left",
+          "x": 626,
+          "y": 691,
+          "target": "OneDrive"
+        },
+        {
+          "sequence": 393,
+          "utc": "2026-12-15T04:49:09.071568+00:00",
+          "phase": "attempt",
+          "kind": "native",
+          "button": "left",
+          "x": 806,
+          "y": 723,
+          "target": "leaf"
+        }
+      ]
+    }
+  ]
+}

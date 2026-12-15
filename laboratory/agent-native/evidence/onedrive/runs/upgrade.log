@@ -1,0 +1,5 @@
+before ['ajppphdiamdobknpamcheohmdbdbeoal', '0.1.14']
+after ['ajppphdiamdobknpamcheohmdbdbeoal', '0.1.15']
+Full saved config unchanged, compared with 0.1.14 (menu revision 1 and screenshot choice revision 1).
+Dropbox root preserved. Both OneDrive routes disabled in each settings domain.
+OneDrive menu edit preserved Dropbox block and independent screenshot state.

@@ -1,0 +1,19 @@
+Checking installation
+Preparing Chrome and Bungle · F8 stops · F9 pauses or resumes
+Menu ['redown'] · Screenshots saved ['redown']
+Finalizing · checking outstanding operations and restoration
+{
+  "run": "20261215-043857-3bf33325",
+  "counts": {
+    "PASS": 1
+  },
+  "totals": {
+    "planned": 1,
+    "attempted": 1,
+    "verified": 1,
+    "pending": 0
+  },
+  "blocker": null,
+  "restoration": "VERIFIED",
+  "drive": "retrospective"
+}
