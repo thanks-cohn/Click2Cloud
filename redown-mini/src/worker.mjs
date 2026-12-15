@@ -100,6 +100,7 @@ export function start(api, options = {}) {
     emit('worker','notification',{kind:event.type,state:event.state,code:event.code,operationId:event.operationId});
     feedback.notify(event, started);
     void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});
+    try { observeArtworkOutcome(event); } catch { /* optional artwork only */ }
   }
   const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, dropbox, onedrive, outcome, emit });
   const menu = createMenu(api);
@@ -107,17 +108,35 @@ export function start(api, options = {}) {
   let nextCapture = 0;
   let captureTicket;
   const handledClicks = new WeakSet();
-  let artworkEpoch = 0;
+  let artworkEpoch = 0, artworkRequest;
+  function clearArtworkRequest(request = artworkRequest) {
+    if (!request) return;
+    if (artworkRequest === request) artworkRequest = undefined;
+    clearTimeout(request.timer);
+    try { request.watch?.close(); } catch {}
+  }
+  function observeArtworkOutcome(event) {
+    if (event?.type !== 'save' || event.kind !== 'native' || event.state !== 'complete') return;
+    const request = artworkRequest;
+    if (!request || request.operationId !== event.operationId) {
+      artDiagnostic('ART_OUTCOME_UNBOUND',event.operationId);
+      return;
+    }
+    artworkRequest = undefined;
+    clearTimeout(request.timer);
+    artDiagnostic('ART_OUTCOME_BOUND',event.operationId);
+    void offerArtwork(event,request.origin,request.watch,request.epoch,request.began)
+      .catch(() => artDiagnostic('ART_CALLBACK_FAILED',event.operationId))
+      .finally(() => clearArtworkRequest(request)).catch(() => {});
+  }
   function artDiagnostic(code, operationId, context) {
     try { emit('worker','render',{stage:'artwork.'+(context || 'delivery'),code,operationId}); } catch {}
     try { console.info('ReDown artwork',code); } catch {}
   }
-  async function offerArtwork(row, origin, watch, epoch, began) {
-    const report = (code, context) => artDiagnostic(code,row?.id,context);
-    // Raw journal row.state is an admission/preparation marker. The existing
-    // operations.summarize derives completion from the complete output set.
-    if (row?.kind !== 'native' || !row.outputs?.length ||
-        !row.outputs.every(o => o.state === 'complete')) return report('ART_NOT_COMPLETE');
+  async function offerArtwork(event, origin, watch, epoch, began) {
+    const report = (code, context) => artDiagnostic(code,event?.operationId,context);
+    // Consume the authoritative existing outcome; never reinterpret journal rows.
+    if (event?.type !== 'save' || event.kind !== 'native' || event.state !== 'complete') return report('ART_NOT_COMPLETE');
     if (epoch !== artworkEpoch || Date.now()-began > 30000) return report('ART_STALE');
     const pinned = await origin;
     if (!pinned) return report('ART_ORIGIN_UNAVAILABLE');
@@ -237,6 +256,7 @@ export function start(api, options = {}) {
     if (command === 'open.settings') return nav.open(tab?.windowId);
     if (!commands.includes(command)) return;
     artworkEpoch++;
+    clearArtworkRequest();
     emit('worker','input',{kind:'screenshot',stage:command});
     const received=performance.now();
     const oversizedUrl = typeof tab?.url === 'string' && tab.url.length > 8192;
@@ -297,18 +317,33 @@ export function start(api, options = {}) {
     try { source = nativeSource(info); }
     catch { /* Keep only the bounded typed rejection in the queued closure. */ }
     const received=performance.now();
+    clearArtworkRequest();
     const epoch = ++artworkEpoch, began = Date.now();
-    let artworkWatch, origin;
+    artDiagnostic('ART_GESTURE');
+    let artworkWatch, origin, request;
     try {
       if (Number.isSafeInteger(tab?.id) && Number.isSafeInteger(tab?.windowId) && /^https?:\/\//i.test(tab?.url ?? '')) {
         const delivered = {id:tab.id,windowId:tab.windowId,url:tab.url};
         artworkWatch = watchVisibleDocument(api, delivered);
         origin = activeDocument(api, delivered).then(p => { artworkWatch.pin(p); artworkWatch.verify(); return p; }).catch(() => null);
       }
-    } catch { artworkWatch?.close(); artworkWatch = null; }
+    } catch { try { artworkWatch?.close(); } catch {} artworkWatch = null; }
+    try {
+      if (artworkWatch && origin) {
+        request = {watch:artworkWatch,origin,epoch,began};
+        request.timer = setTimeout(() => clearArtworkRequest(request),30000);
+        artworkRequest = request;
+      } else artDiagnostic('ART_ORIGIN_UNAVAILABLE');
+    } catch { try { artworkWatch?.close(); } catch {} }
     const work = rates.run(async()=>{
       if (!rates.allow('native',received)) throw issue('USER_RATE_LIMIT');
-      return operations.run('native', Number(match[1]), async state => {
+      return operations.run('native', Number(match[1]), async (state, operationId) => {
+      try {
+        if (request && artworkRequest === request) {
+          request.operationId = operationId;
+          artDiagnostic('ART_OPERATION_BOUND',operationId);
+        }
+      } catch { /* optional artwork only */ }
       const { menu: row } = state;
       if (row.revision !== Number(match[1])) throw issue('MENU_AUTHORITY_REQUIRED');
       // A cold worker rebuilds the exact acknowledged generation. A provider
@@ -332,10 +367,8 @@ export function start(api, options = {}) {
     }, lane, snapshot);
     });
     background(work, true);
-    if (artworkWatch && origin)
-      void work.then(row => offerArtwork(row, origin, artworkWatch, epoch, began))
-        .catch(() => artDiagnostic('ART_OPERATION_UNAVAILABLE')).finally(() => artworkWatch.close()).catch(() => {});
-    else artDiagnostic('ART_ORIGIN_UNAVAILABLE');
+    // The confirmed outcome consumes the request; a failed operation never paints.
+    if (request) void work.catch(() => clearArtworkRequest(request));
   });
 
   const debug = { get: async () => (await storage.get(debugKey))[debugKey] === true,
