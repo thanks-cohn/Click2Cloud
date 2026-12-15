@@ -52,7 +52,15 @@ const defaults = () => ({
   closed: column('closed'),
   visual: Object.fromEntries(Object.entries(visual).map(([k, v]) => [k, v[0]])),
 });
+// Accept exactly the prior version-1 column shape, filling only the new optional field.
+// No unknown keys, invalid values or explicit existing preferences are discarded.
+function migrate(p) {
+  if (!object(p) || p.version !== 1 || !object(p.open) || Object.hasOwn(p.open, 'fixed-native-success')) return p;
+  if (!shape(p.open, switches('open').filter(k => k !== 'fixed-native-success'))) return p;
+  return {...p, open: {...p.open, 'fixed-native-success': false}};
+}
 export function validate(p) {
+  p = migrate(p);
   if (
     !shape(p, ['version', 'revision', 'open', 'closed', 'visual']) ||
     p.version !== 1 ||
@@ -82,7 +90,7 @@ export function resolve(p, id, c) {
   };
 }
 export function preflight(p, change) {
-  validate(p);
+  p = validate(p);
   let next = structuredClone(p);
   const { action, id, context, value } = change ?? {};
   const bulk = ['mute', 'defaults', 'import'].includes(action);
@@ -115,7 +123,7 @@ export function preflight(p, change) {
   const affected = [],
     excluded = [];
   for (const c of contexts)
-    for (const r of catalog.entries.filter((row) => row.order && row.id)) {
+    for (const r of catalog.entries.filter((row) => (row.order || row.optionalVisual) && row.id)) {
       if (!supported(r, c)) {
         excluded.push({ id: r.id, context: c, reason: resolve(p, r.id, c).reason });
         continue;
@@ -286,6 +294,7 @@ export function compose(p, id, c, { mode = 'Static', header = 'pooled', seed = 0
   if (!gate.eligible) return { reason: gate.reason };
   const r = inspect(id);
   const plain = { id, mode: 'Static', text: r.message };
+  if (id === 'fixed-native-success') return {id, mode:'Static', text:'File saved.', path:assets.cloud};
   if (mode === 'Static') return plain;
   if (
     mode !== 'Dynamic' ||
