@@ -106,7 +106,7 @@ export function mount(dismiss) {
   const fixedGroup = add(card, 'div', null, 'fixed-notice-group');
   add(fixedGroup, 'h3', 'Capture & Save Notifications');
   switches(fixedGroup, fixedId, 'Right-click Success artwork', inspect(fixedId));
-  add(fixedGroup, 'small', 'Optional artwork in the webpage's bottom-right corner. Original save confirmation stays on.');
+  add(fixedGroup, 'small', 'Optional artwork in the bottom-right corner of the webpage. Original save confirmation stays on.');
   const review = disclosure(card, 'notification-review', 'Browse ' + catalog.entries.length + ' entries');
   const search = add(review, 'input', null, 'notification-search');
   search.type = 'search';

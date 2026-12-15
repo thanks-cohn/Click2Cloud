@@ -544,4 +544,12 @@ function updatePresentation() {
 void import('./presentation-ui.mjs').then(({ mount }) => {
   presentation = mount(dismiss);
   updatePresentation();
-}).catch(() => {});
+}).catch(() => {
+  // Optional presentation must fail visibly, without affecting operational UI.
+  const card = $('presentation'), status = $('presentation-status');
+  if (card && status) {
+    card.hidden = false;
+    for (const control of card.querySelectorAll('input,button')) control.disabled = true;
+    status.textContent = 'Presentation unavailable. Original save controls remain active.';
+  }
+});

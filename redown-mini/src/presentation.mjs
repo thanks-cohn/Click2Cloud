@@ -58,9 +58,11 @@ function migrate(p) {
   if (!object(p) || p.version !== 1) return p;
   let next = p;
   for (const c of contexts) {
-    if (!object(next[c]) || Object.hasOwn(next[c], 'fixed-native-success')) continue;
-    if (!shape(next[c], switches(c).filter(k => k !== 'fixed-native-success'))) continue;
-    next = {...next, [c]: {...next[c], 'fixed-native-success': false}};
+    const additions = c === 'closed'
+      ? {'severity.success': true, 'fixed-native-success': false}
+      : {'fixed-native-success': false};
+    if (!object(next[c]) || !shape(next[c], switches(c).filter(k => !Object.hasOwn(additions, k)))) continue;
+    next = {...next, [c]: {...next[c], ...additions}};
   }
   return next;
 }
