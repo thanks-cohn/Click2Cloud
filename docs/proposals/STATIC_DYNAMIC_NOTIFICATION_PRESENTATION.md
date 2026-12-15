@@ -1,6 +1,6 @@
 # ReDown — Modular Static and Dynamic Notification Presentation
 
-**Status:** Draft 0.2 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
+**Status:** Draft 0.3 — 2026-12-15. Standalone architectural proposal for owner review and audit. Not a Codex work order, implementation authorization, accepted runtime contract, or evidence of implementation. Existing AGENTS.md and active campaign instructions are unaffected. No production or Ani-Lab code changes are requested by this document.
 
 ## 1. Objective and permanent categories
 
@@ -42,6 +42,40 @@ The system must allow relationships between individual candidates, between categ
 Each independently animated component may have its own duration, delay, easing and sequence, and may optionally synchronize with other visual elements through a bounded shared timeline (parallel, sequential or triggered by another visual cue). Such synchronization never triggers or gates functional operations.
 
 The purpose is effectively open-ended recombination: adding new eligible assets or text entries should expand possibilities without editing operational code or manually designing every complete notification. Example: 20 greetings × 12 factual templates × 15 asides × 30 PNGs × 4 layouts × 5 greeting motions × 3 detail motions = 6,480,000 nominal compositions before filtering. This is illustrative, not a target or a guarantee all combinations are valid. Avoid eagerly enumerating combinatorial products.
+
+## 4.1 Headline-driven IF/THEN pool routing — explicit owner direction
+
+For the proposed headline-led notification family, the large top-right text is the primary **composition driver** (not the functional outcome). After the actual event establishes eligible headline candidates, select the headline first. Its stable candidate ID and/or semantic tags then determine which PNG pools, bottom-text pools, per-slot animation pools and optional components are eligible. Select independently within those routed pools, subject to remaining compatibility rules. The headline is an aesthetic root of the composition, not a new operational event. Its logical role remains stable even if a layout moves it elsewhere.
+
+| IF selected large top-right headline | THEN choose PNG from | THEN choose bottom text from | Optional motion routing |
+| --- | --- | --- | --- |
+| "We did it!" / celebratory | cluddy.celebrating | copy.success.celebratory | motion.headline.bounce, motion.artwork.cheer |
+| "All tucked away!" / gentle | cluddy.gentle | copy.success.reassuring | motion.headline.soft, motion.artwork.gentle |
+| "Oh no!" / failure (only for an eligible actual failure) | cluddy.worried | copy.failure.explanation | motion.headline.subtle, motion.artwork.worried |
+
+Names and phrases above are illustrative. Bottom text may include actual event facts (provider, outcome, recovery guidance), and these must remain truthful in every combination. For each row, any eligible PNG and any eligible bottom-text candidate may be selected, rather than forcing one exact pairing. Additional rules may constrain individual pairings or choose different animation pools for individual entries.
+
+Illustrative declarative rule:
+
+```json
+{
+  "id": "celebration-routing",
+  "if": {
+    "slot": "headline",
+    "candidateId": "headline.we-did-it"
+  },
+  "then": [
+    {"slot": "mascot", "contentPool": "cluddy.celebrating"},
+    {"slot": "bottomText", "contentPool": "copy.success.celebratory"},
+    {"slot": "mascot", "motionPool": "motion.artwork.cheer"},
+    {"slot": "bottomText", "motionPool": "motion.detail.celebratory"}
+  ]
+}
+```
+
+Support conditions on candidate IDs and tags, and actions routing whole pools or fixing individual candidates, selecting allowed styles or motion pools, or enabling optional slots. Other notification families may explicitly designate a different driver or use a fixed composition; do not hardcode every notification to this one layout. Propose a bounded dependency order (driver -> dependent slots), reject cycles, validate conflicting rules and define explicit priority and default routes before runtime integration. Hard factual and safety constraints always win. Missing routes, invalid pools or unsatisfiable selections use a compatible default or known-good static fallback; never invent an outcome or block operations. No executable IF/THEN scripts from imported JSON.
+
+Ani-Lab should eventually offer a visual rule editor: IF [headline entry or tag] THEN [target component] [property] [pool/candidate], with additional THEN rows, preview, seeded randomization, and validation. Adding a new phrase, PNG or secondary text to an eligible pool should expand the available scenarios automatically, without changes to functional code. Audit must verify that headline selection occurs first for this family and that dependent slots only draw from the routed, compatible pools, including per-entry animation restrictions.
 
 ## 5. Illustrative declarative schema (not finalized)
 
