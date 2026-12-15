@@ -1,9 +1,9 @@
-import {POOLS,reserveGroups,settle,mergeCompletePool,anniversaryUtc,entitlementDecision,paymentTransition} from './policy.mjs';
+import {POOLS,validate,available,reserveGroups,settle,mergeCompletePool,anniversaryUtc,entitlementDecision,paymentTransition} from './policy.mjs';
 import {test} from 'node:test';
 function checks(test){
  const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(JSON.stringify({actual:a,expected:b}))};
  const init=()=>({periodId:"period-1",remaining:Object.fromEntries(POOLS.map(p=>[p,10])),entries:[]});
- const out=(id,provider="google_drive",action="right_click")=>({id,provider,action});
+ const out=(id,provider="google_drive",action="right_click")=>({id,provider,action,destinationKey:provider+":account:root"});
  test("distinct outputs debit separately; duplicate IDs dedup",()=>{let r=reserveGroups(init(),[out("a"),out("a"),out("b")]);eq(r.decisions.length,2);let s=settle(r.state,"a","verified_success").state;s=settle(s,"b","verified_success").state;eq(s.remaining[POOLS[0]],8)});
  test("group denial does not block Local and Dropbox",()=>{let s=init();s.remaining[POOLS[0]]=1;let r=reserveGroups(s,[out("a"),out("b"),out("c","local"),out("d","dropbox")]);eq(r.decisions.map(d=>d.code).sort(),["GROUP_QUOTA_EXHAUSTED","GROUP_QUOTA_EXHAUSTED","LOCAL_UNGATED","RESERVED"].sort());eq(r.state.entries.length,1)});
  test("old period settlement cannot debit new period",()=>{let s=reserveGroups(init(),[out("a")]).state;s.periodId="period-2";eq(settle(s,"a","verified_success").state.remaining[POOLS[0]],10)});
@@ -13,6 +13,15 @@ function checks(test){
  test("complete pool merge unique union",()=>{eq(mergeCompletePool([{remaining:8,confirmedIds:["a","b"]},{remaining:8,confirmedIds:["b","c"]}]),{remaining:7,confirmedIds:["a","b","c"]})});
  test("UTC month-end clamp and leap year",()=>{eq(anniversaryUtc("2027-01-31T12:00:00Z",1),"2027-02-28T12:00:00.000Z");eq(anniversaryUtc("2027-01-31T12:00:00Z",2),"2027-03-31T12:00:00.000Z");eq(anniversaryUtc("2028-01-31T12:00:00Z",1),"2028-02-29T12:00:00.000Z")});
  test("entitlement priority",()=>{eq(entitlementDecision("local","expired"),"LOCAL_UNGATED");eq(entitlementDecision("onedrive","verified_premium"),"PREMIUM_BYPASS_RDATA");eq(entitlementDecision("dropbox","expired"),"HOLD_REMOTE")});
- test("partial refund retains premium; full refund and lost dispute revoke",()=>{eq(paymentTransition("partial_refund"),{license:"no_change",free:"no_change",review:true});eq(paymentTransition("lost_dispute"),paymentTransition("full_refund"));eq(paymentTransition("invalid_event"),{license:"no_change",free:"no_change"})});
+ test("partial refund retains premium; full refund and lost dispute revoke",()=>{eq(paymentTransition("partial_refund"),{license:"no_change",free:"no_change",review:true});eq(paymentTransition("lost_dispute"),paymentTransition("full_refund"));eq(paymentTransition("invalid_event").code,"PAYMENT_EVIDENCE_REJECTED")});
+ const throws=(f,code)=>{try{f()}catch(e){eq(e.message,code);return}throw Error("expected "+code)};
+ test("Local survives corrupt free ledger; remote held",()=>{const r=reserveGroups(null,[out("a","local"),out("b")]);eq(r.decisions.map(d=>d.code),["LOCAL_UNGATED","LEDGER_RECOVERY_REQUIRED"]);eq(r.state,null)});
+ test("same ID different destination rejects affected group",()=>{const r=reserveGroups(init(),[out("a"),{...out("a"),destinationKey:"google_drive:account:folder"},out("b"),out("c","dropbox")]);eq(r.decisions.map(d=>d.code),["OUTPUT_ID_CONFLICT","OUTPUT_ID_CONFLICT","RESERVED"])});
+ test("existing ID cannot change provider or destination",()=>{const s=reserveGroups(init(),[out("a")]).state;eq(reserveGroups(s,[out("a","dropbox")]).decisions[0].code,"OUTPUT_ID_CONFLICT");eq(reserveGroups(s,[{...out("a"),destinationKey:"different"}]).decisions[0].code,"OUTPUT_ID_CONFLICT")});
+ test("strict UTC calendar rejects impossible or offset dates",()=>{throws(()=>anniversaryUtc("2027-02-30T00:00:00Z",1),"DATE_INVALID");throws(()=>anniversaryUtc("2027-01-31T12:00:00-06:00",1),"DATE_INVALID")});
+ test("inconsistent confirmed counts are rejected",()=>{let s=reserveGroups(init(),[out("a")]).state;s=settle(s,"a","verified_success").state;s.remaining[POOLS[0]]=10;throws(()=>validate(s),"CONFIRMED_COUNT_INCONSISTENT");throws(()=>mergeCompletePool([{remaining:10,confirmedIds:["a","b"]}]),"REPLICA_COUNT_INCONSISTENT")});
+ test("unknown payment state is explicitly quarantined for reconciliation",()=>{eq(paymentTransition("refund_typo").code,"PAYMENT_STATE_RECONCILE")});
+ test("late ambiguous and conflicting terminal observations preserve confirmed result",()=>{let s=reserveGroups(init(),[out("a")]).state;s=settle(s,"a","verified_success").state;let r=settle(s,"a","ambiguous");eq(r.code,"STALE_OBSERVATION_IGNORED");eq(r.state,s);r=settle(s,"a","definite_failure");eq(r.code,"SETTLEMENT_CONFLICT_REVIEW");eq(r.state,s)});
+ test("over-reserved recovery retains promises and rejects new admission",()=>{let s=reserveGroups(init(),[out("a"),out("b")]).state;s.remaining[POOLS[0]]=1;validate(s);eq(available(s,POOLS[0]),0);eq(reserveGroups(s,[out("c")]).decisions[0].code,"GROUP_QUOTA_EXHAUSTED");s=settle(s,"a","verified_success").state;s=settle(s,"b","verified_success").state;eq(s.remaining[POOLS[0]],0);eq(s.entries.map(e=>e.status),["confirmed","confirmed"])});
 }
 checks(test);
