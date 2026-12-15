@@ -68,9 +68,10 @@
         ]
       },
       "expect": {
-        "pool": "google_drive.right_click"
-      },
-      "note": "Tests classification only; multi-output counting still requires owner-approved interpretation."
+        "pool": "google_drive.right_click",
+        "distinctVerifiedOutputs": 2,
+        "creditsConsumed": 2
+      }
     },
     {
       "id": "R01-exhausted",
@@ -357,12 +358,21 @@
       "type": "transition",
       "given": {
         "payment": "full_refund",
-        "priorEnrollmentAnchor": null
+        "priorEnrollment": "conclusively_absent",
+        "authoritativeDate": "2027-01-31T12:00:00Z"
       },
       "expect": {
-        "remote": "hold_pending_policy",
-        "local": "unlimited",
-        "newFreeEnrollment": false
+        "remaining": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "anchor": "2027-01-31T12:00:00Z",
+        "nextReset": "2027-02-28T12:00:00Z",
+        "local": "unlimited"
       }
     },
     {
@@ -378,6 +388,58 @@
       "expect": {
         "newEnrollment": false,
         "remote": "hold_pending_recovery"
+      }
+    },
+    {
+      "id": "L07-partial-refund",
+      "type": "transition",
+      "given": {
+        "payment": "verified_partial_refund",
+        "priorEnrollmentAnchor": "2026-12-15T00:00:00Z",
+        "eventDate": "2027-01-20T00:00:00Z"
+      },
+      "expect": {
+        "license": "revoked",
+        "remaining": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nextReset": "2027-02-15T00:00:00Z",
+        "local": "unlimited"
+      }
+    },
+    {
+      "id": "L07-unknown-anchor",
+      "type": "transition",
+      "given": {
+        "payment": "full_refund",
+        "priorEnrollment": "uncertain"
+      },
+      "expect": {
+        "remote": "hold_pending_recovery",
+        "local": "unlimited"
+      }
+    },
+    {
+      "id": "Q22-Q23-mixed",
+      "type": "reservation",
+      "given": {
+        "googleRightClickRemaining": 1,
+        "requested": {
+          "googleRightClickDistinct": 2,
+          "dropboxRightClickDistinct": 1,
+          "localDistinct": 1
+        }
+      },
+      "expect": {
+        "googleAuthorized": 0,
+        "dropboxAuthorized": 1,
+        "localAuthorized": 1,
+        "automaticLocalFallback": false
       }
     }
   ]
