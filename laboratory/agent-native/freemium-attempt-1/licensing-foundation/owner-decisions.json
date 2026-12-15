@@ -1,5 +1,5 @@
 {
-  "revision": "foundation-02-branch-handoff",
+  "revision": "foundation-03-owner-approved-Q21-Q38",
   "date": "2026-12-15",
   "source_precedence": [
     "latest explicit owner decisions",
@@ -27,7 +27,25 @@
     "Q17": "Dispute/chargeback suspends new premium authorizations pending resolution.",
     "Q18": "Price undecided; $6.99 candidate only.",
     "Q19": "One-time purchase, permanent entitlement subject to valid purchase and authorization.",
-    "Q20": "Public release after freemium, licensing, tests and store approval; separate owner release approval."
+    "Q20": "Public release after freemium, licensing, tests and store approval; separate owner release approval.",
+    "Q21": "One credit per distinct verified file output, not gesture; root and folder share a provider/action pool.",
+    "Q22": "Continue all other eligible destinations; explicitly report denied outputs; no implicit fallback.",
+    "Q23": "Reserve entire requested output group for a provider/action atomically or deny that group; never select an arbitrary subset.",
+    "Q24": "Preserve ambiguous reservation and reconcile against original period across renewal.",
+    "Q25": "Hold affected cloud saves if recovery insufficient; Local remains unlimited.",
+    "Q26": "Preserve unrelated rdata.txt; require app ownership evidence.",
+    "Q27": "Google sign-in for licensing identity, independent of cloud provider OAuth.",
+    "Q28": "Full refund without previous free enrollment: anchor at authoritative refund date; zero credits until next UTC anniversary.",
+    "Q29": "Revoke premium on confirmed partial refund; free transition treatment not explicitly selected; do not invent fresh grant.",
+    "Q30": "Definitively lost payment dispute uses full-refund entitlement transition; authoritative loss date substitutes refund date if no prior anchor.",
+    "Q31": "Self-service installation management through verified owner account.",
+    "Q32": "Stripe sandbox only, clearly artificial test price independent of retail; no live payments.",
+    "Q33": "Use existing Supabase Edge Functions.",
+    "Q34": "Decentralized RData, no central free quota authority.",
+    "Q35": "Authorize minimal justified licensing/RData permission additions with regression evidence.",
+    "Q36": "Continue independent implementation when specific external dependency blocks progress.",
+    "Q37": "Prepare isolated executable scaffolding and tests before Codex submission.",
+    "Q38": "Publish evidence, remaining issues and continuation checkpoint if testing limit reached."
   },
   "technical_safeguards_approved": true,
   "policy": {
@@ -64,16 +82,25 @@
     "automatic_local_fallback": false,
     "polar": "fallback_not_enabled",
     "live_payments": false,
-    "public_release": false
+    "public_release": false,
+    "licensing_identity": "google_oauth",
+    "credit_unit": "distinct_verified_output",
+    "mixed_destinations": "continue_eligible",
+    "insufficient_group": "reject_provider_action_group",
+    "partial_refund_entitlement": "revoke",
+    "lost_dispute_entitlement": "full_refund_transition",
+    "no_prior_anchor_full_refund": "refund_date_zero_until_next_anniversary",
+    "hosting": "supabase_edge_functions",
+    "sandbox_artificial_price_authorized": true,
+    "transparent_architecture": true
   },
   "open_gates": [
-    "Missing refund renewal anchor / direct-to-premium buyer",
-    "Partial refund and definitive dispute-loss transition",
-    "Production identity and exact Chrome callback, SMTP if email",
-    "Sufficient recovery evidence, legacy journal and pending operation semantics",
+    "Free transition after partial refund (revocation approved, reset/anchor treatment not explicitly selected)",
+    "Identity Google OAuth credentials and exact callback configuration",
+    "Sufficient recovery evidence, legacy journal and pending-operation migration semantics",
     "Cross-installation cleanup and ownership metadata",
-    "Actual delivery path inventory, scopes and output counting",
-    "Stripe sandbox catalog tax decision and API runtime tests",
+    "Actual delivery path inventory and justified scope additions",
+    "Sandbox catalog tax configuration and runtime tests",
     "Final price, Stripe eligibility, tax, website/support, production release"
   ]
 }
