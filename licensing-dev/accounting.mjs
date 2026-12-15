@@ -9,13 +9,12 @@ export function createAccounting(store){
  return Object.freeze({
   async reserve(outputs){
    // In production dispatch explicitly selected Local independently, before this remote-only call.
-   const local=outputs.filter(o=>o.provider==="local"),remote=outputs.filter(o=>o.provider!=="local");
-   const locals=reserveGroups(null,local).decisions;
-   if(!remote.length)return {decisions:locals};
-   try{
-    const result=await store.transact(state=>reserveGroups(state,remote));
-    return {...result,decisions:[...locals,...result.decisions]};
-   }catch{return {decisions:[...locals,...remote.map(o=>({id:o.id,code:"RESERVATION_COMMIT_UNCERTAIN"}))]}}
+   // Validate the full plan before separating paths, so a colliding ID cannot
+   // be authorized once as Local and once as remote. No ledger needed for preflight.
+   const preflight=reserveGroups(null,outputs).decisions;
+   if(!preflight.some(d=>d.code==="LEDGER_RECOVERY_REQUIRED"))return {decisions:preflight};
+   try{return await store.transact(state=>reserveGroups(state,outputs))}
+   catch{return {decisions:preflight.map(d=>d.code==="LEDGER_RECOVERY_REQUIRED"?{...d,code:"RESERVATION_COMMIT_UNCERTAIN"}:d)}}
   },
   async settle(id,outcome){
    try{return await store.transact(state=>settle(state,id,outcome))}
