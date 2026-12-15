@@ -65,8 +65,8 @@
     "open.settings": {
       "description": "Toggle ReDown Settings",
       "suggested_key": {
-        "default": "Ctrl+Shift+H",
-        "mac": "MacCtrl+Shift+H"
+        "default": "Ctrl+Shift+8",
+        "mac": "MacCtrl+Shift+8"
       }
     }
   },
