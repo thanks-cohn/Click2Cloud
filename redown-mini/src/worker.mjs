@@ -18,7 +18,7 @@ async function viewportArtwork(encoded, context, expires, expectedUrl) {
   const key = 'redown-mini.presentation.v1', slot = '__redownMiniViewportArtworkV1';
   const allowed = p => p?.version === 1 && Number.isSafeInteger(p.revision) &&
     ['master','consumer','severity.success','fixed-native-success'].every(k => p[context]?.[k] === true);
-  if (document.hidden || location.href !== expectedUrl || Date.now() >= expires) return;
+  if (document.hidden || location.href !== expectedUrl || Date.now() >= expires) return 'ART_DOCUMENT_CHANGED';
   globalThis[slot]?.();
   let host, timer, cancelled = false;
   const changed = (changes, area) => { if (area === 'local' && changes[key]) clear(); };
@@ -37,12 +37,12 @@ async function viewportArtwork(encoded, context, expires, expectedUrl) {
     document.addEventListener('visibilitychange', clear);
     addEventListener('pagehide', clear, {once:true});
     timer = setTimeout(clear, Math.max(0, expires-Date.now()));
-    if (!allowed((await chrome.storage.local.get(key))[key]) || cancelled) return clear();
+    if (!allowed((await chrome.storage.local.get(key))[key]) || cancelled) { clear(); return 'ART_GATE_OFF'; }
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([bytes], {type:'image/png'}));
     try {
       if (cancelled || document.hidden || location.href !== expectedUrl || Date.now() >= expires ||
-          !allowed((await chrome.storage.local.get(key))[key]) || cancelled) return clear();
+          !allowed((await chrome.storage.local.get(key))[key]) || cancelled) { clear(); return 'ART_PAINT_CANCELLED'; }
       host = document.createElement('div');
       host.setAttribute('aria-hidden','true');
       host.style.cssText = 'all:initial!important;position:fixed!important;right:12px!important;bottom:12px!important;width:64px!important;height:64px!important;z-index:2147483647!important;pointer-events:none!important;display:block!important;';
@@ -54,8 +54,9 @@ async function viewportArtwork(encoded, context, expires, expectedUrl) {
       canvas.getContext('2d').drawImage(bitmap,(128-width)/2,(128-height)/2,width,height);
       host.attachShadow({mode:'closed'}).append(canvas);
       document.documentElement.append(host);
+      return 'ART_PAINTED';
     } finally { bitmap.close(); }
-  } catch { clear(); }
+  } catch { clear(); return 'ART_RENDER_FAILED'; }
 }
 
 const debugKey = 'redown-mini.debug.v1';
@@ -107,40 +108,59 @@ export function start(api, options = {}) {
   let captureTicket;
   const handledClicks = new WeakSet();
   let artworkEpoch = 0;
+  function artDiagnostic(code, operationId, context) {
+    try { emit('worker','render',{stage:'artwork.'+(context || 'delivery'),code,operationId}); } catch {}
+    try { console.info('ReDown artwork',code); } catch {}
+  }
   async function offerArtwork(row, origin, watch, epoch, began) {
-    if (row?.kind !== 'native' || row.state !== 'complete' ||
-        !row.outputs?.length || !row.outputs.every(o => o.state === 'complete') ||
-        epoch !== artworkEpoch || Date.now()-began > 30000) return;
+    const report = (code, context) => artDiagnostic(code,row?.id,context);
+    // Raw journal row.state is an admission/preparation marker. The existing
+    // operations.summarize derives completion from the complete output set.
+    if (row?.kind !== 'native' || !row.outputs?.length ||
+        !row.outputs.every(o => o.state === 'complete')) return report('ART_NOT_COMPLETE');
+    if (epoch !== artworkEpoch || Date.now()-began > 30000) return report('ART_STALE');
     const pinned = await origin;
-    if (!pinned) return;
-    watch.verify();
-    const current = await activeDocument(api,{id:pinned.tabId,windowId:pinned.windowId,url:pinned.url});
-    if (current.documentId !== pinned.documentId || current.url !== pinned.url) return;
-    const contextFor = async () => {
-      const shelves = (await api.runtime.getContexts({contextTypes:['SIDE_PANEL']}))
-        .filter(c => c.documentUrl === shelfUrl);
-      if (shelves.some(c => c.windowId === pinned.windowId)) return 'open';
-      if (shelves.some(c => !Number.isSafeInteger(c.windowId) || c.windowId < 0)) return null;
-      return 'closed';
-    };
-    const context = await contextFor();
-    if (!context) return;
-    const key = 'redown-mini.presentation.v1', p = (await storage.get(key))[key];
-    if (p?.version !== 1 || !Number.isSafeInteger(p.revision) ||
-        !['master','consumer','severity.success','fixed-native-success'].every(k => p[context]?.[k] === true)) return;
-    const response = await fetch(api.runtime.getURL('redown-cluddy-outline-lab/originals/success-cloud-mascot.png'));
-    if (!response.ok) return;
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (!bytes.length || bytes.length > 4*1024*1024) return;
-    let binary = '';
-    for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
-    const latestContext = await contextFor();
-    if (epoch !== artworkEpoch || Date.now()-began > 30000 || context !== latestContext) return;
-    watch.verify();
-    await api.scripting.executeScript({
-      target:{tabId:pinned.tabId,documentIds:[pinned.documentId]},
-      func:viewportArtwork,args:[btoa(binary),context,Date.now()+3000,pinned.url]
-    });
+    if (!pinned) return report('ART_ORIGIN_UNAVAILABLE');
+    let stage = 'ART_DOCUMENT_CHANGED';
+    try {
+      watch.verify();
+      const current = await activeDocument(api,{id:pinned.tabId,windowId:pinned.windowId,url:pinned.url});
+      if (current.documentId !== pinned.documentId || current.url !== pinned.url) return report(stage);
+      stage = 'ART_CONTEXT_UNAVAILABLE';
+      const contextFor = async () => {
+        const shelves = (await api.runtime.getContexts({contextTypes:['SIDE_PANEL']}))
+          .filter(c => c.documentUrl === shelfUrl);
+        if (shelves.some(c => c.windowId === pinned.windowId)) return 'open';
+        if (shelves.some(c => !Number.isSafeInteger(c.windowId) || c.windowId < 0)) return null;
+        return 'closed';
+      };
+      const context = await contextFor();
+      if (!context) return report(stage);
+      stage = 'ART_PREFERENCES_UNAVAILABLE';
+      const key = 'redown-mini.presentation.v1', p = (await storage.get(key))[key];
+      if (p?.version !== 1 || !Number.isSafeInteger(p.revision) ||
+          !['master','consumer','severity.success','fixed-native-success'].every(k => p[context]?.[k] === true))
+        return report('ART_GATE_OFF',context);
+      stage = 'ART_ASSET_UNAVAILABLE';
+      const response = await fetch(api.runtime.getURL('redown-cluddy-outline-lab/originals/success-cloud-mascot.png'));
+      if (!response.ok) return report(stage,context);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (!bytes.length || bytes.length > 4*1024*1024) return report(stage,context);
+      let binary = '';
+      for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
+      stage = 'ART_CONTEXT_UNAVAILABLE';
+      const latestContext = await contextFor();
+      if (epoch !== artworkEpoch || Date.now()-began > 30000 || context !== latestContext) return report('ART_STALE',context);
+      stage = 'ART_DOCUMENT_CHANGED';
+      watch.verify();
+      stage = 'ART_INJECTION_FAILED';
+      const [result] = await api.scripting.executeScript({
+        target:{tabId:pinned.tabId,documentIds:[pinned.documentId]},
+        func:viewportArtwork,args:[btoa(binary),context,Date.now()+3000,pinned.url]
+      });
+      const code = result?.result;
+      report(['ART_PAINTED','ART_DOCUMENT_CHANGED','ART_GATE_OFF','ART_PAINT_CANCELLED','ART_RENDER_FAILED'].includes(code) ? code : 'ART_INJECTION_UNCONFIRMED',context);
+    } catch { report(stage); }
   }
 
   async function project() {
@@ -314,7 +334,8 @@ export function start(api, options = {}) {
     background(work, true);
     if (artworkWatch && origin)
       void work.then(row => offerArtwork(row, origin, artworkWatch, epoch, began))
-        .catch(() => {}).finally(() => artworkWatch.close()).catch(() => {});
+        .catch(() => artDiagnostic('ART_OPERATION_UNAVAILABLE')).finally(() => artworkWatch.close()).catch(() => {});
+    else artDiagnostic('ART_ORIGIN_UNAVAILABLE');
   });
 
   const debug = { get: async () => (await storage.get(debugKey))[debugKey] === true,
