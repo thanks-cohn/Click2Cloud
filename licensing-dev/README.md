@@ -1,34 +1,27 @@
-# Tinker & Co. Licensing — isolated executable starter
-Owner-authorized preparation Q37, 2026-12-15. Not deployed, not integrated into Mini, not a functioning billing service. No infrastructure or provider account changed. Current owner decisions, WORK-ORDER and appearance qualification still govern integration.
+# Tinker & Co. Licensing — isolated executable starter (foundation-04)
+Current owner-approved preparation, not a deployed, integrated or security-qualified service. Active execution order: ../laboratory/agent-native/freemium-attempt-1/CODEX-REQUEST.md. Preserve original operational baseline; finish and qualify appearance before integration. No production release, live payment or hosted deployment authorized.
 
-## Start here
-- policy.mjs: pure functions for provider/action pool selection, output group reservation, outcome settlement, conservative pool union, UTC anniversary, entitlement routing and authoritative payment-state decisions.
-- policy.test.mjs: 10 deterministic checks; serialized requests are not a concurrency test. JSON round trip is not a durable storage test.
-- router.mjs: seven logical routes and injected verifier/handler ports; default-disabled checkout and non-test environment; missing adapters fail closed. No network listener, real identity verification, signature implementation, database or payment client.
-- router.test.mjs: six deterministic boundary checks, no real authorization or webhook evidence.
-- Run from repo root: `node --test licensing-dev/*.test.mjs` (Node 18+).
-- Source decisions: laboratory/agent-native/freemium-attempt-1/licensing-foundation/owner-decisions.json and implementation-contract.md. Read CODEX-RUNWAY.md for actual Mini seams, DB schema map, endpoint proposal and required transparency.
+## Module map
+| Module | Responsibility | Remaining work |
+|---|---|---|
+| policy.mjs | strict UTC, pool selection, immutable destination identity, group reservation, idempotent settlement, conservative complete-pool merge, entitlement/payment decisions | full replica validation, enrollment identity, durable integration, terminal evidence |
+| accounting.mjs | narrow transaction port, full-plan collision preflight, candidate IndexedDB readwrite/strict adapter | installed Chrome durability, real restart/worker termination, failure injection, schema/version migration |
+| time-policy.mjs | shared pure lease timing, anniversary/renewal, one-time period reducer retaining old pending entries | authenticated clock evidence and atomic enrollment envelope persistence |
+| research-clock.mjs | independent mutable clocks; research-only | Research Kit controls, client/server harness and package exclusion tests |
+| router.mjs | disabled-by-default route boundary, explicit principal shapes, adapter ports | actual Google identity, installation proof, Stripe signature, HTTP/schema validation, real DB transactions, signing and API deployment |
+| *.test.mjs | 39 deterministic starter checks | actual Node invocation, browser, Postgres, crypto, Stripe and integrated acceptance |
 
-## Decision trace
-| Function | Input authority | Result | Next implementation |
-|---|---|---|---|
-| poolOf / reserveGroups | validated immutable output plan, current free ledger | typed per-output decision + new state; original unchanged | transaction/lock, durable reservations before remote side effects |
-| settle | authenticated existing operation journal evidence | confirmed once / released once / retained ambiguous | durable event ordering and recovery across restart/period/replicas |
-| mergeCompletePool | already validated same-enrollment same-period complete records | conservative minimum + union | record validation, reset source, ownership, legacy/pending recovery |
-| anniversaryUtc | verified anchor, nonnegative month index | UTC clamped date | clock reconciliation, one-time renewal/refund transition |
-| entitlementDecision | independently verified entitlement state | Local, premium bypass, free accounting or hold | lease crypto/identity and Local independent fast path |
-| paymentTransition | authoritative verified payment state, cumulative refunds classified by caller | partial refund review without changing license; full refund/lost dispute revoke; open dispute suspend | verified Stripe retrieval, transactional state monotonicity/idempotency, refund anchor and review flags |
-| createRouter | trusted server-only verifier/handler adapters | typed disabled/denied/unsettled or adapter response | deployable Edge Functions, strict body schemas, route-specific proof, transaction layer, logging and rate controls |
+Run from repo root: `node --test licensing-dev/*.test.mjs` (Node 18+). Current test evidence: source fetched back from GitHub, ES module import/export wrappers removed for isolated execution and node:test callback replaced by a minimal runner; 18 policy + 9 router + 7 research-time + 5 accounting checks passed. No Node CLI run, real IndexedDB or Postgres transaction, Chrome campaign, crypto, Supabase endpoint or Stripe event executed. In-memory serialized fixture is not disk durability evidence. Acceptance register remains unqualified.
 
-All pure policy functions are deliberately unaware of I/O. They do not establish authenticity or durability. A local output decision must never depend on successful remote ledger validation in the integrated path; route Local separately before accounting (starter reserveGroups operates on a validated free ledger only). Do not use this module directly as a shipping security boundary. Do not trust arbitrary claims or unverified payment inputs. Do not expose secrets, raw provider responses or signed URLs.
+## Invariants and decision trace
+- Local dispatch uses validated immutable plan but never waits for remote ledger, entitlement or network. The starter can return Local eligible when ledger corrupt; actual integration must dispatch independently, not await combined accounting result. Valid premium checks before RData; zero content reads.
+- Canonical output identity binds existing operation/output IDs, provider account/epoch, exact target and original source digest in runtime plan. Starter validates destinationKey and pool; caller must construct immutable identity, not trust UI fields. A duplicate ID with differing target/pool is explicit conflict, not a second dispatch.
+- Current-period confirmed balance remains 0–10; available=max(0, remaining−pending). Over-reserved recovery keeps existing promises, new affected groups deny, late verified settlement clamps at zero. Occasional cross-installation undercount accepted; no global locks or central quota API. Only verified success debits; definite failure releases; ambiguous holds; stale ambiguous after terminal ignored; contradictory terminal evidence reviewed without undoing established result.
+- IndexedDB adapter is a candidate, expects pre-created versioned store and an existing validated ledger; no enrollment initialization or migration. Resolve only transaction complete, reject uncertain commit, no publication on ambiguous admission. Do not hold lock across capture, provider/network I/O. All local writers must use same transaction boundary and atomic envelope/journal. Separate accounting retention from existing capped History.
+- Strict UTC parser rejects invalid calendar/offset inputs. Pure time policy receives caller's trustworthy time evidence; production has real clock only. Research clock cannot be imported into customer extension or production server. Rollover advances to one current period, retains original pending IDs; period ID factory must deterministically bind stable enrollment + index. Research harness must isolate state and trust roots.
+- PaymentTransition receives already verified authoritative status, not raw event; partial refund retains premium and flags review; full refund/lost dispute revoke; unknown/mismatched event quarantines, no state change. Actual payment monotonicity, cumulative amounts, idempotent refund anchor and slot behavior remain backend implementation.
+- Router principal shapes are not cryptographic verification. Actual trusted adapters must validate route-specific proof, session, exact owner/account/environment, request schema, Stripe signature and payment state. No generic verified=true or caller-supplied identity. No actual HTTP or live backend.
+- Transparent diagnostic chain: operation/output ID, provider/action, decision code, safe before/after, timestamp, policy version and evidence; never tokens, credentials, signed URLs, customer bytes, raw webhooks. Existing diagnostics and notification lifecycle preserved.
 
-## Remaining implementation — no false completion
-1. Qualify appearance before any integrated runtime changes.
-2. Add real persistence and transaction adapter against private licensing_dev schema with reviewed grants/RLS, atomic license-row locks, nonce and lease signing coordination; no database access change has been made by this starter.
-3. Configure separate Google licensing OAuth, test Stripe catalog/tax and checkout, actual signature and payment reconciliation, installation proofs and signed lease verification.
-4. Implement full RData validation, reset selection, owned metadata adapters, period rollover and cross-installation reconciliation; design durable reservation/settlement atomicity, not merely serialized pure calls.
-5. Integrate into existing operations and shelf only after standalone qualification and authorization. Trace decisions with safe correlation fields, state transitions, source anchors and targeted failure/recovery tests.
-6. Execute acceptance register and existing installed regression tests, evidence and handoff. No production launch.
-
-## Preparation evidence
-Read back the four committed JS files on GitHub and executed their test callbacks in an isolated JavaScript engine after removing ES module import/export wrappers and replacing node:test with a small callback runner: 10 policy + 6 routing assertions passed, including final Q29. No real DB, concurrent storage, browser, Stripe, cryptography or Supabase endpoint test was performed. Node CLI test command is supplied for Codex, but not executed against the downloaded files because the local container could not resolve GitHub's raw host. The acceptance register remains unqualified.
+## Remaining gates
+See canonical request and acceptance register. Build actual transaction adapter and test private grants and lock/retire/refund/signing races; configure independent Google licensing OAuth, Stripe sandbox/tax, signer and backend. Implement full RData ownership/replicas/clock recovery, then integrate only after appearance and standalone qualification. Test real providers, research-kit expected denials, and package inventory. Continue unrelated work on specific blockers. No public launch.
