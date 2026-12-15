@@ -12,7 +12,7 @@
 <main class="shell">
   <header class="rail">
     <img src="icon.png" class="brand-art" width="70" height="70" alt="">
-    <div><h1>ReDown</h1><small>LOCAL + DRIVE + DROPBOX + ONEDRIVE</small></div>
+    <div class="brand-copy"><h1>ReDown</h1><small class="brand-subtitle"><span>DRIVE + DROPBOX + ONEDRIVE</span><span>+ LOCAL</span></small></div>
   </header>
   <nav class="tabs" role="tablist" aria-label="ReDown sections">
     <button id="t-providers" role="tab" aria-controls="providers" aria-selected="true">Providers</button>
@@ -63,9 +63,21 @@
       </div>
       <p class="subtle">Files go to your Chrome downloads directory.</p>
     </article>
-    <aside class="coming" aria-label="Google Cloud coming soon">
-      <span class="coming-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M11 26a6 6 0 1 1 1-12 8 8 0 0 1 14 2 5 5 0 0 1 0 10Z"/><path class="cloud-accent" d="M12 14a8 8 0 0 1 7-3"/><path class="cloud-accent-alt" d="M19 11a8 8 0 0 1 7 5"/></svg></span>
-      <div class="coming-copy"><strong>Google Cloud</strong><small>Future concept</small></div><span class="soon">Coming soon</span>
+    <aside class="freemium-card" aria-label="ReDown free allowances">
+      <details open>
+        <summary>Remaining cloud saves</summary>
+        <p class="freemium-note" role="status">Accounting not connected in this development preview.</p>
+        <table class="freemium-pools">
+          <thead><tr><th scope="col">Provider</th><th scope="col">Right-click</th><th scope="col">Screenshots</th></tr></thead>
+          <tbody>
+            <tr data-provider="google"><th scope="row">Google Drive</th><td data-pool="right-click"><span aria-label="Remaining unknown, monthly limit 10">—/10</span><span class="freemium-track" aria-hidden="true"></span></td><td data-pool="screenshot"><span aria-label="Remaining unknown, monthly limit 10">—/10</span><span class="freemium-track" aria-hidden="true"></span></td></tr>
+            <tr data-provider="dropbox"><th scope="row">Dropbox</th><td data-pool="right-click"><span aria-label="Remaining unknown, monthly limit 10">—/10</span><span class="freemium-track" aria-hidden="true"></span></td><td data-pool="screenshot"><span aria-label="Remaining unknown, monthly limit 10">—/10</span><span class="freemium-track" aria-hidden="true"></span></td></tr>
+            <tr data-provider="onedrive"><th scope="row">OneDrive</th><td data-pool="right-click"><span aria-label="Remaining unknown, monthly limit 10">—/10</span><span class="freemium-track" aria-hidden="true"></span></td><td data-pool="screenshot"><span aria-label="Remaining unknown, monthly limit 10">—/10</span><span class="freemium-track" aria-hidden="true"></span></td></tr>
+          </tbody>
+        </table>
+        <p class="freemium-note">Local saves are unlimited.</p>
+        <button type="button" disabled>Unlock Unlimited</button>
+      </details>
     </aside>
   </section>
   <section id="history" class="page" role="tabpanel" aria-labelledby="t-history" hidden>
@@ -217,7 +229,7 @@
       <span id="console-error" role="status"></span>
     </div>
   </section>
-  <footer class="foot"><span>Independent app for Local, Google Drive, Dropbox and OneDrive</span><span>Experimental <span id="version"></span></span></footer>
+  <footer class="foot"><span>Independent app for Local, Google Drive, Dropbox and OneDrive</span><span>Release <span id="version"></span></span></footer>
 </main>
 </body>
 </html>
