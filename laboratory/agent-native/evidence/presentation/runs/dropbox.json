@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "provider": "dropbox",
+  "candidate": {
+    "source": "a4ebe57ccc6753535bd3d35db90f7b32e152516e",
+    "kit": "0.1.19",
+    "extension": "0.1.16",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "site": "7badf56a06a3ae20d668373620411c7aadc0a2c6",
+    "website": "https://redown-research-lab.pages.dev/",
+    "buildHash": "22e4204785e24ac5814f071852cc194db3d2185982c9d7bc580fe9453e24ee24",
+    "artifacts": [
+      {
+        "file": "redown-mini-0.1.16-unpacked.zip",
+        "sha256": "d8362addf6f1ed61089407655bbd9def83137a9fd0b5da7157a75db8fc9aa835",
+        "bytes": 8795168
+      },
+      {
+        "file": "redown-mini-0.1.19-research-kit.zip",
+        "sha256": "3872c24f0339c5e3f478a41834b10dd161a600992495688d0646be9f2557f08c",
+        "bytes": 8311661
+      }
+    ]
+  },
+  "status": "ACCESS_BLOCKED",
+  "execution": "SKIPPED",
+  "acceptance": "OWNER_VERIFICATION_PENDING",
+  "environment": "Debian 13, disposable X11, Chromium 156.0.8078.79 managed, Python 3.12.14",
+  "readiness": "Packaged preview verified. Common installed Mini prerequisite failed. No authenticated extension instance for this Kit. Account and menu readiness unknown.",
+  "blocker": "Administrator disabled unpacked extensions. ERR_BLOCKED_BY_CLIENT opening chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/shelf.html. Separate public photo requests returned HTTP 403 despite verified release and inventory.",
+  "evidence": [
+    "dropbox-plan.log",
+    "installation-block.png",
+    "gui-first.log",
+    "site.log",
+    "fixtures.log"
+  ],
+  "ownerCommand": "sh launch.sh run --provider dropbox --action all --count 2 --campaigns 1 --website photo-v2 --seed 13 --navigation automatic --connection-mode already-connected",
+  "probeSuffix": " --preview",
+  "plan": {
+    "id": "FOCUS",
+    "title": "Individual photo destinations",
+    "steps": [
+      {
+        "routes": [
+          "dropbox-root",
+          "dropbox-folder"
+        ],
+        "kinds": [
+          "original",
+          "thumbnail",
+          "screenshot"
+        ]
+      }
+    ],
+    "prerequisite": null,
+    "timeout": null,
+    "maxFiles": 12
+  },
+  "passes": 1,
+  "images": [
+    "IMG-03077178A0",
+    "IMG-B4F35C3CD4"
+  ],
+  "counts": {
+    "planned": 12,
+    "dispatched": 0,
+    "completed": 0,
+    "failed": 0,
+    "rejected": 0,
+    "pending": 0,
+    "blocked": 12,
+    "notRun": 12
+  },
+  "receipts": [],
+  "verification": "NOT_RUN",
+  "restoration": {
+    "native": "NO_WRITES",
+    "screenshot": "NO_WRITES",
+    "existingState": "Owner profile, recovery markers and any pre-existing pending operations unobserved and untouched"
+  },
+  "controlledComparison": "faults-final.log is a separate simulated boundary test, outside this campaign"
+}

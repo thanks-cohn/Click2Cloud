@@ -1,0 +1,17 @@
+test_chrome_missing (test_reset.Recovery.test_chrome_missing) ... ok
+test_conflict_and_restart (test_reset.Recovery.test_conflict_and_restart) ... ok
+test_contradictory_resolution (test_reset.Recovery.test_contradictory_resolution) ... ok
+test_corrupt_and_wrong_machine (test_reset.Recovery.test_corrupt_and_wrong_machine) ... ok
+test_idle (test_reset.Recovery.test_idle) ... ok
+test_interrupt_running_or_paused (test_reset.Recovery.test_interrupt_running_or_paused) ... ok
+test_lost_save_ack (test_reset.Recovery.test_lost_save_ack) ... ok
+test_lost_write_ack (test_reset.Recovery.test_lost_write_ack) ... ok
+test_reacquire (test_reset.Recovery.test_reacquire) ... ok
+test_restore_and_repeat (test_reset.Recovery.test_restore_and_repeat) ... ok
+test_terminal_review_and_pending (test_reset.Recovery.test_terminal_review_and_pending) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.725s
+
+OK
+simulated Ready {'native': 'VERIFIED', 'screenshot': 'VERIFIED'} {'redown'} {'redown'}

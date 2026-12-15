@@ -1,0 +1,14 @@
+✔ every decision row is reachable and uses a unique ID and message (4.394944ms)
+✔ warnings take precedence over successful settings, connection and capture messages (0.622138ms)
+✔ newer activity owns the popup and expiry, duplicate and late results stay quiet (3.55632ms)
+✔ inventory, admission and first match (24.078538ms)
+✔ revision fence, atomic guard, import and reversible overrides (12.875051ms)
+✔ Static/Dynamic share identity, gates, selection and error containment (14.775291ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.228595

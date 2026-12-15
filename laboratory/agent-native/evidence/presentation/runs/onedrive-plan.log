@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "kit": "0.1.19",
+  "build": "0.1.16",
+  "buildHash": "22e4204785e24ac5814f071852cc194db3d2185982c9d7bc580fe9453e24ee24",
+  "site": {
+    "id": "photo-v2",
+    "url": "https://redown-research-lab.pages.dev/",
+    "contract": "photo-v2",
+    "fragments": [
+      "library"
+    ],
+    "revision": null
+  },
+  "profile": "rotation",
+  "connection": "already-connected",
+  "navigation": "automatic",
+  "delay": 10,
+  "timeout": 10,
+  "seed": 13,
+  "provider": "onedrive",
+  "action": "all",
+  "focused": true,
+  "replayKit": null,
+  "routes": [
+    "onedrive-root",
+    "onedrive-folder"
+  ],
+  "count": 2,
+  "campaigns": 1,
+  "kind": "all",
+  "format": "all",
+  "clean": false,
+  "cases": [
+    {
+      "id": "FOCUS",
+      "title": "Individual photo destinations",
+      "steps": [
+        {
+          "routes": [
+            "onedrive-root",
+            "onedrive-folder"
+          ],
+          "kinds": [
+            "original",
+            "thumbnail",
+            "screenshot"
+          ]
+        }
+      ],
+      "prerequisite": null,
+      "timeout": null,
+      "maxFiles": 12
+    }
+  ],
+  "files": 12,
+  "estimateScope": "session",
+  "maxBytes": 402653184,
+  "requestEstimate": 2,
+  "requestLimit": null,
+  "fileLimit": null,
+  "diskLimit": null,
+  "durationBudget": null,
+  "reserve": 201326592,
+  "customHash": null,
+  "minimize": true,
+  "timing": {
+    "retry": "10s",
+    "readiness_timeout": "120s",
+    "menu_settle": "2s",
+    "menu_timeout": "5s",
+    "submenu_settle": "1s",
+    "shelf_timeout": "4s",
+    "view_timeout": "12s",
+    "settings_settle": "400ms",
+    "screenshot_settle": "500ms",
+    "history_timeout": "15s",
+    "output_timeout": "3s",
+    "poll_interval": "160ms",
+    "action_delay": "0s",
+    "ui_settle": "200ms",
+    "max_retries": 2,
+    "sources": {
+      "retry": "default",
+      "readiness_timeout": "default",
+      "menu_settle": "default",
+      "menu_timeout": "default",
+      "submenu_settle": "default",
+      "shelf_timeout": "default",
+      "view_timeout": "default",
+      "settings_settle": "default",
+      "screenshot_settle": "default",
+      "history_timeout": "default",
+      "output_timeout": "default",
+      "poll_interval": "default",
+      "action_delay": "default",
+      "ui_settle": "default",
+      "max_retries": "default"
+    }
+  },
+  "baseline": null,
+  "mode": "observe",
+  "recorderOwner": "owner",
+  "evidence": "OneDrive History with external review",
+  "release": null
+}

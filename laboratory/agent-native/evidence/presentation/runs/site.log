@@ -1,0 +1,47 @@
+local [('original', ['general']), ('original', ['redown']), ('thumbnail', ['general']), ('thumbnail', ['redown']), ('screenshot', ['general']), ('screenshot', ['redown'])]
+google [('original', ['general-cloud']), ('original', ['redown-folder']), ('thumbnail', ['general-cloud']), ('thumbnail', ['redown-folder']), ('screenshot', ['general-cloud']), ('screenshot', ['redown-folder'])]
+dropbox [('original', ['dropbox-root']), ('original', ['dropbox-folder']), ('thumbnail', ['dropbox-root']), ('thumbnail', ['dropbox-folder']), ('screenshot', ['dropbox-root']), ('screenshot', ['dropbox-folder'])]
+onedrive [('original', ['onedrive-root']), ('original', ['onedrive-folder']), ('thumbnail', ['onedrive-root']), ('thumbnail', ['onedrive-folder']), ('screenshot', ['onedrive-root']), ('screenshot', ['onedrive-folder'])]
+site-byte {'url': 'https://redown-research-lab.pages.dev/release-checksums.json', 'redirect': False, 'expected': 'cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a', 'observed': 'cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a', 'size': 2157, 'started': {'utc': '2026-12-15T16:48:58.164486+00:00', 'epochMs': 1797353338164.4856, 'monotonicNs': 1417824132021, 'uncertaintyNs': 2854, 'precisionNs': 1.0}}
+site-byte {'url': 'https://redown-research-lab.pages.dev/inventory.json', 'redirect': False, 'expected': '3aa77394bd48450668c0b1467219328fc6bbcb74018908762ce9ee687ed6d01a', 'observed': '3aa77394bd48450668c0b1467219328fc6bbcb74018908762ce9ee687ed6d01a', 'size': 3365872, 'started': {'utc': '2026-12-15T16:48:58.405567+00:00', 'epochMs': 1797353338405.5674, 'monotonicNs': 1418065215028, 'uncertaintyNs': 1532, 'precisionNs': 1.0}}
+[
+  {
+    "id": "IMG-03077178A0",
+    "format": "jpeg",
+    "url": "photo-originals/03077178a0063394.jpg",
+    "size_bytes": 190262,
+    "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+    "thumbnail": "photo-thumbs/03077178a0063394.webp",
+    "thumbnail_size_bytes": 7518,
+    "thumbnail_sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660"
+  },
+  {
+    "id": "IMG-B4F35C3CD4",
+    "format": "png",
+    "url": "photo-variants/b4f35c3cd42235f2.png",
+    "size_bytes": 900455,
+    "sha256": "b5633a06da149ffb651384bcf74f3e40a4d8f241f049c305240eb4d5af5e7024",
+    "thumbnail": "photo-thumbs/b4f35c3cd42235f2.webp",
+    "thumbnail_size_bytes": 5264,
+    "thumbnail_sha256": "9cc91ab3e65b45cf5ed5657d7a3ca5127854bc2d635974e5d3b473eb08202af0"
+  }
+]
+Traceback (most recent call last):
+  File "/workspace/Click2Cloud/laboratory/agent-native/evidence/presentation/fixtures.py", line 32, in <module>
+    with client.open(url,timeout=8) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden

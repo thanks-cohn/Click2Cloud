@@ -1,0 +1,20 @@
+Injected return new Promise(()=>{});
+✔ Chrome consent → screenshot-only folder → cold native root and folder → verified bytes with Shelf closed (130.989036ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.156932
+Injected throw Error('Rejected renderer');
+✔ Chrome consent → screenshot-only folder → cold native root and folder → verified bytes with Shelf closed (123.88962ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.244028
