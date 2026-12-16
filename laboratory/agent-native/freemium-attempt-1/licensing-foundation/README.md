@@ -13,3 +13,5 @@ The isolated development project and test Stripe account are the sole authoritie
 
 ## Updated Foundation 02
 Read FOUNDATION-02.md, api-contract-v1.md, delivery-seams.md, execution-gates.json, commercial-policy-v1.json and the new exact applied migrations. Use the newest evidence at the end of environment-and-evidence.md. Reference model tests are development-only. Earlier descriptions of static commercial values and absent SQL functions are historical; all current owner values remain unchanged.
+
+- [Hosted cryptographic qualification and handoff](backend/CRYPTO-QUALIFICATION.md): 36 passed assertions against the paid sandbox fixture; runtime endpoint and persistent key work remain.
