@@ -518,3 +518,6 @@ void perform(async () => {
 });
 
 void mountRates($('concurrency'));
+
+// Disposable licensing experiment only.
+$('lab-unlock-premium').addEventListener('click',()=>{void chrome.runtime.openOptionsPage().catch(()=>notify({type:'error',code:'LAB_OPTIONS_UNAVAILABLE'}));});
