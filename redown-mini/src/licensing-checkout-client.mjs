@@ -37,3 +37,14 @@ export async function sendMail(k){
  const j=await r.json();if(j?.requestId!==requestId||j?.version!==1)throw Error('LAB_RESPONSE_MISMATCH');
  return {accepted:r.ok&&['LICENSE_MAIL_ACCEPTED','LICENSE_MAIL_ALREADY_ACCEPTED'].includes(j.code),code:safe(j.code)};
 }
+
+export async function recoverLease(k){
+ if(!/^RDN-[A-Za-z0-9_-]{43}$/.test(k.recoveryCode||''))throw Error('LAB_KEY_REQUIRED');
+ const fp=await thumb(k.jwk),hash=hex(await sha(utf8(k.recoveryCode))),requestId=crypto.randomUUID(),iat=Math.floor(Date.now()/1000);
+ const signature=await signBytes(k.privateKey,utf8(JSON.stringify(['redown/guest-recovery-lab/v1','recover',requestId,iat,fp,hash])));
+ let r,j;
+ try{r=await fetch(issuer.replace('licensing-guest-lab-v1','licensing-recovery-lab-v1'),{method:'POST',headers:{apikey:publicKey,'content-type':'application/json'},body:JSON.stringify({version:1,action:'recover',requestId,iat,publicJwk:k.jwk,recoveryCode:k.recoveryCode,signature}),redirect:'error',credentials:'omit',signal:AbortSignal.timeout(25000)});j=await r.json()}catch{throw Error('LAB_NETWORK_OR_RESPONSE_FAILED')}
+ if(j?.requestId!==requestId||j?.version!==1)throw Error('LAB_RESPONSE_MISMATCH');
+ if(!r.ok)throw Error(safe(j.code));
+ return j;
+}

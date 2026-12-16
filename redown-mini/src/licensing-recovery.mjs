@@ -28,8 +28,10 @@ $('form').addEventListener('submit',async event=>{
   const candidate={licenseId:j.licenseId,activationId:j.activationId,lease:j.lease};
   const verified=await createLabGate({storage:{get:async()=>({[stateKey]:candidate})}})({provider:'google'});
   if(!verified.allow)throw Error(verified.code);
-  await storage.set({[stateKey]:candidate});
-  const db=await keyStore();try{const current=await db.read();if(await thumb(current.jwk)===fp){current.recoveryCode=code;await db.write(current)}}finally{db.close()}
+  await navigator.locks.request('redown-lab-lease-write',async()=>{
+   const db=await keyStore();try{const current=await db.read();if(await thumb(current.jwk)!==fp)throw Error('LAB_KEY_REQUIRED');current.recoveryCode=code;await db.write(current)}finally{db.close()}
+   await storage.set({[stateKey]:candidate});
+  });
   $('status').textContent='✓ Premium activated! You can close this window.';$('form').hidden=true;
   const close=document.createElement('button');close.textContent='Done';close.onclick=()=>window.close();$('status').after(close);
  }catch(e){show(typeof e?.message==='string'?e.message:'LAB_REQUEST_FAILED')}finally{code='';busy=false;$('activate').disabled=false}

@@ -14,6 +14,7 @@ import { presenter } from './notifications.mjs';
 import { createOperations } from './operations.mjs';
 import { createLabGate } from './licensing-lab-gate.mjs';
 import { createDirectCheckout } from './licensing-direct-checkout.mjs';
+import { createRenewal } from './licensing-renewal.mjs';
 
 const debugKey = 'redown-mini.debug.v1';
 
@@ -27,7 +28,8 @@ export function start(api, options = {}) {
   const consoleWindow = observation(api, recordings);
   const nav = navigation(api,emit);
   const storage = api.storage.local;
-  const checkout = createDirectCheckout(api);
+  const renewal = createRenewal(api);
+  const checkout = createDirectCheckout(api,{renew:renewal.tick});
   const rates = policies(storage,emit);
   const config = createConfig(storage, { version });
   const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage, emit,

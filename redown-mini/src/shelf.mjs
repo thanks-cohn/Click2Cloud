@@ -545,7 +545,7 @@ $('lab-unlock-premium').addEventListener('click',async()=>{
   if(!['CHECKOUT_OPENED','PREMIUM_ACTIVATED','ALREADY_PREMIUM','PAYMENT_PROCESSING'].includes(result?.code))throw Error(result?.code||'LAB_CHECKOUT_UNAVAILABLE');
   if(result.code==='PAYMENT_PROCESSING'){status.textContent='Payment verification in progress.';status.hidden=false}
   void refreshLabFooter();
- }catch(e){status.textContent='Unable to open Stripe. '+(/^[A-Z0-9_]{1,80}$/.test(e?.message||'')?e.message:'LAB_CHECKOUT_UNAVAILABLE');status.hidden=false}
+ }catch(e){status.textContent=e?.message==='LAB_RENEWAL_UNAVAILABLE'?'Could not renew your existing license. Check your internet connection and try again.':e?.message==='LAB_LICENSE_DENIED'?'This Premium license is no longer active.':'Unable to open Stripe. '+(/^[A-Z0-9_]{1,80}$/.test(e?.message||'')?e.message:'LAB_CHECKOUT_UNAVAILABLE');status.hidden=false}
  finally{button.disabled=false;button.textContent='Unlock Premium — $6.99'}
 });
 $('lab-enter-key').addEventListener('click',()=>{void chrome.windows.create({url:chrome.runtime.getURL('licensing-recovery.html'),type:'popup',width:420,height:365,focused:true}).catch(()=>notify({type:'error',code:'LAB_OPTIONS_UNAVAILABLE'}));});

@@ -4,7 +4,7 @@ import {keys,call,checkoutUrl,sendMail} from './licensing-checkout-client.mjs';
 const pendingKey=stateKey+'.checkoutPending',mailPendingKey=stateKey+'.mailPending';
 export const directKey=stateKey+'.backgroundCheckout',alarmName='redown-lab-checkout';
 const safe=e=>typeof e?.message==='string'&&/^[A-Z0-9_]{1,80}$/.test(e.message)?e.message:'LAB_CHECKOUT_UNAVAILABLE';
-export function createDirectCheckout(api,{getKeys=keys,request=call,validate=checkoutUrl,mail=sendMail,gate=createLabGate,now=Date.now,timer=setTimeout,clear=clearTimeout}={}){
+export function createDirectCheckout(api,{getKeys=keys,request=call,validate=checkoutUrl,mail=sendMail,gate=createLabGate,renew=async()=>({code:'LAB_RENEWAL_UNAVAILABLE'}),now=Date.now,timer=setTimeout,clear=clearTimeout}={}){
  const storage=api.storage.local;let opening=null,running=false,timeout,lastLaunch=0,launched=false;
  async function marker(){return (await storage.get(directKey))[directKey]}
  async function setMarker(value){await storage.set({[directKey]:value})}
@@ -52,6 +52,8 @@ export function createDirectCheckout(api,{getKeys=keys,request=call,validate=che
   // A repeated click while opening shares one promise. Never create a second controller or auto-purchase on restart.
   if(launched&&now()-lastLaunch<3000)return {code:'CHECKOUT_OPENED'};
   const v=await gate({storage})({provider:'google'});if(v.allow)return {code:'ALREADY_PREMIUM'};
+  // An expired or revoked existing license is revalidated, never charged again implicitly.
+  if((await storage.get(stateKey))[stateKey]?.lease){const r=await renew();return {code:r.allow?'PREMIUM_ACTIVATED':r.code==='LAB_LICENSE_DENIED'?'LAB_LICENSE_DENIED':'LAB_RENEWAL_UNAVAILABLE'}}
   const k=await getKeys(),r=await request('checkout',k);
   if(r.code==='CHECKOUT_OPEN'){
    const url=validate(r);

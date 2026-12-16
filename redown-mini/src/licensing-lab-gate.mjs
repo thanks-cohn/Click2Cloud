@@ -24,6 +24,7 @@ export function createLabGate({storage,openKeys=keyStore,clock=()=>Math.floor(Da
   try{
    const saved=(await storage.get(stateKey))[stateKey];
    if(!saved||typeof saved.lease!=='string'||!saved.licenseId||!saved.activationId)return {allow:false,code:'LAB_PREMIUM_REQUIRED'};
+   if(saved.denied===true)return {allow:false,code:'LAB_LICENSE_DENIED'};
    db=await openKeys();const keys=await db.read();
    if(!keys?.privateKey||keys.privateKey.extractable!==false)return {allow:false,code:'LAB_KEY_REQUIRED'};
    const jwk=publicJwk(keys.jwk),cnf=await thumb(jwk);
