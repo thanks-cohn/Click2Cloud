@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ReDown",
   "description": "Save files and screenshots to your device, Google Drive, Dropbox or OneDrive.",
-  "version": "0.1.15.917",
+  "version": "0.1.15.918",
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {

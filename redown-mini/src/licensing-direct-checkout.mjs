@@ -42,7 +42,7 @@ export function createDirectCheckout(api,{getKeys=keys,request=call,validate=che
    if(state[mailPendingKey])await deliver(await getKeys(),m);else await finish();
    return;
   }
-  if(!state[pendingKey]){await finish();return}
+  if(!state[pendingKey]||state[stateKey]?.lease){await finish();return}
   const k=await getKeys(),r=await request('claim',k);
   if(r.code==='SIGNED_LEASE_ISSUED'){await remember(r,k,state[stateKey]);await deliver(k,await marker());return}
   if(!['PAYMENT_PENDING','PAYMENT_PROCESSING','NO_CHECKOUT'].includes(r.code))throw Error('LAB_RESPONSE_INVALID');
@@ -60,7 +60,12 @@ export function createDirectCheckout(api,{getKeys=keys,request=call,validate=che
   const v=await gate({storage})({provider:'google'});if(v.allow)return {code:'ALREADY_PREMIUM'};
   // An expired or revoked existing license is revalidated, never charged again implicitly.
   if(prior?.lease){const r=await renew();return {code:r.allow?'PREMIUM_ACTIVATED':r.code==='LAB_LICENSE_DENIED'?'LAB_LICENSE_DENIED':'LAB_RENEWAL_UNAVAILABLE'}}
-  const k=await getKeys(),r=await request('checkout',k);
+  const k=await getKeys();
+  // Record intent before the network request; a lost response may conceal a paid checkout.
+  await lock(async()=>{await unchanged(prior);await storage.set({[pendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}})});
+  await arm();
+  let r;
+  try{r=await request('checkout',k)}catch(e){fast();throw e}
   if(r.code==='CHECKOUT_OPEN'){
    const url=validate(r);
    await lock(async()=>{
@@ -86,8 +91,15 @@ export function createDirectCheckout(api,{getKeys=keys,request=call,validate=che
  }
  function resume(){void (async()=>{if(await marker()){await arm();await tick()}})().catch(()=>{})}
  api.alarms?.onAlarm.addListener(a=>{if(a.name===alarmName)void tick()});
- api.runtime.onStartup.addListener(resume);
- api.runtime.onInstalled.addListener(resume);
+ // Restart a bounded claim-only window for an interrupted purchase. Never open Stripe on startup.
+ function restart(){void (async()=>{
+  const flags=await storage.get([pendingKey,stateKey]);
+  const m=await marker();
+  if(flags[pendingKey]&&!flags[stateKey]?.lease&&(!m||m.until<=now()))await setMarker({until:now()+30*60*1000,mailAttempts:0,nextMail:0});
+  if(await marker()){await arm();await tick()}
+ })().catch(()=>{})}
+ api.runtime.onStartup.addListener(restart);
+ api.runtime.onInstalled.addListener(restart);
  resume();
  return {launch,tick};
 }
