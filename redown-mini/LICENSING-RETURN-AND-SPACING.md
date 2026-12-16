@@ -1,0 +1,2 @@
+# 0.1.15.906 — footer spacing and sandbox checkout return
+Owner requested 12px horizontal inset for bottom license controls and redown.online checkout return. Both success and cancel URLs now use HTTPS redown.online with distinct sandbox query parameters. Existing Stripe sessions are immutable for this change; only new Checkout Sessions use new URLs. Redirect is presentation only, never proof of payment. No authority, provider, recovery, or RData changes. Website availability and physical UI require owner verification. Existing license preserved.

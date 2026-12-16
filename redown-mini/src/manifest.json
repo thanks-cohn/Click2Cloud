@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ReDown — LICENSING LAB ONLY",
   "description": "Disposable sandbox licensing experiment; do not install in your normal profile.",
-  "version": "0.1.15.905",
+  "version": "0.1.15.906",
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {

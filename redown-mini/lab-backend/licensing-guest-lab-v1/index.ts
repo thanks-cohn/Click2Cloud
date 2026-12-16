@@ -81,7 +81,7 @@ Deno.serve(async req=>{
    let s;
    if(decision.session)s=await stripe(key,"/v1/checkout/sessions/"+decision.session);
    else{
-    const form=new URLSearchParams({mode:"payment","line_items[0][price]":price,"line_items[0][quantity]":"1","payment_method_types[0]":"card","automatic_tax[enabled]":"false","adaptive_pricing[enabled]":"false",allow_promotion_codes:"false",customer_creation:"always",client_reference_id:decision.attempt,success_url:"https://example.com/?redown_sandbox=success",cancel_url:"https://example.com/?redown_sandbox=cancel","metadata[purpose]":"redown_guest_lab"});
+    const form=new URLSearchParams({mode:"payment","line_items[0][price]":price,"line_items[0][quantity]":"1","payment_method_types[0]":"card","automatic_tax[enabled]":"false","adaptive_pricing[enabled]":"false",allow_promotion_codes:"false",customer_creation:"always",client_reference_id:decision.attempt,success_url:"https://redown.online/?redown_sandbox=success",cancel_url:"https://redown.online/?redown_sandbox=cancel","metadata[purpose]":"redown_guest_lab"});
     s=await stripe(key,"/v1/checkout/sessions",form,"redown-guest-lab-"+decision.attempt);
    }
    const view=checkoutView(s,decision.attempt);
