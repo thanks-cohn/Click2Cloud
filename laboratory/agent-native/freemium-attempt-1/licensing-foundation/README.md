@@ -10,3 +10,6 @@
 
 ## Scope
 The isolated development project and test Stripe account are the sole authorities for implementation. No production, no actual customer payments, no paid upgrade, no Polar activation, no new Cloudflare infrastructure, no native helper or hardware fingerprint, no cookies. Existing redown.online website only; no new site required. Build the standalone licensing API before integrating into ReDown, with explicit owner authorization and qualification gates. This commit changes documentation and SQL reference only. No runtime code.
+
+## Updated Foundation 02
+Read FOUNDATION-02.md, api-contract-v1.md, delivery-seams.md, execution-gates.json, commercial-policy-v1.json and the new exact applied migrations. Use the newest evidence at the end of environment-and-evidence.md. Reference model tests are development-only. Earlier descriptions of static commercial values and absent SQL functions are historical; all current owner values remain unchanged.

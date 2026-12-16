@@ -1,0 +1,50 @@
+{
+  "revision": 2,
+  "approved_scope": "development_backend_and_reference_scaffold_only",
+  "branch": "freemium-attempt-1",
+  "protected_baseline": "5d151d7538807af87b007eb356cdeb8ea98da818",
+  "targets": {
+    "supabase_project_ref": "gkgckwnnecaeyugpyrnt",
+    "stripe_account": "acct_1NDbyyCddXlFSjNG",
+    "stripe_livemode": false
+  },
+  "phase_order": [
+    "appearance_checkpoint",
+    "standalone_backend_qualification",
+    "rdata_pure_accounting_and_provider_adapters",
+    "owner_authorized_narrow_integration",
+    "presentation",
+    "independent_release_qualification"
+  ],
+  "gates": {
+    "appearance": "NOT_RUN",
+    "database": "SEQUENTIAL_OWNER_FIXTURE_PASS",
+    "concurrency": "NOT_RUN",
+    "auth": "BLOCKED_PENDING_CONFIGURATION",
+    "crypto": "NOT_RUN",
+    "stripe": "BLOCKED_PENDING_TAX_PRICE_AND_SECRETS",
+    "rdata_reference": "PURE_FIXTURE_PASS",
+    "rdata_provider": "NOT_RUN",
+    "integration": "NOT_AUTHORIZED",
+    "production": "NOT_AUTHORIZED"
+  },
+  "hard_invariants": [
+    "local_unlimited",
+    "valid_premium_zero_rdata_reads",
+    "free_no_backend_gate",
+    "no_cloudflare",
+    "no_native_helper",
+    "no_silent_local_fallback",
+    "no_live_payments",
+    "no_customer_file_proxy"
+  ],
+  "unresolved": [
+    "output counting and mixed plan ordering",
+    "sufficient replica evidence and pending/legacy journal",
+    "refund without anchor",
+    "partial refund and lost dispute/won resolution",
+    "provider permissions",
+    "production identity and signing configuration",
+    "tax and commercial price"
+  ]
+}

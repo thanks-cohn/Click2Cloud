@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "policy_version": 1,
+  "product": "redown-unlimited",
+  "currency": "usd",
+  "price_minor": null,
+  "price_candidate_minor": 699,
+  "free_pools": {
+    "google_drive": {
+      "right_click": 10,
+      "screenshot": 10
+    },
+    "dropbox": {
+      "right_click": 10,
+      "screenshot": 10
+    },
+    "onedrive": {
+      "right_click": 10,
+      "screenshot": 10
+    }
+  },
+  "local": "unlimited",
+  "premium": {
+    "installation_limit": 3,
+    "refresh_hours": 24,
+    "lease_hours": 72,
+    "billing": "one_time"
+  },
+  "change_rules": {
+    "free": "proposed_next_anniversary_no_midperiod_rebase_pending_owner_review",
+    "premium": "immutable_purchased_policy_new_versions_for_future_sales"
+  },
+  "production_enabled": false
+}
