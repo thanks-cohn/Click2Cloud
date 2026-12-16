@@ -7,6 +7,12 @@ const record=(stage,detail={})=>{trace.push({time:new Date().toISOString(),stage
 const show=(code,detail={})=>{$('result').textContent=JSON.stringify({code,...detail},null,2);record(code,detail)};
 const pendingKey=stateKey+'.checkoutPending',mailPendingKey=stateKey+'.mailPending';
 let busy=false,pollTimer=null,pollUntil=0,lastCheck=0;
+const directCheckout=location.hash==='#checkout-auto';
+// Consume the one-shot intent so reload, session restore and history navigation do not initiate another checkout.
+if(directCheckout)history.replaceState(null,'','#purchase');
+async function revealController(){
+ try{const tab=await chrome.tabs.getCurrent();if(tab?.id!==undefined){await chrome.tabs.update(tab.id,{active:true});await chrome.windows.update(tab.windowId,{focused:true})}}catch{}
+}
 async function keys(){
  return navigator.locks.request('redown-guest-lab-installation',async()=>{
   const db=await keyStore();try{
@@ -39,11 +45,11 @@ async function journey(action,automatic=false){
  if(response.code==='CHECKOUT_OPEN'){
   const u=new URL(response.checkoutUrl);
   if(u.origin!=='https://checkout.stripe.com'||!u.pathname.includes('cs_test_')||u.username||u.password||response.amountMinor!==699||response.currency!=='usd')throw Error('CHECKOUT_URL_INVALID');
-  await storage.set({[pendingKey]:true});await chrome.tabs.create({url:u.href});show('CHECKOUT_OPENED',{next:'Use a Stripe test card. Return to this tab; payment verification is automatic.'});pollUntil=Date.now()+5*60*1000;schedule();return
+  await storage.set({[pendingKey]:true});await chrome.tabs.create({url:u.href,active:true});show('CHECKOUT_OPENED',{next:'Use a Stripe test card. Payment verification is automatic while this tab remains open.'});pollUntil=Date.now()+5*60*1000;schedule();return 'CHECKOUT_OPEN'
  }
  if(['PAYMENT_PENDING','PAYMENT_PROCESSING','NO_CHECKOUT'].includes(response.code)){
   if(!automatic)show(response.code,{next:response.code==='NO_CHECKOUT'?'Click Unlock Premium.':'Await verified Stripe webhook. No unlock until payment is verified.'});
-  if(response.code==='PAYMENT_PROCESSING'){pollUntil=Date.now()+5*60*1000;schedule()}return
+  if(response.code==='PAYMENT_PROCESSING'){pollUntil=Date.now()+5*60*1000;schedule()}return response.code
  }
  if(response.code!=='SIGNED_LEASE_ISSUED'||typeof response.lease!=='string'||typeof response.licenseId!=='string'||typeof response.activationId!=='string')throw Error('LAB_RESPONSE_INVALID');
  const candidate={licenseId:response.licenseId,activationId:response.activationId,lease:response.lease};
@@ -53,6 +59,7 @@ async function journey(action,automatic=false){
  cancelPoll();$('premium').hidden=false;$('backup').textContent=k.recoveryCode;
  show('SIGNED_SANDBOX_LEASE_VERIFIED',{refreshAfter:response.refreshAfter,expiresAt:response.expiresAt});
  void sendLicenseMail(k);
+ return 'SIGNED_LEASE_ISSUED';
 }
 $('checkout').onclick=()=>exclusive(()=>journey('checkout'));
 $('activate').onclick=()=>exclusive(()=>journey('claim'));
@@ -105,8 +112,19 @@ void exclusive(async()=>{
  const v=await createLabGate({storage})({provider:'google'});
  if(v.allow){
   $('premium').hidden=false;const k=await keys();$('backup').textContent=k.recoveryCode;
-  if(location.hash==='#manage')show('GATE_STATUS',v);
+  if(location.hash==='#manage'||directCheckout)show('GATE_STATUS',v);
   if(flags[mailPendingKey])void sendLicenseMail(k);
+  if(directCheckout)await revealController();
+ }else if(directCheckout){
+  // Serialize simultaneous launch requests across extension tabs. The server still owns session idempotency.
+  await navigator.locks.request('redown-lab-direct-checkout',{ifAvailable:true},async lock=>{
+   if(!lock){const tab=await chrome.tabs.getCurrent();if(tab?.id!==undefined)await chrome.tabs.remove(tab.id);return}
+   try{
+    show('OPENING_CHECKOUT');
+    const result=await journey('checkout');
+    if(result!=='CHECKOUT_OPEN')await revealController();
+   }catch(e){await revealController();throw e}
+  });
  }else if(flags[pendingKey]){
   pollUntil=Date.now()+5*60*1000;await journey('claim',true);if(pollUntil>Date.now())schedule();
  }else if(location.hash==='#manage')show('GATE_STATUS',v);
