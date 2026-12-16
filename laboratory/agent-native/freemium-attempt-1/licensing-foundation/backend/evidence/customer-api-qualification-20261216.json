@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-16",
+  "scope": "synthetic account only; deployed API; persisted sandbox signer; real Auth",
+  "outcome": {
+    "code": "TRANSPORT_ERROR",
+    "detail": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='{\"error\":{\"name\":\"HttpException\",\"message\":\"Failed to run sql query: ERROR:  XX000: Operation timed out after 5002 milliseconds with 0 bytes received\\\\n\"}}', annotations=None, meta=None)]"
+  },
+  "db_readback": [
+    {
+      "activations": 0,
+      "challenges": 0,
+      "leases": 0,
+      "active_licenses": 1,
+      "purchase_enabled": false
+    }
+  ],
+  "notes": "Temporary owner-only test harness restored. Cleanup only test key-bound records; no issued token or password returned. Production credential isolation, browser storage and concurrent stress remain gates."
+}
