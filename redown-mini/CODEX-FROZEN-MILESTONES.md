@@ -162,3 +162,7 @@ A source checkpoint is not a backup of deployed functions, database records, Str
 Before implementation, state which checkpoint is the reference, current active SHA, exact requested scope, expected affected files, and regression plan. Use .917 for present behavior, .910 for historical isolation, and the pinned Cluddy graft exclusively for authorized aesthetic reference. After implementation, record the new commit, version, build receipt, tests actually executed, tests not executed, blockers, and whether any external state was touched. Publish a usable handoff; do not silently omit failed or untested cases.
 
 **Preserve both frozen branches. Continue development from the active branch. Repair the remaining licensing gaps without reinventing the system.**
+
+## Subsequent visual candidate (not a frozen functional milestone)
+
+> **Latest visual candidate:** use `freemium-attempt-1-graft-02` @ `e80254e275ca8cb997e5f46609b7f1663be7c514`, design-only, pending owner copy review. [Preview](https://thanks-cohn.github.io/ani-lab/redown-mini-015-presentation-lab/graft-02.html). Read `redown-mini/CLUDDY-GRAFT-02-DESIGN.md` on that branch. Cluddy Edition default, All Your Locations, Tinker & Co., six-pool Remaining Saves drawer with existing Unlock Premium / Enter License Key actions. Never import mock handlers, fake sample balances, old runtime or old manifest. Preserve frozen graft 01 and working licensing code. Use actual entitlement and RData state, hide allowance for verified Premium. Final owner wording review remains open.
