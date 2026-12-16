@@ -77,3 +77,5 @@ if(location.hash==='#manage')void exclusive(async()=>{
  show('GATE_STATUS',v);
  if(v.allow){$('premium').hidden=false;$('backup').textContent=(await keys()).recoveryCode}
 });
+
+$('open-recovery').onclick=()=>{void chrome.windows.create({url:chrome.runtime.getURL('licensing-recovery.html'),type:'popup',width:420,height:365,focused:true}).catch(()=>show('LAB_OPTIONS_UNAVAILABLE'))};
