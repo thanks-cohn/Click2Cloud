@@ -9,7 +9,7 @@ const redirectStatus = new Set([301, 302, 303, 307, 308]);
 
 export function publicSource(value) {
   const url = ordinaryPage(value);
-  if (!url) throw fail('SOURCE_URL_UNSUPPORTED');
+  if (!url) throw fail("SOURCE_URL_UNSUPPORTED", "Select an HTTP(S) file without embedded credentials.");
   const host = url.hostname.replace(/^\[|\]$/g, "");
   const literal = host.includes(":") || /^\d+(?:\.\d+)*$/.test(host);
   if (literal ? !publicAddress(host) : (
@@ -155,6 +155,10 @@ export async function acquireSource(
         new Uint8Array(buffer).set(value, size);
         size = end;
       }
+    } catch (error) {
+      if (!readSignal.aborted && length !== null && size < length && !error?.code)
+        throw fail("SOURCE_LENGTH_MISMATCH", "The source stream ended before the declared length.");
+      throw error;
     } finally {
       void reader.cancel().catch(() => {});
     }
@@ -229,9 +233,13 @@ export function manualFetch(api, fetcher = globalThis.fetch) {
     const done = new Promise(resolve => { release = resolve; });
     reading.set(href, done);
     let redirect;
+    let request;
     function headers(d) {
       if (d.initiator !== 'chrome-extension://' + api.runtime.id || d.url !== href ||
-          d.tabId !== -1 || d.method !== 'GET' || !redirectStatus.has(d.statusCode)) return;
+          d.tabId !== -1 || d.method !== 'GET') return;
+      request ??= d.requestId;
+      if (request !== d.requestId) { redirect = null; request = false; return; }
+      if (!redirectStatus.has(d.statusCode)) return;
       const locations = d.responseHeaders?.filter(h => h.name.toLowerCase() === 'location');
       if (locations?.length === 1 && locations[0].value)
         redirect = {status:d.statusCode, headers:new Headers({location:locations[0].value})};

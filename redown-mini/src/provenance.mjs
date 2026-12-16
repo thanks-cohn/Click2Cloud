@@ -1,5 +1,5 @@
 // Only called inside the recorder's guarded envelope, never used for routing.
-const sensitive = /token|signature|credential|secret|password|authorization|api[-_]?key|session|email|user|account|private|signed|password|passwd|bearer|oauth|security|cookie|nonce|hash|id$|^x-(?:amz|goog)-|^(?:auth|sig|key|code|sid|jwt|s|se|sp|policy|access|expires)$/i;
+const sensitive = /token|signature|credential|secret|password|authorization|api[-_]?key|session|email|user|account|private|signed|passwd|bearer|oauth|security|cookie|nonce|hash|id$|^x-(?:amz|goog)-|^(?:auth|sig|key|code|sid|jwt|s|se|sp|policy|access|expires)$/i;
 const opaque = /[\w~-]{32,}|@|(?:^|\D)\d{12,}|[?&](?:token|sig|key)=/i;
 
 export function safeURL(value) {
@@ -11,6 +11,7 @@ export function safeURL(value) {
     id = Math.imul(id ^ value.charCodeAt(i),16777619);
   const correlation = (id >>> 0).toString(16);
   try {
+    if (value.length > 16384) return {status:'observed',redacted:true,correlation};
     const u = new URL(value);
     if (!/^https?:$/.test(u.protocol)) return {...missing, correlation};
     let redacted = Boolean(u.username || u.password || u.hash);

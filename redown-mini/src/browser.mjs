@@ -131,8 +131,7 @@ export function createMenu(api) {
         try {
           await acknowledge(done => api.contextMenus.create({
             id, title: node.title, ...(parentId && { parentId }),
-            contexts: ['image', 'link', 'video', 'audio'],
-            documentUrlPatterns: ['http://*/*', 'https://*/*']
+            contexts: ['image', 'link', 'video', 'audio']
           }, done));
         } catch { failed = true; return; }
         if (node.provider) acknowledged.set(id, { revision, target: node });
