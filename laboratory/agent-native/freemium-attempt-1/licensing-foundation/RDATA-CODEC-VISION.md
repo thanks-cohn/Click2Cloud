@@ -36,3 +36,6 @@ Extend acceptance matrix: canonical roundtrip; corrupted/unknown format; bounds 
 
 ## Scope and unresolved gates
 Keep existing aesthetics and backend qualification gates. Use current sandbox implementation/evidence rather than obsolete absent-backend assumptions. The real signed webhook delivery and full authenticated activation journey are not yet qualified; broad sandbox DB credentials must be narrowed before production. New checkout creation, refunds/disputes, production auth/credentials, security, concurrency, and browser integration remain open. RData implementation and provider tests are not yet performed. Resolve multi-output counting, mixed-plan ordering, sufficient evidence, incomplete journal semantics, refund without anchor, partial refund/dispute resolution and commercial price through explicit owner policy, not convenient guesses. Gate affected features, preserve working paths, deliver partial evidence if blocked. No public launch or actual payments.
+
+## Deferred individualized-template research
+See [RDATA-PER-ACCOUNT-TEMPLATE-RESEARCH.md](RDATA-PER-ACCOUNT-TEMPLATE-RESEARCH.md). The twelve-line per-account idea is research only; no change to initial JSON or no-free-backend policy. Signed enrollment does not establish mutable count integrity or prevent own-record rollback.
