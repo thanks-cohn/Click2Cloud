@@ -60,3 +60,20 @@ $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pollUntil>Date.now()&&!busy&&Date.now()-lastCheck>5000)void exclusive(()=>journey('claim',true))});
 
 $('mailtest').onclick=()=>exclusive(async()=>{const r=await call('mailtest',await keys());show(r.code,{next:'Check your developer@tinker.services inbox and forwarding inbox. This is a transport test, not a license email.'})});
+
+function renderLabSection(){
+ const recovering=location.hash==='#recover';
+ $('recovery').hidden=!recovering;
+ $('checkout').hidden=recovering;
+ $('activate').hidden=recovering;
+ $('status').hidden=recovering;
+ $('lab-heading').textContent=recovering?'Recover Premium':location.hash==='#manage'?'Manage License':'Unlock Premium';
+}
+$('back-purchase').onclick=()=>{location.hash='purchase'};
+window.addEventListener('hashchange',renderLabSection);
+renderLabSection();
+if(location.hash==='#manage')void exclusive(async()=>{
+ const v=await createLabGate({storage})({provider:'google'});
+ show('GATE_STATUS',v);
+ if(v.allow){$('premium').hidden=false;$('backup').textContent=(await keys()).recoveryCode}
+});
