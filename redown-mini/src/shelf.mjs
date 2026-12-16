@@ -549,7 +549,7 @@ $('lab-unlock-premium').addEventListener('click',async()=>{
  finally{button.disabled=false;button.textContent='Unlock Premium — $6.99'}
 });
 $('lab-enter-key').addEventListener('click',()=>{void chrome.windows.create({url:chrome.runtime.getURL('licensing-recovery.html'),type:'popup',width:420,height:365,focused:true}).catch(()=>notify({type:'error',code:'LAB_OPTIONS_UNAVAILABLE'}));});
-$('lab-manage-license').addEventListener('click',()=>openLab('manage'));
+$('lab-manage-license').addEventListener('click',()=>{void chrome.tabs.create({url:chrome.runtime.getURL('license.html')}).catch(()=>notify({type:'error',code:'LAB_OPTIONS_UNAVAILABLE'}))});
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&Object.hasOwn(changes,labStateKey))void refreshLabFooter()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refreshLabFooter()});
 setInterval(()=>{if(document.visibilityState==='visible')void refreshLabFooter()},60000);
