@@ -1,0 +1,8 @@
+# Physical browser evidence — 2026-12-16
+Research only; not a donor for Codex. Branch test-extension-edit-expreiment; tested source d508260406cc28ac2366ef43ad1ddd4032e83c2b, manifest 0.1.15.901. Owner supplied screenshot Screenshot_20261216_072005.webp showing actual Chrome Shelf title ReDown — LICENSING LAB ONLY and History.
+- Initial reported Google save success was not reproduced after correcting the clone directory (accidental trailing bracket) and reloading the correct unpacked source. Cause not proven; do not claim a licensing bypass or definitive wrong-build cause.
+- 07:19:48 local time: Local right-click save complete, Downloads/ReDown, Browser complete · retained source prefix. Same image fixture IMG-0069E8BE6D (pizza).
+- 07:19:58 local time: Google Drive right-click save failed, My Drive, LAB_PREMIUM_REQUIRED. Visible notification File not saved. Check History for details.
+- PASS: installed extension reports Local right-click success and remote right-click denial before premium activation. Physical cloud absence/independent provider receipt has not yet been checked; source gate precedes publish. Screenshot evidence is owner-supplied, not an independently executed browser test.
+- Before this run, DB readback showed zero issued leases and activations. No actual premium unlock, screenshot admission, Dropbox/OneDrive, restart, or authenticated payment-to-extension journey verified yet.
+Next: qualify remote screenshot denial, new verified test customer, actual sandbox checkout and automatic issuance, real signed lease verification, remote save success and restart, collect separate sanitized licensing and save evidence. No RData changes or live payment.
