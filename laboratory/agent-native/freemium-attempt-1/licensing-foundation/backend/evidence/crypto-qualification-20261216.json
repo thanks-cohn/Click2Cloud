@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-16",
+  "scope": "owner-only ephemeral Edge runtime, fixed sandbox paid license, rollback-only",
+  "driver": "npm:postgres@3.4.7",
+  "result": {
+    "status": 502,
+    "response": {
+      "code": "QUALIFICATION_FAILED",
+      "stage": "reserve_1",
+      "checks": [
+        "webhook valid raw-body HMAC",
+        "webhook body mutation rejected",
+        "webhook stale timestamp rejected",
+        "webhook wrong secret rejected",
+        "webhook ambiguous timestamp rejected",
+        "nonexportable signing and installation private keys",
+        "actual paid sandbox license, empty installation set",
+        "installation 1 proof verified",
+        "wrong-owner proof rejected",
+        "wrong-key proof rejected",
+        "expired challenge rejected",
+        "changed nonce rejected"
+      ],
+      "detail": "P0001"
+    }
+  },
+  "db_readback": [
+    {
+      "activations": 0,
+      "challenges": 0,
+      "leases": 0,
+      "active_licenses": 1,
+      "purchase_enabled": false
+    }
+  ],
+  "limitations": [
+    "Synthetic HMAC fixture, not Stripe delivery",
+    "Ephemeral signer, not deployed persistent trust root",
+    "No real customer API, login-bound activation endpoint or browser IndexedDB integration",
+    "No concurrent stress run; no provider save gating",
+    "Temporary test harness restored to original probe; direct DB URL used only for this isolated rollback experiment"
+  ]
+}
