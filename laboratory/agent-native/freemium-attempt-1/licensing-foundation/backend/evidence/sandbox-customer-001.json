@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-16",
+  "environment": "sandbox",
+  "stripe_account": "acct_1NDbyyCddXlFSjNG",
+  "product": "prod_VouWQuaL2WfMks",
+  "active_price": "price_1UnGhNCddXlFSjNGJACh9nj0",
+  "amount_minor": 699,
+  "currency": "usd",
+  "automatic_tax": false,
+  "prior_price": "price_1UnGhACddXlFSjNGhmHxVgvN",
+  "prior_price_active": false,
+  "price_binding": "f0fb48ac-2646-4c23-8ad1-cfc83a7e2169",
+  "synthetic_stripe_customer": "cus_VotsSkONDMUMza",
+  "synthetic_auth_owner": "98648151-c762-49ac-ba75-7d85d6ce2eff",
+  "auth_tests": {
+    "admin_created_fixture": true,
+    "email_admin_confirmed": true,
+    "password_login": true,
+    "server_get_user": true,
+    "global_logout": true,
+    "real_email_delivery_not_tested": true
+  },
+  "checkout_attempt": "1e11726a-b0a8-483b-8568-da87395f8049",
+  "checkout_state": "pending",
+  "stripe_session": null,
+  "connectivity": {
+    "http": 200,
+    "code": "SANDBOX_VERIFIED",
+    "account_match": true,
+    "livemode": false
+  },
+  "hosted_checkout": {
+    "status": "BLOCKED",
+    "edge_http_status": 400,
+    "stripe_error": "In order to use Checkout, you must set an account or business name at https://dashboard.stripe.com/account.",
+    "connector_retry_rejected": true
+  },
+  "db_readback": {
+    "test_auth_users": 1,
+    "pending_attempts": 1,
+    "purchases": 0,
+    "licenses": 0,
+    "purchase_enabled": false,
+    "enabled_prices": 0
+  },
+  "public_purchase_enabled": false,
+  "notes": "One controlled owner-only attempt reserved within a transaction that restores disabled gates before commit. Temporary capability-based Edge diagnostic restored to original source. No customer password, tokens or secret values retained. No actual payment, webhook or lease signing evidence yet."
+}
