@@ -23,6 +23,7 @@ async function exclusive(work){
 function schedule(){clearTimeout(pollTimer);if(Date.now()<pollUntil)pollTimer=setTimeout(async()=>{if(!busy)await exclusive(()=>journey('claim',true));if(pollUntil>Date.now())schedule()},6000)}
 function cancelPoll(){pollUntil=0;clearTimeout(pollTimer)}
 async function journey(action,automatic=false){
+ const prior=(await storage.get(stateKey))[stateKey];
  const k=await keys();lastCheck=Date.now();const response=await call(action,k);
  if(response.code==='CHECKOUT_OPEN'){
   const u=new URL(response.checkoutUrl);
@@ -35,9 +36,12 @@ async function journey(action,automatic=false){
  }
  if(response.code!=='SIGNED_LEASE_ISSUED'||typeof response.lease!=='string'||typeof response.licenseId!=='string'||typeof response.activationId!=='string')throw Error('LAB_RESPONSE_INVALID');
  const candidate={licenseId:response.licenseId,activationId:response.activationId,lease:response.lease};
- const verified=await createLabGate({storage:{get:async()=>({[stateKey]:candidate})}})({provider:'google'});
- if(!verified.allow)throw Error(verified.code);
- await storage.set({[stateKey]:candidate,[mailPendingKey]:true});await storage.remove(pendingKey);
+ await navigator.locks.request('redown-lab-lease-write',async()=>{
+  if(JSON.stringify((await storage.get(stateKey))[stateKey])!==JSON.stringify(prior))throw Error('LAB_STATE_CHANGED');
+  const verified=await createLabGate({storage:{get:async()=>({[stateKey]:candidate})}})({provider:'google'});
+  if(!verified.allow)throw Error(verified.code);
+  await storage.set({[stateKey]:candidate,[mailPendingKey]:true});await storage.remove(pendingKey);
+ });
  cancelPoll();$('premium').hidden=false;$('backup').textContent=k.recoveryCode;
  show('SIGNED_SANDBOX_LEASE_VERIFIED',{refreshAfter:response.refreshAfter,expiresAt:response.expiresAt});
  void sendLicenseMail(k);

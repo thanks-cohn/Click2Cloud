@@ -4,7 +4,7 @@ import {keys,call,checkoutUrl,sendMail} from './licensing-checkout-client.mjs';
 const pendingKey=stateKey+'.checkoutPending',mailPendingKey=stateKey+'.mailPending';
 export const directKey=stateKey+'.backgroundCheckout',alarmName='redown-lab-checkout';
 const safe=e=>typeof e?.message==='string'&&/^[A-Z0-9_]{1,80}$/.test(e.message)?e.message:'LAB_CHECKOUT_UNAVAILABLE';
-export function createDirectCheckout(api,{getKeys=keys,request=call,validate=checkoutUrl,mail=sendMail,gate=createLabGate,renew=async()=>({code:'LAB_RENEWAL_UNAVAILABLE'}),now=Date.now,timer=setTimeout,clear=clearTimeout}={}){
+export function createDirectCheckout(api,{getKeys=keys,request=call,validate=checkoutUrl,mail=sendMail,gate=createLabGate,renew=async()=>({code:'LAB_RENEWAL_UNAVAILABLE'}),lock=work=>navigator.locks.request('redown-lab-lease-write',work),now=Date.now,timer=setTimeout,clear=clearTimeout}={}){
  const storage=api.storage.local;let opening=null,running=false,timeout,lastLaunch=0,launched=false;
  async function marker(){return (await storage.get(directKey))[directKey]}
  async function setMarker(value){await storage.set({[directKey]:value})}
@@ -13,13 +13,18 @@ export function createDirectCheckout(api,{getKeys=keys,request=call,validate=che
  }
  function fast(){clear(timeout);timeout=timer(()=>{void tick()},6000)}
  async function finish(){clear(timeout);await storage.remove(directKey);await api.alarms?.clear(alarmName)}
- async function remember(response,k){
+ async function currentLicense(){return (await storage.get(stateKey))[stateKey]}
+ async function unchanged(prior){if(JSON.stringify(await currentLicense())!==JSON.stringify(prior))throw Error('LAB_STATE_CHANGED')}
+ async function remember(response,k,prior){
   if(response.code!=='SIGNED_LEASE_ISSUED'||typeof response.lease!=='string'||typeof response.licenseId!=='string'||typeof response.activationId!=='string')throw Error('LAB_RESPONSE_INVALID');
   const candidate={licenseId:response.licenseId,activationId:response.activationId,lease:response.lease};
-  const verified=await gate({storage:{get:async()=>({[stateKey]:candidate})}})({provider:'google'});
-  if(!verified.allow)throw Error(verified.code);
-  await storage.set({[stateKey]:candidate,[mailPendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}});
-  await storage.remove(pendingKey);
+  await lock(async()=>{
+   await unchanged(prior);
+   const verified=await gate({storage:{get:async()=>({[stateKey]:candidate})}})({provider:'google'});
+   if(!verified.allow)throw Error(verified.code);
+   await storage.set({[stateKey]:candidate,[mailPendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}});
+   await storage.remove(pendingKey);
+  });
  }
  async function deliver(k,m){
   if((m.nextMail||0)>now())return;
@@ -30,7 +35,7 @@ export function createDirectCheckout(api,{getKeys=keys,request=call,validate=che
  async function step(){
   const m=await marker();if(!m){await api.alarms?.clear(alarmName);return}
   if(m.until<=now()){await finish();return}
-  const state=await storage.get([pendingKey,mailPendingKey]);
+  const state=await storage.get([pendingKey,mailPendingKey,stateKey]);
   const v=await gate({storage})({provider:'google'});
   if(v.allow){
    await storage.remove(pendingKey);
@@ -39,7 +44,7 @@ export function createDirectCheckout(api,{getKeys=keys,request=call,validate=che
   }
   if(!state[pendingKey]){await finish();return}
   const k=await getKeys(),r=await request('claim',k);
-  if(r.code==='SIGNED_LEASE_ISSUED'){await remember(r,k);await deliver(k,await marker());return}
+  if(r.code==='SIGNED_LEASE_ISSUED'){await remember(r,k,state[stateKey]);await deliver(k,await marker());return}
   if(!['PAYMENT_PENDING','PAYMENT_PROCESSING','NO_CHECKOUT'].includes(r.code))throw Error('LAB_RESPONSE_INVALID');
  }
  async function tick(){
@@ -51,20 +56,24 @@ export function createDirectCheckout(api,{getKeys=keys,request=call,validate=che
  async function launchOnce(){
   // A repeated click while opening shares one promise. Never create a second controller or auto-purchase on restart.
   if(launched&&now()-lastLaunch<3000)return {code:'CHECKOUT_OPENED'};
+  const prior=await currentLicense();
   const v=await gate({storage})({provider:'google'});if(v.allow)return {code:'ALREADY_PREMIUM'};
   // An expired or revoked existing license is revalidated, never charged again implicitly.
-  if((await storage.get(stateKey))[stateKey]?.lease){const r=await renew();return {code:r.allow?'PREMIUM_ACTIVATED':r.code==='LAB_LICENSE_DENIED'?'LAB_LICENSE_DENIED':'LAB_RENEWAL_UNAVAILABLE'}}
+  if(prior?.lease){const r=await renew();return {code:r.allow?'PREMIUM_ACTIVATED':r.code==='LAB_LICENSE_DENIED'?'LAB_LICENSE_DENIED':'LAB_RENEWAL_UNAVAILABLE'}}
   const k=await getKeys(),r=await request('checkout',k);
   if(r.code==='CHECKOUT_OPEN'){
    const url=validate(r);
-   await storage.set({[pendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}});
-   await arm();
-   await api.tabs.create({url,active:true});
+   await lock(async()=>{
+    await unchanged(prior);
+    await storage.set({[pendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}});
+    await arm();
+    await api.tabs.create({url,active:true});
+   });
    lastLaunch=now();launched=true;fast();return {code:'CHECKOUT_OPENED'};
   }
-  if(r.code==='SIGNED_LEASE_ISSUED'){await remember(r,k);await arm();fast();return {code:'PREMIUM_ACTIVATED'}}
+  if(r.code==='SIGNED_LEASE_ISSUED'){await remember(r,k,prior);await arm();fast();return {code:'PREMIUM_ACTIVATED'}}
   if(['PAYMENT_PENDING','PAYMENT_PROCESSING'].includes(r.code)){
-   await storage.set({[pendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}});
+   await lock(async()=>{await unchanged(prior);await storage.set({[pendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}})});
    await arm();fast();return {code:'PAYMENT_PROCESSING'};
   }
   throw Error('LAB_RESPONSE_INVALID');
