@@ -1,6 +1,6 @@
 // Research only. Adapter methods must bind the expected account, managed parent,
 // exact object identity and conditional revision. No provider SDK or runtime imports.
-import {reconcile,createEnrollment,validate} from './accounting.mjs';
+import {reconcile,createEnrollment,validate,reserve,settle} from './accounting.mjs';
 import {storagePlan} from './storage-policy.mjs';
 const equal=(a,b)=>a instanceof Uint8Array&&b instanceof Uint8Array&&a.length===b.length&&a.every((x,i)=>x===b[i]);
 const failure=code=>Object.assign(Error(code),{code});
@@ -83,6 +83,35 @@ export function createCoordinator({adapters,codec,authority}){
   if(slots.length<2)return {...view(s),status:'HOLD_NO_REMOTE'};
   return publish(pin,s,createEnrollment(enrollment,anchor));
  })}
+ // An admission is for a caller-supplied logical output ID, not a gesture policy.
+ // The runtime must bind actual output authority before calling. Tickets are private
+ // local transaction context; never put account bindings into cloud ledger bytes.
+ function reserveOutput({pool,outputId,now}){return serial(async()=>{
+  const pin=await scope('free'),s=await scan(pin);
+  if(s.blockers.length||!s.merged)return {...view(s),allow:false};
+  if(slots.length<2||!slots.includes(pool?.split(':')[0]))return {allow:false,status:'HOLD_NO_REMOTE'};
+  if(now<s.merged.updated||now>=s.merged.nextReset)return {allow:false,status:'HOLD_CLOCK_RECOVERY'};
+  const next=reserve(s.merged,pool,outputId,now);
+  if(next.decision!=='RESERVED')return {allow:false,status:next.decision};
+  const synced=await publish(pin,s,next.record);
+  if(synced.status!=='SYNC_VERIFIED')return {...synced,allow:false};
+  await guard(pin);
+  return {allow:true,status:'RESERVED',ticket:{pool,outputId,enrollment:next.record.enrollment,period:next.record.period,pin}};
+ })}
+ function settleOutput({ticket,outcome,now}){return serial(async()=>{
+  // Caller owns the durable ticket and authoritative delivery evidence. A ticket
+  // from a different scope or period never debits this record.
+  const pin=await scope('free');
+  if(!ticket?.pin||ticket.pin.mode!=='free'||ticket.pin.generation!==pin.generation||slots.some(k=>ticket.pin.bindings?.[k]!==pin.bindings[k]))return {status:'HOLD_ORIGINAL_SCOPE'};
+  const s=await scan(pin);
+  if(s.blockers.length||!s.merged)return view(s);
+  if(s.merged.enrollment!==ticket.enrollment||s.merged.period!==ticket.period)return {status:'HOLD_ORIGINAL_PERIOD'};
+  if(now<s.merged.updated||now>=s.merged.nextReset)return {status:'HOLD_CLOCK_RECOVERY'};
+  const record=settle(s.merged,ticket.pool,ticket.outputId,outcome,now);
+  // Even an idempotent terminal settlement may require completing a partial replica write.
+  const synced=await publish(pin,s,record);
+  return {...synced,settlement:outcome};
+ })}
  // Premium inspection is metadata-only; no decoding, no content reads, no writes
  // of free ledger bytes. Caller must use a generation fence shared with admission.
  function cleanupPremium(){return serial(async()=>{
@@ -100,5 +129,5 @@ export function createCoordinator({adapters,codec,authority}){
   }
   return {status:results.every(r=>['removed','absent'].includes(r.status))?'CLEANUP_VERIFIED':'CLEANUP_PENDING',results};
  })}
- return {inspect,sync,enroll,cleanupPremium};
+ return {inspect,sync,enroll,cleanupPremium,reserveOutput,settleOutput};
 }
