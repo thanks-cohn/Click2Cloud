@@ -11,8 +11,14 @@
       "challenges": 0,
       "leases": 0,
       "active_licenses": 1,
+      "active_fixture_sessions": 0,
       "purchase_enabled": false
     }
   ],
-  "notes": "Temporary owner-only test harness restored. Cleanup only test key-bound records; no issued token or password returned. Production credential isolation, browser storage and concurrent stress remain gates."
+  "notes": "Temporary owner-only test harness restored. Cleanup only test key-bound records; no issued token or password returned. Production credential isolation, browser storage and concurrent stress remain gates.",
+  "first_attempt": {
+    "code": "TRANSPORT_ERROR",
+    "detail": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='{\"error\":{\"name\":\"HttpException\",\"message\":\"Failed to run sql query: ERROR:  XX000: Operation timed out after 5002 milliseconds with 0 bytes received\\\\n\"}}', annotations=None, meta=None)]"
+  },
+  "rerun": "Owner HTTP client transaction-local timeout increased to 60 seconds."
 }
