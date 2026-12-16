@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-16",
+  "scope": "sandbox only",
+  "outcome": {
+    "status": 200,
+    "response": {
+      "signer": {
+        "jwk": {
+          "x": "owBlhFQKH-ns9bI0XTQ2GjM7CDhQKfUUohUZ6QjtGLo",
+          "y": "4uYje7pJy9GTr9gZcAdeNkwqJqr6WCBmLmwzKU3__8E",
+          "crv": "P-256",
+          "kty": "EC"
+        },
+        "kid": "sandbox-es256-v1",
+        "code": "PERSISTENT_SIGNER_VERIFIED",
+        "thumbprint": "_BlaKbYLl9ZDusL7EFlAJgA3jbCjncUcOZmADbpob-g"
+      },
+      "webhook": {
+        "code": "WEBHOOK_REGISTERED_SECRET_STORED",
+        "events": [
+          "checkout.session.completed"
+        ],
+        "livemode": false,
+        "endpoint_id": "we_1UnHEeCddXlFSjNGN1RqLyla",
+        "secret_readback": true
+      }
+    }
+  },
+  "vault_counts": [
+    {
+      "name": "redown_lab_es256_signer_v1",
+      "count": 1
+    },
+    {
+      "name": "redown_lab_stripe_webhook_v1",
+      "count": 1
+    }
+  ],
+  "notes": "Temporary owner-only provisioning function restored. Persistent key private PKCS8 stored encrypted in Vault; only public JWK and thumbprint returned. Vault service_role has read access by platform default; privileged server role isolation and production secret manager/key rotation remain gates. No actual Stripe event delivery verified in this run."
+}
