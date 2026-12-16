@@ -4,7 +4,10 @@
 export const CAP=10;
 export const POOLS=Object.freeze(['google:right-click','google:screenshot','dropbox:right-click','dropbox:screenshot','onedrive:right-click','onedrive:screenshot']);
 const bad=code=>{throw Error(code)};
-const copy=x=>JSON.parse(JSON.stringify(x));
+// Clone canonical fields without depending on a storage representation.
+const exact=(x,keys)=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join('|')===[...keys].sort().join('|');
+const copy=x=>({enrollment:x.enrollment,anchor:x.anchor,period:x.period,nextReset:x.nextReset,revision:x.revision,updated:x.updated,
+ pools:Object.fromEntries(POOLS.map(k=>{const p=x.pools[k];return [k,{remaining:p.remaining,confirmed:[...p.confirmed],pending:[...p.pending],released:[...p.released]}]}))});
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9:_-]{1,128}$/.test(x);
 const date=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x;
 const natural=x=>Number.isSafeInteger(x)&&x>=0;
@@ -28,10 +31,10 @@ export function createEnrollment(enrollment,anchor){
  return {enrollment,anchor,period:0,nextReset:anniversary(anchor,1),revision:0,updated:anchor,pools:Object.fromEntries(POOLS.map(k=>[k,empty()]))};
 }
 export function validate(record){
- if(!record||!id(record.enrollment)||!date(record.anchor)||!date(record.updated)||!natural(record.period)||!natural(record.revision)||record.period>=12000||record.nextReset!==anniversary(record.anchor,record.period+1)||record.updated<anniversary(record.anchor,record.period)||record.updated>=record.nextReset||!record.pools||Object.keys(record.pools).sort().join('|')!==[...POOLS].sort().join('|'))bad('RECOVERY_PENDING');
+ if(!exact(record,['enrollment','anchor','period','nextReset','revision','updated','pools'])||!id(record.enrollment)||!date(record.anchor)||!date(record.updated)||!natural(record.period)||!natural(record.revision)||record.period>=12000||record.nextReset!==anniversary(record.anchor,record.period+1)||record.updated<anniversary(record.anchor,record.period)||record.updated>=record.nextReset||!record.pools||Object.keys(record.pools).sort().join('|')!==[...POOLS].sort().join('|'))bad('RECOVERY_PENDING');
  const all=new Set();
  for(const k of POOLS){
-  const p=record.pools[k];if(!p||!validCount(p.remaining)||!distinct(p.confirmed)||!distinct(p.pending)||!distinct(p.released)||p.remaining>Math.max(0,CAP-p.confirmed.length))bad('RECOVERY_PENDING');
+  const p=record.pools[k];if(!exact(p,['remaining','confirmed','pending','released'])||!validCount(p.remaining)||!distinct(p.confirmed)||!distinct(p.pending)||!distinct(p.released)||p.remaining>Math.max(0,CAP-p.confirmed.length))bad('RECOVERY_PENDING');
   for(const op of [...p.confirmed,...p.pending,...p.released]){if(all.has(op))bad('OPERATION_CONFLICT');all.add(op)}
  }
  return record;
@@ -68,7 +71,7 @@ export function settle(record,key,op,outcome,now){
 // This initial model accepts only complete, same-enrollment, same-period journals.
 // Legacy baselines, conflicting schedules, inaccessible evidence and mixed accounts are not guessed.
 export function reconcile(replicas){
- if(!Array.isArray(replicas)||!replicas.length)bad('RECOVERY_PENDING');
+ if(!Array.isArray(replicas)||!replicas.length||replicas.length>32)bad('RECOVERY_PENDING');
  const ids=new Set();for(const row of replicas){if(!id(row?.replicaId)||ids.has(row.replicaId)||!['local','remote'].includes(row.location))bad('RECOVERY_PENDING');ids.add(row.replicaId);validate(row.record)}
  const first=replicas[0].record;
  if(replicas.some(({record:r})=>r.enrollment!==first.enrollment||r.anchor!==first.anchor||r.period!==first.period||r.nextReset!==first.nextReset))bad('RECOVERY_PENDING');
