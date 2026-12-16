@@ -1,0 +1,321 @@
+{
+  "schema": "image-report/1",
+  "run": "20261216-233415-3a650ee2",
+  "started": "2026-12-16T23:34:15.313377+00:00",
+  "plan": {
+    "schema": "image-plan/1",
+    "kit": "0.1.20",
+    "build": "0.1.17",
+    "planned": 1,
+    "lanes": [
+      {
+        "group": 1,
+        "campaign": "U001",
+        "provider": "local",
+        "actions": [
+          "right-click"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+            "url": "http://page.test:18421/",
+            "redacted": false
+          }
+        },
+        "planned": 1,
+        "count": 1,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 1,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": 30.0,
+        "format": "all",
+        "sequential": true,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 1,
+        "discovery_budget": 10
+      }
+    ],
+    "totalSeconds": null,
+    "execute": true,
+    "automaticExport": true
+  },
+  "restoration": "unchanged",
+  "recorder": {
+    "state": "Completed",
+    "session": "ca36fdc8-0a7b-45e3-a523-f6d94000d9bb",
+    "gaps": 0,
+    "events": 14,
+    "complete": true
+  },
+  "lanes": [
+    {
+      "group": 1,
+      "campaign": "U001",
+      "provider": "local",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+          "url": "http://page.test:18421/",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [
+        {
+          "schema": "image-attempt/1",
+          "id": "7e39921ccc3a44ffab9867071359d8eb",
+          "action": "right-click",
+          "slot": 1,
+          "ordinal": 1,
+          "image": {
+            "id": "b918896504159380bdaf3102c5a28a26ad8c819f17de8386b198639aa6a0d1b7",
+            "displayed": {
+              "status": "observed",
+              "correlation": "b918896504159380bdaf3102c5a28a26ad8c819f17de8386b198639aa6a0d1b7",
+              "url": "http://images.test:18421/picture.png",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+              "url": "http://page.test:18421/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+            "url": "http://page.test:18421/",
+            "redacted": false
+          },
+          "state": "failed",
+          "recorder": "matched",
+          "mechanism": "extension-fetch",
+          "point": [
+            262,
+            320
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+            "url": "http://page.test:18421/",
+            "redacted": false
+          },
+          "route": "redown",
+          "started": "2026-12-16T23:34:23.366719+00:00",
+          "operationId": "871b0c8f-f2d2-4846-bb52-b3375bef7496",
+          "gestureId": "e045b926-0f42-404c-a655-bb3ccbb8887b",
+          "journal": "rejected",
+          "code": "SOURCE_PERMISSION_REQUIRED",
+          "stage": "permission",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "observed",
+              "url": "http://images.test:18421/picture.png",
+              "redacted": false,
+              "correlation": "d91c6231"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "http://page.test:18421/",
+              "redacted": false,
+              "correlation": "53f25bc7"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "http://page.test:18421/",
+              "redacted": false,
+              "correlation": "53f25bc7"
+            },
+            "frameUrl": {
+              "status": "observed",
+              "url": "http://page.test:18421/",
+              "redacted": false,
+              "correlation": "53f25bc7"
+            },
+            "finalUrl": {
+              "status": "unavailable"
+            },
+            "redirects": []
+          },
+          "sourceKind": "image",
+          "http": null,
+          "event": 7,
+          "acquisitionCode": "SOURCE_PERMISSION_REQUIRED",
+          "acquired": false,
+          "sourceRejected": true,
+          "durationMs": 5072,
+          "consecutive": 1
+        }
+      ],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "blocked",
+          "attempts": [
+            "7e39921ccc3a44ffab9867071359d8eb"
+          ],
+          "initial": {
+            "id": "b918896504159380bdaf3102c5a28a26ad8c819f17de8386b198639aa6a0d1b7",
+            "displayed": {
+              "status": "observed",
+              "correlation": "b918896504159380bdaf3102c5a28a26ad8c819f17de8386b198639aa6a0d1b7",
+              "url": "http://images.test:18421/picture.png",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+              "url": "http://page.test:18421/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "reason": "SOURCE_FAILURE_LIMIT_REACHED"
+        }
+      ],
+      "route": "redown",
+      "actualTop": {
+        "status": "observed",
+        "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+        "url": "http://page.test:18421/",
+        "redacted": false
+      },
+      "limitReached": true,
+      "totals": {
+        "planned": 1,
+        "attempted": 1,
+        "verified": 0,
+        "attemptedSlots": 1,
+        "unattempted": 0,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 1,
+        "rejectedSources": 1,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 1,
+        "skipped": 0,
+        "untested": 0,
+        "incomplete": 1,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 1,
+          "acquisition": 0.0,
+          "delivery": 0.0
+        },
+        "rightClickAll": {
+          "attempted": 1,
+          "acquisition": 0.0,
+          "delivery": 0.0
+        }
+      }
+    }
+  ],
+  "kitSource": "b42a07e2504204685b17f40f78563e5028f88a4d",
+  "source": "415ef101e84c47df41000b7f2c790821b90c57d9",
+  "buildHash": "5e2493a5c82e2c4e61ed1fdf183b60177885dbb8f015a0a887ff234b93a7eb8e",
+  "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+  "chrome": "159.0.8154.107",
+  "installedVerified": true,
+  "readyRoutes": [
+    "general",
+    "redown"
+  ],
+  "providerStates": {
+    "google": "disconnected",
+    "dropbox": "disconnected",
+    "onedrive": "disconnected"
+  },
+  "ended": "2026-12-16T23:34:23.647236+00:00",
+  "totals": {
+    "planned": 1,
+    "attempted": 1,
+    "verified": 0,
+    "attemptedSlots": 1,
+    "unattempted": 0,
+    "failedSlots": 0,
+    "receiptComplete": 0,
+    "independent": 0,
+    "failedAttempts": 1,
+    "rejectedSources": 1,
+    "replacements": 0,
+    "uncertain": 0,
+    "blocked": 1,
+    "skipped": 0,
+    "untested": 0,
+    "incomplete": 1,
+    "completion": 0.0,
+    "rightClickFirst": {
+      "attempted": 1,
+      "acquisition": 0.0,
+      "delivery": 0.0
+    },
+    "rightClickAll": {
+      "attempted": 1,
+      "acquisition": 0.0,
+      "delivery": 0.0
+    }
+  },
+  "groups": {
+    "1": {
+      "planned": 1,
+      "attempted": 1,
+      "verified": 0,
+      "attemptedSlots": 1,
+      "unattempted": 0,
+      "failedSlots": 0,
+      "receiptComplete": 0,
+      "independent": 0,
+      "failedAttempts": 1,
+      "rejectedSources": 1,
+      "replacements": 0,
+      "uncertain": 0,
+      "blocked": 1,
+      "skipped": 0,
+      "untested": 0,
+      "incomplete": 1,
+      "completion": 0.0,
+      "rightClickFirst": {
+        "attempted": 1,
+        "acquisition": 0.0,
+        "delivery": 0.0
+      },
+      "rightClickAll": {
+        "attempted": 1,
+        "acquisition": 0.0,
+        "delivery": 0.0
+      }
+    }
+  }
+}

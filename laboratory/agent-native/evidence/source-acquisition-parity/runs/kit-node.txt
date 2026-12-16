@@ -1,0 +1,14 @@
+✔ immutable media preference even on a linked image without a frame (1.691912ms)
+✔ Base same transport, redirects, credentials, validation and timeouts (170.032226ms)
+✔ Mini same transport, redirects, credentials, validation and timeouts (110.197567ms)
+✔ Chrome permission API failure vs withheld (1.030403ms)
+✔ two concurrent full 32 MiB sources through the actual Local mark and digest proof (16946.437079ms)
+✔ recorded redacted gesture and rejection survive real export (33.592231ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17491.992801

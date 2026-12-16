@@ -1,0 +1,17 @@
+.........................<test-root>/v/lib/python3.12/site-packages/pyscreeze/__init__.py:81: ResourceWarning: unclosed file <_io.BufferedReader name=8>
+  whichProc = subprocess.Popen(['which', 'scrot'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<test-root>/v/lib/python3.12/site-packages/pyscreeze/__init__.py:81: ResourceWarning: unclosed file <_io.BufferedReader name=10>
+  whichProc = subprocess.Popen(['which', 'scrot'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....................................................................
+----------------------------------------------------------------------
+Ran 93 tests in 23.075s
+
+OK
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=9>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=12>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=8>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=11>
+sys:1: ResourceWarning: unclosed <socket.socket fd=10, family=1, type=1, proto=0, raddr=/tmp/.X11-unix/X92>
+sys:1: ResourceWarning: unclosed <socket.socket fd=13, family=1, type=1, proto=0, raddr=/tmp/.X11-unix/X92>
