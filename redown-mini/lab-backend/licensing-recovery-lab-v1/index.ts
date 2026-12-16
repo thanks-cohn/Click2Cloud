@@ -1,4 +1,4 @@
-// SANDBOX ONLY — separately approved recovery keys; no production identity claims.
+// SANDBOX ONLY — automatic redemption of one explicitly enabled paid fixture; no production identity claims.
 // Existing webhook is the ONLY payment-to-license issuer. Never trust a redirect or client payment claim.
 import postgres from "npm:postgres@3.4.7";
 import {b64,unb64,utf8,sha,hex,publicJwk,thumb,issueLease} from "./crypto-reference.mjs";
@@ -38,15 +38,16 @@ Deno.serve(async req=>{
   const decision=await sql.begin(async tx=>{
    const q=(s:string,a:unknown[]=[])=>tx.unsafe(s,a);
    await q("set local statement_timeout='8s'");await q("set local lock_timeout='5s'");
-   const [g]=await q("select g.owner_id,g.attempt_id,g.recovery_hash from licensing_dev.guest_lab_recovery_admissions r join licensing_dev.guest_lab_admissions g on g.key_thumbprint=r.original_key_thumbprint where r.key_thumbprint=$1 and r.enabled and r.approved_until>clock_timestamp() for update of r,g",[fp]);
-   if(!g)return {error:"LAB_ADMISSION_REQUIRED",status:403};
-   await q("delete from licensing_dev.guest_lab_recovery_requests where key_thumbprint=$1 and received_at<clock_timestamp()-interval '1 hour'",[fp]);
-   const [n]=await q("select count(*)::int n from licensing_dev.guest_lab_recovery_requests where key_thumbprint=$1 and received_at>clock_timestamp()-interval '10 minutes'",[fp]);
-   if(n.n>=8)return {error:"RATE_LIMITED",status:429};
-   const inserted=await q("insert into licensing_dev.guest_lab_recovery_requests(key_thumbprint,request_id) values($1,$2) on conflict do nothing returning request_id",[fp,requestId]);
+   // Single fixture allowlist, NOT installation allowlist. Global and per-key limits persist before Stripe calls.
+   const [gate]=await q("select license_id from licensing_dev.guest_lab_automatic_recovery_gate where license_id=$1 and enabled and expires_at>clock_timestamp() for update",["981174a1-8c4a-4c5b-9a99-a1071f7e89da"]);
+   if(!gate)return {error:"LICENSE_UNAVAILABLE",status:409};
+   await q("delete from licensing_dev.guest_lab_automatic_recovery_requests where license_id=$1 and received_at<clock_timestamp()-interval '1 hour'",[gate.license_id]);
+   const [n]=await q("select count(*) filter(where received_at>clock_timestamp()-interval '1 minute')::int global_n,count(*) filter(where key_thumbprint=$2 and received_at>clock_timestamp()-interval '10 minutes')::int key_n from licensing_dev.guest_lab_automatic_recovery_requests where license_id=$1",[gate.license_id,fp]);
+   if(n.global_n>=60||n.key_n>=8)return {error:"RATE_LIMITED",status:429};
+   const inserted=await q("insert into licensing_dev.guest_lab_automatic_recovery_requests(license_id,key_thumbprint,request_id) values($1,$2,$3) on conflict do nothing returning request_id",[gate.license_id,fp,requestId]);
    if(!inserted.length)return {error:"REQUEST_REPLAY",status:409};
-   // Commit the attempt record even on wrong code. No reusable hash supplied by client.
-   if(g.recovery_hash!==recoveryHash)return {error:"RECOVERY_CODE_INVALID",status:403};
+   const [g]=await q("select g.owner_id,g.attempt_id from licensing_dev.guest_lab_admissions g join licensing_dev.purchases p on p.checkout_attempt_id=g.attempt_id join licensing_dev.licenses l on l.purchase_id=p.id where l.id=$1 and g.recovery_hash=$2",[gate.license_id,recoveryHash]);
+   if(!g)return {error:"RECOVERY_CODE_INVALID",status:403};
    const [l]=await q("select l.id,p.stripe_payment_id from licensing_dev.licenses l join licensing_dev.purchases p on p.id=l.purchase_id where p.checkout_attempt_id=$1 and l.owner_id=$2 and l.state='active' and p.state='paid' and not p.livemode and p.stripe_account_id=$3 and p.amount_minor=699 and p.currency='usd'",[g.attempt_id,g.owner_id,account]);
    if(!l)return {error:"LICENSE_UNAVAILABLE",status:409};
    return {owner:g.owner_id,attempt:g.attempt_id,license:l.id,payment:l.stripe_payment_id};
@@ -61,8 +62,8 @@ Deno.serve(async req=>{
   const result=await sql.begin(async tx=>{
    const q=(s:string,a:unknown[]=[])=>tx.unsafe(s,a);
    await q("set local statement_timeout='8s'");await q("set local lock_timeout='5s'");
-   const [g]=await q("select g.owner_id,g.attempt_id from licensing_dev.guest_lab_recovery_admissions r join licensing_dev.guest_lab_admissions g on g.key_thumbprint=r.original_key_thumbprint where r.key_thumbprint=$1 and r.enabled and r.approved_until>clock_timestamp() and g.recovery_hash=$2 for update of r,g",[fp,recoveryHash]);
-   if(!g||g.owner_id!==decision.owner||g.attempt_id!==decision.attempt)throw fail("LAB_ADMISSION_REQUIRED",403);
+   const [g]=await q("select g.owner_id,g.attempt_id from licensing_dev.guest_lab_automatic_recovery_gate gate join licensing_dev.licenses l on l.id=gate.license_id join licensing_dev.purchases p on p.id=l.purchase_id join licensing_dev.guest_lab_admissions g on g.attempt_id=p.checkout_attempt_id where gate.license_id=$1 and gate.enabled and gate.expires_at>clock_timestamp() and g.recovery_hash=$2 for update of gate,g",[decision.license,recoveryHash]);
+   if(!g||g.owner_id!==decision.owner||g.attempt_id!==decision.attempt)throw fail("LICENSE_UNAVAILABLE",409);
    await q("select licensing_dev.lock_owner_product($1,$2)",[g.owner_id,sku]);
    const [l]=await q("select l.id,l.generation from licensing_dev.licenses l join licensing_dev.purchases p on p.id=l.purchase_id where l.id=$1 and l.owner_id=$2 and l.state='active' and p.state='paid' and p.checkout_attempt_id=$3 and p.stripe_payment_id=$4",[decision.license,g.owner_id,g.attempt_id,decision.payment]);
    if(!l)throw fail("LICENSE_UNAVAILABLE");
