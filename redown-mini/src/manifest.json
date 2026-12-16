@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ReDown",
-  "description": "Save selected files and visible-tab screenshots to Local, Google Drive, Dropbox or OneDrive.",
-  "version": "0.1.15",
+  "name": "ReDown — LICENSING LAB ONLY",
+  "description": "Disposable sandbox licensing experiment; do not install in your normal profile.",
+  "version": "0.1.15.901",
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {
@@ -39,7 +39,8 @@
     "https://*.sharepoint.com/*",
     "https://*.onedrive.com/*",
     "https://*.sharepoint-df.com/*",
-    "https://*.my.microsoftpersonalcontent.com/*"
+    "https://*.my.microsoftpersonalcontent.com/*",
+    "https://gkgckwnnecaeyugpyrnt.supabase.co/*"
   ],
   "commands": {
     "screenshot.capture.alt-q": {
@@ -69,5 +70,9 @@
     "scopes": [
       "https://www.googleapis.com/auth/drive.file"
     ]
+  },
+  "options_ui": {
+    "page": "licensing-lab.html",
+    "open_in_tab": true
   }
 }

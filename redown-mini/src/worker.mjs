@@ -12,6 +12,7 @@ import { createOneDrive } from './onedrive.mjs';
 import { createGoogle } from './google.mjs';
 import { presenter } from './notifications.mjs';
 import { createOperations } from './operations.mjs';
+import { createLabGate } from './licensing-lab-gate.mjs';
 
 const debugKey = 'redown-mini.debug.v1';
 
@@ -55,7 +56,7 @@ export function start(api, options = {}) {
     feedback.notify(event, started);
     void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});
   }
-  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, dropbox, onedrive, outcome, emit });
+  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, dropbox, onedrive, outcome, emit, authorizeRemote: createLabGate({storage}) });
   const menu = createMenu(api);
   const shelfUrl = api.runtime.getURL('shelf.html');
   let nextCapture = 0;

@@ -75,7 +75,7 @@ function validFilename(output) {
 }
 
 export function createOperations(storage, downloads, { extensionId, google, dropbox, onedrive, outcome, emit = () => {}, clock = Date.now,
-  id = crypto.randomUUID.bind(crypto) }) {
+  id = crypto.randomUUID.bind(crypto), authorizeRemote = async () => ({allow:true}) }) {
   let pending = Promise.resolve();
   const providers = {google,dropbox,onedrive};
   const cloud = output => ['google','dropbox','onedrive'].includes(output.provider);
@@ -302,6 +302,11 @@ export function createOperations(storage, downloads, { extensionId, google, drop
 
   async function dispatchCloud(row, output, bytes) {
     return providerSlot(async () => {
+      // Sandbox experiment: gate only new remote writes, after authority is bound.
+      let decision;
+      try { decision = await authorizeRemote({provider:output.provider,kind:row.kind,outputId:output.id}); }
+      catch { decision = {allow:false,code:'LAB_AUTHORITY_UNAVAILABLE'}; }
+      if (decision?.allow !== true) return settle(row.id, output.index, {state:'failed',code:decision?.code ?? 'LAB_PREMIUM_REQUIRED'});
       emit('operations','dispatch',{provider:output.provider,operationId:row.id,outputId:output.id});
       let published = false;
       try {
