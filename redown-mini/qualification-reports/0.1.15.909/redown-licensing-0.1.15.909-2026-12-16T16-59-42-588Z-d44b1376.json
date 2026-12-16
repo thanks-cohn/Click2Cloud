@@ -1,0 +1,475 @@
+{
+  "schema": "ez-forms/redown-licensing-qualification",
+  "schemaVersion": 1,
+  "source": "owner-reported",
+  "runId": "9d0b5289-0fa9-4eae-b4ee-1a0cb71c41ae",
+  "startedAt": "2026-12-16T16:27:27.010Z",
+  "parentReportId": null,
+  "reportId": "d44b1376-d9cc-4e87-a81c-0bb1227534bb",
+  "timestampUtc": "2026-12-16T16:59:42.588Z",
+  "version": "0.1.15.909",
+  "commit": "dfd7f83f224aa691bba0dfa1ad5c62dbbd8d7a86",
+  "environment": "",
+  "tester": "",
+  "overall": "",
+  "repository": "thanks-cohn/Click2Cloud",
+  "branch": "test-extension-edit-expreiment",
+  "results": [
+    {
+      "id": "01-01",
+      "section": "Clean installation",
+      "check": "Fresh Chrome profile with exact version installed",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:31:53.993Z"
+    },
+    {
+      "id": "01-02",
+      "section": "Clean installation",
+      "check": "Local right-click save succeeds without Premium",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:32:38.733Z"
+    },
+    {
+      "id": "01-03",
+      "section": "Clean installation",
+      "check": "Local screenshot succeeds without Premium",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:32:41.772Z"
+    },
+    {
+      "id": "01-04",
+      "section": "Clean installation",
+      "check": "Unpaid cloud saves denied before provider publish",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:35:52.530Z"
+    },
+    {
+      "id": "01-05",
+      "section": "Clean installation",
+      "check": "Unlock Premium and Enter License Key accessible",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:48:41.169Z"
+    },
+    {
+      "id": "02-01",
+      "section": "Purchase",
+      "check": "Unlock Premium opens Stripe sandbox checkout at $6.99",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:48:46.094Z"
+    },
+    {
+      "id": "02-02",
+      "section": "Purchase",
+      "check": "Cancel checkout leaves Premium locked",
+      "status": "N/A",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:17.565Z"
+    },
+    {
+      "id": "02-03",
+      "section": "Purchase",
+      "check": "Reopen checkout and complete sandbox payment",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:13.559Z"
+    },
+    {
+      "id": "02-04",
+      "section": "Purchase",
+      "check": "Return to redown.online",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:48:54.380Z"
+    },
+    {
+      "id": "02-05",
+      "section": "Purchase",
+      "check": "Premium activates automatically without operator approval",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:48:56.434Z"
+    },
+    {
+      "id": "02-06",
+      "section": "Purchase",
+      "check": "Exactly one verified purchase and one license created",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:10.770Z"
+    },
+    {
+      "id": "03-01",
+      "section": "License email",
+      "check": "Actual license email reaches inbox",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:23.914Z"
+    },
+    {
+      "id": "03-02",
+      "section": "License email",
+      "check": "Email contains usable key (do not record key)",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:27.136Z"
+    },
+    {
+      "id": "03-03",
+      "section": "License email",
+      "check": "Emailed key matches original key",
+      "status": "N/A",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:32.649Z"
+    },
+    {
+      "id": "03-04",
+      "section": "License email",
+      "check": "Repeated activation checks do not send duplicate mail",
+      "status": "N/A",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:37.516Z"
+    },
+    {
+      "id": "03-05",
+      "section": "License email",
+      "check": "Mail failure does not revoke Premium or prevent recovery",
+      "status": "N/A",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:41.301Z"
+    },
+    {
+      "id": "04-01",
+      "section": "Redemption",
+      "check": "Second fresh Chrome profile activates with emailed key",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:48.743Z"
+    },
+    {
+      "id": "04-02",
+      "section": "Redemption",
+      "check": "Third independent profile activates",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:47.072Z"
+    },
+    {
+      "id": "04-03",
+      "section": "Redemption",
+      "check": "Fourth independent profile rejected with INSTALLATION_LIMIT",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:56:51.766Z"
+    },
+    {
+      "id": "04-04",
+      "section": "Redemption",
+      "check": "Invalid key rejected",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "04-05",
+      "section": "Redemption",
+      "check": "Same-installation retry consumes no additional slot",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-01",
+      "section": "Premium provider saves",
+      "check": "Google Drive — root right-click",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-02",
+      "section": "Premium provider saves",
+      "check": "Google Drive — folder right-click",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-03",
+      "section": "Premium provider saves",
+      "check": "Google Drive — root screenshot",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-04",
+      "section": "Premium provider saves",
+      "check": "Google Drive — folder screenshot",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-05",
+      "section": "Premium provider saves",
+      "check": "Dropbox — root right-click",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-06",
+      "section": "Premium provider saves",
+      "check": "Dropbox — folder right-click",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-07",
+      "section": "Premium provider saves",
+      "check": "Dropbox — root screenshot",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-08",
+      "section": "Premium provider saves",
+      "check": "Dropbox — folder screenshot",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-09",
+      "section": "Premium provider saves",
+      "check": "OneDrive — root right-click",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-10",
+      "section": "Premium provider saves",
+      "check": "OneDrive — folder right-click",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-11",
+      "section": "Premium provider saves",
+      "check": "OneDrive — root screenshot",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-12",
+      "section": "Premium provider saves",
+      "check": "OneDrive — folder screenshot",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-13",
+      "section": "Premium provider saves",
+      "check": "Multi-provider screenshot saves",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-14",
+      "section": "Premium provider saves",
+      "check": "Verify actual provider files/receipts independently",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "05-15",
+      "section": "Premium provider saves",
+      "check": "Local functionality unaffected",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "06-01",
+      "section": "Persistence and resilience",
+      "check": "Chrome restart preserves Premium",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "06-02",
+      "section": "Persistence and resilience",
+      "check": "Computer restart preserves Premium",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:57:55.794Z"
+    },
+    {
+      "id": "06-03",
+      "section": "Persistence and resilience",
+      "check": "Extension reload preserves Premium",
+      "status": "PASS",
+      "notes": "",
+      "observedAt": "2026-12-16T16:58:11.412Z"
+    },
+    {
+      "id": "06-04",
+      "section": "Persistence and resilience",
+      "check": "Interrupted checkout resumes without duplicate purchase",
+      "status": "N/A",
+      "notes": "",
+      "observedAt": "2026-12-16T16:58:14.306Z"
+    },
+    {
+      "id": "06-05",
+      "section": "Persistence and resilience",
+      "check": "Close and reopen licensing page during activation",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "06-06",
+      "section": "Persistence and resilience",
+      "check": "Temporary network failure preserves valid cached lease",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "06-07",
+      "section": "Persistence and resilience",
+      "check": "Automatic renewal after refresh threshold",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "06-08",
+      "section": "Persistence and resilience",
+      "check": "Expired authorization cannot permit unauthorized saves",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "07-01",
+      "section": "Security and accounting",
+      "check": "Modified signed authorization rejected",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "07-02",
+      "section": "Security and accounting",
+      "check": "Copied authorization rejected on unrelated installation",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "07-03",
+      "section": "Security and accounting",
+      "check": "Concurrent redemption cannot exceed three slots",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "07-04",
+      "section": "Security and accounting",
+      "check": "Refunded/disputed payments cannot issue new authorization",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "07-05",
+      "section": "Security and accounting",
+      "check": "Cancelled checkout cannot create license",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "07-06",
+      "section": "Security and accounting",
+      "check": "No manual approval consulted",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "07-07",
+      "section": "Security and accounting",
+      "check": "Diagnostics contain no raw keys or private credentials",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "08-01",
+      "section": "Final qualification",
+      "check": "Broader CI regression failures resolved or accounted for",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "08-02",
+      "section": "Final qualification",
+      "check": "Committed backend matches deployment",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "08-03",
+      "section": "Final qualification",
+      "check": "Physical browser/provider evidence recorded",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "08-04",
+      "section": "Final qualification",
+      "check": "Outstanding limitations documented",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    },
+    {
+      "id": "08-05",
+      "section": "Final qualification",
+      "check": "Final qualification report and commit reference published",
+      "status": "NOT_TESTED",
+      "notes": "",
+      "observedAt": null
+    }
+  ],
+  "summary": {
+    "NOT_TESTED": 34,
+    "PASS": 17,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "N/A": 5,
+    "total": 56
+  }
+}
