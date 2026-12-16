@@ -1,4 +1,4 @@
-// SANDBOX ONLY — single owner-approved installation experiment. No customer Auth accounts.
+// Sandbox self-service checkout; proof-bound installation identity, no customer account.
 // Existing webhook is the ONLY payment-to-license issuer. Never trust a redirect or client payment claim.
 import postgres from "npm:postgres@3.4.7";
 import {b64,unb64,utf8,sha,hex,publicJwk,thumb,issueLease} from "./crypto-reference.mjs";
@@ -7,7 +7,7 @@ const sku="redown-unlimited",account="acct_1NDbyyCddXlFSjNG",price="price_1UnGhN
 const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
 const sec=(v:unknown)=>Math.floor(new Date(v as string).getTime()/1000);
 const fail=(code:string,status=409)=>Object.assign(Error(code),{status});
-const safeCodes=new Set(["INVALID_REQUEST","PROOF_INVALID","LAB_ADMISSION_REQUIRED","RATE_LIMITED","REQUEST_REPLAY","RECOVERY_BINDING_MISMATCH","PURCHASE_DISABLED","CHECKOUT_REVIEW","STRIPE_ACCOUNT_MISMATCH","STRIPE_REQUEST_FAILED","CHECKOUT_MISMATCH","PAYMENT_NOT_VERIFIED","LICENSE_UNAVAILABLE","INSTALLATION_LIMIT","INSTALLATION_RETIRED","SIGNER_UNAVAILABLE","LEASE_UNAVAILABLE","AUTHORITY_UNAVAILABLE"]);
+const safeCodes=new Set(["INVALID_REQUEST","PROOF_INVALID","RATE_LIMITED","REQUEST_REPLAY","RECOVERY_BINDING_MISMATCH","PURCHASE_DISABLED","CHECKOUT_REVIEW","STRIPE_ACCOUNT_MISMATCH","STRIPE_REQUEST_FAILED","CHECKOUT_MISMATCH","PAYMENT_NOT_VERIFIED","LICENSE_UNAVAILABLE","INSTALLATION_LIMIT","INSTALLATION_RETIRED","SIGNER_UNAVAILABLE","LEASE_UNAVAILABLE","AUTHORITY_UNAVAILABLE"]);
 function reply(code:string,status:number,requestId:string,detail:Record<string,unknown>={}){return Response.json({version:1,code,requestId,...detail},{status,headers:{"cache-control":"no-store","x-content-type-options":"nosniff"}})}
 async function bounded(req:Request){if(!req.body)throw fail("INVALID_REQUEST",400);const rd=req.body.getReader(),chunks:Uint8Array[]=[];let n=0;try{while(true){const {done,value}=await rd.read();if(done)break;n+=value.length;if(n>8192){await rd.cancel();throw fail("INVALID_REQUEST",400)}chunks.push(value)}}finally{rd.releaseLock()}const all=new Uint8Array(n);let offset=0;for(const c of chunks){all.set(c,offset);offset+=c.length}try{return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(all))}catch{throw fail("INVALID_REQUEST",400)}}
 async function stripe(key:string,path:string,body?:URLSearchParams,idem?:string){
@@ -41,14 +41,24 @@ Deno.serve(async req=>{
  }catch(e){return reply(e?.message==="INVALID_REQUEST"?"INVALID_REQUEST":"PROOF_INVALID",e?.message==="INVALID_REQUEST"?400:403,requestId)}
  const sql=postgres(db,{max:1,prepare:false,connect_timeout:5,idle_timeout:5});
  try{
-  // Authorization is based on owner-approved key fingerprint + live proof, not email or public API key.
+  // Authorization is based on live installation proof and the payment binding.
   const decision=await sql.begin(async tx=>{
    const q=(s:string,a:unknown[]=[])=>tx.unsafe(s,a);
    await q("set local statement_timeout='8s'");await q("set local lock_timeout='5s'");
-   const [g]=await q("select * from licensing_dev.guest_lab_admissions where key_thumbprint=$1 and enabled and approved_until>clock_timestamp() for update",[fp]);
-   if(!g)throw fail("LAB_ADMISSION_REQUIRED",403);
+   let [g]=await q("select * from licensing_dev.guest_lab_installations where key_thumbprint=$1 for update",[fp]);
+   if(!g){
+    if(body.action!=="checkout")return {kind:"pending",code:"NO_CHECKOUT"};
+    // Throttle automated creation, never require an operator or preapproved fingerprint.
+    await q("select pg_advisory_xact_lock(192726,1)");
+    [g]=await q("select * from licensing_dev.guest_lab_installations where key_thumbprint=$1 for update",[fp]);
+    if(!g){
+     const [n]=await q("select count(*) filter(where created_at>clock_timestamp()-interval '1 minute')::int minute_n,count(*) filter(where created_at>clock_timestamp()-interval '1 hour')::int hour_n from licensing_dev.guest_lab_installations");
+     if(n.minute_n>=60||n.hour_n>=300)throw fail("RATE_LIMITED",429);
+     [g]=await q("insert into licensing_dev.guest_lab_installations(key_thumbprint) values($1) returning *",[fp]);
+    }
+   }
    if(g.recovery_hash!==null&&g.recovery_hash!==body.recoveryHash)throw fail("RECOVERY_BINDING_MISMATCH",403);
-   // Keep replay records longer than accepted timestamp skew. Bound approved-key traffic.
+   // Keep replay records longer than accepted timestamp skew. Bound installation traffic.
    await q("delete from licensing_dev.guest_lab_requests where key_thumbprint=$1 and received_at<clock_timestamp()-interval '10 minutes'",[fp]);
    const [count]=await q("select count(*)::int n from licensing_dev.guest_lab_requests where key_thumbprint=$1 and received_at>clock_timestamp()-interval '1 minute'",[fp]);
    if(count.n>=16)throw fail("RATE_LIMITED",429);
@@ -56,11 +66,11 @@ Deno.serve(async req=>{
    if(!replay.length)throw fail("REQUEST_REPLAY",409);
    await q("select licensing_dev.lock_owner_product($1,$2)",[g.owner_id,sku]);
    if(body.action==="checkout"&&!g.attempt_id){
-    // Explicit one-installation LAB purchase route. General sale switches must stay OFF.
+    // Sandbox purchase route. General live sale switches stay off.
     const [b]=await q("select b.id,b.policy_version from licensing_dev.price_bindings b join licensing_dev.products p on p.sku=b.sku where b.sku=$1 and b.stripe_account_id=$2 and b.stripe_price_id=$3 and b.stripe_product_id=$4 and b.amount_minor=699 and b.currency='usd' and not b.livemode and not b.enabled and not p.purchase_enabled and b.policy_version=p.current_policy_version and b.policy_version=1",[sku,account,price,product]);
     if(!b)throw fail("PURCHASE_DISABLED",403);
     const [a]=await q("insert into licensing_dev.checkout_attempts(owner_id,sku,price_binding_id,policy_version,state) values($1,$2,$3,$4,'pending') returning id",[g.owner_id,sku,b.id,b.policy_version]);
-    await q("update licensing_dev.guest_lab_admissions set attempt_id=$2,recovery_hash=$3 where key_thumbprint=$1",[fp,a.id,body.recoveryHash]);g.attempt_id=a.id;
+    await q("update licensing_dev.guest_lab_installations set attempt_id=$2,recovery_hash=$3 where key_thumbprint=$1",[fp,a.id,body.recoveryHash]);g.attempt_id=a.id;
    }
    if(!g.attempt_id)return {kind:"pending",code:"NO_CHECKOUT"};
    const [a]=await q("select id,owner_id,state,stripe_session_id,created_at from licensing_dev.checkout_attempts where id=$1 and owner_id=$2",[g.attempt_id,g.owner_id]);
@@ -98,8 +108,8 @@ Deno.serve(async req=>{
   const result=await sql.begin(async tx=>{
    const q=(s:string,a:unknown[]=[])=>tx.unsafe(s,a);
    await q("set local statement_timeout='8s'");await q("set local lock_timeout='5s'");
-   const [g]=await q("select owner_id,attempt_id from licensing_dev.guest_lab_admissions where key_thumbprint=$1 and enabled and approved_until>clock_timestamp() and recovery_hash=$2 for update",[fp,body.recoveryHash]);
-   if(!g||g.owner_id!==decision.owner||g.attempt_id!==decision.attempt)throw fail("LAB_ADMISSION_REQUIRED",403);
+   const [g]=await q("select owner_id,attempt_id from licensing_dev.guest_lab_installations where key_thumbprint=$1 and recovery_hash=$2 for update",[fp,body.recoveryHash]);
+   if(!g||g.owner_id!==decision.owner||g.attempt_id!==decision.attempt)throw fail("RECOVERY_BINDING_MISMATCH",403);
    await q("select licensing_dev.lock_owner_product($1,$2)",[g.owner_id,sku]);
    const [l]=await q("select l.id,l.generation from licensing_dev.licenses l join licensing_dev.purchases p on p.id=l.purchase_id where l.id=$1 and l.owner_id=$2 and l.state='active' and p.state='paid' and p.checkout_attempt_id=$3 and p.stripe_payment_id=$4",[decision.license,g.owner_id,g.attempt_id,decision.payment]);
    if(!l)throw fail("LICENSE_UNAVAILABLE");

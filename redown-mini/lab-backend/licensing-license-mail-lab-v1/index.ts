@@ -1,4 +1,4 @@
-// SANDBOX ONLY — automatic redemption of one explicitly enabled paid fixture; no production identity claims.
+// Sandbox license email, authorized by verified payment and original installation proof.
 // Existing webhook is the ONLY payment-to-license issuer. Never trust a redirect or client payment claim.
 import postgres from "npm:postgres@3.4.7";
 import {b64,unb64,utf8,sha,hex,publicJwk,thumb,issueLease} from "./crypto-reference.mjs";
@@ -7,7 +7,7 @@ const sku="redown-unlimited",account="acct_1NDbyyCddXlFSjNG",price="price_1UnGhN
 const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
 const sec=(v:unknown)=>Math.floor(new Date(v as string).getTime()/1000);
 const fail=(code:string,status=409)=>Object.assign(Error(code),{status});
-const safeCodes=new Set(["INVALID_REQUEST","PROOF_INVALID","LAB_ADMISSION_REQUIRED","RATE_LIMITED","REQUEST_REPLAY","RECOVERY_BINDING_MISMATCH","RECOVERY_CODE_INVALID","PURCHASE_DISABLED","CHECKOUT_REVIEW","STRIPE_ACCOUNT_MISMATCH","STRIPE_REQUEST_FAILED","CHECKOUT_MISMATCH","PAYMENT_NOT_VERIFIED","LICENSE_UNAVAILABLE","INSTALLATION_LIMIT","INSTALLATION_RETIRED","SIGNER_UNAVAILABLE","LEASE_UNAVAILABLE","AUTHORITY_UNAVAILABLE"]);
+const safeCodes=new Set(["INVALID_REQUEST","PROOF_INVALID","RATE_LIMITED","REQUEST_REPLAY","RECOVERY_BINDING_MISMATCH","RECOVERY_CODE_INVALID","PURCHASE_DISABLED","CHECKOUT_REVIEW","STRIPE_ACCOUNT_MISMATCH","STRIPE_REQUEST_FAILED","CHECKOUT_MISMATCH","PAYMENT_NOT_VERIFIED","LICENSE_UNAVAILABLE","INSTALLATION_LIMIT","INSTALLATION_RETIRED","SIGNER_UNAVAILABLE","LEASE_UNAVAILABLE","AUTHORITY_UNAVAILABLE"]);
 function reply(code:string,status:number,requestId:string,detail:Record<string,unknown>={}){return Response.json({version:1,code,requestId,...detail},{status,headers:{"cache-control":"no-store","x-content-type-options":"nosniff"}})}
 async function bounded(req:Request){if(!req.body)throw fail("INVALID_REQUEST",400);const rd=req.body.getReader(),chunks:Uint8Array[]=[];let n=0;try{while(true){const {done,value}=await rd.read();if(done)break;n+=value.length;if(n>8192){await rd.cancel();throw fail("INVALID_REQUEST",400)}chunks.push(value)}}finally{rd.releaseLock()}const all=new Uint8Array(n);let offset=0;for(const c of chunks){all.set(c,offset);offset+=c.length}try{return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(all))}catch{throw fail("INVALID_REQUEST",400)}}
 async function stripe(key:string,path:string,body?:URLSearchParams,idem?:string){
@@ -34,7 +34,7 @@ Deno.serve(async req=>{
  }catch{return reply("PROOF_INVALID",403,requestId)}
  const sql=postgres(db,{max:1,prepare:false,connect_timeout:5,idle_timeout:5});
  try{
-  const find="select l.id as license_id,p.stripe_payment_id,a.stripe_session_id from licensing_dev.guest_lab_admissions g join licensing_dev.checkout_attempts a on a.id=g.attempt_id join licensing_dev.purchases p on p.checkout_attempt_id=a.id join licensing_dev.licenses l on l.purchase_id=p.id where g.key_thumbprint=$1 and g.recovery_hash=$2 and g.enabled and g.approved_until>clock_timestamp() and l.state='active' and p.state='paid' and not p.livemode and p.stripe_account_id=$3 and p.amount_minor=699 and p.currency='usd' and exists(select 1 from licensing_dev.activations z where z.license_id=l.id and z.key_thumbprint=g.key_thumbprint and z.state='active')";
+  const find="select l.id as license_id,p.stripe_payment_id,a.stripe_session_id from licensing_dev.guest_lab_installations g join licensing_dev.checkout_attempts a on a.id=g.attempt_id join licensing_dev.purchases p on p.checkout_attempt_id=a.id join licensing_dev.licenses l on l.purchase_id=p.id where g.key_thumbprint=$1 and g.recovery_hash=$2 and l.state='active' and p.state='paid' and not p.livemode and p.stripe_account_id=$3 and p.amount_minor=699 and p.currency='usd' and exists(select 1 from licensing_dev.activations z where z.license_id=l.id and z.key_thumbprint=g.key_thumbprint and z.state='active')";
   const [d]=await sql.unsafe(find,[fp,recoveryHash,account]);
   if(!d)return reply("LICENSE_UNAVAILABLE",403,requestId);
   await checkAccount(key);
@@ -48,10 +48,9 @@ Deno.serve(async req=>{
   if(recipient!=="developer@tinker.services")return reply("SANDBOX_EMAIL_NOT_ALLOWED",409,requestId);
   const state=await sql.begin(async tx=>{
    const q=(s:string,a:unknown[]=[])=>tx.unsafe(s,a);
-   await q("select key_thumbprint from licensing_dev.guest_lab_admissions where key_thumbprint=$1 for update",[fp]);
+   await q("select key_thumbprint from licensing_dev.guest_lab_installations where key_thumbprint=$1 for update",[fp]);
    const [fresh]=await q(find,[fp,recoveryHash,account]);
    if(!fresh||fresh.license_id!==d.license_id||fresh.stripe_payment_id!==d.stripe_payment_id||fresh.stripe_session_id!==d.stripe_session_id)return "LICENSE_UNAVAILABLE";
-   await q("insert into licensing_dev.guest_lab_automatic_recovery_gate(license_id,enabled,expires_at) values($1,true,clock_timestamp()+interval '7 days') on conflict(license_id) do nothing",[d.license_id]);
    const [m]=await q("select * from licensing_dev.guest_lab_license_mail where license_id=$1 for update",[d.license_id]);
    if(m?.state==="accepted")return "LICENSE_MAIL_ALREADY_ACCEPTED";
    if(m?.attempt_count>=3||m?.first_attempt_at&&Date.now()-new Date(m.first_attempt_at).getTime()>23*3600000)return "LICENSE_MAIL_LIMIT";
