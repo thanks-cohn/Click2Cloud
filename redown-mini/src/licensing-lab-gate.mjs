@@ -1,6 +1,6 @@
 // DISPOSABLE SANDBOX EXPERIMENT. Do not transplant into release.
 import {verifyLease,thumb,publicJwk} from './lab-crypto.mjs';
-export const issuer='https://gkgckwnnecaeyugpyrnt.supabase.co/functions/v1/licensing-v1';
+export const issuer='https://gkgckwnnecaeyugpyrnt.supabase.co/functions/v1/licensing-guest-lab-v1';
 export const sku='redown-unlimited';
 export const trust={'sandbox-es256-v1':{kty:'EC',crv:'P-256',x:'owBlhFQKH-ns9bI0XTQ2GjM7CDhQKfUUohUZ6QjtGLo',y:'4uYje7pJy9GTr9gZcAdeNkwqJqr6WCBmLmwzKU3__8E'}};
 export const stateKey='redown-mini.licensing-lab.v1';

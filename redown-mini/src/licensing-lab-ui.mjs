@@ -1,53 +1,60 @@
-// Disposable sandbox UI; no persisted credentials or payment details.
-import {pair,b64,proofBytes,signBytes,thumb} from './lab-crypto.mjs';
-import {issuer,sku,stateKey,keyStore,createLabGate} from './licensing-lab-gate.mjs';
-const $=id=>document.getElementById(id),base=new URL(issuer).origin,storage=chrome.storage.local;
-const publicKey="sb_publishable_P8nxS8EQZmzi0lCoduSaxQ_ncSBzhqc";
+// Disposable guest-payment experiment; no email, password, auth session or privilege key.
+import {pair,b64,utf8,sha,hex,signBytes,thumb} from './lab-crypto.mjs';
+import {issuer,stateKey,keyStore,createLabGate} from './licensing-lab-gate.mjs';
+const $=id=>document.getElementById(id),storage=chrome.storage.local,publicKey="sb_publishable_P8nxS8EQZmzi0lCoduSaxQ_ncSBzhqc";
 const trace=[],safe=x=>typeof x==='string'&&/^[A-Z0-9_]{1,80}$/.test(x)?x:'LAB_REQUEST_FAILED';
 const record=(stage,detail={})=>{trace.push({time:new Date().toISOString(),stage,...detail});if(trace.length>200)trace.shift();$('trace').textContent=JSON.stringify(trace,null,2)};
 const show=(code,detail={})=>{$('result').textContent=JSON.stringify({code,...detail},null,2);record(code,detail)};
-async function json(url,options,stage,requestId){
- const started=performance.now();let r,j;
- try{r=await fetch(url,{...options,redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)});j=await r.json()}
- catch{record(stage,{requestId,latencyMs:Math.round(performance.now()-started),code:'LAB_NETWORK_OR_RESPONSE_FAILED'});throw Error('LAB_NETWORK_OR_RESPONSE_FAILED')}
- const code=typeof j?.code==='string'?safe(j.code):r.ok?'HTTP_OK':'LAB_HTTP_'+r.status;
- record(stage,{requestId,http:r.status,code,latencyMs:Math.round(performance.now()-started)});
- if(!r.ok)throw Error(code);return j
+let busy=false,pollTimer=null,pollUntil=0,lastCheck=0;
+async function keys(){
+ return navigator.locks.request('redown-guest-lab-installation',async()=>{
+  const db=await keyStore();try{
+   let k=await db.read();if(!k)k=await pair();
+   if(!k.privateKey||k.privateKey.extractable!==false)throw Error('LAB_KEY_REQUIRED');
+   if(!k.recoveryCode){k.recoveryCode='RDN-'+b64(crypto.getRandomValues(new Uint8Array(32)));await db.write(k);k=await db.read()}
+   return k;
+  }finally{db.close()}
+ });
 }
-function credentials(){const email=$('email').value.trim(),password=$('password').value;$('password').value='';if(!email.includes('@')||password.length<8)throw Error('TEST_EMAIL_AND_PASSWORD_REQUIRED');return {email,password}}
-let busy=false;
-async function exclusive(work){if(busy)return;busy=true;for(const id of ['signup','checkout','activate','forget'])$(id).disabled=true;try{await work()}catch(e){show('LAB_ACTION_FAILED',{reason:safe(e.message)})}finally{busy=false;for(const id of ['signup','checkout','activate','forget'])$(id).disabled=false}}
-$('signup').onclick=()=>exclusive(async()=>{
- const user=await json(base+'/auth/v1/signup',{method:'POST',headers:{apikey:publicKey,'content-type':'application/json'},body:JSON.stringify(credentials())},'auth.signup');
- if(user.access_token){await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publicKey,authorization:'Bearer '+user.access_token},signal:AbortSignal.timeout(5000)}).catch(()=>{});}
- show('SIGNUP_REQUEST_ACCEPTED',{next:'Confirm email if required, then enter password again. Sandbox admission must be approved before purchasing.'});
-});
-$('status').onclick=async()=>show('GATE_STATUS',await createLabGate({storage})({provider:'google'}));
-$('forget').onclick=()=>exclusive(async()=>{await storage.remove(stateKey);show('LOCAL_LEASE_REMOVED_SERVER_SLOT_UNCHANGED')});
-$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:chrome.runtime.getManifest().version,environment:'sandbox',events:trace},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='redown-licensing-lab-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-async function journey(action){
- let db,token;
- try{
-  const session=await json(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:publicKey,'content-type':'application/json'},body:JSON.stringify(credentials())},'auth.signin');token=session.access_token;
-  const call=(operation,fields)=>{const requestId=crypto.randomUUID();return json(issuer,{method:'POST',headers:{apikey:publicKey,authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({version:1,requestId,operation,...fields})},operation,requestId)};
-  const status=await call('status',{sku});
-  if(status.entitlement?.state!=='active'||status.entitlement?.purchaseState!=='paid'){
-   if(action!=='checkout'){show('PAYMENT_NOT_YET_VERIFIED');return}
-   const checkout=await call('checkout.create',{sku});const u=new URL(checkout.checkoutUrl);
-   if(u.origin!=='https://checkout.stripe.com'||!u.pathname.includes('cs_test_'))throw Error('CHECKOUT_URL_INVALID');
-   await chrome.tabs.create({url:u.href});show('CHECKOUT_OPENED',{next:'Complete test payment, then return and use Check payment & activate.'});return
-  }
-  db=await keyStore();let keys=await db.read();if(!keys){keys=await pair();await db.write(keys);keys=await db.read()}
-  const cnf=await thumb(keys.jwk),saved=(await storage.get(stateKey))[stateKey],refresh=saved?.licenseId===status.entitlement.licenseId&&status.installations?.some(x=>x.id===saved.activationId&&x.state==='active');
-  const purpose=refresh?'refresh':'activate';
-  const challenge=await call('challenge.create',{sku,licenseId:status.entitlement.licenseId,purpose,publicJwk:keys.jwk,...(refresh?{activationId:saved.activationId}:{})});
-  const p=challenge.proof;if(p.owner!==session.user.id||p.license!==status.entitlement.licenseId||p.sku!==sku||p.operation!==purpose||p.challenge!==challenge.challengeId||p.thumbprint!==cnf||p.nonce!==challenge.nonce||p.activation!==(refresh?saved.activationId:null)||p.exp<=Math.floor(Date.now()/1000))throw Error('CHALLENGE_MISMATCH');
-  const bytes=proofBytes(p);if(b64(bytes)!==challenge.signingBytes)throw Error('CHALLENGE_BYTES_MISMATCH');
-  const response=await call(refresh?'activation.refresh':'activation.complete',{challengeId:challenge.challengeId,nonce:challenge.nonce,signature:await signBytes(keys.privateKey,bytes),publicJwk:keys.jwk,...(refresh?{activationId:saved.activationId}:{})});
-  await storage.set({[stateKey]:{licenseId:status.entitlement.licenseId,activationId:response.activationId,lease:response.lease}});
-  const verified=await createLabGate({storage})({provider:'google'});if(!verified.allow){await storage.remove(stateKey);throw Error(verified.code)}
-  show('SIGNED_SANDBOX_LEASE_VERIFIED',{refreshAfter:response.refreshAfter,expiresAt:response.expiresAt});
- }finally{if(token)await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publicKey,authorization:'Bearer '+token},signal:AbortSignal.timeout(5000)}).catch(()=>{});db?.close()}
+async function call(action,k){
+ const fp=await thumb(k.jwk),recoveryHash=hex(await sha(utf8(k.recoveryCode))),requestId=crypto.randomUUID(),iat=Math.floor(Date.now()/1000);
+ const bytes=utf8(JSON.stringify(['redown/guest-lab/v1',action,requestId,iat,fp,recoveryHash]));
+ const signature=await signBytes(k.privateKey,bytes),started=performance.now();let r,j;
+ try{r=await fetch(issuer,{method:'POST',headers:{apikey:publicKey,'content-type':'application/json'},body:JSON.stringify({version:1,action,requestId,iat,publicJwk:k.jwk,recoveryHash,signature}),redirect:'error',credentials:'omit',signal:AbortSignal.timeout(30000)});j=await r.json()}
+ catch{record(action,{requestId,code:'LAB_NETWORK_OR_RESPONSE_FAILED',latencyMs:Math.round(performance.now()-started)});throw Error('LAB_NETWORK_OR_RESPONSE_FAILED')}
+ const code=safe(j?.code);record(action,{requestId,http:r.status,code,latencyMs:Math.round(performance.now()-started)});
+ if(j?.requestId!==requestId||j?.version!==1)throw Error('LAB_RESPONSE_MISMATCH');
+ if(!r.ok)throw Error(code);return j;
+}
+async function exclusive(work){
+ if(busy)return;busy=true;for(const id of ['checkout','activate','status'])$(id).disabled=true;
+ try{await work()}catch(e){const code=safe(e.message);show('LAB_ACTION_FAILED',{reason:code});if(code==='LAB_ADMISSION_REQUIRED'){$('admission').hidden=false;$('fingerprint').textContent=await thumb((await keys()).jwk)}}
+ finally{busy=false;for(const id of ['checkout','activate','status'])$(id).disabled=false}
+}
+function schedule(){clearTimeout(pollTimer);if(Date.now()<pollUntil)pollTimer=setTimeout(async()=>{if(!busy)await exclusive(()=>journey('claim',true));if(pollUntil>Date.now())schedule()},6000)}
+function cancelPoll(){pollUntil=0;clearTimeout(pollTimer)}
+async function journey(action,automatic=false){
+ const k=await keys();lastCheck=Date.now();const response=await call(action,k);$('admission').hidden=true;
+ if(response.code==='CHECKOUT_OPEN'){
+  const u=new URL(response.checkoutUrl);
+  if(u.origin!=='https://checkout.stripe.com'||!u.pathname.includes('cs_test_')||u.username||u.password||response.amountMinor!==699||response.currency!=='usd')throw Error('CHECKOUT_URL_INVALID');
+  await chrome.tabs.create({url:u.href});show('CHECKOUT_OPENED',{next:'Use a Stripe test card. Return to this tab; payment verification is automatic.'});pollUntil=Date.now()+5*60*1000;schedule();return
+ }
+ if(['PAYMENT_PENDING','PAYMENT_PROCESSING','NO_CHECKOUT'].includes(response.code)){
+  if(!automatic)show(response.code,{next:response.code==='NO_CHECKOUT'?'Click Unlock Premium.':'Await verified Stripe webhook. No unlock until payment is verified.'});
+  if(response.code==='PAYMENT_PROCESSING'){pollUntil=Date.now()+5*60*1000;schedule()}return
+ }
+ if(response.code!=='SIGNED_LEASE_ISSUED'||typeof response.lease!=='string'||typeof response.licenseId!=='string'||typeof response.activationId!=='string')throw Error('LAB_RESPONSE_INVALID');
+ await storage.set({[stateKey]:{licenseId:response.licenseId,activationId:response.activationId,lease:response.lease}});
+ const verified=await createLabGate({storage})({provider:'google'});
+ if(!verified.allow){await storage.remove(stateKey);throw Error(verified.code)}
+ cancelPoll();$('premium').hidden=false;$('backup').textContent=k.recoveryCode;
+ show('SIGNED_SANDBOX_LEASE_VERIFIED',{refreshAfter:response.refreshAfter,expiresAt:response.expiresAt});
 }
 $('checkout').onclick=()=>exclusive(()=>journey('checkout'));
-$('activate').onclick=()=>exclusive(()=>journey('activate'));
+$('activate').onclick=()=>exclusive(()=>journey('claim'));
+$('status').onclick=()=>exclusive(async()=>{const v=await createLabGate({storage})({provider:'google'});show('GATE_STATUS',v);if(v.allow){$('premium').hidden=false;$('backup').textContent=(await keys()).recoveryCode}});
+$('copy-fingerprint').onclick=()=>navigator.clipboard.writeText($('fingerprint').textContent).catch(()=>show('COPY_UNAVAILABLE'));
+$('copy-backup').onclick=()=>navigator.clipboard.writeText($('backup').textContent).catch(()=>show('COPY_UNAVAILABLE'));
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:chrome.runtime.getManifest().version,environment:'sandbox',events:trace},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='redown-licensing-lab-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pollUntil>Date.now()&&!busy&&Date.now()-lastCheck>5000)void exclusive(()=>journey('claim',true))});
