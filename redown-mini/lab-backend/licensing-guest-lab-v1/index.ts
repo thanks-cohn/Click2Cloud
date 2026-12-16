@@ -1,6 +1,7 @@
 // Sandbox self-service checkout; proof-bound installation identity, no customer account.
 // Existing webhook is the ONLY payment-to-license issuer. Never trust a redirect or client payment claim.
 import postgres from "npm:postgres@3.4.7";
+import {expiredUnpaid,replaceExpired} from "./expired-checkout.mjs";
 import {b64,unb64,utf8,sha,hex,publicJwk,thumb,issueLease} from "./crypto-reference.mjs";
 const base="https://gkgckwnnecaeyugpyrnt.supabase.co",iss=base+"/functions/v1/licensing-guest-lab-v1";
 const sku="redown-unlimited",account="acct_1NDbyyCddXlFSjNG",price="price_1UnGhNCddXlFSjNGJACh9nj0",product="prod_VouWQuaL2WfMks",signerName="redown_lab_es256_signer_v1";
@@ -19,8 +20,8 @@ async function stripe(key:string,path:string,body?:URLSearchParams,idem?:string)
 async function checkAccount(key:string){const a=await stripe(key,"/v1/account");if(a.id!==account)throw fail("STRIPE_ACCOUNT_MISMATCH",503)}
 function checkoutView(s:any,attempt:string){
  if(s.livemode!==false||s.mode!=="payment"||s.client_reference_id!==attempt||s.amount_total!==699||s.currency!=="usd"||typeof s.id!=="string"||!/^cs_test_[A-Za-z0-9]+$/.test(s.id))throw fail("CHECKOUT_MISMATCH");
- if(s.status==="complete")return {code:"PAYMENT_PROCESSING"};
- if(s.status!=="open")throw fail("CHECKOUT_REVIEW");
+ if(s.status==="complete"||s.payment_status==="paid")return {code:"PAYMENT_PROCESSING"};
+ if(s.status!=="open"||s.payment_status!=="unpaid")throw fail("CHECKOUT_REVIEW");
  const u=new URL(s.url);if(u.origin!=="https://checkout.stripe.com"||!u.pathname.includes(s.id)||u.username||u.password)throw fail("CHECKOUT_MISMATCH");
  return {code:"CHECKOUT_OPEN",checkoutUrl:u.href,amountMinor:699,currency:"usd"};
 }
@@ -82,6 +83,8 @@ Deno.serve(async req=>{
    }
    if(a.state!=="pending")throw fail("CHECKOUT_REVIEW");
    if(body.action==="claim")return {kind:"pending",code:"PAYMENT_PENDING"};
+   const [prior]=await q("select 1 from licensing_dev.purchases where owner_id=$1 and sku=$2 limit 1",[g.owner_id,sku]);
+   if(prior)throw fail("CHECKOUT_REVIEW");
    if(!a.stripe_session_id&&Date.now()-new Date(a.created_at).getTime()>23*3600000)throw fail("CHECKOUT_REVIEW");
    return {kind:"checkout",owner:g.owner_id,attempt:a.id,session:a.stripe_session_id};
   });
@@ -89,8 +92,26 @@ Deno.serve(async req=>{
   if(decision.kind==="checkout"){
    await checkAccount(key);
    let s;
-   if(decision.session)s=await stripe(key,"/v1/checkout/sessions/"+decision.session);
-   else{
+   if(decision.session){
+    s=await stripe(key,"/v1/checkout/sessions/"+decision.session);
+    if(s.id!==decision.session)throw fail("CHECKOUT_MISMATCH");
+    if(s.status==="expired"){
+     // Recheck Stripe only for an expired bound session; ordinary checkout is unchanged.
+     const pi=typeof s.payment_intent==="string"&&/^pi_[A-Za-z0-9]+$/.test(s.payment_intent)?await stripe(key,"/v1/payment_intents/"+s.payment_intent):null;
+     if(!expiredUnpaid(s,decision.attempt,decision.session,pi))throw fail("CHECKOUT_REVIEW");
+     const replacement=await sql.begin(async tx=>{
+      const q=(s:string,a:unknown[]=[])=>tx.unsafe(s,a);
+      await q("set local statement_timeout='8s'");await q("set local lock_timeout='5s'");
+      return replaceExpired(q,{fp,recoveryHash:body.recoveryHash,owner:decision.owner,attempt:decision.attempt,session:decision.session,sku,account,price,product});
+     });
+     if(replacement.code==="PAYMENT_PROCESSING")return reply("PAYMENT_PROCESSING",200,requestId);
+     if(replacement.code!=="REPLACED")throw fail(replacement.code);
+     // A concurrent retry can only reuse the new attempt's Stripe idempotency key.
+     decision.attempt=replacement.attempt;
+     s=undefined;
+    }
+   }
+   if(!s){
     const form=new URLSearchParams({mode:"payment","line_items[0][price]":price,"line_items[0][quantity]":"1","payment_method_types[0]":"card","automatic_tax[enabled]":"false","adaptive_pricing[enabled]":"false",allow_promotion_codes:"false",customer_creation:"always",client_reference_id:decision.attempt,success_url:"https://redown.online/how-to-activate.html",cancel_url:"https://redown.online/?redown_sandbox=cancel","metadata[purpose]":"redown_guest_lab"});
     s=await stripe(key,"/v1/checkout/sessions",form,"redown-guest-lab-"+decision.attempt);
    }
