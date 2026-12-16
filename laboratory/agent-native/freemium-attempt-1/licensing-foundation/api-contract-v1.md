@@ -19,3 +19,6 @@ Suggested errors: PURCHASE_DISABLED, PRICE_UNAVAILABLE, ENTITLEMENT_EXISTS, CHEC
 
 ### Qualified reference (development only)
 See `backend/CRYPTO-QUALIFICATION.md` for the tested canonical proof/lease shapes, SQL adapter correction, 36-check hosted rollback result and outstanding runtime gates. Do not mistake the reference harness for a deployed customer API.
+
+### Runtime status update
+Development-only `licensing-v1` and `stripe-licensing-webhook-v1` are now deployed; see `backend/SANDBOX-RUNTIME-HANDOFF.md` for exact scope and unqualified paths. Fixture-only owner authorization, sandbox Vault signer, checkout creation disabled. Stripe webhook subscribed to checkout.session.completed; actual signed delivery not yet verified. Production contract remains subject to independent review, restricted credentials and full acceptance tests.

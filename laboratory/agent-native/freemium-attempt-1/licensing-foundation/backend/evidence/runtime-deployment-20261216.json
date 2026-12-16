@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-16",
+  "deployments": [
+    {
+      "slug": "licensing-sandbox-probe",
+      "version": 34,
+      "status": "ACTIVE",
+      "scope": "original admin diagnostic"
+    },
+    {
+      "slug": "licensing-v1",
+      "version": 1,
+      "status": "ACTIVE",
+      "scope": "fixture-only authenticated API"
+    },
+    {
+      "slug": "stripe-licensing-webhook-v1",
+      "version": 1,
+      "status": "ACTIVE",
+      "scope": "sandbox checkout event receiver"
+    }
+  ],
+  "endpoint": {
+    "id": "we_1UnHEeCddXlFSjNGN1RqLyla",
+    "livemode": false,
+    "status": "enabled",
+    "events": [
+      "checkout.session.completed"
+    ]
+  },
+  "negative_tests": {
+    "unsigned_webhook": {
+      "status": 401,
+      "code": "SIGNATURE_REQUIRED"
+    },
+    "unauthenticated_api": {
+      "status": 401,
+      "code": "AUTH_REQUIRED"
+    }
+  },
+  "persistent_signer": "PASS",
+  "actual_signed_delivery": "NOT_QUALIFIED",
+  "customer_api_full_journey": "BLOCKED_TEST_TRANSPORT",
+  "transport_attempts": [
+    "SQL HTTP client default timeout 5002 ms",
+    "Transaction-local override still timeout 5002 ms",
+    "Alternative private report runner tool rejected; not deployed"
+  ],
+  "db_state": {
+    "purchases": 1,
+    "active_licenses": 1,
+    "activations": 0,
+    "challenges": 0,
+    "leases": 0,
+    "active_fixture_sessions": 0,
+    "private_report_rows": 0,
+    "purchase_enabled": false
+  },
+  "db_role_access": [
+    {
+      "rolname": "anon",
+      "licensing_access": false,
+      "lab_access": false,
+      "vault_decrypt_select": false
+    },
+    {
+      "rolname": "authenticated",
+      "licensing_access": false,
+      "lab_access": false,
+      "vault_decrypt_select": false
+    },
+    {
+      "rolname": "postgres",
+      "licensing_access": true,
+      "lab_access": true,
+      "vault_decrypt_select": true
+    },
+    {
+      "rolname": "service_role",
+      "licensing_access": false,
+      "lab_access": false,
+      "vault_decrypt_select": true
+    }
+  ],
+  "advisors": {
+    "info": {
+      "rls_enabled_no_policy": 13,
+      "reason": "private intentionally deny client access"
+    },
+    "warn": {
+      "auth_leaked_password_protection": 1,
+      "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+    }
+  },
+  "production_ready": false
+}

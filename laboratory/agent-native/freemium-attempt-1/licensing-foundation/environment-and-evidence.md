@@ -21,3 +21,6 @@ The missing Stripe profile configuration was resolved and a sandbox Checkout Ses
 
 ## Hosted cryptographic qualification
 36/36 checks passed on the actual paid sandbox license, using ephemeral P-256 keys and real private SQL lease primitives in a rollback-only transaction. See `backend/CRYPTO-QUALIFICATION.md` and `backend/evidence/crypto-qualification-20261216.json`. This is not a production signer, customer API or live webhook delivery. All test slots remain available; general purchases remain disabled.
+
+## Sandbox runtime deployment
+See `backend/SANDBOX-RUNTIME-HANDOFF.md` and `backend/evidence/runtime-deployment-20261216.json` for actual deployed API/webhook, persistent signing infrastructure, negative tests, and failed customer API qualification transport. This supersedes earlier references to no deployed API; deployment does not establish full functional qualification. General purchasing remains disabled. Live Stripe untouched.
