@@ -4,7 +4,7 @@
 **Recorded:** 2026-12-16 (Central time)  
 **Applies to:** Click2Cloud repository, ReDown Mini licensing and future RData work  
 **Active development branch:** `rdata-and-refining`  
-**Status:** Two intentionally frozen sandbox checkpoints; neither is a production release.
+**Status:** Two intentionally frozen sandbox checkpoints and one separate visual-only reference; neither checkpoint is a production release.
 
 ## 1. Read this first
 
@@ -75,6 +75,37 @@ Owner additionally reported fresh sandbox purchase after an accidental uninstall
 
 Primary evidence: [physical milestone report](https://github.com/thanks-cohn/Click2Cloud/blob/69a91efb611f50ba86ff3804210d0b5782e63fd8/redown-mini/LICENSING-MILESTONE-0.1.15.917.md), [lifecycle handoff](https://github.com/thanks-cohn/Click2Cloud/blob/0a8ca003c1c50a3bf94db7c37ff561ad50eaae04/redown-mini/LICENSING-LIFECYCLE-917.md).
 
+## 3A. Separate visual reference — Cluddy Edition graft (design only)
+
+| Field | Reference |
+|---|---|
+| Branch | [freemium-attempt-1-graft-01](https://github.com/thanks-cohn/Click2Cloud/tree/freemium-attempt-1-graft-01) |
+| Pinned revision | `f257b1d714c4875d925cc7a22bcaf91fe7f8b609` |
+| Manifest at reference | 0.1.17 |
+| Authority | Aesthetic reference ONLY. Not a functional baseline, fallback, release candidate, or third qualified licensing checkpoint. |
+
+This is the owner's Cluddy Edition graft containing the changed icons, day/night design, sun and moon artwork, and configurable typography. Its identity was verified by inspecting the pinned branch's actual theme assets, CSS, HTML and appearance module paths. No functional qualification is asserted.
+
+### Approved visual reference surfaces
+
+Paths relative to `redown-mini/src/` at the pinned revision:
+
+- `theme-icons/cluddy-day.png` and `theme-icons/cluddy-night.png`: alternate top-left Cluddy artwork; reference the selected mascot silhouettes and outline treatments.
+- `theme-icons/sun.png`, `theme-icons/moon.png`: hand-painted palette switch artwork. Reference day/night icon presentation, sizing and placement; avoid old-icon flashes or unnecessary enclosing button boxes.
+- `theme-icons/local.png`: Local provider artwork. Use the current owner-approved provider artwork and real provider logos where appropriate.
+- `shelf.css`: visual-only palette, typography, borders, shadows, spacing, sizing, card and header/tab treatments. Day and night presentation must cover the entire header, tabs and shelf, not just the cards.
+- `shelf.html`: reference visual arrangement and appearance controls only. Do not copy functional forms, routing controls, event wiring, or settings markup wholesale.
+- `appearance-init.js` and `appearance.mjs`: inspect only to understand appearance behavior (theme switching, font selection, initialization). Reimplement narrowly or reuse reviewed visual-only portions against the current baseline if an aesthetic task actually requires it; no wholesale module transplant.
+- `fonts/`: bundled Finger Paint, Schoolbell, Mansalva, Reenie Beanie and Just Me Again Down Here with their associated license notices. The intended defaults are Finger Paint for the ReDown title and Schoolbell for provider descriptions; retain independent font selection when implementing the appearance request.
+
+### Mandatory precedence and isolation
+
+1. Functional authority: the current `.917`-derived development branch and the two frozen licensing checkpoints. The graft supplies **design intent only**. If any behavior, API, storage, permission, lifecycle, or data contract differs, the functional baseline wins.
+2. Do not merge, rebase onto, cherry-pick whole commits from, or replace the current extension with the graft. No graft worker, provider transports, login/logout, screenshot/right-click routing, notification execution, history implementation, licensing, payment, quota/RData, manifest, storage schemas or other runtime behavior may be inherited merely because it exists in the design branch.
+3. Preserve current direct Stripe checkout, license management and Cluddy licensing-page artwork from .917. The graft is a reference for shelf/provider appearance and day/night controls, not permission to overwrite newer checkout artwork. Current owner instructions take precedence over historical text; use the exact brand spelling **Tinker & Co.** (including the period), even where the graft footer omits it.
+4. If authorized to integrate aesthetics, extract only the required visual assets/styles, preserve font license notices, map visual controls to existing functional seams, and test that the resulting design has no effects on delivery, auth, license verification, save routing, or existing settings. Appearance preferences must be isolated from functional settings. Compare the diff against the current active baseline; explain every nonvisual change.
+5. Treat the graft as a read-only design reference: do not modify it. Its inclusion in this document does not authorize implementation now, does not change the current branch, and does not mark its runtime as working.
+
 ## 4. Untouchables — mandatory preservation rules
 
 1. Never commit, merge, rebase, reset, force-push, delete, rename, or repoint either frozen branch. Do not create changes there even if they are documentation-only. Do not move existing tags. Work only on the active branch or an explicitly authorized experimental descendant.
@@ -128,6 +159,6 @@ A source checkpoint is not a backup of deployed functions, database records, Str
 
 ## 7. Codex handoff
 
-Before implementation, state which checkpoint is the reference, current active SHA, exact requested scope, expected affected files, and regression plan. Use .917 for present behavior and .910 for historical isolation. After implementation, record the new commit, version, build receipt, tests actually executed, tests not executed, blockers, and whether any external state was touched. Publish a usable handoff; do not silently omit failed or untested cases.
+Before implementation, state which checkpoint is the reference, current active SHA, exact requested scope, expected affected files, and regression plan. Use .917 for present behavior, .910 for historical isolation, and the pinned Cluddy graft exclusively for authorized aesthetic reference. After implementation, record the new commit, version, build receipt, tests actually executed, tests not executed, blockers, and whether any external state was touched. Publish a usable handoff; do not silently omit failed or untested cases.
 
 **Preserve both frozen branches. Continue development from the active branch. Repair the remaining licensing gaps without reinventing the system.**
