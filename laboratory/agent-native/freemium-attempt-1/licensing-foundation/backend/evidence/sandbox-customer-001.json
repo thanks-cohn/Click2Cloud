@@ -21,8 +21,8 @@
     "real_email_delivery_not_tested": true
   },
   "checkout_attempt": "1e11726a-b0a8-483b-8568-da87395f8049",
-  "checkout_state": "pending",
-  "stripe_session": null,
+  "checkout_state": "paid",
+  "stripe_session": "cs_test_a0hssPXFKxPtqeIO2pZcb9O0rAgSshlQjEKcbW7PfYNvqCLL6W8NEJl6YX",
   "connectivity": {
     "http": 200,
     "code": "SANDBOX_VERIFIED",
@@ -30,19 +30,46 @@
     "livemode": false
   },
   "hosted_checkout": {
-    "status": "BLOCKED",
-    "edge_http_status": 400,
-    "stripe_error": "In order to use Checkout, you must set an account or business name at https://dashboard.stripe.com/account.",
-    "connector_retry_rejected": true
+    "status": "COMPLETE",
+    "creation_path": "Stripe connector; earlier direct Edge attempt rejected before account profile setup",
+    "stripe_session": "cs_test_a0hssPXFKxPtqeIO2pZcb9O0rAgSshlQjEKcbW7PfYNvqCLL6W8NEJl6YX",
+    "payment_status": "paid",
+    "amount_minor": 699,
+    "currency": "usd",
+    "automatic_tax": false,
+    "livemode": false,
+    "reference_match": true,
+    "customer_match": true,
+    "price_product_quantity_match": true
   },
   "db_readback": {
     "test_auth_users": 1,
-    "pending_attempts": 1,
-    "purchases": 0,
-    "licenses": 0,
+    "pending_attempts": 0,
+    "purchases": 1,
+    "licenses": 1,
     "purchase_enabled": false,
     "enabled_prices": 0
   },
   "public_purchase_enabled": false,
-  "notes": "One controlled owner-only attempt reserved within a transaction that restores disabled gates before commit. Temporary capability-based Edge diagnostic restored to original source. No customer password, tokens or secret values retained. No actual payment, webhook or lease signing evidence yet."
+  "notes": "Sandbox payment completed by user using hosted Checkout. Controlled owner reconciliation invoked existing private SQL routine with authoritative Stripe API evidence. Duplicate event rejected. No live money. General purchases remain disabled. No deployed customer checkout adapter, signed webhook receiver or production lease signing path yet.",
+  "payment_qualification": {
+    "event_id": "evt_1UnGyRCddXlFSjNGWx6vvcGo",
+    "event_created": 1797422783,
+    "event_type": "checkout.session.completed",
+    "payment_intent": "pi_3UnGyNCddXlFSjNG1AGKVMn8",
+    "charge": "ch_3UnGyNCddXlFSjNG1dWUYeIm",
+    "payment_status": "succeeded",
+    "amount_received": 699,
+    "refunded": false,
+    "disputed": false,
+    "source": "Authenticated Stripe API reads of event, session, line items, intent and charge, followed by controlled owner SQL invocation; NOT a delivered or signature-verified webhook",
+    "first_result": "LICENSE_CREATED",
+    "replay_result": "EVENT_ALREADY_RECORDED",
+    "purchase_id": "df7d8818-e185-46d3-8cf3-998ab0a1542c",
+    "license_id": "d0fbd233-ce29-4b5b-89f2-c022d0c47303",
+    "license_state": "active",
+    "policy_version": 1,
+    "owner_purchases": 1,
+    "owner_licenses": 1
+  }
 }
