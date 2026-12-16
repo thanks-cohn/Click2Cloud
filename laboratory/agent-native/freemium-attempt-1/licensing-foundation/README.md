@@ -17,3 +17,5 @@ Read FOUNDATION-02.md, api-contract-v1.md, delivery-seams.md, execution-gates.js
 - [Hosted cryptographic qualification and handoff](backend/CRYPTO-QUALIFICATION.md): 36 passed assertions against the paid sandbox fixture; runtime endpoint and persistent key work remain.
 
 - [Latest sandbox runtime handoff](backend/SANDBOX-RUNTIME-HANDOFF.md): deployed fixture API, registered webhook and persistent signer, actual evidence and qualification gaps. Read before implementing runtime adapters.
+
+- [Owner RData codec and product vision](RDATA-CODEC-VISION.md): mandatory architecture, migration rules, initial JSON, future alternative encodings, no separate account portal or IP locking.

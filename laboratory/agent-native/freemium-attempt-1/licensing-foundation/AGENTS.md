@@ -16,3 +16,6 @@ Repair, not reinvent. Do not change login behavior, provider routes, shortcut be
 
 ## Handoff, including failures
 Work in explicit stages with focused commits, tests and independent review. Record repo, branch and exact commit, target project and test Stripe context, applied migrations, file inventory, API contracts, redacted configuration names (never values), security grants, test commands/results and hashes, regressions, risks, blocked gates and rollback/recovery procedure. Produce handoff even when access or tests are blocked. Never report a mock or unexecuted test as PASS. Do not integrate into ReDown until the standalone dev foundation is independently qualified and owner authorizes integration.
+
+## Owner vision refinement
+`RDATA-CODEC-VISION.md` is mandatory. Design for replaceable serialized RData encoding without changes to domain rules, storage adapters, delivery or licensing. Initial JSON only; no prose camouflage implementation now. Preserve free no-account operation and in-extension premium account management; no account portal/IP lock. Future integration remains owner-gated. Read latest sandbox runtime evidence instead of historical descriptions of absent endpoints.

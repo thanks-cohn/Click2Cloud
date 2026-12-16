@@ -1,5 +1,5 @@
 {
-  "revision": 2,
+  "revision": 3,
   "approved_scope": "development_backend_and_reference_scaffold_only",
   "branch": "freemium-attempt-1",
   "protected_baseline": "5d151d7538807af87b007eb356cdeb8ea98da818",
@@ -11,22 +11,23 @@
   "phase_order": [
     "appearance_checkpoint",
     "standalone_backend_qualification",
-    "rdata_pure_accounting_and_provider_adapters",
-    "owner_authorized_narrow_integration",
-    "presentation",
-    "independent_release_qualification"
+    "owner_authorized_licensing_integration_checkpoint",
+    "rdata_codec_accounting_and_provider_adapters_checkpoint",
+    "combined_independent_qualification",
+    "publication_and_mandatory_handoff"
   ],
   "gates": {
     "appearance": "NOT_RUN",
     "database": "SEQUENTIAL_OWNER_FIXTURE_PASS",
     "concurrency": "NOT_RUN",
-    "auth": "BLOCKED_PENDING_CONFIGURATION",
-    "crypto": "NOT_RUN",
-    "stripe": "BLOCKED_PENDING_TAX_PRICE_AND_SECRETS",
+    "auth": "SYNTHETIC_AUTH_PASS_FULL_DEPLOYED_JOURNEY_BLOCKED",
+    "crypto": "HOSTED_36_ASSERTION_PASS_PERSISTENT_SIGNER_READBACK_PASS",
+    "stripe": "SANDBOX_PAID_MANUAL_RECONCILIATION_PASS_SIGNED_DELIVERY_PENDING",
     "rdata_reference": "PURE_FIXTURE_PASS",
     "rdata_provider": "NOT_RUN",
     "integration": "NOT_AUTHORIZED",
-    "production": "NOT_AUTHORIZED"
+    "production": "NOT_AUTHORIZED",
+    "rdata_codec": "ARCHITECTURE_APPROVED_NOT_IMPLEMENTED"
   },
   "hard_invariants": [
     "local_unlimited",
@@ -36,7 +37,11 @@
     "no_native_helper",
     "no_silent_local_fallback",
     "no_live_payments",
-    "no_customer_file_proxy"
+    "no_customer_file_proxy",
+    "replaceable_rdata_codec",
+    "no_customer_account_portal",
+    "no_ip_lock",
+    "initial_json_only"
   ],
   "unresolved": [
     "output counting and mixed plan ordering",
@@ -46,5 +51,6 @@
     "provider permissions",
     "production identity and signing configuration",
     "tax and commercial price"
-  ]
+  ],
+  "notes": "Latest evidence: backend/SANDBOX-RUNTIME-HANDOFF.md. Future phase ordering is planning only; no change to current authorization."
 }

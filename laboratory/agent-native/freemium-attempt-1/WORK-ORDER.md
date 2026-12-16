@@ -35,3 +35,6 @@ Phase B separate commit, acceptance evidence and rollback point. If trial terms 
 
 ## Publication and handoff
 One aggregate 40-minute testing allowance from earlier request, not per phase; skip inaccessible providers after brief documented attempts. Prioritize P0 installed checks and explicit limitations. Mandatory owner handoff even if partial: versioned matching extension package and applicable unchanged/compatible kit, actual provenance/checksums, source delta, screenshots, actual receipts and verification, known risks, installation/rollback, deferred notification research. No production merge/deploy, no overwrite baseline, no Codex submission from this drafting task.
+
+## Owner vision addendum (2026-12-16)
+Read `licensing-foundation/RDATA-CODEC-VISION.md` and `licensing-foundation/backend/SANDBOX-RUNTIME-HANDOFF.md` before revising or executing Phase B. Phase B is sequential licensing then RData, with independently qualified checkpoints; both can be included in the next owner-approved campaign. The replaceable codec boundary, no account portal/IP lock, and preserved owner rules are mandatory. Initial JSON only; future prose encoding excluded. Existing Phase A, protected baseline, aggregate testing allowance and mandatory handoff remain unchanged. This addendum does not authorize execution.
