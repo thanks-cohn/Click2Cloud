@@ -38,15 +38,15 @@ Deno.serve(async req=>{
   const decision=await sql.begin(async tx=>{
    const q=(s:string,a:unknown[]=[])=>tx.unsafe(s,a);
    await q("set local statement_timeout='8s'");await q("set local lock_timeout='5s'");
-   // Single fixture allowlist, NOT installation allowlist. Global and per-key limits persist before Stripe calls.
-   const [gate]=await q("select license_id from licensing_dev.guest_lab_automatic_recovery_gate where license_id=$1 and enabled and expires_at>clock_timestamp() for update",["981174a1-8c4a-4c5b-9a99-a1071f7e89da"]);
+   // Global throttling anchor, then eligible license lookup by recovery hash. Global and per-key limits persist before Stripe calls.
+   const [gate]=await q("select license_id from licensing_dev.guest_lab_automatic_recovery_gate where license_id=$1 for update",["981174a1-8c4a-4c5b-9a99-a1071f7e89da"]);
    if(!gate)return {error:"LICENSE_UNAVAILABLE",status:409};
    await q("delete from licensing_dev.guest_lab_automatic_recovery_requests where license_id=$1 and received_at<clock_timestamp()-interval '1 hour'",[gate.license_id]);
    const [n]=await q("select count(*) filter(where received_at>clock_timestamp()-interval '1 minute')::int global_n,count(*) filter(where key_thumbprint=$2 and received_at>clock_timestamp()-interval '10 minutes')::int key_n from licensing_dev.guest_lab_automatic_recovery_requests where license_id=$1",[gate.license_id,fp]);
    if(n.global_n>=60||n.key_n>=8)return {error:"RATE_LIMITED",status:429};
    const inserted=await q("insert into licensing_dev.guest_lab_automatic_recovery_requests(license_id,key_thumbprint,request_id) values($1,$2,$3) on conflict do nothing returning request_id",[gate.license_id,fp,requestId]);
    if(!inserted.length)return {error:"REQUEST_REPLAY",status:409};
-   const [g]=await q("select g.owner_id,g.attempt_id from licensing_dev.guest_lab_admissions g join licensing_dev.purchases p on p.checkout_attempt_id=g.attempt_id join licensing_dev.licenses l on l.purchase_id=p.id where l.id=$1 and g.recovery_hash=$2",[gate.license_id,recoveryHash]);
+   const [g]=await q("select g.owner_id,g.attempt_id from licensing_dev.guest_lab_admissions g join licensing_dev.purchases p on p.checkout_attempt_id=g.attempt_id join licensing_dev.licenses l on l.purchase_id=p.id join licensing_dev.guest_lab_automatic_recovery_gate eligible on eligible.license_id=l.id where eligible.enabled and eligible.expires_at>clock_timestamp() and g.recovery_hash=$1",[recoveryHash]);
    if(!g)return {error:"RECOVERY_CODE_INVALID",status:403};
    const [l]=await q("select l.id,p.stripe_payment_id from licensing_dev.licenses l join licensing_dev.purchases p on p.id=l.purchase_id where p.checkout_attempt_id=$1 and l.owner_id=$2 and l.state='active' and p.state='paid' and not p.livemode and p.stripe_account_id=$3 and p.amount_minor=699 and p.currency='usd'",[g.attempt_id,g.owner_id,account]);
    if(!l)return {error:"LICENSE_UNAVAILABLE",status:409};
