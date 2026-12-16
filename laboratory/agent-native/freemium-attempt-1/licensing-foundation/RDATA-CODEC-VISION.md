@@ -39,3 +39,22 @@ Keep existing aesthetics and backend qualification gates. Use current sandbox im
 
 ## Deferred individualized-template research
 See [RDATA-PER-ACCOUNT-TEMPLATE-RESEARCH.md](RDATA-PER-ACCOUNT-TEMPLATE-RESEARCH.md). The twelve-line per-account idea is research only; no change to initial JSON or no-free-backend policy. Signed enrollment does not establish mutable count integrity or prevent own-record rollback.
+
+## Future vision — individualized rotating narrative templates (owner refinement, 2026-12-16)
+
+This section is strictly additive. Every preceding owner rule and implementation gate remains intact. Future target, not current implementation authorization.
+
+### Intended evolution
+- Initially use shared, readable JSON so Codex and other agents can understand and qualify RData.
+- Later experiment with a common narrative codec: approximately five paragraphs about our journey building ReDown, with a message of thanks in the middle.
+- Subsequently generate individualized narrative templates of approximately twelve lines per account/enrollment. Precise line mapping remains future research; the six existing ten-credit pools do not change.
+- On a legitimate reinstall or approved future rotation event, decode and reconcile surviving old records first, generate a new template, then encode the recovered allowance into it. For example, seven remaining credits become seven remaining words in the new ten-word allowance-bearing line. The complete unused version of that replacement sentence need not be persisted first. The story changes; entitlement does not.
+
+### Architectural requirement for current Codex work
+Make this future evolution possible through the codec boundary alone, plus any isolated template-context management genuinely required. Separate canonical accounting state from serialization, template identity, generation parameters and rotation policy. A supported old representation must decode to the same canonical state that a replacement codec or template context encodes. Do not hardwire a shared sentence, static word list, line mapping or JSON representation into accounting, provider adapters, delivery or licensing.
+
+Retain enough versioned context to decode each surviving supported replica after reinstall; reconcile before any rotation. Preserve enrollment identity, period, renewal anchor, all six counts, pending reservations, confirmed operation IDs and journal evidence. Rotation must not renew allowance. Future migration must be crash-safe, idempotent, read-back verified and compatible with supported older installations. Unknown formats and uncertain reads must not cause a fresh grant. Test the architectural boundary now using a test-only alternate codec and changed encoding context; do not implement production narrative generation now.
+
+### Limits and future research
+Individualized and rotating prose can frustrate universal copy-and-paste reset templates, but does not authenticate mutable usage or prevent deliberate restoration of every pristine replica. A surviving valid lower-count record still governs reconciliation. Do not intentionally prevent legitimate recovery or evade deletion; preserve transparency and user rights. Optional Supabase-signed enrollment descriptors are future research only and require separate approval of any free-user server dependency. No website account portal, IP lock, centralized free quota service or changes to approved current scope. See the preceding individualized-template research reference.
+
