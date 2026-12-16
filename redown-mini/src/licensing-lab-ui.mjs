@@ -50,6 +50,7 @@ async function journey(action,automatic=false){
  if(!verified.allow){await storage.remove(stateKey);throw Error(verified.code)}
  cancelPoll();$('premium').hidden=false;$('backup').textContent=k.recoveryCode;
  show('SIGNED_SANDBOX_LEASE_VERIFIED',{refreshAfter:response.refreshAfter,expiresAt:response.expiresAt});
+ void sendLicenseMail(k);
 }
 $('checkout').onclick=()=>exclusive(()=>journey('checkout'));
 $('activate').onclick=()=>exclusive(()=>journey('claim'));
@@ -79,3 +80,25 @@ if(location.hash==='#manage')void exclusive(async()=>{
 });
 
 $('open-recovery').onclick=()=>{void chrome.windows.create({url:chrome.runtime.getURL('licensing-recovery.html'),type:'popup',width:420,height:365,focused:true}).catch(()=>show('LAB_OPTIONS_UNAVAILABLE'))};
+
+let mailBusy=false;
+async function sendLicenseMail(k){
+ if(mailBusy)return;mailBusy=true;$('retry-license-mail').disabled=true;
+ $('license-mail-state').textContent='Sending your license email…';
+ try{
+  if(!/^RDN-[A-Za-z0-9_-]{43}$/.test(k.recoveryCode))throw Error('RECOVERY_CODE_INVALID');
+  const fp=await thumb(k.jwk),hash=hex(await sha(utf8(k.recoveryCode))),requestId=crypto.randomUUID(),iat=Math.floor(Date.now()/1000);
+  const signature=await signBytes(k.privateKey,utf8(JSON.stringify(['redown/guest-license-mail/v1','license-mail',requestId,iat,fp,hash])));
+  const r=await fetch(issuer.replace('licensing-guest-lab-v1','licensing-license-mail-lab-v1'),{method:'POST',headers:{apikey:publicKey,'content-type':'application/json'},body:JSON.stringify({version:1,action:'license-mail',requestId,iat,publicJwk:k.jwk,recoveryCode:k.recoveryCode,signature}),redirect:'error',credentials:'omit',signal:AbortSignal.timeout(45000)});
+  const j=await r.json();if(j?.requestId!==requestId||j?.version!==1)throw Error('LAB_RESPONSE_MISMATCH');
+  const code=safe(j.code);record('license-mail',{requestId,http:r.status,code});
+  if(r.ok&&['LICENSE_MAIL_ACCEPTED','LICENSE_MAIL_ALREADY_ACCEPTED'].includes(code)){$('license-mail-state').textContent='License email accepted for delivery. Check your checkout inbox.';return}
+  $('license-mail-state').textContent=code==='SANDBOX_EMAIL_NOT_ALLOWED'?'Premium remains active. This test purchase did not use the approved real email address.':'Premium remains active. Email not confirmed ('+code+'). Retry if needed.';
+ }catch{$('license-mail-state').textContent='Premium remains active. Email delivery could not be confirmed; retry if needed.';record('license-mail',{code:'LICENSE_MAIL_UNCONFIRMED'})}
+ finally{mailBusy=false;$('retry-license-mail').disabled=false}
+}
+$('retry-license-mail').onclick=async()=>{
+ const verified=await createLabGate({storage})({provider:'google'});
+ if(!verified.allow){$('license-mail-state').textContent='A verified premium installation is required.';return}
+ try{await sendLicenseMail(await keys())}catch{$('license-mail-state').textContent='License email unavailable on this installation.'}
+};
