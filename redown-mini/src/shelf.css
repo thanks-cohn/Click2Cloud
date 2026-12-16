@@ -346,3 +346,16 @@ html[data-edition='night'] {
 .local {background:#e4eed4}
 [data-edition="night"] .local {background:#395550;color:#f0f6ee}
 [data-edition="night"] .local .subtle {color:#d7e7de}
+
+/* Release visual candidate: white allowance surface, even in night palette. */
+[data-edition] .freemium-card,.freemium-card{background:#fff;color:#20221f;border:2px solid #20221f;border-radius:8px;box-shadow:3px 3px #20221f}
+[data-edition] .freemium-card .freemium-content{background:#fff;color:#20221f}
+[data-edition] .freemium-card .freemium-pools tbody tr{border-color:#d5d5d5}
+[data-edition] .freemium-card .freemium-track{background:#e1e1e1}
+.freemium-track::after{content:'';display:block;height:100%;width:var(--remaining,0%);background:#343434;border-radius:3px}
+.freemium-summary{font-size:.77rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.freemium-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px}
+[data-edition] .freemium-card .freemium-actions button,.freemium-actions button{background:#fff;color:#20221f;border:1px solid #20221f;border-radius:5px;padding:7px 4px;font-size:.76rem;box-shadow:2px 2px #20221f}
+[data-edition] .freemium-card .freemium-actions button:first-child,.freemium-actions button:first-child{background:#fbe4a0}
+[data-edition] .freemium-card .freemium-bar button{color:#20221f;background:transparent}
+.freemium-card[hidden]{display:none!important}

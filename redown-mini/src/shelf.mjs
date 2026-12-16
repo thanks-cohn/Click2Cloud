@@ -253,7 +253,7 @@ function renderProviders() {
     $(provider+'-forget').hidden = ready || !db.connectionError;
     const problem = db.connectionError || (state[provider+'Selected'] && db.folderError);
     $(provider+'-note').textContent = (ready ? db.label + ' · ' : '') + (problem ? explain(Error(problem)) + ' (' + problem + ')' :
-      ready ? db.folderPending ? 'Preparing /redown…' : db.folderReady ? home + ' and /redown ready.' :
+      ready ? db.folderPending ? 'Preparing /redown…' : db.folderReady ? (provider === 'onedrive' ? 'OneDrive is Ready!' : 'My Box is Ready!') :
         home + ' ready. Choose ' + label + ' in Settings or Screenshots.' : 'Connect with your ' + label + ' account.');
     $(provider+'-prepare').hidden = !ready || !state[provider+'Selected'] || db.folderReady || db.folderPending;
   }
@@ -265,7 +265,7 @@ function renderProviders() {
   const error = state.google.connectionError ?? (state.folderSelected && state.google.folderError);
   $('drive-note').textContent = error ? explain(Error(error)) + ' (' + error + ')' : connected
     ? state.google.folderPending ? 'Preparing the Drive folder…' : state.folderSelected && state.google.folderReady
-      ? 'My Drive/redown is ready.' : 'Choose Drive in Screenshots or Settings.'
+      ? 'My Drive is ready.' : 'Choose Drive in Screenshots or Settings.'
     : 'Connect to save files to Google Drive.';
   if (state.google.authFailure && error==='GOOGLE_TOKEN_EXPIRED') {
     $('drive-note').textContent+=' HTTP 401 · '+state.google.authFailure.stage+

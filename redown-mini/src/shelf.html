@@ -13,15 +13,15 @@
 <body>
 <main class="shell">
   <header class="rail">
-    <span class="brand-frame" aria-hidden="true"><img src="icon.png" class="brand-art" width="70" height="70" alt=""></span>
-    <div class="brand-copy"><h1>ReDown</h1><small class="brand-subtitle"><span>DRIVE + DROPBOX + ONEDRIVE</span><span>+ LOCAL</span></small></div>
+    <span class="brand-frame" aria-hidden="true"><img src="theme-icons/cluddy-day.png" class="brand-art brand-day" width="70" height="70" alt=""><img src="theme-icons/cluddy-night.png" class="brand-art brand-night" width="70" height="70" alt=""></span>
+    <div class="brand-copy"><h1>ReDown</h1><small class="brand-subtitle"><span>GOOGLE + DROPBOX + ONEDRIVE</span><span>+ Local</span></small></div>
     <button id="visual-palette" type="button" aria-label="Switch to night"><img src="theme-icons/moon.png" alt=""></button>
   </header>
   <nav class="tabs" role="tablist" aria-label="ReDown sections">
     <button id="t-providers" role="tab" aria-controls="providers" aria-selected="true">Providers</button>
     <button id="t-history" role="tab" aria-controls="history" aria-selected="false" tabindex="-1">History</button>
-    <button id="t-screenshots" role="tab" aria-controls="screenshots" aria-selected="false" tabindex="-1">Screenshots</button>
     <button id="t-settings" role="tab" aria-controls="settings" aria-selected="false" tabindex="-1">Settings</button>
+    <button id="t-screenshots" role="tab" aria-controls="screenshots" aria-selected="false" tabindex="-1">Screenshots</button>
   </nav>
   <p id="loading" class="loading" role="status" hidden><span>Loading</span><span id="loading-dots" aria-hidden="true">.</span></p>
   <div id="notice" class="notice" hidden>
@@ -29,7 +29,7 @@
     <button id="dismiss" type="button" aria-label="Dismiss notification">×</button>
   </div>
   <section id="providers" class="page" role="tabpanel" aria-labelledby="t-providers">
-    <p class="provider-tagline">Your save locations</p>
+    <p class="provider-tagline">All Your Locations</p>
     <article class="provider drive disconnected" id="drive-card">
       <div class="heading">
         <span class="logo drive-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 10h7l3 3h8v12H7Z"/><path d="M7 10V7h7l3 3h8v3"/></svg></span>
@@ -78,9 +78,9 @@
           </tbody>
         </table>
         <p class="freemium-note">Local saves are unlimited.</p>
-        <button type="button" disabled>Unlock Unlimited</button>
+        <div class="freemium-actions"><button type="button" id="visual-unlock">Unlock Premium</button><button type="button" id="visual-license">Enter License Key</button></div><p class="freemium-note" id="visual-license-note" hidden role="status">Design preview only — use the real licensing controls in the integrated build.</p>
       </div>
-      <div class="freemium-bar"><strong>Remaining Saves</strong><button id="freemium-minimize" type="button" aria-label="Minimize Remaining Saves" aria-controls="freemium-content"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11h10"/></svg></button><button id="freemium-expand" type="button" aria-label="Expand Remaining Saves" aria-expanded="false" aria-controls="freemium-content"><svg class="maximize-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10"/></svg><svg class="restore-icon" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M6 5V2h8v8h-3"/><rect x="2" y="5" width="9" height="9"/></svg></button></div>
+      <div class="freemium-bar"><strong>Remaining Saves</strong><span class="freemium-summary" id="visual-total">—/60</span><button id="freemium-minimize" type="button" aria-label="Minimize Remaining Saves" aria-controls="freemium-content"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11h10"/></svg></button><button id="freemium-expand" type="button" aria-label="Expand Remaining Saves" aria-expanded="false" aria-controls="freemium-content"><svg class="maximize-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10"/></svg><svg class="restore-icon" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M6 5V2h8v8h-3"/><rect x="2" y="5" width="9" height="9"/></svg></button><button id="freemium-close" type="button" aria-label="Close allowance drawer for this shelf opening">×</button></div>
     </aside>
   </section>
   <section id="history" class="page" role="tabpanel" aria-labelledby="t-history" hidden>
@@ -233,7 +233,7 @@
       <span id="console-error" role="status"></span>
     </div>
   </section>
-  <footer class="foot"><span>Tinker &amp; Co</span><span>Release <span id="version"></span></span></footer>
+  <footer class="foot"><span>Tinker &amp; Co.</span><span>Release <span id="version"></span></span></footer>
 </main>
 </body>
 </html>
