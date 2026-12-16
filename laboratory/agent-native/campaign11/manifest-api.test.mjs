@@ -100,14 +100,16 @@ test('Regular fresh Local-only Menu export previews and applies with inactive de
   const text = JSON.stringify(value);
   const h = harness();
   const { request } = h.open();
+  await new Promise(resolve => setImmediate(resolve)); // isolate the cold provider projections
+  const initial = h.effects().menuWrites;
   const { value: preview } = await request('manifest.preview', { kind: 'menu', text });
   assert.equal(preview.ready, true);
   assert.ok(preview.inactive.includes('$.preferences.recovery'));
-  assert.equal(h.effects().menuWrites, 0);
+  assert.equal(h.effects().menuWrites, initial);
   const params = { kind: 'menu', target: preview.id, revision: 0, confirmed: true };
   const applied = await request('manifest.apply', params);
   assert.equal(applied.value.menuReady, true);
-  assert.equal(h.effects().menuWrites, 2);
+  assert.equal(h.effects().menuWrites, initial + 2);
   const noSecondWrite = h.effects();
   assert.equal((await request('manifest.apply', params)).value.after, 1);
   assert.deepEqual(h.effects(), noSecondWrite);
@@ -216,10 +218,12 @@ test('one installed registry fences sender and input, and read operations leave 
     { id: 'synthetic-mini', url: 'https://example.test' },
     { id: 'foreign', url: 'chrome-extension://synthetic-mini/shelf.html' }
   ]) assert.equal(handler(message, sender, () => assert.fail('unauthorized response')), false);
-  assert.equal((await request('status')).value.menuReady, false);
+  await new Promise(resolve => setImmediate(resolve));
+  const initial = h.effects();
+  assert.equal((await request('status')).value.menuReady, true);
   assert.equal((await request('operations.list')).ok, true);
   assert.equal((await request('connections.list')).value[0].provider, 'local');
-  assert.deepEqual(h.effects(), { writes: 0, downloadSearches: 0, menuWrites: 0 });
+  assert.deepEqual(h.effects(), initial);
   for (const [command, code] of [
     ['status {"extra":true}', 'INVALID_REQUEST'],
     ['status {"__proto__":true}', 'INVALID_REQUEST'],

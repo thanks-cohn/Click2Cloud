@@ -1,5 +1,5 @@
-import { byteLimit, issue, nativeSource, ordinaryPage } from './contract.mjs';
-import { dispositionFilename } from './filename.mjs';
+import { issue, nativeSource, ordinaryPage } from './contract.mjs';
+import { acquireSource, browserSourceAccess, manualFetch } from './source.mjs';
 import { menuProjection, screenshotOutputs } from './destinations.mjs';
 
 export async function activeDocument(api, delivered) {
@@ -72,90 +72,21 @@ export async function capture(api, delivered, command, config, readiness = {}, g
   }
 }
 
-// Chrome serializes this fixed function into the already authorized selected frame.
-async function acquireInFrame(source, expectedFrame, sizeLimit) {
-  if (location.href !== expectedFrame) return { code: 'SOURCE_DOCUMENT_CHANGED' };
-  let download;
-  try {
-    download = await fetch(source, {
-      credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(15000)
-    });
-  } catch {
-    return { code: 'SOURCE_UNAVAILABLE' };
-  }
-  async function rejectResponse(code) {
-    await download.body?.cancel().catch(() => {});
-    return { code };
-  }
-  if (!download.ok || !download.body) return rejectResponse('SOURCE_UNAVAILABLE');
-  if (download.status === 206 || download.headers.has('content-range')) return rejectResponse('SOURCE_PARTIAL_REJECTED');
-  const mime = download.headers.get('content-type')?.split(';')[0].toLowerCase().trim();
-  if (/html/i.test(mime)) return rejectResponse('SOURCE_HTML_REJECTED');
-  const header = download.headers.get('content-length');
-  const declared = header === null ? null : Number(header);
-  if (declared !== null && (!Number.isSafeInteger(declared) || declared < 0)) {
-    return rejectResponse('SOURCE_LENGTH_MISMATCH');
-  }
-  if (declared !== null && declared > sizeLimit) return rejectResponse('SOURCE_TOO_LARGE');
-  const reader = download.body.getReader();
-  const chunks = [];
-  const prefix = new Uint8Array(4096);
-  let size = 0;
-  try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      if (size < prefix.length) prefix.set(value.subarray(0, prefix.length - size), size);
-      size += value.byteLength;
-      if (size > sizeLimit) {
-        await reader.cancel();
-        return { code: 'SOURCE_TOO_LARGE' };
-      }
-      chunks.push(value);
-    }
-    if (!size) return { code: 'SOURCE_UNAVAILABLE' };
-    const encoding = prefix[0] === 255 && prefix[1] === 254 ? 'utf-16le' : 'utf-8';
-    const firstText = new TextDecoder(encoding).decode(prefix.subarray(0, size)).trimStart();
-    if (/^(?:<!--[\s\S]*?-->\s*)?(?:<!doctype\s+html|<(?:html|head|body|form|meta|title|script)\b)/iu.test(firstText)) {
-      return { code: 'SOURCE_HTML_REJECTED' };
-    }
-    if (declared !== null && !download.headers.has('content-encoding') && declared !== size) {
-      return { code: 'SOURCE_LENGTH_MISMATCH' };
-    }
-    const blob = new Blob(chunks, { type: /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/u.test(mime) ? mime : 'application/octet-stream' });
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve({ data: reader.result, disposition: download.headers.get('content-disposition')?.slice(0, 8193) });
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return { code: 'SOURCE_UNAVAILABLE' };
-  }
+export async function acquire(api, info) {
+  return acquireSelected(api, nativeSource(info));
 }
 
-export async function acquire(api, info, tab) {
-  return acquireSelected(api, nativeSource(info), tab?.id);
-}
-
-export async function acquireSelected(api, source, tabId) {
-  if (!source || !Number.isSafeInteger(tabId) || !Number.isSafeInteger(source.frameId)) throw issue('SOURCE_UNSUPPORTED');
-  const target = { tabId, frameIds: [source.frameId] };
-  const [report] = await api.scripting.executeScript({
-    target, func: acquireInFrame, args: [source.url, source.frame, byteLimit]
-  }).catch(() => []);
-  if (!report?.documentId) throw issue('SOURCE_UNAVAILABLE');
-  if (report.result?.code) throw issue(report.result.code);
-  const [after] = await api.scripting.executeScript({ target, func: () => location.href }).catch(() => []);
-  if (after?.documentId !== report.documentId || after.result !== source.frame) throw issue('SOURCE_DOCUMENT_CHANGED');
-  let name = new URL(source.url).pathname.split('/').at(-1);
+export async function acquireSelected(api, source, trace = {}) {
+  if (!source) throw issue('SOURCE_UNSUPPORTED');
+  // Chrome 116+ extension API activity while waiting for network I/O.
+  const pulse = setInterval(() => api.runtime?.getPlatformInfo?.()?.catch(() => {}), 20000);
   try {
-    name = decodeURIComponent(name);
-  } catch {
-    // Keep the encoded basename if the server used non-UTF-8 escapes.
+    return await acquireSource({ sourceUrl: source.url }, {
+      fetch: manualFetch(api), hasAccess: browserSourceAccess(api.permissions), trace
+    });
+  } finally {
+    clearInterval(pulse);
   }
-  return { name: dispositionFilename(report.result?.disposition) ?? name, claims: [[]], data: report.result?.data };
 }
 
 export function menuId(revision) {

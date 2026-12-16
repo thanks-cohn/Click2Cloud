@@ -34,6 +34,10 @@ test('Chrome consent → screenshot-only folder → cold native root and folder 
   let captures = 0, reservations = 0, missingAtInitiation = false, blockDiscovery = false;
   const transport = async (address, init) => {
     const { pathname, searchParams, origin: host } = new URL(address);
+    if (address === tab.url + 'asset.png') {
+      assert.equal(init.credentials, 'omit');
+      return new Response(image, {headers:{'content-type':'image/png'}});
+    }
     assert.equal(host, origin);
     assert.equal(init.headers.Authorization, 'Bearer ephemeral');
     if (pathname.endsWith('/about')) return Response.json({ user: { permissionId: 'account' } });
@@ -79,6 +83,7 @@ test('Chrome consent → screenshot-only folder → cold native root and folder 
   t.mock.method(globalThis, 'fetch', transport);
   function boot() {
     const api = {
+      permissions: {contains:async () => true},
       runtime: { id: 'mini', getURL: path => 'chrome-extension://mini/' + path, getManifest: () => manifest,
         onInstalled: event(), onStartup: event(), onMessage: event(),
         async sendMessage(message) { if (message.detail) notices.push(message.detail); throw Error('Shelf closed'); } },

@@ -1,3 +1,4 @@
+import { provenance } from './provenance.mjs';
 // Private extension-origin storage. No transport, callbacks into saves or provider credentials.
 export const limits = Object.freeze({ sessions: 8, events: 20000, detail: 16000, pending: 4096, batch: 128 });
 const detail = new Set([
@@ -17,6 +18,9 @@ const detail = new Set([
   'settings',
 ]);
 const fields = {
+  gestureId: /^[a-z0-9-]{1,80}$/,
+  mechanism: /^(extension-fetch|visible-tab)$/,
+  sourceKind: /^(image|link|audio|video|media|document)$/,
   operationId: /^[a-z0-9-]{1,80}$/,
   outputId: /^[a-z0-9-]{1,80}$/,
   kind: /^[a-z-]{1,32}$/,
@@ -123,6 +127,7 @@ export function envelope(producer, phase, data, context, now = Date.now()) {
     const name = data[key]?.split(/[\\/]/).pop();
     if (name && /^[\w. ()-]{1,256}$/.test(name)) row[key] = name;
   }
+  if (data.provenance) row.provenance = provenance(data.provenance);
   if (typeof data.targetMatches === 'boolean') row.targetMatches = data.targetMatches;
   return row;
 }

@@ -25,6 +25,15 @@ async function historyProof(bytes, mime, id) {
   return bytes.length > length ? { mime, length, sha256: await sha256(bytes.subarray(0, length)) } : null;
 }
 
+// Encode only for chrome.downloads. Multiples of three keep intermediate chunks unpadded.
+function localData(bytes, mime) {
+  if (bytes.toBase64) return 'data:' + mime + ';base64,' + bytes.toBase64();
+  const parts = [];
+  for (let i = 0; i < bytes.length; i += 24576)
+    parts.push(btoa(String.fromCharCode(...bytes.subarray(i, i + 24576))));
+  return 'data:' + mime + ';base64,' + parts.join('');
+}
+
 export function unpackBytes(url, png = false) {
   const parts = dataParts(url);
   if (!parts) throw issue('BYTES_INVALID');
@@ -137,7 +146,7 @@ export function createOperations(storage, downloads, { extensionId, google, drop
     }
     if (state !== previous) {
       if (!['pending','preparing','prepared'].includes(state))
-        emit('operations','terminal',{operationId:id,state,code:result.code,startedAt:result.started});
+        emit('operations','terminal',{operationId:id,gestureId:result.gestureId,stage:result.stage ?? 'delivery',state,code:result.code,startedAt:result.started});
       try {
         outcome?.({ type: 'save', kind: result.kind, operationId: id, state, code: result.code }, result.started);
       } catch { /* A closed presentation surface cannot change a durable outcome. */ }
@@ -317,9 +326,9 @@ export function createOperations(storage, downloads, { extensionId, google, drop
     });
   }
 
-  async function run(kind, revision, prepare, lane = kind === 'screenshot' ? 'screenshot' : 'local', plan) {
+  async function run(kind, revision, prepare, lane = kind === 'screenshot' ? 'screenshot' : 'local', plan, gestureId) {
     const operationId = id();
-    emit('operations','attempt',{operationId,kind,lane,revision,pending:counts[lane]});
+    emit('operations','attempt',{operationId,gestureId,kind,lane,revision,pending:counts[lane]});
     if (counts[lane] >= maxPending[lane]) {
       metrics.rejected++;
       emit('operations','rejection',{operationId,code:'SAVE_QUEUE_FULL'});
@@ -351,7 +360,7 @@ export function createOperations(storage, downloads, { extensionId, google, drop
           if (oldest < 0) throw issue('JOURNAL_CAPACITY');
           all.splice(oldest, 1);
         }
-        all.push({ id: operationId, kind, lane, revision, started, updated: clock(), state: 'preparing', code: null, outputs: [] });
+        all.push({ id: operationId, ...(gestureId && {gestureId}), kind, lane, revision, started, updated: clock(), state: 'preparing', code: null, outputs: [] });
       });
       metrics.accepted++;
       admitted = true;
@@ -367,12 +376,14 @@ export function createOperations(storage, downloads, { extensionId, google, drop
           const acquiring=Date.now();
           payload = await prepare(snapshot.value,operationId);
           emit('operations','source',{operationId,startedAt:acquiring,revision:payload.revision,outputs:payload.claims.length});
-          bytes = unpackBytes(payload.data, kind === 'screenshot');
+          const direct = kind === 'native' && payload.bytes instanceof Uint8Array;
+          bytes = direct ? payload.bytes : unpackBytes(payload.data, kind === 'screenshot');
+          if (!bytes.length || bytes.length > byteLimit) throw issue('BYTES_INVALID');
           heldBytes = bytes.length;
           decodedBytes += heldBytes;
           metrics.peakDecodedBytes = Math.max(metrics.peakDecodedBytes, decodedBytes);
           emit('operations','queue',{operationId,decodedBytes,bytes:heldBytes});
-          const [, mime, mark] = dataParts(payload.data);
+          const [, mime, mark] = direct ? [null, payload.mime] : dataParts(payload.data);
           if (mark) throw issue('BYTES_INVALID');
           if (!payload.claims.length) throw issue('PLAN_INVALID');
           const digest = await sha256(bytes);
@@ -401,7 +412,8 @@ export function createOperations(storage, downloads, { extensionId, google, drop
         } catch (error) {
           return await update(operationId, current => {
             current.state = 'rejected';
-            current.code = codeOf(error, 'SOURCE_UNAVAILABLE');
+            current.code = codeOf(error, 'PREPARATION_FAILED');
+            current.stage = error?.sourceStage ?? (kind === 'screenshot' ? 'capture' : 'preparation');
           });
         }
         return { row, payload, bytes };
@@ -413,7 +425,7 @@ export function createOperations(storage, downloads, { extensionId, google, drop
         payload.releaseCapture?.();
         const locals = async () => {
           for (const output of row.outputs) {
-            if (output.state === 'prepared' && (!output.provider || output.provider === 'local')) await dispatchLocal(row, output, payload.data);
+            if (output.state === 'prepared' && (!output.provider || output.provider === 'local')) await dispatchLocal(row, output, payload.data ?? localData(bytes, output.mime));
           }
         };
         const remotes = async () => {
@@ -509,7 +521,7 @@ export function createOperations(storage, downloads, { extensionId, google, drop
   async function list() {
     return (await read()).reverse().map(row => ({
       id: row.id, kind: row.kind, revision: row.revision, started: row.started, updated: row.updated,
-      code: row.code, state: summarize(row),
+      code: row.code, state: summarize(row), ...(row.stage && {stage:row.stage}), ...(row.gestureId && {gestureId:row.gestureId}),
       outputs: row.outputs.map(output => ({
         id: output.id, index: output.index, contributors: output.contributors, filename: output.filename,
         bytes: output.bytes, sha256: output.sha256, state: output.state, code: output.code, downloadId: output.downloadId,

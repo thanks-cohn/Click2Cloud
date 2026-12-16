@@ -27,9 +27,9 @@ test('filename table covers inference, alias, misleading suffix, active content 
   for (const [name, type, bytes, expectedName] of partitions) {
     assert.equal(outputFilename(name, 'test', type, bytes), 'ReDown-Mini/' + expectedName);
   }
-  assert.throws(() => outputFilename('selected.png.exe', 'test', 'image/png', png), { code: 'SOURCE_TYPE_UNSAFE' });
-  assert.throws(() => outputFilename('selected', 'test', 'image/jpeg', png), { code: 'SOURCE_TYPE_CONFLICT' });
-  assert.throws(() => outputFilename('selected', 'test', 'image/svg+xml', Buffer.from('<svg />')), { code: 'SOURCE_TYPE_UNSAFE' });
+  assert.equal(outputFilename('selected.png.exe', 'test', 'image/png', png), 'ReDown-Mini/selected.png-test.png');
+  assert.equal(outputFilename('selected', 'test', 'image/jpeg', png), 'ReDown-Mini/selected-test.png');
+  assert.equal(outputFilename('selected', 'test', 'image/svg+xml', Buffer.from('<svg />')), 'ReDown-Mini/selected-test.svg');
 });
 
 test('ZIP format detection preserves Office and EPUB names without treating MIME as byte proof', () => {
@@ -41,7 +41,7 @@ test('ZIP format detection preserves Office and EPUB names without treating MIME
   assert.equal(outputFilename('book.epub', 'fixture', 'application/octet-stream', archive), 'ReDown-Mini/book-fixture.epub');
   assert.equal(outputFilename('book', 'fixture', 'application/epub+zip', archive), 'ReDown-Mini/book-fixture.epub');
   assert.equal(outputFilename('bundle', 'fixture', 'application/zip', archive), 'ReDown-Mini/bundle-fixture.zip');
-  assert.throws(() => outputFilename('a.png', 'fixture', 'image/png', archive), { code: 'SOURCE_TYPE_CONFLICT' });
+  assert.equal(outputFilename('a.png', 'fixture', 'image/png', archive), 'ReDown-Mini/a-fixture.zip');
 });
 
 test('readable disposition precedence, quoted separators and malformed alternatives', () => {
@@ -174,7 +174,9 @@ test('existing V1 rows keep the exact legacy proof and never learn a marker from
 });
 
 
-test('normal worker command and native callbacks dispatch correct fixture effects', async () => {
+test('normal worker command and native callbacks dispatch correct fixture effects', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(png, {headers:{
+    'content-type':'image/png','content-disposition':'attachment; filename=expected'}}));
   function event() {
     const listeners = new Set();
     return { addListener: fn => listeners.add(fn), removeListener: fn => listeners.delete(fn),
@@ -184,6 +186,7 @@ test('normal worker command and native callbacks dispatch correct fixture effect
   const tab = { id: 9, windowId: 2, url: 'https://fixture.test/page' };
   const calls = [];
   const io = {
+    permissions: {contains:async () => true},
     runtime: { id: extensionId, getURL: path => 'chrome-extension://' + extensionId + '/' + path,
       getManifest: () => ({ version: '0.1.6' }), onInstalled: event(), onStartup: event(), onMessage: event() },
     windows: { getLastFocused: async () => ({ id: 2, focused: true }), onFocusChanged: event() },

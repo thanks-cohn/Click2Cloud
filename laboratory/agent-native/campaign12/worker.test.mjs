@@ -16,7 +16,7 @@ function event() {
     emit: (...args) => { for (const listener of listeners) listener(...args); } };
 }
 
-test('actual worker listener delivers each native choice once and separates replay, screenshots and logout', async () => {
+test('actual worker listener delivers each native choice once and separates replay, screenshots and logout', async t => {
   const rows = new Map(), received = [], downloaded = [], storage = {};
   let connected = true;
   let captures = 0;
@@ -35,7 +35,12 @@ test('actual worker listener delivers each native choice once and separates repl
       received.push(output.position);
       return { objectId: output.id, evidence: 'provider-checksum' };
     } };
+  t.mock.method(globalThis, 'fetch', async () => {
+    sourceFetches++;
+    return new Response(fixture, {headers:{'content-type':'image/png'}});
+  });
   const api = {
+    permissions: {contains:async () => true},
     runtime: { id: 'fixture', getURL: path => 'chrome-extension://fixture/' + path,
       getManifest: () => ({ version: '0.1.7' }), onMessage: event(), onInstalled: event(), onStartup: event() },
     storage: { local: { get: async key => ({ [key]: structuredClone(storage[key]) }),
@@ -46,7 +51,7 @@ test('actual worker listener delivers each native choice once and separates repl
     tabs: { query: async () => [tab], captureVisibleTab: async () => { captures++; return source; },
       onActivated: event(), onUpdated: event() },
     scripting: { executeScript: async info => {
-      if (info.args) sourceFetches++;
+      assert.equal(info.args, undefined);
       return [{ documentId: 'fixture-document', result: info.args ? { data: source } : tab.url }];
     } },
     contextMenus: { onClicked: event(), removeAll(done) { rows.clear(); done(); },
@@ -112,11 +117,11 @@ test('actual worker listener delivers each native choice once and separates repl
   assert.equal(new Set(paths).size, paths.length);
   api.contextMenus.onClicked.emit({ ...gesture(selection[0]), srcUrl: 'https://fixture.test/' + 'a'.repeat(8192) }, tab);
   api.commands.onCommand.emit('screenshot.capture.alt-q', { ...tab, url: 'https://fixture.test/' + 'a'.repeat(8192) });
-  await awaitEffects(7, 6);
-  assert.equal(sourceFetches, 5);
+  await awaitEffects(8, 6);
+  assert.equal(sourceFetches, 6);
   assert.equal(captures, 2);
   const codes = (await operations.list()).slice(0, 2).map(row => row.code);
-  assert.deepEqual(codes.sort(), ['SCREENSHOT_PAGE_UNSUPPORTED', 'SOURCE_UNSUPPORTED']);
+  assert.deepEqual(codes.sort(), ['SCREENSHOT_PAGE_UNSUPPORTED', null]);
 
   await ask('google.connect', { confirmed: true });
   const screenshot = (await ask('status')).config.screenshot;
@@ -134,17 +139,17 @@ test('actual worker listener delivers each native choice once and separates repl
   await sleep(570);
   api.commands.onCommand.emit('screenshot.capture.alt-q', tab);
   const deadline = Date.now() + 4000;
-  while (downloaded.length < 10 && Date.now() < deadline) await sleep(5);
-  assert.equal(downloaded.length, 10, 'Local native and both Local screenshot writes occur before passive Google restore');
+  while (downloaded.length < 11 && Date.now() < deadline) await sleep(5);
+  assert.equal(downloaded.length, 11, 'Local native and both Local screenshot writes occur before passive Google restore');
   assert.equal(received.length, 6);
   restored();
   await sleep(570);
   api.commands.onCommand.emit('screenshot.capture.ctrl-shift-y', tab);
-  while (downloaded.length < 12 && Date.now() < deadline) await sleep(5);
-  assert.equal(downloaded.length, 12, 'another visible-tab capture delivers Local while the earlier Drive PUTs are stalled');
+  while (downloaded.length < 13 && Date.now() < deadline) await sleep(5);
+  assert.equal(downloaded.length, 13, 'another visible-tab capture delivers Local while the earlier Drive PUTs are stalled');
   assert.equal(received.length, 6);
   published();
-  await awaitEffects(12, 11);
+  await awaitEffects(13, 11);
   assert.equal(captures, 4);
 
 });

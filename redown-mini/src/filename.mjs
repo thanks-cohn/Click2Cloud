@@ -1,9 +1,8 @@
-import { issue } from './contract.mjs';
-
 const suffixes = new Map([
   ['image/jpeg', ['jpg', 'jpeg', 'jpe']], ['image/png', ['png']], ['image/gif', ['gif']],
   ['image/webp', ['webp']], ['image/avif', ['avif']], ['application/pdf', ['pdf']],
   ['text/plain', ['txt', 'text']], ['application/zip', ['zip']],
+  ['image/svg+xml', ['svg']], ['video/webm', ['webm']], ['audio/ogg', ['ogg']],
   ['video/mp4', ['mp4', 'm4v']], ['audio/mpeg', ['mp3']]
 ]);
 const zipFormats = new Map([
@@ -18,9 +17,6 @@ const zipFormats = new Map([
 const zipSuffixes = new Set(zipFormats.values());
 const mimeAliases = new Map([['image/jpg', 'image/jpeg'], ['image/pjpeg', 'image/jpeg'],
   ['application/x-zip-compressed', 'application/zip']]);
-const activeSuffix = /^(?:apk|app|bat|cmd|com|cpl|dll|exe|hta|html?|inf|iso|jar|js|jse|lnk|msi|msp|ps1|reg|scr|svgz?|url|vb[es]?|ws[cfh]|xhtml)$/iu;
-const activeMime = /(?:javascript|ecmascript|\/(?:xhtml\+xml|html|svg\+xml|x-msdownload|x-msdos-program|x-sh|x-executable|java-archive))$/u;
-
 function signature(bytes) {
   const starts = (...magic) => magic.every((byte, index) => byte === bytes[index]);
   const ascii = (value, offset = 0) => [...value].every((character, index) =>
@@ -63,17 +59,12 @@ export function outputFilename(name, id, contentType, bytes) {
   const declared = contentType.toLowerCase().split(';', 1)[0].trim();
   const mime = mimeAliases.get(declared) ?? declared;
   const detected = signature(bytes);
-  const generic = mime === 'application/octet-stream';
   const zipFormat = zipFormats.get(mime);
-  const zipCompatible = detected === 'application/zip' && (zipFormat || mime.endsWith('+zip'));
-  if (activeMime.test(mime)) throw issue('SOURCE_TYPE_UNSAFE');
-  if (detected && !generic && mime !== detected && !zipCompatible) throw issue('SOURCE_TYPE_CONFLICT');
   const safe = String(name ?? '').normalize('NFC').replace(/[^a-z0-9._-]+/giu, '-')
     .replace(/^[.-]+|[.-]+$/gu, '') || 'Download';
   const candidate = /\.([a-z0-9]{1,12})$/iu.exec(safe);
   const extension = candidate?.[1].toLowerCase();
   const stem = (candidate ? safe.slice(0, -candidate[0].length) : safe).replace(/[-.]+$/u, '');
-  if (extension && activeSuffix.test(extension)) throw issue('SOURCE_TYPE_UNSAFE');
   const preserveZipSuffix = (detected === 'application/zip' || mime === 'application/zip') &&
     !zipFormat && zipSuffixes.has(extension);
   const allowed = zipFormat ? [zipFormat] : suffixes.get(detected ?? mime);

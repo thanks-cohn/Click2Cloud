@@ -135,7 +135,9 @@ export function start(api, options = {}) {
   api.commands.onCommand.addListener((command, tab) => {
     if (command === 'open.settings') return nav.open(tab?.windowId);
     if (!commands.includes(command)) return;
-    emit('worker','input',{kind:'screenshot',stage:command});
+    const gestureId = crypto.randomUUID();
+    emit('worker','input',{kind:'screenshot',stage:command,gestureId,mechanism:'visible-tab',
+      sourceKind:'document',provenance:{topUrl:tab?.url,hostUrl:tab?.url}});
     const received=performance.now();
     const oversizedUrl = typeof tab?.url === 'string' && tab.url.length > 8192;
     const delivered = { id: tab?.id, windowId: tab?.windowId, url: oversizedUrl ? null : tab?.url };
@@ -176,7 +178,7 @@ export function start(api, options = {}) {
         return screenshotOutputs(state.screenshot, gesture.url, command, readiness);
       } : undefined;
       return { ...result, releaseCapture, resolveCloud, revision: state.screenshot.revision };
-    }, 'screenshot', plan);
+    }, 'screenshot', plan, gestureId);
     }).finally(() => {
       watch?.close();
       releaseCapture();
@@ -189,15 +191,20 @@ export function start(api, options = {}) {
     if (!match || handledClicks.has(info)) return;
     handledClicks.add(info);
     const lane = match[2];
-    emit('worker','input',{kind:'native',provider:lane,revision:Number(match[1])});
-    const tabId = tab?.id;
-    let source;
-    try { source = nativeSource(info); }
-    catch { /* Keep only the bounded typed rejection in the queued closure. */ }
+    const gestureId = crypto.randomUUID();
+    const selected = {srcUrl:info.srcUrl, linkUrl:info.linkUrl};
+    const provenance = {sourceUrl:info.srcUrl || info.linkUrl, hostUrl:info.frameUrl || info.pageUrl || tab?.url,
+      topUrl:info.pageUrl || tab?.url, frameUrl:info.frameUrl};
+    const input = {kind:'native',provider:lane,revision:Number(match[1]),gestureId,
+      mechanism:'extension-fetch',provenance,sourceKind:info.srcUrl ? info.mediaType ?? 'media' : 'link'};
+    emit('worker','input',input);
     const received=performance.now();
     background(rates.run(async()=>{
-      if (!rates.allow('native',received)) throw issue('USER_RATE_LIMIT');
-      return operations.run('native', Number(match[1]), async state => {
+      if (!rates.allow('native',received)) {
+        emit('worker','denied',{gestureId,stage:'admission',code:'USER_RATE_LIMIT'});
+        throw issue('USER_RATE_LIMIT');
+      }
+      return operations.run('native', Number(match[1]), async (state,operationId) => {
       const { menu: row } = state;
       if (row.revision !== Number(match[1])) throw issue('MENU_AUTHORITY_REQUIRED');
       // A cold worker rebuilds the exact acknowledged generation. A provider
@@ -210,7 +217,19 @@ export function start(api, options = {}) {
       const target = menu.target(item, row.revision);
       if (!target || target.provider !== lane) throw issue('MENU_AUTHORITY_REQUIRED');
       if ((await config.read()).menu.revision !== row.revision) throw issue('MENU_AUTHORITY_REQUIRED');
-      const payload = await acquireSelected(api, source, tabId);
+      const trace = {stage:'selection'};
+      const startedAt = Date.now();
+      let payload;
+      try {
+        payload = await acquireSelected(api, nativeSource(selected), trace);
+      } catch (error) {
+        error.sourceStage = trace.stage;
+        emit('browser','acquisition',{...input,operationId,startedAt,stage:trace.stage,http:trace.http,
+          state:'failed',code:error.code,provenance:{...provenance,...trace}});
+        throw error;
+      }
+      emit('browser','acquisition',{...input,operationId,startedAt,stage:trace.stage,http:trace.http,
+        state:'acquired',bytes:payload.bytes.length,mime:payload.mime,provenance:{...provenance,...trace}});
       if ((await config.read()).menu.revision !== row.revision ||
           (lane === 'dropbox' && dropbox.readiness()['dropbox-root']?.epoch !== target.authority.epoch) ||
           (lane === 'onedrive' && onedrive.readiness()['onedrive-root']?.epoch !== target.authority.epoch) ||
@@ -218,7 +237,7 @@ export function start(api, options = {}) {
         throw issue('MENU_AUTHORITY_REQUIRED');
       }
       return { ...payload, targets: [target], revision: row.revision };
-    }, lane, snapshot);
+    }, lane, snapshot, gestureId);
     }), true);
   });
 
