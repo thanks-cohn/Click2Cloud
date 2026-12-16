@@ -1,2 +1,0 @@
-# Sender qualification only
-Fixed owner recipient developer@tinker.services; sender redown@tinker.services. Approved installation proof, bounded attempts, fixed idempotency key, private RLS report. No purchase/lease mutation. Provider acceptance is not inbox delivery. Recovery key generation, delivery outbox, redemption and production mail worker remain open. Never import experimental code into release.
