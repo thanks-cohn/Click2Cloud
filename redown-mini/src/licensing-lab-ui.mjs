@@ -1,6 +1,7 @@
 // Sandbox self-service checkout and recovery. No account or privileged client key.
 import {pair,b64,utf8,sha,hex,signBytes,thumb} from './lab-crypto.mjs';
-import {issuer,stateKey,keyStore,createLabGate} from './licensing-lab-gate.mjs';
+import {issuer,stateKey,createLabGate} from './licensing-lab-gate.mjs';
+import {keys,call as requestCheckout} from './licensing-checkout-client.mjs';
 const $=id=>document.getElementById(id),storage=chrome.storage.local,publicKey="sb_publishable_P8nxS8EQZmzi0lCoduSaxQ_ncSBzhqc";
 const trace=[],safe=x=>typeof x==='string'&&/^[A-Z0-9_]{1,80}$/.test(x)?x:'LAB_REQUEST_FAILED';
 const record=(stage,detail={})=>{trace.push({time:new Date().toISOString(),stage,...detail});if(trace.length>200)trace.shift();$('trace').textContent=JSON.stringify(trace,null,2)};
@@ -13,26 +14,7 @@ if(directCheckout)history.replaceState(null,'','#purchase');
 async function revealController(){
  try{const tab=await chrome.tabs.getCurrent();if(tab?.id!==undefined){await chrome.tabs.update(tab.id,{active:true});await chrome.windows.update(tab.windowId,{focused:true})}}catch{}
 }
-async function keys(){
- return navigator.locks.request('redown-guest-lab-installation',async()=>{
-  const db=await keyStore();try{
-   let k=await db.read();if(!k)k=await pair();
-   if(!k.privateKey||k.privateKey.extractable!==false)throw Error('LAB_KEY_REQUIRED');
-   if(!k.recoveryCode){k.recoveryCode='RDN-'+b64(crypto.getRandomValues(new Uint8Array(32)));await db.write(k);k=await db.read()}
-   return k;
-  }finally{db.close()}
- });
-}
-async function call(action,k){
- const fp=await thumb(k.jwk),recoveryHash=hex(await sha(utf8(k.recoveryCode))),requestId=crypto.randomUUID(),iat=Math.floor(Date.now()/1000);
- const bytes=utf8(JSON.stringify(['redown/guest-lab/v1',action,requestId,iat,fp,recoveryHash]));
- const signature=await signBytes(k.privateKey,bytes),started=performance.now();let r,j;
- try{r=await fetch(issuer,{method:'POST',headers:{apikey:publicKey,'content-type':'application/json'},body:JSON.stringify({version:1,action,requestId,iat,publicJwk:k.jwk,recoveryHash,signature}),redirect:'error',credentials:'omit',signal:AbortSignal.timeout(30000)});j=await r.json()}
- catch{record(action,{requestId,code:'LAB_NETWORK_OR_RESPONSE_FAILED',latencyMs:Math.round(performance.now()-started)});throw Error('LAB_NETWORK_OR_RESPONSE_FAILED')}
- const code=safe(j?.code);record(action,{requestId,http:r.status,code,latencyMs:Math.round(performance.now()-started)});
- if(j?.requestId!==requestId||j?.version!==1)throw Error('LAB_RESPONSE_MISMATCH');
- if(!r.ok)throw Error(code);return j;
-}
+const call=(action,k)=>requestCheckout(action,k,record);
 async function exclusive(work){
  if(busy)return;busy=true;for(const id of ['checkout','activate','status'])$(id).disabled=true;
  try{await work()}catch(e){const code=safe(e.message);show('LAB_ACTION_FAILED',{reason:code})}

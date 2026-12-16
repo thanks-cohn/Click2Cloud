@@ -535,8 +535,19 @@ async function refreshLabFooter(){
 function openLab(section,active=true){
  void chrome.tabs.create({url:chrome.runtime.getURL('licensing-lab.html')+'#'+section,active}).catch(()=>notify({type:'error',code:'LAB_OPTIONS_UNAVAILABLE'}));
 }
-// One click launches Stripe. The inactive controller retains the existing claim/email lifecycle.
-$('lab-unlock-premium').addEventListener('click',()=>openLab('checkout-auto',false));
+// Request the background worker directly: never open a licensing page to begin checkout.
+$('lab-unlock-premium').addEventListener('click',async()=>{
+ const button=$('lab-unlock-premium'),status=$('lab-checkout-status');
+ if(button.disabled)return;
+ button.disabled=true;button.textContent='Opening Stripe…';status.hidden=true;
+ try{
+  const result=await chrome.runtime.sendMessage({channel:'mini-license-checkout-v1'});
+  if(!['CHECKOUT_OPENED','PREMIUM_ACTIVATED','ALREADY_PREMIUM','PAYMENT_PROCESSING'].includes(result?.code))throw Error(result?.code||'LAB_CHECKOUT_UNAVAILABLE');
+  if(result.code==='PAYMENT_PROCESSING'){status.textContent='Payment verification in progress.';status.hidden=false}
+  void refreshLabFooter();
+ }catch(e){status.textContent='Unable to open Stripe. '+(/^[A-Z0-9_]{1,80}$/.test(e?.message||'')?e.message:'LAB_CHECKOUT_UNAVAILABLE');status.hidden=false}
+ finally{button.disabled=false;button.textContent='Unlock Premium — $6.99'}
+});
 $('lab-enter-key').addEventListener('click',()=>{void chrome.windows.create({url:chrome.runtime.getURL('licensing-recovery.html'),type:'popup',width:420,height:365,focused:true}).catch(()=>notify({type:'error',code:'LAB_OPTIONS_UNAVAILABLE'}));});
 $('lab-manage-license').addEventListener('click',()=>openLab('manage'));
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&Object.hasOwn(changes,labStateKey))void refreshLabFooter()});

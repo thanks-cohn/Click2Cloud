@@ -1,0 +1,82 @@
+// Sandbox only. No checkout controller tab: Stripe is the first and only purchase tab.
+import {createLabGate,stateKey} from './licensing-lab-gate.mjs';
+import {keys,call,checkoutUrl,sendMail} from './licensing-checkout-client.mjs';
+const pendingKey=stateKey+'.checkoutPending',mailPendingKey=stateKey+'.mailPending';
+export const directKey=stateKey+'.backgroundCheckout',alarmName='redown-lab-checkout';
+const safe=e=>typeof e?.message==='string'&&/^[A-Z0-9_]{1,80}$/.test(e.message)?e.message:'LAB_CHECKOUT_UNAVAILABLE';
+export function createDirectCheckout(api,{getKeys=keys,request=call,validate=checkoutUrl,mail=sendMail,gate=createLabGate,now=Date.now,timer=setTimeout,clear=clearTimeout}={}){
+ const storage=api.storage.local;let opening=null,running=false,timeout,lastLaunch=0,launched=false;
+ async function marker(){return (await storage.get(directKey))[directKey]}
+ async function setMarker(value){await storage.set({[directKey]:value})}
+ async function arm(){
+  if(api.alarms&&!await api.alarms.get(alarmName))await api.alarms.create(alarmName,{periodInMinutes:1});
+ }
+ function fast(){clear(timeout);timeout=timer(()=>{void tick()},6000)}
+ async function finish(){clear(timeout);await storage.remove(directKey);await api.alarms?.clear(alarmName)}
+ async function remember(response,k){
+  if(response.code!=='SIGNED_LEASE_ISSUED'||typeof response.lease!=='string'||typeof response.licenseId!=='string'||typeof response.activationId!=='string')throw Error('LAB_RESPONSE_INVALID');
+  const candidate={licenseId:response.licenseId,activationId:response.activationId,lease:response.lease};
+  const verified=await gate({storage:{get:async()=>({[stateKey]:candidate})}})({provider:'google'});
+  if(!verified.allow)throw Error(verified.code);
+  await storage.set({[stateKey]:candidate,[mailPendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}});
+  await storage.remove(pendingKey);
+ }
+ async function deliver(k,m){
+  if((m.nextMail||0)>now())return;
+  if((m.mailAttempts||0)>=3){await finish();return}
+  await setMarker({...m,mailAttempts:(m.mailAttempts||0)+1,nextMail:now()+90000});
+  try{const result=await mail(k);if(result.accepted){await storage.remove(mailPendingKey);await finish()}}catch{/* Retain pending evidence for bounded retry. */}
+ }
+ async function step(){
+  const m=await marker();if(!m){await api.alarms?.clear(alarmName);return}
+  if(m.until<=now()){await finish();return}
+  const state=await storage.get([pendingKey,mailPendingKey]);
+  const v=await gate({storage})({provider:'google'});
+  if(v.allow){
+   await storage.remove(pendingKey);
+   if(state[mailPendingKey])await deliver(await getKeys(),m);else await finish();
+   return;
+  }
+  if(!state[pendingKey]){await finish();return}
+  const k=await getKeys(),r=await request('claim',k);
+  if(r.code==='SIGNED_LEASE_ISSUED'){await remember(r,k);await deliver(k,await marker());return}
+  if(!['PAYMENT_PENDING','PAYMENT_PROCESSING','NO_CHECKOUT'].includes(r.code))throw Error('LAB_RESPONSE_INVALID');
+ }
+ async function tick(){
+  if(running||opening)return;
+  running=true;
+  try{await step()}catch{/* Keep pending state; a later poll or explicit retry can recover. */}
+  finally{running=false;try{if(await marker()){await arm();fast()}}catch{}}
+ }
+ async function launchOnce(){
+  // A repeated click while opening shares one promise. Never create a second controller or auto-purchase on restart.
+  if(launched&&now()-lastLaunch<3000)return {code:'CHECKOUT_OPENED'};
+  const v=await gate({storage})({provider:'google'});if(v.allow)return {code:'ALREADY_PREMIUM'};
+  const k=await getKeys(),r=await request('checkout',k);
+  if(r.code==='CHECKOUT_OPEN'){
+   const url=validate(r);
+   await storage.set({[pendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}});
+   await arm();
+   await api.tabs.create({url,active:true});
+   lastLaunch=now();launched=true;fast();return {code:'CHECKOUT_OPENED'};
+  }
+  if(r.code==='SIGNED_LEASE_ISSUED'){await remember(r,k);await arm();fast();return {code:'PREMIUM_ACTIVATED'}}
+  if(['PAYMENT_PENDING','PAYMENT_PROCESSING'].includes(r.code)){
+   await storage.set({[pendingKey]:true,[directKey]:{until:now()+30*60*1000,mailAttempts:0,nextMail:0}});
+   await arm();fast();return {code:'PAYMENT_PROCESSING'};
+  }
+  throw Error('LAB_RESPONSE_INVALID');
+ }
+ function launch(){
+  if(opening)return opening;
+  if(running)return Promise.resolve({code:'PAYMENT_PROCESSING'});
+  opening=launchOnce().catch(e=>({code:safe(e)})).finally(()=>{opening=null});
+  return opening;
+ }
+ function resume(){void (async()=>{if(await marker()){await arm();await tick()}})().catch(()=>{})}
+ api.alarms?.onAlarm.addListener(a=>{if(a.name===alarmName)void tick()});
+ api.runtime.onStartup.addListener(resume);
+ api.runtime.onInstalled.addListener(resume);
+ resume();
+ return {launch,tick};
+}

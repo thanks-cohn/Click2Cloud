@@ -13,6 +13,7 @@ import { createGoogle } from './google.mjs';
 import { presenter } from './notifications.mjs';
 import { createOperations } from './operations.mjs';
 import { createLabGate } from './licensing-lab-gate.mjs';
+import { createDirectCheckout } from './licensing-direct-checkout.mjs';
 
 const debugKey = 'redown-mini.debug.v1';
 
@@ -26,6 +27,7 @@ export function start(api, options = {}) {
   const consoleWindow = observation(api, recordings);
   const nav = navigation(api,emit);
   const storage = api.storage.local;
+  const checkout = createDirectCheckout(api);
   const rates = policies(storage,emit);
   const config = createConfig(storage, { version });
   const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage, emit,
@@ -243,6 +245,10 @@ export function start(api, options = {}) {
       return true;
     }
     if (sender.id !== api.runtime.id || sender.url !== shelfUrl) return false;
+    if (message?.channel === 'mini-license-checkout-v1') {
+      checkout.launch().then(sendResponse,()=>sendResponse({code:'LAB_CHECKOUT_UNAVAILABLE'}));
+      return true;
+    }
     if (message?.channel === 'mini-settings-v1') {
       (async()=>{
         const {action,options={}}=message;

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ReDown — LICENSING LAB ONLY",
   "description": "Disposable sandbox licensing experiment; do not install in your normal profile.",
-  "version": "0.1.15.911",
+  "version": "0.1.15.912",
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": {
@@ -27,7 +27,8 @@
     "downloads",
     "sidePanel",
     "storage",
-    "identity"
+    "identity",
+    "alarms"
   ],
   "host_permissions": [
     "https://www.googleapis.com/*",
