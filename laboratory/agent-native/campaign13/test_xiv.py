@@ -159,14 +159,14 @@ class Settings:
 class Cases(unittest.TestCase):
     def test_flags_plan(self):
         for arguments in (
-            "run --all --retry=10s --readiness-timeout=120s --max-retries=2",
+            "run --all-legacy --retry=10s --readiness-timeout=120s --max-retries=2",
             "daily --retry 1000ms",
             "acquire --sequential --kind original --route general-cloud --retry=1000ms",
         ):
             plan = research.dispatch(research.command(arguments + " --preview"))
             self.assertIsNone(plan["durationBudget"])
             self.assertEqual(plan["timing"]["sources"]["retry"], "flag")
-            self.assertEqual(plan["kit"], "0.1.18")
+            self.assertEqual(plan["kit"], "0.1.20")
         for bad in ["0s", "-1s", "100", "1000", "infs", "NaNs"]:
             with self.assertRaises(ValueError):
                 routes.duration(bad)
@@ -745,7 +745,7 @@ class RunLifecycle(unittest.TestCase):
 
     def test_failed_preflight_keeps_all_and_summary(self):
         with patch("photos.verify", side_effect=ValueError("SITE_UNREACHABLE")):
-            result = research.dispatch(["run", "--all", "--delay", "0"])
+            result = research.dispatch(["run", "--all-legacy", "--delay", "0"])
         self.assertEqual(result["counts"], {"BLOCKED": 1, "NOT_RUN": 41})
         self.assertTrue(research.dispatch(["validate", result["report"]])["valid"])
         summary = research.dispatch(["sanitize", result["report"]])["file"]

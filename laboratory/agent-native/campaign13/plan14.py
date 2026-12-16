@@ -7,10 +7,10 @@ import photos
 from routes import ROUTES, route, timing, seconds, TIMES, OPTIONAL
 from evidence import digest
 
-KIT = "0.1.18"
-BUILD = "0.1.15"
+KIT = "0.1.20"
+BUILD = "0.1.17"
 LEGACY_SITES = ("0.1.12", "0.1.13", "0.1.14")
-HISTORICAL = (*LEGACY_SITES, "0.1.15", "0.1.16", "0.1.17")
+HISTORICAL = (*LEGACY_SITES, "0.1.15", "0.1.16", "0.1.17", "0.1.18", "0.1.19")
 DIAGNOSTICS_RECEIPT = "7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb"
 OLD_RECEIPT = "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4"
 INSTRUMENT_RECEIPT = "1c4ef2efb7acfea0d524b905ef2a73c0b6c55d2607a669ce55b6cbbec3f6e65c"
@@ -46,6 +46,16 @@ def check_identity(p, receipt):
     elif (
         p["kit"] == "0.1.17" and p["build"] == "0.1.14"
         and p["buildHash"] == "a354c2adb80d9de1d820cc2ab1781c2f250648cc4fad470b0400659bc1d66862"
+    ):
+        photos.check_site(p["site"], p["release"])
+    elif (
+        p["kit"] == "0.1.18" and p["build"] == "0.1.15"
+        and p["buildHash"] == "622b9558ec8442437b98258bbc7c6b29fcd4a0607b4292427db05f544c910471"
+    ):
+        photos.check_site(p["site"], p["release"])
+    elif (
+        p["kit"] == "0.1.19" and p["build"] == "0.1.16"
+        and p["buildHash"] == "22e4204785e24ac5814f071852cc194db3d2185982c9d7bc580fe9453e24ee24"
     ):
         photos.check_site(p["site"], p["release"])
     elif (
@@ -85,7 +95,7 @@ LABELS = {
 
 
 def route_scope(kit):
-    width = 6 if kit == "0.1.17" else 4 if kit in HISTORICAL else len(ROUTES)
+    width = 6 if kit == "0.1.17" else 4 if kit in HISTORICAL and kit not in ("0.1.18", "0.1.19") else len(ROUTES)
     return list(ROUTES)[:width]
 
 

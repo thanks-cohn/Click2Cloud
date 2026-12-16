@@ -65,6 +65,13 @@ def command(text):
 
 
 class Parser(argparse.ArgumentParser):
+    def parse_args(self, args=None, namespace=None):
+        import campaigns
+        args = sys.argv[1:] if args is None else args
+        if campaigns.selected(args):
+            return argparse.Namespace(command="campaigns", suite=campaigns.parse(args))
+        return super().parse_args(args, namespace)
+
     def error(self, message):
         raise ValueError("INVALID_ARGUMENTS")
 
@@ -111,7 +118,7 @@ def parser():
         if name == "recover":
             q.add_argument("--resolved", action="store_true")
         group = q.add_mutually_exclusive_group()
-        group.add_argument("--all", action="store_true")
+        group.add_argument("--all-legacy" if name == "run" else "--all", dest="all", action="store_true")
         group.add_argument("--profile", choices=[*PROFILES, "rounded", "rotation"])
         group.add_argument("--journey", action="append", choices=[*REGISTRY, "SWEEP"])
         group.add_argument("--custom", type=Path)
@@ -700,6 +707,9 @@ def exercise(case, d, watch, test, planrow, info, guard, wait, owned, authorize)
 def dispatch(argv, notify=lambda _: None, token=None, accepted=None):
     a = parser().parse_args(argv)
     c = a.command
+    if c == "campaigns":
+        import campaigns
+        return campaigns.dispatch(sys.modules[__name__], a.suite, notify, accepted)
     if c == "inspect":
         import acquire
 
@@ -726,6 +736,8 @@ def dispatch(argv, notify=lambda _: None, token=None, accepted=None):
         )
         if a.replay or a.remaining:
             old = json.loads((a.replay or a.remaining).read_bytes())
+            if old.get("schema") in ("image-report/1", "image-plan/1"):
+                raise ValueError("IMAGE_REPLAY_UNSUPPORTED")
             legacy = "kit" not in (old if a.replay else old["plan"])
         if legacy and plan14.filtered(a):
             raise ValueError("FILTER_REQUIRES_PHOTO_SITE")
@@ -763,10 +775,11 @@ def dispatch(argv, notify=lambda _: None, token=None, accepted=None):
             "rounded": "run --profile rounded --campaigns 1 | inspect | export [REPORT] [--targeted]",
             "acquisition": "acquire --sequential --count 2 --kind all --route general --retry=1000ms [--preview]",
             "daily": "daily --route general --readiness-timeout=120s --max-retries=2",
-            "full": "run --all --retry=10s --readiness-timeout=120s --max-retries=2",
+            "campaigns": "run --all [--preview] | campaigns list | campaigns export latest",
+            "full": "run --all-legacy --retry=10s --readiness-timeout=120s --max-retries=2",
             "recovery": "recover --review RUN [--resolved] after independent review",
             "research": "pin | witness | reconcile REPORT SESSION | blind REPORT | score REPORT OBSERVATIONS | sanitize REPORT | merge FILE ... | lookup TERM",
-            "run": "run --all | --journey J03 --journey J04 | --custom FILE --trust HASH",
+            "run": "run --all-legacy | --journey J03 --journey J04 | --custom FILE --trust HASH",
             "schemaVersion": 1,
             "website": "website list | add NAME URL | select ID | import FILE | show ID | remove ID confirm",
         }

@@ -1,0 +1,863 @@
+"""Chrome attachment, website discovery and observation. Only Desktop sends save gestures."""
+
+import json
+import os
+from pathlib import Path
+import random
+import re
+import time
+from urllib.parse import urlsplit
+
+import psutil
+from PIL import Image
+import acquire
+import desktop
+import evidence
+import photos
+from campaigns import BUILD, digest, safe
+from routes import TIMES, error
+from windows14 import Physical, observer, prepare
+from experiment import STAGES
+
+
+# A context menu opened by the browser is outside the page DOM. Use the existing
+# OS observer, hit checks, exact leaf names and physical mouse/keyboard methods.
+class Input(Physical):
+    def __init__(self, driver):
+        self.driver = driver
+        self.in_menu = False
+        self.orienting = True
+        self.wait = driver.wait
+        self.log = driver.log
+        desktop.Desktop.__init__(self, None, None, driver, driver.guard)
+        self.os = observer(self.target)
+        self.times = {key: driver.lane[key] for key in TIMES}
+        self.tick = self.times["poll_interval"]
+        self.action_delay = self.times["action_delay"]
+        self.settle = self.times["ui_settle"]
+
+    def point(self, name, xy, button="left", roles=(), **kwargs):
+        if name == "resource":
+            # Empty-alt images can be omitted from the accessibility tree.
+            # Use the OS document hit only after a fresh DOM pixel check.
+            if self.driver.locate(self.selected) != xy:
+                raise ValueError("TARGET_CHANGED")
+            roles = (*roles, "document", "group", "text")
+        return super().point(name, xy, button, roles, **kwargs)
+
+
+# currentSrc is the displayed responsive image, never infer an original from a link.
+SCAN = """() => Array.from(document.images).filter(e=>{
+ const b=e.getBoundingClientRect(), style=getComputedStyle(e);
+ return e.complete && e.naturalWidth && b.width>=72 && b.height>=60 &&
+ b.top<innerHeight && b.bottom>0 && b.right>0 && b.left<innerWidth &&
+ style.visibility==='visible' && Number(style.opacity)>0 && !e.closest('[aria-hidden=true]') &&
+ !/\\b(ads?|advertisement|sponsor(ed)?|logo|avatar|icon|tracking)\\b/i.test([e.alt,e.className,e.id].join(' ')) &&
+ /^https?:/.test(e.currentSrc)
+}).slice(0,128).map(e=>e.currentSrc)"""
+POINT = """e=>{
+ const b=e.getBoundingClientRect(), x=b.x+b.width/2,y=b.y+b.height/2;
+ const hit=document.elementFromPoint(x,y);
+ return {url:e.currentSrc, visible:hit===e && e.complete && !!e.naturalWidth &&
+   getComputedStyle(e).visibility==='visible' && Number(getComputedStyle(e).opacity)>0};
+}"""
+
+
+def correlate(data, op, target, action):
+    if data["session"]["build"] != BUILD:
+        raise ValueError("SESSION_MISMATCH")
+    events = evidence.validate_session(data)
+    gid = op.get("gestureId")
+    if not gid:
+        return {}
+    rows = [r for r in events if r.get("gestureId") == gid]
+    inputs = [r for r in rows if r["phase"] == "input"]
+    if len(inputs) != 1:
+        return {}
+    gesture = inputs[0]
+    if not any(
+        r["phase"] == "attempt" and r.get("operationId") == op["id"] for r in rows
+    ):
+        return {}
+    acquisitions = [
+        r
+        for r in rows
+        if r["phase"] == "acquisition" and r.get("operationId") == op["id"]
+    ]
+    obs = acquisitions[0] if len(acquisitions) == 1 else gesture
+    prov = obs.get("provenance", {})
+    source = prov.get("sourceUrl", {})
+
+    # Chrome's recorder uses a bounded correlation even when it redacts the URL.
+    def same(value, raw):
+        return value.get("url") == raw or value.get("correlation") == correlation(raw)
+
+    matches = same(prov.get("topUrl", {}), target["top"])
+    if action == "right-click":
+        matches = (
+            matches
+            and same(source, target["src"])
+            and gesture.get("sourceKind") == "image"
+        )
+    else:
+        matches = matches and gesture.get("kind") == "screenshot"
+    return dict(
+        recorder="matched" if matches else "mismatch",
+        provenance=prov,
+        sourceKind=gesture.get("sourceKind"),
+        mechanism=gesture.get("mechanism"),
+        http=obs.get("http"),
+        stage=obs.get("stage"),
+        event=obs.get("sequence"),
+        acquisitionCode=obs.get("code"),
+        acquired=obs.get("state") == "acquired" if acquisitions else None,
+    )
+
+
+def correlation(raw):
+    units = raw.encode("utf-16-le")
+    h = 2166136261
+    for i in range(0, min(len(units), 32768), 2):
+        h = ((h ^ (units[i] + 256 * units[i + 1])) * 16777619) & 0xFFFFFFFF
+    return format(h, "x")
+
+
+class Driver:
+    deadline = float("inf")
+    pw = shelf = page = session = None
+    changed_debug = False
+    changed = False
+    sequence = 0
+
+    def __init__(self, lab, ticket, report, save, notify):
+        self.lab, self.ticket, self.report, self.save, self.notify = (
+            lab,
+            ticket,
+            report,
+            save,
+            notify,
+        )
+        self.pairs = {}
+        self.marker = lab.HOME / "image-restore.json"
+
+    def log(self, *args, **kwargs):
+        self.sequence += 1
+        return {"sequence": self.sequence}
+
+    def guard(self):
+        if self.ticket.stop.is_set() or desktop.control_keys()[0]:
+            self.ticket.stop.set()
+            raise ValueError("STOPPED")
+        if time.monotonic() >= self.deadline:
+            raise ValueError("TIME_LIMIT")
+
+    def wait(self, seconds):
+        until = time.monotonic() + seconds
+        while True:
+            self.guard()
+            left = until - time.monotonic()
+            if left <= 0:
+                return
+            time.sleep(min(left, 0.15))
+
+    def call(self, operation, **params):
+        result = self.shelf.evaluate(
+            """async msg=>Promise.race([chrome.runtime.sendMessage(msg),
+            new Promise((_,reject)=>setTimeout(()=>reject(Error('TIMEOUT')),15000))])""",
+            dict(version=1, operation=operation, params=params),
+        )
+        if not result["ok"]:
+            raise ValueError(result["code"])
+        return result["value"]
+
+    def recording(self, action):
+        response = self.shelf.evaluate(
+            "m=>chrome.runtime.sendMessage(m)",
+            dict(
+                channel="mini-settings-v1",
+                action=action,
+                options=dict(mode="heavy", name=self.ticket.run),
+            ),
+        )
+        if response.get("error"):
+            raise ValueError(response["error"])
+        return response["value"]
+
+    def start(self, plan):
+        from playwright.sync_api import sync_playwright
+
+        prepare()
+        prior = self.lab.HOME / "restore.json"
+        if (
+            self.marker.exists()
+            or prior.exists()
+            and not json.loads(prior.read_bytes()).get("resolved")
+        ):
+            raise ValueError("RESTORE_PENDING")
+        raw = os.environ.get("REDOWN_USER_DATA_DIR")
+        if not raw or not Path(raw).is_absolute():
+            raise ValueError("DEDICATED_PROFILE_REQUIRED")
+        profile = Path(raw).resolve()
+        self.profile = profile
+        first = plan["lanes"][0]
+        self.deadline = time.monotonic() + (plan["totalSeconds"] or float("inf"))
+        self.wait(first["delay"])
+        self.first_group = first["group"]
+        end = min(self.deadline, time.monotonic() + first["timeout"])
+        while True:
+            try:
+                port, path = (profile / "DevToolsActivePort").read_text().splitlines()
+                if (
+                    not re.fullmatch(r"/devtools/browser/[\w-]+", path)
+                    or not 0 < int(port) < 65536
+                ):
+                    raise ValueError("DEBUG_ENDPOINT_INVALID")
+                break
+            except OSError:
+                if time.monotonic() >= end:
+                    raise ValueError("PROFILE_ENDPOINT_UNAVAILABLE")
+                self.wait(0.2)
+        self.pw = sync_playwright().start()
+        b = self.pw.chromium.connect_over_cdp(
+            f"ws://127.0.0.1:{port}{path}",
+            no_defaults=True,
+            timeout=max(1, (end - time.monotonic()) * 1000),
+        )
+        self.report["chrome"] = b.version
+        if len(b.contexts) != 1:
+            raise ValueError("PROFILE_AMBIGUOUS")
+        self.context = b.contexts[0]
+        system = b.new_browser_cdp_session()
+        self.pid = next(
+            r["id"]
+            for r in system.send("SystemInfo.getProcessInfo")["processInfo"]
+            if r["type"] == "browser"
+        )
+        opts = psutil.Process(self.pid).cmdline()
+        if not any(
+            a.startswith("--user-data-dir=")
+            and Path(a.split("=", 1)[1]).resolve() == profile
+            for a in opts
+        ):
+            raise ValueError("PROFILE_MISMATCH")
+        expected = os.getenv("REDOWN_PROFILE_DIRECTORY")
+        if expected and "--profile-directory=" + expected not in opts:
+            raise ValueError("PROFILE_MISMATCH")
+        self.shelf = self.context.new_page()
+        self.shelf.goto(
+            "chrome-extension://" + self.lab.IDENTITY + "/shelf.html",
+            timeout=first["shelf_timeout"] * 1000,
+        )
+        receipt = json.loads(acquire.receipt(self.lab).read_bytes())
+        verified = self.shelf.evaluate(
+            """async rows=>{
+          for(const row of rows){
+            const buf=await (await fetch(chrome.runtime.getURL(row.path))).arrayBuffer();
+            const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),
+              b=>b.toString(16).padStart(2,'0')).join('');
+            if(hash!==row.sha256)return false;
+          } return true;
+        }""",
+            receipt["members"],
+        )
+        state = self.call("status")
+        if not verified or state["version"] != BUILD:
+            raise ValueError("INSTALLED_BUILD_MISMATCH")
+        self.report["installedVerified"] = True
+        self.report["readyRoutes"] = [p["id"] for p in state["positions"] if p["ready"]]
+        self.report["providerStates"] = {
+            key: state[key]["state"] for key in ("google", "dropbox", "onedrive")
+        }
+        self.save()
+
+    def begin_recording(self, state):
+        if self.session or self.report["recorder"].get("reason"):
+            return
+        try:
+            if not state["debug"]:
+                self.call("debug.set", enabled=True, confirmed=True)
+                self.changed_debug = True
+            self.session = self.recording("start")["current"]["sessionId"]
+            self.report["recorder"] = dict(state="recording", session=self.session)
+        except Exception as exc:
+            self.report["recorder"]["reason"] = error(exc)
+
+    def events(self):
+        if not self.session:
+            return None
+        status = self.recording("status")
+        session = next(s for s in status["reports"] if s["sessionId"] == self.session)
+        self.report["recorder"].update(
+            gaps=session["gaps"], events=session["count"], state=session["state"]
+        )
+        return self.shelf.evaluate(
+            """async s=>JSON.parse(await (await (await import(
+          chrome.runtime.getURL('recorder.mjs'))).exportReport(s,'json')).text())""",
+            session,
+        )
+
+    def prepare(self, l, row):
+        self.lane, self.row = l, row
+        if self.first_group != l["group"]:
+            self.first_group = l["group"]
+            self.wait(l["delay"])
+        self.changed = False
+        state = self.call("status")
+        positions = [
+            p
+            for p in state["positions"]
+            if p["provider"] == l["provider"] and p["ready"]
+        ]
+        if not positions:
+            raise ValueError("PROVIDER_UNAVAILABLE")
+        route = l.get("route", positions[-1]["id"])
+        if route not in [p["id"] for p in positions]:
+            raise ValueError("ROUTE_UNAVAILABLE")
+        row["route"] = route
+        self.route = route
+        self.begin_recording(state)
+        self.manual = l["navigation"] == "manual"
+        self.shelf.set_default_timeout(l["shelf_timeout"] * 1000)
+        self.inventory = {}
+        if l["site"]["mode"] == "photo-v2":
+            site = photos.resolve(self.lab.HOME, "photo-v2")
+            catalog = photos.verify(self.log, self.guard, site=site)
+            photos.check_site(site, site["releaseSha256"])
+            row["release"] = site["releaseSha256"]
+            for photo in catalog:
+                for kind in ("original", "thumbnail"):
+                    rep = photos.representation(photo, kind, site)
+                    self.inventory[rep["url"]] = rep
+        if self.page and not self.page.is_closed():
+            self.page.close()
+        self.page = self.context.new_page()
+        self.page.set_default_timeout(l["view_timeout"] * 1000)
+        self.page.bring_to_front()
+        for retry in range(l["max_retries"] + 1):
+            self.guard()
+            try:
+                response = self.page.goto(
+                    l["_url"],
+                    wait_until="domcontentloaded",
+                    timeout=1000
+                    * min(l["readiness_timeout"], self.deadline - time.monotonic()),
+                )
+                if response and not response.ok:
+                    row["siteHttp"] = response.status
+                    raise ValueError("SITE_HTTP_ERROR")
+                break
+            except Exception as e:
+                if retry == l["max_retries"] or isinstance(e, ValueError):
+                    raise
+                self.wait(l["retry"])
+        self.wait(l["ui_settle"])
+        if self.inventory:
+            for name in ("Images", "All formats"):
+                button = self.page.get_by_role("button", name=name, exact=True)
+                button.wait_for(state="visible", timeout=l["view_timeout"] * 1000)
+                if button.get_attribute("aria-pressed") != "true":
+                    button.click()
+        self.top = self.page.url
+        self.document = self.page.evaluate("performance.timeOrigin")
+        if not self.top.startswith(("http://", "https://")):
+            raise ValueError("SITE_UNAVAILABLE")
+        row["actualTop"] = safe(self.top)
+        self.ui = Input(self)
+        if self.ui.target[1] != self.pid:
+            raise ValueError("PROFILE_CHANGED")
+        self.candidates = []
+        self.seen = set()
+        self.rng = random.Random(l["seed"])
+        self.key = (l["group"], l["_url"], l["seed"])
+        self.budget = l["discovery_budget"]
+
+    def check_page(self):
+        self.ui.focus()
+        if self.top != self.page.url or not self.page.evaluate(
+            "t=>performance.timeOrigin===t && document.visibilityState==='visible'",
+            self.document,
+        ):
+            raise ValueError("DOCUMENT_CHANGED")
+
+    @staticmethod
+    def choices(state, kind):
+        return {
+            p["id"]: p["enabled"]
+            for p in state["positions" if kind == "menu" else "screenshotPositions"]
+        }
+
+    def write(self, key, enabled):
+        state = self.call("status")
+        if self.choices(state, self.kind) != self.expected:
+            raise ValueError("CHOICES_CHANGED")
+        cfg = state["config"][self.kind]
+        params = dict(
+            kind=self.kind,
+            provider=acquire.ROUTES[key].provider,
+            id=key,
+            enabled=enabled,
+            revision=cfg["revision"],
+            confirmed=True,
+        )
+        if self.kind == "screenshot":
+            params.update(choiceRevision=cfg["choiceRevision"])
+        self.call("destinations.set", **params)
+        self.expected[key] = enabled
+        if self.choices(self.call("status"), self.kind) != self.expected:
+            raise ValueError("WRITE_UNCONFIRMED")
+
+    def configure(self, action):
+        state = self.call("status")
+        self.kind = kind = "menu" if action == "right-click" else "screenshot"
+        if kind == "screenshot":
+            if not state["config"][kind]["providerDefaults"]:
+                raise ValueError("IMPORTED_RULES")
+            if not any(a["shortcut"] == "Alt+Q" for a in state["assignments"]):
+                raise ValueError("SHORTCUT_UNAVAILABLE")
+        self.original = self.choices(state, kind)
+        self.expected = self.original.copy()
+        desired = (
+            dict(self.original)
+            if kind == "menu"
+            else dict.fromkeys(self.original, False)
+        )
+        desired[self.route] = True
+        if desired != self.original:
+            if state["config"][kind].get("preview"):
+                raise ValueError("PREVIEW_PENDING")
+            acquire.durable(
+                self.marker,
+                dict(
+                    run=self.ticket.run,
+                    kind=kind,
+                    original=self.original,
+                    desired=desired,
+                ),
+            )
+            self.changed = True
+            self.row["restoration"] = "pending"
+            for key, v in desired.items():
+                if self.expected[key] != v:
+                    self.guard()
+                    self.write(key, v)
+            self.wait(self.lane["settings_settle"])
+        if kind == "menu":
+            self.call("menu.reconcile")
+        self.ready()
+
+    def ready(self):
+        state = self.call("status")
+        if self.choices(state, self.kind) != self.expected:
+            raise ValueError("CHOICES_CHANGED")
+        if not any(p["id"] == self.route and p["ready"] for p in state["positions"]):
+            raise ValueError("PROVIDER_UNAVAILABLE")
+        self.enabled = state["config"]["menu"]["topology"] or []
+        if self.kind == "menu" and self.route not in self.enabled:
+            raise ValueError("MENU_PENDING")
+        if self.kind == "screenshot" and (
+            not state["config"]["screenshot"]["providerDefaults"]
+            or not any(a["shortcut"] == "Alt+Q" for a in state["assignments"])
+        ):
+            raise ValueError("SCREENSHOT_ROUTE_CHANGED")
+        return {r["id"] for r in state["operations"]}
+
+    def restore(self):
+        if not self.changed:
+            return
+        for key, v in self.original.items():
+            if self.expected[key] != v:
+                self.write(key, v)
+        state = self.call("status")
+        if self.choices(state, self.kind) != self.original:
+            raise ValueError("RESTORE_PENDING")
+        self.row["restoration"] = "verified"
+        self.report["restoration"] = "verified"
+        self.marker.unlink()
+        self.changed = False
+
+    def scan(self):
+        self.check_page()
+        batch = []
+        for frame in self.page.frames[:24]:
+            try:
+                for src in frame.evaluate(SCAN):
+                    if src in self.seen or self.inventory and src not in self.inventory:
+                        continue
+                    if self.lane["format"] != "all":
+                        ext = urlsplit(src).path.rsplit(".", 1)[-1].lower()
+                        if ("jpeg" if ext == "jpg" else ext) != self.lane["format"]:
+                            continue
+                    self.seen.add(src)
+                    batch.append(
+                        dict(
+                            src=src,
+                            frame=frame,
+                            top=self.top,
+                            host=frame.url,
+                            identity=dict(
+                                id=digest(src),
+                                displayed=safe(src),
+                                host=safe(frame.url),
+                                frame=safe(
+                                    frame.url if frame != self.page.main_frame else None
+                                ),
+                            ),
+                        )
+                    )
+            except Exception:
+                continue
+        if not self.lane["sequential"]:
+            self.rng.shuffle(batch)
+        self.candidates.extend(batch)
+
+    def locate(self, target, scroll=False):
+        self.check_page()
+        frame = target["frame"]
+        if frame.url != target["host"]:
+            raise ValueError("FRAME_CHANGED")
+        handle = frame.evaluate_handle(
+            "src=>Array.from(document.images).find(i=>i.currentSrc===src)",
+            target["src"],
+        ).as_element()
+        if not handle:
+            raise ValueError("IMAGE_CHANGED")
+        try:
+            if scroll:
+                handle.scroll_into_view_if_needed(
+                    timeout=self.lane["view_timeout"] * 1000
+                )
+                self.wait(self.lane["ui_settle"])
+            b = handle.bounding_box()
+            check = handle.evaluate(POINT)
+            if not b or not check["visible"] or check["url"] != target["src"]:
+                raise ValueError("TARGET_CHANGED")
+            x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+            # Also check overlays in ancestors of a nested document.
+            current = frame
+            while current.parent_frame:
+                container = current.frame_element()
+                parent = current.parent_frame
+                ancestor = (
+                    parent.frame_element().bounding_box()
+                    if parent.parent_frame
+                    else {"x": 0, "y": 0}
+                )
+                if not container.evaluate(
+                    "(e,p)=>document.elementFromPoint(...p)===e",
+                    [x - ancestor["x"], y - ancestor["y"]],
+                ):
+                    raise ValueError("FRAME_OCCLUDED")
+                current = parent
+            dims = self.page.evaluate(
+                "()=>[innerWidth,innerHeight,devicePixelRatio,screenX,screenY,outerWidth,outerHeight]"
+            )
+            w, h, scale, sx, sy, ow, oh = dims
+            if not (0 < x < w and 0 < y < h):
+                raise ValueError("TARGET_OUTSIDE")
+            # The content rectangle excludes Chrome UI and matches the actual viewport.
+            docs = [
+                n.box
+                for n in self.ui.nodes("window")
+                if n.role == "document"
+                and not n.offscreen
+                and abs(n.box[2] - n.box[0] - w * scale) <= 3
+                and abs(n.box[3] - n.box[1] - h * scale) <= 3
+            ]
+            if len(docs) == 1:
+                left, top = docs[0][:2]
+            else:
+                left, top = (
+                    (sx + (ow - w) / 2) * scale,
+                    (sy + oh - h - (ow - w) / 2) * scale,
+                )
+            xy = round(left + x * scale), round(top + y * scale)
+            if not self.ui.in_menu:
+                self.ui.os.hit(*xy, ("image", "link", "document", "group", "text"))
+            return xy
+        finally:
+            handle.dispose()
+
+    def candidate(self, index):
+        paired = self.pairs.setdefault(self.key, [])
+        if self.manual:
+            self.notify("Point at the next distinct image in Chrome and hold F9")
+            end = time.monotonic() + self.lane["readiness_timeout"]
+            while desktop.control_keys()[1]:
+                self.wait(0.1)
+            while not desktop.control_keys()[1]:
+                if time.monotonic() >= end:
+                    raise ValueError("MANUAL_TIMEOUT")
+                self.wait(0.1)
+            self.scan()
+            x, y = self.ui.gui.position()
+
+            def distance(t):
+                try:
+                    px, py = self.locate(t)
+                    return abs(x - px) + abs(y - py)
+                except Exception:
+                    return float("inf")
+
+            self.candidates.sort(key=distance)
+            if not self.candidates or distance(self.candidates[0]) > 48:
+                raise ValueError("POINT_AT_IMAGE_CENTER")
+            return self.candidates.pop(0)
+        while True:
+            self.guard()
+            if index < len(paired):
+                target = next(
+                    (t for t in self.candidates if t["src"] == paired[index]), None
+                )
+            else:
+                target = self.candidates[0] if self.candidates else None
+            if target:
+                self.candidates.remove(target)
+                try:
+                    self.locate(target, True)
+                except Exception:
+                    if index < len(paired):
+                        raise ValueError("PAIRED_TARGET_CHANGED")
+                    continue
+                if index >= len(paired):
+                    paired.append(target["src"])
+                return target
+            if self.budget <= 0:
+                if index < len(paired):
+                    raise ValueError("PAIRED_TARGET_UNAVAILABLE")
+                return None
+            if self.budget != self.lane["discovery_budget"]:
+                self.page.evaluate("scrollBy(0,innerHeight*.72)")
+                self.wait(max(0.25, self.lane["ui_settle"]))
+            self.budget -= 1
+            self.scan()
+
+    def act(self, target, entry, commit):
+        lane = self.lane
+        rc = entry["action"] == "right-click"
+        xy = self.locate(target, True)
+        if not rc:
+            self.wait(lane["screenshot_settle"])
+        if self.locate(target) != xy:
+            raise ValueError("LAYOUT_CHANGED")
+        before = self.ready()
+
+        def authorize():
+            if self.ready() != before or self.locate(target) != xy:
+                raise ValueError("GESTURE_CHANGED")
+            entry.update(point=xy, actualTop=safe(self.top), route=self.route)
+            commit()
+
+        if rc:
+            x, y = xy
+            self.ui.selected = target
+            self.ui.native_photo(
+                dict(viewport=(0, 0), card=(x - 1, y - 1, x + 1, y + 1)),
+                self.route,
+                self.enabled,
+                authorize,
+            )
+        else:
+            self.ui.os.key_safe()
+            authorize()
+            self.ui.key("screenshot", "alt+q")
+        end = min(self.deadline, time.monotonic() + lane["history_timeout"])
+        extensionKind = "native" if rc else "screenshot"
+        op = None
+        checked_denial = False
+        denial_check = time.monotonic() + 1
+        while True:
+            rows = [r for r in self.call("operations.list") if r["id"] not in before]
+            if len(rows) > 1 or rows and rows[0]["kind"] != extensionKind:
+                raise ValueError("OPERATION_AMBIGUOUS")
+            if rows:
+                op = rows[0]
+                entry.update(operationId=op["id"], gestureId=op.get("gestureId"))
+                if op["state"] in ("complete", "failed", "rejected", "partial"):
+                    break
+            # A denied native gesture can have no journal row at all. Keep it
+            # separate from acquisition failures and never dispatch a replacement.
+            if (
+                not rows
+                and rc
+                and self.session
+                and not checked_denial
+                and time.monotonic() >= denial_check
+            ):
+                checked_denial = True
+                try:
+                    from datetime import datetime
+
+                    since = int(
+                        datetime.fromisoformat(entry["started"]).timestamp() * 1000
+                    )
+                    observed = [
+                        e
+                        for e in evidence.validate_session(self.events())
+                        if e["epochMs"] >= since
+                    ]
+                    gestures = [e for e in observed if e["phase"] == "input"]
+                    if len(gestures) == 1:
+                        gesture = gestures[0]
+                        gid = gesture["gestureId"]
+                        related = [e for e in observed if e.get("gestureId") == gid]
+                        denial = next(
+                            (e for e in related if e["phase"] == "denied"), None
+                        )
+                        prov = gesture["provenance"]
+                        if (
+                            denial
+                            and gesture["kind"] == "native"
+                            and not any(e["phase"] == "attempt" for e in related)
+                            and prov["sourceUrl"].get("correlation")
+                            == correlation(target["src"])
+                            and prov["topUrl"].get("correlation")
+                            == correlation(target["top"])
+                        ):
+                            entry.update(
+                                state="failed",
+                                gestureId=gid,
+                                operationId=None,
+                                recorder="matched",
+                                provenance=prov,
+                                stage="admission",
+                                code=denial["code"],
+                                sourceRejected=False,
+                            )
+                            return
+                except Exception as exc:
+                    entry["recorderGap"] = error(exc)
+            if time.monotonic() >= end:
+                settled = [
+                    r
+                    for r in self.call("operations.reconcile")
+                    if r["id"] not in before
+                ]
+                if (
+                    len(settled) == 1
+                    and settled[0]["kind"] == extensionKind
+                    and settled[0]["state"] in ("complete", "failed", "rejected")
+                ):
+                    op = settled[0]
+                    entry.update(operationId=op["id"], gestureId=op.get("gestureId"))
+                    break
+                entry["reconciliation"] = "pending after refresh"
+                raise ValueError("OBSERVATION_TIMEOUT")
+            time.sleep(min(lane["poll_interval"], max(0, end - time.monotonic())))
+            if self.ticket.stop.is_set() or desktop.control_keys()[0]:
+                self.ticket.stop.set()
+                end = time.monotonic()
+        entry.update(
+            journal=op["state"], code=op["code"], stage=op.get("stage", "delivery")
+        )
+        try:
+            if self.session:
+                entry.update(correlate(self.events(), op, target, entry["action"]))
+        except Exception as exc:
+            entry["recorderGap"] = error(exc)
+        matched = entry["recorder"] == "matched"
+        if op["state"] == "rejected" and not op["outputs"]:
+            entry.update(
+                state="failed",
+                sourceRejected=bool(
+                    rc
+                    and matched
+                    and op.get("stage") in STAGES
+                    and op["stage"] == entry.get("stage")
+                    and op["code"] == entry.get("acquisitionCode")
+                    and (op["code"] or "").startswith("SOURCE_")
+                ),
+            )
+            return
+        if len(op["outputs"]) != 1:
+            raise ValueError("OUTPUT_AMBIGUOUS")
+        out = op["outputs"][0]
+        if out["position"] != self.route or out["provider"] != lane["provider"]:
+            raise ValueError("DESTINATION_MISMATCH")
+        entry.update(
+            sha256=out["sha256"],
+            bytes=out["bytes"],
+            proof=out["evidence"],
+            outputId=out["id"],
+            deliveryStage=out.get("providerStage", "delivery"),
+        )
+        if out["state"] != "complete":
+            entry.update(state="failed", code=out["code"])
+            return
+        if not matched:
+            raise ValueError("RECEIPT_ONLY")
+        if rc and self.inventory:
+            rep = self.inventory[target["src"]]
+            entry.update(inventoryId=rep["id"], representation=rep["kind"])
+            if out["sha256"] != rep["sha256"]:
+                entry.update(state="failed", code="INVENTORY_MISMATCH")
+                return
+        if lane["provider"] == "local":
+            if not out["targetMatches"] or not out["actualBasename"]:
+                raise ValueError("LOCAL_PATH_UNCONFIRMED")
+            base = Path(
+                os.environ.get("REDOWN_DOWNLOADS")
+                or self.lab.config().get("downloads")
+                or acquire.downloads()
+            )
+            path = base / acquire.ROUTES[self.route].parent / out["actualBasename"]
+            until = time.monotonic() + lane["output_timeout"]
+            while not path.is_file() and time.monotonic() < until:
+                self.wait(lane["poll_interval"])
+            if (
+                not path.is_file()
+                or path.is_symlink()
+                or not path.resolve().is_relative_to(base.resolve())
+                or path.stat().st_size != out["bytes"]
+                or evidence.digest(path) != out["sha256"]
+            ):
+                raise ValueError("LOCAL_PROOF_UNAVAILABLE")
+            if not rc:
+                with Image.open(path) as image:
+                    entry.update(dimensions=list(image.size))
+                    if image.format != "PNG":
+                        raise ValueError("SCREENSHOT_INVALID")
+                    image.verify()
+            entry["independent"] = True
+        elif not out["objectId"] or out["evidence"] not in (
+            "provider-checksum",
+            "provider-content-readback",
+        ):
+            raise ValueError("PROVIDER_PROOF_UNAVAILABLE")
+        else:
+            entry.update(independent=False, objectCorrelation=digest(out["objectId"]))
+        entry["state"] = "verified"
+
+    def close(self):
+        try:
+            if self.session:
+                try:
+                    if (self.recording("status").get("current") or {}).get(
+                        "sessionId"
+                    ) == self.session:
+                        self.recording("stop")
+                    data = self.events()
+                    evidence.validate_session(data)
+                    self.report["recorder"]["complete"] = data["complete"]
+                    acquire.durable(
+                        self.lab.HOME
+                        / "image-runs"
+                        / self.ticket.run
+                        / "recorder.private.json",
+                        data,
+                    )
+                except Exception as exc:
+                    self.report["recorder"]["gap"] = error(exc)
+        finally:
+            try:
+                if self.changed_debug:
+                    self.call("debug.set", enabled=False, confirmed=True)
+                    if self.call("status")["debug"]:
+                        raise ValueError("DEBUG_RESTORE_PENDING")
+            finally:
+                try:
+                    for p in (self.shelf, self.page):
+                        if p and not p.is_closed():
+                            p.close()
+                finally:
+                    if self.pw:
+                        self.pw.stop()

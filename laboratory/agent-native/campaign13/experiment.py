@@ -1,0 +1,440 @@
+"""One bounded runner. Physical actions are committed once, before observation."""
+
+import json
+import os
+import time
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+import acquire
+import evidence
+from campaigns import public, BUILD, KIT
+from routes import error
+
+STAGES = {
+    "selection",
+    "address",
+    "permission",
+    "fetch",
+    "redirect",
+    "headers",
+    "body",
+    "validation",
+}
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def summary(lanes):
+    slots = [s for l in lanes for s in l["slots"]]
+    attempts = [a for l in lanes for a in l["attempts"]]
+    rc = [a for a in attempts if a["action"] == "right-click"]
+    states = Counter(s["state"] for s in slots)
+
+    def rates(rows):
+        n = len(rows)
+        return dict(
+            attempted=n,
+            acquisition=sum(a.get("acquired") is True for a in rows) / n if n else None,
+            delivery=sum(a["state"] == "verified" for a in rows) / n if n else None,
+        )
+
+    return dict(
+        planned=len(slots),
+        attempted=len(attempts),
+        verified=states["verified"],
+        attemptedSlots=sum(bool(s["attempts"]) for s in slots),
+        unattempted=sum(not s["attempts"] for s in slots),
+        failedSlots=states["failed"],
+        receiptComplete=sum(a.get("journal") == "complete" for a in attempts),
+        independent=sum(bool(a.get("independent")) for a in attempts),
+        failedAttempts=sum(a["state"] == "failed" for a in attempts),
+        rejectedSources=sum(bool(a.get("sourceRejected")) for a in attempts),
+        replacements=sum(a["ordinal"] > 1 for a in attempts),
+        uncertain=sum(a["state"] == "unknown" for a in attempts),
+        blocked=states["blocked"],
+        skipped=states["skipped"],
+        untested=states["untested"],
+        incomplete=len(slots) - states["verified"],
+        completion=states["verified"] / len(slots),
+        rightClickFirst=rates([a for a in rc if a["ordinal"] == 1]),
+        rightClickAll=rates(rc),
+    )
+
+
+def fill(lane, reason, state="blocked", action=None):
+    for slot in lane["slots"]:
+        if slot["state"] == "untested" and (action is None or slot["action"] == action):
+            slot.update(state=state, reason=reason)
+
+
+def lane_record(l):
+    return dict(
+        group=l["group"],
+        campaign=l["campaign"],
+        provider=l["provider"],
+        site=l["site"],
+        restoration="unchanged",
+        attempts=[],
+        slots=[
+            dict(action=action, index=i + 1, state="untested", attempts=[])
+            for action in l["actions"]
+            for i in range(l["count"])
+        ],
+    )
+
+
+def execute(plan, report, driver, save, notify=lambda _: None):
+    unsafe = None
+    end = min(
+        getattr(driver, "deadline", float("inf")),
+        time.monotonic() + (plan["totalSeconds"] or float("inf")),
+    )
+    previous = None
+    for l, row in zip(plan["lanes"], report["lanes"]):
+        if previous != l["group"]:
+            previous = l["group"]
+            deadline = min(end, time.monotonic() + (l["max_seconds"] or float("inf")))
+        driver.deadline = deadline
+
+        def guard():
+            if time.monotonic() >= deadline:
+                raise ValueError("TIME_LIMIT")
+            driver.guard()
+
+        try:
+            if unsafe:
+                raise ValueError(unsafe)
+            guard()
+            notify(f"Group {previous} · {l['campaign']} · {l['provider']}")
+            driver.prepare(l, row)
+            targets = []
+            for action in l["actions"]:
+                try:
+                    guard()
+                    driver.configure(action)
+                    failures = used = 0
+                    for slot in [s for s in row["slots"] if s["action"] == action]:
+                        while True:
+                            guard()
+                            if action == "right-click" and used >= l["max_attempts"]:
+                                raise ValueError("ATTEMPT_LIMIT_REACHED")
+                            if used == len(targets):
+                                targets.append(driver.candidate(used))
+                            target = targets[used]
+                            used += 1
+                            if target is None:
+                                raise ValueError("CANDIDATE_EXHAUSTED")
+                            entry = dict(
+                                schema="image-attempt/1",
+                                id=uuid4().hex,
+                                action=action,
+                                slot=slot["index"],
+                                ordinal=len(slot["attempts"]) + 1,
+                                image=target["identity"],
+                                requested=l["site"]["requested"],
+                                state="unknown",
+                                recorder="unavailable",
+                                mechanism="unavailable",
+                            )
+                            if targets[slot["index"] - 1]:
+                                slot["initial"] = targets[slot["index"] - 1]["identity"]
+
+                            def commit():
+                                guard()
+                                entry["started"] = now()
+                                row["attempts"].append(entry)
+                                slot["attempts"].append(entry["id"])
+                                save()
+
+                            start = time.monotonic()
+                            try:
+                                driver.act(target, entry, commit)
+                            except Exception as ex:
+                                if entry.get("started") is None:
+                                    raise
+                                entry.update(state="unknown", code=error(ex))
+                                entry.setdefault("reconciliation", "review required")
+                            if "started" not in entry:
+                                raise ValueError("GESTURE_MISSING")
+                            entry["durationMs"] = round(
+                                1000 * (time.monotonic() - start)
+                            )
+                            if entry.get("acquired"):
+                                failures = 0
+                            if action == "right-click" and entry.get("sourceRejected"):
+                                failures += 1
+                                entry["consecutive"] = failures
+                                save()
+                                if failures >= l["max_source_failures"]:
+                                    raise ValueError("SOURCE_FAILURE_LIMIT_REACHED")
+                                continue
+                            slot.update(state=entry["state"], reason=entry.get("code"))
+                            save()
+                            if entry["state"] == "unknown":
+                                raise ValueError("RECONCILIATION_REQUIRED")
+                            break
+                except Exception as ex:
+                    if error(ex) == "SOURCE_FAILURE_LIMIT_REACHED":
+                        row["limitReached"] = True
+                    fill(row, error(ex), action=action)
+                finally:
+                    driver.restore()
+        except Exception as ex:
+            reason = error(ex)
+            fill(
+                row,
+                reason,
+                "skipped" if reason == "PROVIDER_UNAVAILABLE" else "blocked",
+            )
+            row["blocker"] = reason
+        finally:
+            if row["restoration"] == "pending":
+                unsafe = "RESTORE_PENDING"
+            save()
+
+
+def export(folder, report):
+    lanes = report["lanes"]
+    if report["schema"] != "image-report/1" or report["plan"]["planned"] != sum(
+        len(r["slots"]) for r in lanes
+    ):
+        raise ValueError("REPORT_INVALID")
+    groups = {}
+    for row in lanes:
+        row["totals"] = summary([row])
+        groups.setdefault(row["group"], []).append(row)
+    report.update(
+        totals=summary(lanes), groups={k: summary(v) for k, v in groups.items()}
+    )
+    acquire.durable(folder / "report.json", report)
+    totals = report["totals"]
+    lines = [
+        f"# Mini {BUILD} · Kit {KIT} · {report['run']}",
+        report["started"],
+        f"{totals['verified']} of {totals['planned']} verified · {totals['attempted']} attempts · {totals['failedAttempts']} failed · {totals['uncertain']} uncertain · {totals['independent']} independently checked",
+        f"Restoration {report['restoration']} · recorder {report['recorder'].get('state')}",
+        "",
+        "|Group|ID|Provider|Route|Verified / planned|Attempts|Failures and open reasons|",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for r in lanes:
+        reasons = ", ".join(
+            sorted(
+                {
+                    s.get("reason") or s["state"]
+                    for s in r["slots"]
+                    if s["state"] != "verified"
+                }
+                | {
+                    a.get("code") or a["state"]
+                    for a in r["attempts"]
+                    if a["state"] != "verified"
+                }
+            )
+        )
+        t = r["totals"]
+        lines.append(
+            f"|{r['group']}|{r['campaign']}|{r['provider']}|{r.get('route', '—')}|{t['verified']} / {t['planned']}|{t['attempted']}|{reasons}|"
+        )
+    lines.extend(
+        [
+            "",
+            f"Completion {totals['completion']:.1%} · {totals['rejectedSources']} confirmed source failures · {totals['replacements']} replacement attempts · {totals['skipped']} skipped · {totals['blocked']} blocked",
+        ]
+    )
+    for name, key in (("First", "rightClickFirst"), ("All", "rightClickAll")):
+        rates = totals[key]
+        if rates["attempted"]:
+            lines.extend(
+                [
+                    "",
+                    f"{name} right-click attempts ({rates['attempted']}) · confirmed acquisition {rates['acquisition']:.1%} · verified delivery {rates['delivery']:.1%}",
+                ]
+            )
+    (folder / "summary.md").write_text(
+        "\n\n".join(lines[:5]) + "\n" + "\n".join(lines[5:]) + "\n", encoding="utf-8"
+    )
+    return result_for(report)
+
+
+def result_for(report):
+    totals = report["totals"]
+    return dict(
+        run=report["run"],
+        totals=totals,
+        restoration=report["restoration"],
+        exports=[
+            f"image-runs/{report['run']}/{name}"
+            for name in ("report.json", "summary.md", "attempts.jsonl")
+        ],
+        blocker=report.get("blocker")
+        or report.get("cleanupError")
+        or (
+            "RESTORE_PENDING"
+            if report["restoration"] == "RESTORE_PENDING"
+            else "INCOMPLETE"
+            if totals["incomplete"]
+            else None
+        ),
+    )
+
+
+def validate_export(data):
+    plan, lanes = data["plan"], data["lanes"]
+    if (
+        plan["schema"] != "image-plan/1"
+        or len(plan["lanes"]) != len(lanes)
+        or any("_url" in lane for lane in plan["lanes"])
+    ):
+        raise ValueError("REPORT_INVALID")
+    ids = set()
+    for spec, row in zip(plan["lanes"], lanes):
+        if (
+            row["totals"] != summary([row])
+            or len(row["slots"]) != spec["planned"]
+            or any(spec[k] != row[k] for k in ("group", "provider", "site", "campaign"))
+        ):
+            raise ValueError("LANE_INVALID")
+        for a in row["attempts"]:
+            if (
+                a["schema"] != "image-attempt/1"
+                or a["id"] in ids
+                or a["action"] not in spec["actions"]
+            ):
+                raise ValueError("ATTEMPT_INVALID")
+            ids.add(a["id"])
+            if "provenance" in a:
+                evidence.validate_provenance(a["provenance"])
+            if a.get("sourceRejected") and not (
+                a["action"] == "right-click"
+                and a["state"] == "failed"
+                and a.get("recorder") == "matched"
+                and a.get("journal") == "rejected"
+                and a.get("stage") in STAGES
+                and a.get("code") == a.get("acquisitionCode")
+                and a.get("operationId")
+                and a.get("gestureId")
+                and not a.get("outputId")
+            ):
+                raise ValueError("REJECTION_INVALID")
+            if a["state"] == "verified" and not (
+                a.get("recorder") == "matched"
+                and a.get("outputId")
+                and a.get("sha256")
+                and a.get("proof")
+                and a.get("route") == row["route"]
+            ):
+                raise ValueError("PROOF_INVALID")
+        if [i for s in row["slots"] for i in s["attempts"]] != [
+            a["id"] for a in row["attempts"]
+        ]:
+            raise ValueError("ATTEMPT_ORDER")
+
+
+def run(lab, plan, notify, ticket):
+    import chrome_images
+
+    with lab.lock():
+        root = lab.HOME / "image-runs"
+        if plan.get("reexport"):
+            run_id = json.loads((root / "latest.json").read_bytes())
+            if (
+                not isinstance(run_id, str)
+                or Path(run_id).name != run_id
+                or ".." in run_id
+            ):
+                raise ValueError("INVALID_RUN")
+            folder = root / run_id
+            data = json.loads((folder / "report.json").read_bytes())
+            if data["run"] != run_id or data["plan"]["kit"] != KIT:
+                raise ValueError("REPORT_IDENTITY")
+            if (
+                data["schema"] != "image-report/1"
+                or data["totals"] != summary(data["lanes"])
+                or (
+                    data["plan"]["planned"] != data["totals"]["planned"]
+                    or data["plan"]["build"] != BUILD
+                )
+            ):
+                raise ValueError("REPORT_INVALID")
+            if not all(
+                (folder / name).is_file() for name in ("summary.md", "attempts.jsonl")
+            ):
+                raise ValueError("PARTIAL_EXPORT")
+            validate_export(data)
+            return result_for(data)
+        ticket = ticket or acquire.Start()
+        folder = root / ticket.run
+        folder.mkdir(parents=True, mode=0o700)
+        report = dict(
+            schema="image-report/1",
+            run=ticket.run,
+            started=now(),
+            plan=public(plan),
+            restoration="unchanged",
+            recorder=dict(state="unavailable"),
+            lanes=[lane_record(l) for l in plan["lanes"]],
+        )
+        logged = {}
+        ledger = folder / "attempts.jsonl"
+        ledger.touch(mode=0o600)
+
+        def save():
+            with ledger.open("a", encoding="utf8") as f:
+                for i, row in enumerate(report["lanes"]):
+                    for entry in row["attempts"]:
+                        snapshot = json.dumps(dict(lane=i, **entry))
+                        if logged.get(entry["id"]) != snapshot:
+                            print(snapshot, file=f)
+                            logged[entry["id"]] = snapshot
+                f.flush()
+                os.fsync(f.fileno())
+            acquire.durable(folder / "partial.json", report)
+
+        save()
+        driver = chrome_images.Driver(lab, ticket, report, save, notify)
+        try:
+            acquire.verify_build(lab)
+            receipt = acquire.receipt(lab)
+            packaged = lab.HERE.parents[2] / "kit.json"
+            if packaged.is_file():
+                identity = json.loads(packaged.read_bytes())
+                if (
+                    identity["version"] != KIT
+                    or identity["extension"] != BUILD
+                    or identity["buildHash"] != evidence.digest(receipt)
+                    or any(
+                        evidence.digest(packaged.parent / n) != h
+                        for n, h in identity["files"].items()
+                    )
+                ):
+                    raise ValueError("KIT_MISMATCH")
+                report["kitSource"] = identity["source"]
+            report.update(
+                source=json.loads(receipt.read_bytes())["git"]["revision"],
+                buildHash=evidence.digest(receipt),
+                extensionId=lab.IDENTITY,
+            )
+            driver.start(plan)
+            execute(plan, report, driver, save, notify)
+        except (Exception, KeyboardInterrupt) as exc:
+            report["blocker"] = error(exc)
+            for row in report["lanes"]:
+                fill(row, error(exc))
+        finally:
+            try:
+                driver.close()
+            except Exception as exc:
+                report["cleanupError"] = error(exc)
+                report["restoration"] = "RESTORE_PENDING"
+            report["ended"] = now()
+            if any(l["restoration"] == "pending" for l in report["lanes"]):
+                report["restoration"] = "RESTORE_PENDING"
+            save()
+            result = export(folder, report)
+            acquire.durable(root / "latest.json", ticket.run)
+        return result

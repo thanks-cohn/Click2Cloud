@@ -810,7 +810,26 @@ class Launcher:
 
                 threading.Thread(target=capture).start()
                 return
-            lab.parser().parse_args(argv)
+            parsed = lab.parser().parse_args(argv)
+            if parsed.command == "campaigns":
+                if parsed.suite.get("execute"):
+                    if self.running:
+                        raise ValueError("RUN_LOCKED")
+                    self.ticket = acquire.Start()
+                    self.running = True
+                    self.root.iconify()
+
+                    def smoke():
+                        try:
+                            result = lab.dispatch(argv, lambda msg: self.events.put(("status",msg)), accepted=self.ticket)
+                        except Exception as ex:
+                            result = {"error": lab.error(ex)}
+                        self.events.put(("done",result))
+
+                    threading.Thread(target=smoke).start()
+                    return
+                self.log(json.dumps(lab.dispatch(argv),indent=2))
+                return
             self.log(
                 "> "
                 + (
@@ -932,8 +951,8 @@ class Launcher:
                 self.save_as(msg)
                 continue
             if kind in ("done", "run-done"):
+                self.ticket = None
                 if kind == "run-done":
-                    self.ticket = None
                     if msg.get("selected"):
                         self.current = lab.Path(msg["selected"])
                         self.log(

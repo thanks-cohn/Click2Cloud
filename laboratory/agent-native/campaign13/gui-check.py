@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert view.run.instate(["disabled"])
     view.work.current(0)
     view.workload()
-    view.issue(["run", "--all", "--requests", "1", "--delay", "0"])
+    view.issue(["run", "--all-legacy", "--requests", "1", "--delay", "0"])
     timeout = time.monotonic() + 10
     while view.running and time.monotonic() < timeout:
         root.update()

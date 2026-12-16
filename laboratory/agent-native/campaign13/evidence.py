@@ -170,6 +170,21 @@ def diagnostics(rows):
     return dict(contexts=len(last), gaps=gaps)
 
 
+def validate_provenance(p):
+    def valid(value):
+        return isinstance(value,dict) and set(value)<= {"status","url","redacted","correlation"} and (
+            value.get("status") in ("unavailable","observed")
+            and isinstance(value.get("redacted",False),bool)
+            and ("url" not in value or isinstance(value["url"],str)
+                 and len(value["url"])<=1024 and re.fullmatch(r"https?://[^/@\s]+(?:/[^\s]*)?",value["url"]))
+            and ("correlation" not in value or re.fullmatch("[a-f0-9]{1,8}",value["correlation"])))
+    keys=("sourceUrl","hostUrl","frameUrl","topUrl","finalUrl")
+    if (not isinstance(p,dict) or p.get("version")!=1 or set(p)!={*keys,"version","redirects"}
+        or not isinstance(p.get("redirects"),list) or len(p["redirects"])>5
+        or not all(valid(p[k]) for k in keys) or not all(map(valid,p["redirects"]))):
+        raise ValueError("INVALID_PROVENANCE")
+
+
 def validate_session(data):
     s = data["session"]
     events = data["events"]
@@ -199,6 +214,11 @@ def validate_session(data):
         )
     ):
         raise ValueError("INVALID_SESSION")
+    for event in events:
+        if "provenance" in event:
+            validate_provenance(event["provenance"])
+        if "gestureId" in event and not re.fullmatch(r"[a-z0-9-]{1,80}",event["gestureId"]):
+            raise ValueError("INVALID_GESTURE")
     for key, n in data["outputs"].items():
         if not first <= n < first + len(events):
             raise ValueError("OUTPUT_REFERENCE")

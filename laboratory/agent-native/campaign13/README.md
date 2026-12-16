@@ -1,6 +1,8 @@
-# ReDown Mini 0.1.15 · Research Kit 0.1.18
+# ReDown Mini 0.1.17 · Research Kit 0.1.20
 
-## Start once
+**Finite image experiments** — read [Setup, commands, proof and source map](PARITY.md). After setup use the Research Console command `run --all`, Linux `sh launch.sh run --all` or Windows `launch.cmd run --all`. Add `--preview` for the 36 slots without browser input. Results are under private/image-runs. The GUI Start button, Export Latest and old workflows below are for the legacy rotation.
+
+## Legacy setup
 
 Extract the research kit in a new folder. Update Mini in place and point the new launcher to the existing private directory as described below. Launch **launch.cmd** on Windows or **sh launch.sh** on Linux. On the prepared desktop press **Start** once. Chrome can be closed or in the background. Leave the desktop unlocked, awake and available to the kit. Keep the pointer away from the corners. The kit uses the mouse, keyboard and text clipboard.
 
@@ -43,8 +45,8 @@ Mini Settings → **Pop Out Console** opens or raises the single console. Immedi
 Use a new extraction folder and the ZIP and SHA256SUMS from the same delivery. Compare the printed SHA-256 with the research-kit entry before extracting. Change the paths for your machine.
 
 ```cmd
-set "LAB=%USERPROFILE%\ReDownLab-0.1.18"
-set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.18-research-kit.zip"
+set "LAB=%USERPROFILE%\ReDownLab-0.1.20"
+set "ZIP=%USERPROFILE%\Downloads\redown-mini-0.1.20-research-kit.zip"
 certutil -hashfile "%ZIP%" SHA256
 mkdir "%LAB%" && tar -xf "%ZIP%" -C "%LAB%"
 ```
@@ -74,8 +76,8 @@ From the folder with both ZIPs, manifest.json, build-receipt.json and SHA256SUMS
 
 ```sh
 sha256sum -c SHA256SUMS
-LAB="$HOME/ReDownLab-0.1.18"
-mkdir "$LAB" && unzip -q redown-mini-0.1.18-research-kit.zip -d "$LAB"
+LAB="$HOME/ReDownLab-0.1.20"
+mkdir "$LAB" && unzip -q redown-mini-0.1.20-research-kit.zip -d "$LAB"
 ```
 
 For optional reuse, set these before launch or activate a compatible existing venv.
@@ -104,7 +106,7 @@ On Garuda or another distro, prefer an existing native X11 session if these capa
 
 ## Load or update the extension
 
-For an upgrade, extract the standalone Mini ZIP directly over the **same** unpacked directory containing manifest.json. In `chrome://extensions` click **Reload** on the existing ReDown card. Check the version and preserved settings. Never uninstall, reset or remove the card. For a first installation only, in the dedicated profile visit `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted kit's `redown-mini/src` directory (or the root of the standalone unpacked ZIP). Verify version **0.1.15** and ID **ajppphdiamdobknpamcheohmdbdbeoal**. Regular and Mini have the same identity. Use separate profiles. A managed browser can disallow unpacked extensions. Use a profile and host where this is permitted.
+For an upgrade, extract the standalone Mini ZIP directly over the **same** unpacked directory containing manifest.json. In `chrome://extensions` click **Reload** on the existing ReDown card. Check the version and preserved settings. Never uninstall, reset or remove the card. For a first installation only, in the dedicated profile visit `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted kit's `redown-mini/src` directory (or the root of the standalone unpacked ZIP). Verify version **0.1.17** and ID **ajppphdiamdobknpamcheohmdbdbeoal**. Regular and Mini have the same identity. Use separate profiles. A managed browser can disallow unpacked extensions. Use a profile and host where this is permitted.
 
 ## Runs and timing
 
@@ -117,10 +119,10 @@ Type these in the console, or prefix each with `call launch.cmd` on Windows or `
 | One complete rotation with no timer | `run --count 5 --campaigns 1` |
 | Native originals and thumbnails only | `run --journey J07 --count 3` |
 | Limit by both passes and time | `run --count 8 --campaigns 2 --max-seconds 7200` |
-| Optional profiles | `run --profile rounded --campaigns 1` or `run --all --campaigns 1` |
+| Optional profiles | `run --profile rounded --campaigns 1` or `run --all-legacy --campaigns 1` |
 | Sequential Local experiment | `acquire --count 2 --kind all` |
 
-The first journey samples distinct JPEG, PNG and WebP fixtures where available. For each image, a new right-click selects each enabled native destination separately. Then the lab selects and reads back one screenshot destination at a time before Alt+Q. Two routes each for Local, Drive, Dropbox and OneDrive give up to 80 attempts with five images. J07 follows with native original and thumbnail coverage. The catalog contains 42 registered journeys. J05 requires all eight baseline choices. J06 checks the all-off rejection on an empty saved selection. J03 and J04 require the corresponding baseline providers. The other physical handlers are J00, J08, J14, J15, J28, J32, J33, J36 and J38. Unsupported entries are listed as NO_PHYSICAL_HANDLER. Use `--all` for just the original registry. The optional Rounded and sequential modes retain their sampling patterns.
+The first journey samples distinct JPEG, PNG and WebP fixtures where available. For each image, a new right-click selects each enabled native destination separately. Then the lab selects and reads back one screenshot destination at a time before Alt+Q. Two routes each for Local, Drive, Dropbox and OneDrive give up to 80 attempts with five images. J07 follows with native original and thumbnail coverage. The catalog contains 42 registered journeys. J05 requires all eight baseline choices. J06 checks the all-off rejection on an empty saved selection. J03 and J04 require the corresponding baseline providers. The other physical handlers are J00, J08, J14, J15, J28, J32, J33, J36 and J38. Unsupported entries are listed as NO_PHYSICAL_HANDLER. Use `--all-legacy` for just the original registry. The optional Rounded and sequential modes retain their sampling patterns.
 
 An explicit count or campaign cap alone has no time limit. A time limit alone repeats the selection. Startup, pauses and restoration are outside active seconds. Counts apply only to image journeys. If fewer distinct fixtures exist, the report records the shortfall. Estimates assume available routes and never impose a deadline. The active case records its selected images and progress. Failures, unsettled actions and remaining work stay separate. `--navigation manual` is optional.
 

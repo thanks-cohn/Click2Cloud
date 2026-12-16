@@ -21,6 +21,7 @@ if sys.version_info < (3, 10):
     raise SystemExit("Use Python 3.10 or newer.")
 modules = {
     "PIL": "Pillow>=10",
+    "playwright": "playwright==1.62.0",
     "psutil": "psutil>=5.9",
     "jsonschema": "jsonschema>=4.18",
     "pyperclip": "pyperclip>=1.8",
@@ -31,6 +32,11 @@ if sys.platform == "win32":
 if sys.platform == "linux":
     modules["Xlib"] = "python-xlib>=0.33"
 missing = [pkg for mod, pkg in modules.items() if not importlib.util.find_spec(mod)]
+if "playwright==1.62.0" not in missing:
+    from importlib.metadata import version
+
+    if version("playwright") != "1.62.0":
+        missing.append("playwright==1.62.0")
 if missing:
     subprocess.check_call(
         [

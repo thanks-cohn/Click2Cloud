@@ -141,20 +141,27 @@ def inventory():
                 raise ValueError("Missing link " + target)
     return dict(
         schemaVersion=1,
-        version="0.1.11",
-        extension="0.1.10",
+        version="0.1.20",
+        extension="0.1.17",
         requirements=sections,
         capabilities=capabilities,
         cases=[
+            dict(
+                id="native-source",
+                tier="physical Local and controlled transport",
+                result="PARTIAL",
+                test="source.test.mjs + test_campaigns.py",
+                evidence="PARITY.md",
+            ),
             dict(
                 id="A14",
                 tier="physical",
                 result="BLOCKED",
                 test="test_smoke_two_complete",
                 evidence="AUDIT.md",
-            )
+            ),
         ],
-        acquired="2026-12-12",
+        acquired="2026-12-16",
         files=rows,
         producers=producers,
         coverage=coverage,
@@ -186,7 +193,7 @@ def lookup(term):
         }
         if symbols or key in row["path"].casefold():
             found.append(dict(path=row["path"], symbols=symbols))
-    for name in ("README.md", "AUDIT.md", "KNOWLEDGE.md"):
+    for name in ("README.md", "AUDIT.md", "KNOWLEDGE.md", "PARITY.md"):
         found.extend(
             line
             for line in (here / name).read_text().splitlines()
