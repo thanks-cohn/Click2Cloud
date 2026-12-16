@@ -41,7 +41,7 @@ export async function run(sql){
    }
    const h=hex(await sha(utf8(nonce)));
    await q("insert into licensing_dev.challenges(id,license_id,owner_id,sku,key_thumbprint,operation,nonce_hash,expires_at) values($1,$2,$3,$4,$5,'activate',decode($6,'hex'),to_timestamp($7))",[challenge,license,owner,sku,fingerprint,h,c.exp]);
-   const args=[owner,license,challenge,h,fingerprint,JSON.stringify(k.jwk),kid],reserve="select * from licensing_dev.reserve_verified_lease($1,$2,$3,decode($4,'hex'),$5,$6::jsonb,$7)";
+   const args=[owner,license,challenge,h,fingerprint,JSON.stringify(k.jwk),kid],reserve="select * from licensing_dev.reserve_verified_lease($1,$2,$3,decode($4,'hex'),$5,($6::text)::jsonb,$7)";
    if(i===3){
     let denied=false;try{await tx.savepoint(async sp=>{await sp.unsafe(reserve,args)})}catch(e){denied=e.message==="INSTALLATION_LIMIT"}
     ok(denied,"fourth distinct installation rejected by real database");
@@ -74,7 +74,7 @@ export async function run(sql){
    leases.push(l);
   }
   throw rollback;
- })}catch(e){if(e!==rollback)return {code:"QUALIFICATION_FAILED",stage,detail:typeof e.message==="string"&&e.message.startsWith("CHECK_FAILED:")?e.message:e.code??"database_or_runtime_error",checks};}
+ })}catch(e){if(e!==rollback)return {code:"QUALIFICATION_FAILED",stage,detail:typeof e.message==="string"&&e.message.startsWith("CHECK_FAILED:")?e.message:(["PROOF_INVALID","LICENSE_UNAVAILABLE","CHALLENGE_EXPIRED","INSTALLATION_LIMIT","LEASE_UNAVAILABLE","REPLAY_UNAVAILABLE","INSTALLATION_RETIRED","ACTIVATION_REQUIRED"].includes(e.message)?e.message:e.code??"database_or_runtime_error"),checks};}
  const [after]=await sql.unsafe("select (select count(*)::int from licensing_dev.activations where license_id=$1) activations,(select count(*)::int from licensing_dev.challenges where license_id=$1) challenges,(select count(*)::int from licensing_dev.leases where license_id=$1) leases",[license]);
  ok(after.activations===0&&after.challenges===0&&after.leases===0,"all test installation rows rolled back");
  return {code:"QUALIFICATION_PASSED",checks,assertions:checks.length,rolled_back:true,real_stripe_webhook:false,production_signer:false};
