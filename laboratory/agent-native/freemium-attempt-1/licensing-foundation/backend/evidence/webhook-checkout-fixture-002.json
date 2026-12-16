@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-16",
+  "purpose": "fresh automatic Stripe webhook issuance qualification, separate from auth",
+  "project": "gkgckwnnecaeyugpyrnt",
+  "stripe_account": "acct_1NDbyyCddXlFSjNG",
+  "livemode": false,
+  "fixture": "database_only_002",
+  "owner_id": "d373a353-f5e6-42d9-80b3-8df2edfd82c0",
+  "auth_user_exists": false,
+  "attempt_id": "889b5cf1-d28f-44a9-bd3f-7279da38c05e",
+  "session_id": "cs_test_a0XQL4ZDgIVg9mjLSbUfxBmaLuLIu54X8u3y0FUCMJwOCynnch4tBJuBuR",
+  "amount_minor": 699,
+  "currency": "usd",
+  "price_id": "price_1UnGhNCddXlFSjNGJACh9nj0",
+  "state": "BOUND_PENDING_UNPAID",
+  "checkout_expires_at": 1797512670,
+  "checkout_creation_api_note": "2026-09-30 Stripe API rejected payment_method_types; corrected to allowed_payment_method_types card filter. The initial call returned validation error, second returned open test session.",
+  "purchase_enabled": false,
+  "price_enabled": false,
+  "baseline_purchases": 1,
+  "baseline_licenses": 1,
+  "qualification": "Await actual sandbox card completion. Verify event, Stripe endpoint delivery and exact new purchase/license created automatically before any manual reconcile. This fixture has no Auth account and does not qualify authenticated checkout or activation. Preserve original customer_001."
+}
