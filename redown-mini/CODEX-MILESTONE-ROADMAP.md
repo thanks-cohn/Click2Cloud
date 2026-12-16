@@ -1,5 +1,7 @@
 # ReDown Mini — Licensing completion and RData milestone roadmap
 
+> **SUPERSEDED AS EXECUTION REQUEST:** Use [CODEX-RELEASE-CAMPAIGN.md](CODEX-RELEASE-CAMPAIGN.md) as the current authoritative request. This document is retained for historical engineering detail and test coverage; do not follow obsolete instructions to rebuild completed research, use cloud-root/appDataFolder records, defer the fixed narrative, or use Graft 01 as current donor. The frozen preservation contract and current owner policy still apply.
+
 > **Latest owner policy (2026-12-16):** [Simplified placement and fixed story](RDATA-OWNER-PLACEMENT-AND-STORY.md) supersedes earlier cloud root/appDataFolder replicas, rdata.txt naming and narrative deferral. Local Chrome storage + one managed redown/rdata.json per connected provider; no drive.appdata. Fixed shared twelve-by-ten template in explicit JSON; no individualized rotation yet. All other gates remain.
 
 **Owner:** Tinker & Co.  
