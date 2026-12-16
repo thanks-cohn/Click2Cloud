@@ -38,3 +38,6 @@ One aggregate 40-minute testing allowance from earlier request, not per phase; s
 
 ## Owner vision addendum (2026-12-16)
 Read `licensing-foundation/RDATA-CODEC-VISION.md` and `licensing-foundation/backend/SANDBOX-RUNTIME-HANDOFF.md` before revising or executing Phase B. Phase B is sequential licensing then RData, with independently qualified checkpoints; both can be included in the next owner-approved campaign. The replaceable codec boundary, no account portal/IP lock, and preserved owner rules are mandatory. Initial JSON only; future prose encoding excluded. Existing Phase A, protected baseline, aggregate testing allowance and mandatory handoff remain unchanged. This addendum does not authorize execution.
+
+## Owner refinement — licensing diagnostics (2026-12-16)
+Read `licensing-foundation/LICENSING-DIAGNOSTICS-REQUIREMENTS.md` before implementing licensing. Independent descriptive payment/entitlement diagnostics and redacted export are mandatory; preserve existing save diagnostics. Experimental branch is evidence only, not a donor. No new execution authorization.

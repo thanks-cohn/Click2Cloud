@@ -19,3 +19,6 @@ Read FOUNDATION-02.md, api-contract-v1.md, delivery-seams.md, execution-gates.js
 - [Latest sandbox runtime handoff](backend/SANDBOX-RUNTIME-HANDOFF.md): deployed fixture API, registered webhook and persistent signer, actual evidence and qualification gaps. Read before implementing runtime adapters.
 
 - [Owner RData codec and product vision](RDATA-CODEC-VISION.md): mandatory architecture, migration rules, initial JSON, future alternative encodings, no separate account portal or IP locking.
+
+## Owner refinement — licensing diagnostics (2026-12-16)
+Read `LICENSING-DIAGNOSTICS-REQUIREMENTS.md` before implementing licensing. Independent descriptive payment/entitlement diagnostics and redacted export are mandatory; preserve existing save diagnostics. Experimental branch is evidence only, not a donor. No new execution authorization.

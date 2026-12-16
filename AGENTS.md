@@ -9,3 +9,6 @@ Read `laboratory/agent-native/freemium-attempt-1/licensing-foundation/FOUNDATION
 
 ## Latest owner vision and runtime evidence (2026-12-16)
 Read `laboratory/agent-native/freemium-attempt-1/licensing-foundation/RDATA-CODEC-VISION.md` and `laboratory/agent-native/freemium-attempt-1/licensing-foundation/backend/SANDBOX-RUNTIME-HANDOFF.md`. Licensing then RData are separate sequential checkpoints after qualified appearance, in a future owner-submitted campaign. Replaceable codec mandatory; initial JSON only. Prior graft branches are historical. No account portal, IP lock or centralized free quota backend. Do not mistake deployed sandbox endpoints for qualified production paths. No execution authorized by this documentation.
+
+## Owner refinement — licensing diagnostics (2026-12-16)
+Read `laboratory/agent-native/freemium-attempt-1/licensing-foundation/LICENSING-DIAGNOSTICS-REQUIREMENTS.md` before implementing licensing. Independent descriptive payment/entitlement diagnostics and redacted export are mandatory; preserve existing save diagnostics. Experimental branch is evidence only, not a donor. No new execution authorization.
