@@ -41,3 +41,6 @@ Read `licensing-foundation/RDATA-CODEC-VISION.md` and `licensing-foundation/back
 
 ## Owner refinement — licensing diagnostics (2026-12-16)
 Read `licensing-foundation/LICENSING-DIAGNOSTICS-REQUIREMENTS.md` before implementing licensing. Independent descriptive payment/entitlement diagnostics and redacted export are mandatory; preserve existing save diagnostics. Experimental branch is evidence only, not a donor. No new execution authorization.
+
+## Owner refinement — payment-first purchasing (2026-12-16)
+Read `licensing-foundation/PAYMENT-FIRST-OWNER-REFINEMENT.md` before licensing implementation. Original purchase must not require signup or email verification; use secure installation-bound claim after verified payment. Recovery identity verification remains required. This supersedes account-first purchase assumptions only. Independent qualification, no donor code, no new execution authorization.
