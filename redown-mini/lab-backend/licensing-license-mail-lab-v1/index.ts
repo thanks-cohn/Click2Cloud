@@ -43,9 +43,9 @@ Deno.serve(async req=>{
   const pi=await stripe(key,"/v1/payment_intents/"+d.stripe_payment_id+"?expand%5B%5D=latest_charge");
   const charge=pi.latest_charge;
   if(s.id!==d.stripe_session_id||s.livemode!==false||s.payment_status!=="paid"||s.status!=="complete"||s.amount_total!==699||s.currency!=="usd"||s.payment_intent!==d.stripe_payment_id||pi.id!==d.stripe_payment_id||pi.livemode!==false||pi.status!=="succeeded"||pi.amount_received!==699||pi.currency!=="usd"||charge?.paid!==true||charge?.refunded!==false||charge.amount_refunded!==0||charge.disputed!==false)throw fail("PAYMENT_NOT_VERIFIED");
-  const recipient=s.customer_details?.email?.trim().toLowerCase();
-  // Never act as an arbitrary email relay. Owner-controlled address only for this sandbox.
-  if(recipient!=="developer@tinker.services")return reply("SANDBOX_EMAIL_NOT_ALLOWED",409,requestId);
+  // Recipient is taken only from the server-retrieved paid Stripe Checkout Session.
+  const recipient=typeof s.customer_details?.email==="string"?s.customer_details.email.trim():"";
+  if(!recipient||recipient.length>254||!/^\S+@\S+\.\S+$/.test(recipient)||/[\r\n<>]/.test(recipient))return reply("CHECKOUT_EMAIL_MISSING_OR_INVALID",409,requestId);
   const state=await sql.begin(async tx=>{
    const q=(s:string,a:unknown[]=[])=>tx.unsafe(s,a);
    await q("select key_thumbprint from licensing_dev.guest_lab_installations where key_thumbprint=$1 for update",[fp]);

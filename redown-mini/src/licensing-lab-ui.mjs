@@ -89,7 +89,7 @@ async function sendLicenseMail(k){
   const j=await r.json();if(j?.requestId!==requestId||j?.version!==1)throw Error('LAB_RESPONSE_MISMATCH');
   const code=safe(j.code);record('license-mail',{requestId,http:r.status,code});
   if(r.ok&&['LICENSE_MAIL_ACCEPTED','LICENSE_MAIL_ALREADY_ACCEPTED'].includes(code)){await storage.remove(mailPendingKey);$('license-mail-state').textContent='License email accepted for delivery. Check your checkout inbox.';return}
-  $('license-mail-state').textContent=code==='SANDBOX_EMAIL_NOT_ALLOWED'?'Premium remains active. This sandbox sends actual email only to the test inbox; your license key still works.':'Premium remains active. Email not confirmed ('+code+'). Retry if needed.';
+  $('license-mail-state').textContent=code==='CHECKOUT_EMAIL_MISSING_OR_INVALID'?'Premium remains active. The Stripe checkout email is missing or invalid.':'Premium remains active. Email not confirmed ('+code+'). Retry if needed.';
  }catch{$('license-mail-state').textContent='Premium remains active. Email delivery could not be confirmed; retry if needed.';record('license-mail',{code:'LICENSE_MAIL_UNCONFIRMED'})}
  finally{mailBusy=false;$('retry-license-mail').disabled=false}
 }
