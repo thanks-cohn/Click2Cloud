@@ -1,5 +1,7 @@
 # ReDown Mini — Licensing completion and RData milestone roadmap
 
+> **Latest owner policy (2026-12-16):** [Simplified placement and fixed story](RDATA-OWNER-PLACEMENT-AND-STORY.md) supersedes earlier cloud root/appDataFolder replicas, rdata.txt naming and narrative deferral. Local Chrome storage + one managed redown/rdata.json per connected provider; no drive.appdata. Fixed shared twelve-by-ten template in explicit JSON; no individualized rotation yet. All other gates remain.
+
 **Owner:** Tinker & Co.  
 **Date:** 2026-12-16, Central time  
 **Repository:** `thanks-cohn/Click2Cloud`  

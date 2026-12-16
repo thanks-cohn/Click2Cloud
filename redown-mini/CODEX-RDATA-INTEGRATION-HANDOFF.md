@@ -1,5 +1,7 @@
 # ReDown — Codex RData integration handoff
 
+> **Latest owner policy (2026-12-16):** [Simplified placement and fixed story](RDATA-OWNER-PLACEMENT-AND-STORY.md) supersedes earlier cloud root/appDataFolder replicas, rdata.txt naming and narrative deferral. Local Chrome storage + one managed redown/rdata.json per connected provider; no drive.appdata. Fixed shared twelve-by-ten template in explicit JSON; no individualized rotation yet. All other gates remain.
+
 Source pin: 4b6bf1e8dfb497c5f176d80a9db20996b3f7d8f6. Read in order: CODEX-FROZEN-MILESTONES.md, CODEX-MILESTONE-ROADMAP.md, LICENSING-GATE-D-RDATA-E1.md, RDATA-E2-CODEC-CHECKPOINT.md, then this document. This is a technical handoff, not authorization to deploy or a claim of integration readiness. The owner wants minimal changes to the working save engine and eventual separate aesthetic integration.
 
 ## What can be reused
