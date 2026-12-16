@@ -20,16 +20,16 @@ async function call(action,k){
  const fp=await thumb(k.jwk),recoveryHash=hex(await sha(utf8(k.recoveryCode))),requestId=crypto.randomUUID(),iat=Math.floor(Date.now()/1000);
  const bytes=utf8(JSON.stringify(['redown/guest-lab/v1',action,requestId,iat,fp,recoveryHash]));
  const signature=await signBytes(k.privateKey,bytes),started=performance.now();let r,j;
- try{r=await fetch(issuer,{method:'POST',headers:{apikey:publicKey,'content-type':'application/json'},body:JSON.stringify({version:1,action,requestId,iat,publicJwk:k.jwk,recoveryHash,signature}),redirect:'error',credentials:'omit',signal:AbortSignal.timeout(30000)});j=await r.json()}
+ try{r=await fetch(action==='mailtest'?issuer.replace('licensing-guest-lab-v1','licensing-mail-lab-v1'):issuer,{method:'POST',headers:{apikey:publicKey,'content-type':'application/json'},body:JSON.stringify({version:1,action,requestId,iat,publicJwk:k.jwk,recoveryHash,signature}),redirect:'error',credentials:'omit',signal:AbortSignal.timeout(30000)});j=await r.json()}
  catch{record(action,{requestId,code:'LAB_NETWORK_OR_RESPONSE_FAILED',latencyMs:Math.round(performance.now()-started)});throw Error('LAB_NETWORK_OR_RESPONSE_FAILED')}
  const code=safe(j?.code);record(action,{requestId,http:r.status,code,latencyMs:Math.round(performance.now()-started)});
  if(j?.requestId!==requestId||j?.version!==1)throw Error('LAB_RESPONSE_MISMATCH');
  if(!r.ok)throw Error(code);return j;
 }
 async function exclusive(work){
- if(busy)return;busy=true;for(const id of ['checkout','activate','status'])$(id).disabled=true;
+ if(busy)return;busy=true;for(const id of ['checkout','activate','status','mailtest'])$(id).disabled=true;
  try{await work()}catch(e){const code=safe(e.message);show('LAB_ACTION_FAILED',{reason:code});if(code==='LAB_ADMISSION_REQUIRED'){$('admission').hidden=false;$('fingerprint').textContent=await thumb((await keys()).jwk)}}
- finally{busy=false;for(const id of ['checkout','activate','status'])$(id).disabled=false}
+ finally{busy=false;for(const id of ['checkout','activate','status','mailtest'])$(id).disabled=false}
 }
 function schedule(){clearTimeout(pollTimer);if(Date.now()<pollUntil)pollTimer=setTimeout(async()=>{if(!busy)await exclusive(()=>journey('claim',true));if(pollUntil>Date.now())schedule()},6000)}
 function cancelPoll(){pollUntil=0;clearTimeout(pollTimer)}
@@ -58,3 +58,5 @@ $('copy-fingerprint').onclick=()=>navigator.clipboard.writeText($('fingerprint')
 $('copy-backup').onclick=()=>navigator.clipboard.writeText($('backup').textContent).catch(()=>show('COPY_UNAVAILABLE'));
 $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:chrome.runtime.getManifest().version,environment:'sandbox',events:trace},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='redown-licensing-lab-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pollUntil>Date.now()&&!busy&&Date.now()-lastCheck>5000)void exclusive(()=>journey('claim',true))});
+
+$('mailtest').onclick=()=>exclusive(async()=>{const r=await call('mailtest',await keys());show(r.code,{next:'Check your developer@tinker.services inbox and forwarding inbox. This is a transport test, not a license email.'})});
