@@ -6,7 +6,7 @@ Build the generic, flag-driven Python tool **to work first**. Do **not** impose 
 
 The operator decides what to do through explicit flags. An operator-requested count or duration is **their chosen workload, not a system-imposed ceiling**. Where no limit is requested, do not silently add one. Follow actual progress and real site exhaustion. If a future constraint proves necessary, **first demonstrate a successful implementation**, then show concrete evidence of the problem and propose the smallest necessary change for separate owner approval. Never quietly introduce constraints into the design.
 
-This does **not** cancel the owner's separate architectural decision: **Python and the extension must remain independent**, and the extension is out of scope. These are the requirements of the product, not excuses to limit what the Python instrument can accomplish.
+**The flags govern BOTH workload and system interaction.** Independent Python operation is the default when no integration mode is requested; it is **not an unconditional prohibition** on future, expressly flagged interaction. No cross-system action may happen implicitly. The owner chooses any interaction mode through explicit flags and its precisely defined contract. **The extension source remains unchanged in this project.** Do not use architectural preferences to invent operational caps.
 
 ---
 
@@ -33,18 +33,18 @@ The **flags are the control plane**; the URL is input data. The core execution l
 
 Website and browser behavior may present real obstacles. **Do not preemptively forbid, skip, or cap sites based on hypothetical obstacles.** Attempt the requested generic workflow, observe what actually works, and truthfully report any real blocker.
 
-## 1. Owner-defined system separation (not operational constraints)
+## 1. FLAG-GOVERNED system interaction — owner chooses the mode
 
-1. **No ReDown extension modification**: no source, manifest, assets, bundled ZIPs, Chrome extension settings or release changes.
-2. **Python is independent**. It controls only ordinary browser/desktop actions, its own screenshots, actions, local filesystem observations, logs and evidence.
-3. **ReDown is independent**. It owns saves, destination settings, internal journals and its recording lifecycle.
-4. Python **must never** invoke or inspect extension recorder APIs, `recorder.mjs`, operation journals, privileged status/config APIs, extension internal storage, or History as a hidden qualification oracle. It must not start/stop/reconfigure/export extension recording.
-5. Physical human-equivalent gestures are **permitted**: navigate, scroll, point, right-click, choose a visually confirmed native menu leaf, press the user's existing screenshot shortcut (`Alt+Q`). Never use a privileged bridge to trigger saves.
-6. Destinations must be **preconfigured by the owner**. Python may observe that a native menu item exists and is enabled, but must not silently change ReDown destination settings.
-7. Python and ReDown produce **separate timestamped evidence**. Any correlation occurs **later**, offline, using independently exported records, via a separately approved observer design. Timestamps alone never prove delivery.
-8. A third-party overarching observation program is **out of scope** until precisely specified, authorized and tested.
-9. **Minimal changes only**: preserve working PID/foreground checks, OpenCV proposals, visible-image selection, OS hit checks, popup coordinate repair, and exact native menu-leaf verification. Do not recreate a research framework.
-10. Never reissue a save gesture solely because delivery evidence is missing; a committed but uncertain attempt stays uncertain.
+1. **No ReDown extension source changes in this consolidation**: no edits to its source, manifest, assets or packaged builds. This is about implementing Python, not rewriting ReDown.
+2. **Default behavior when no interaction flag is supplied:** Python performs ordinary browser/desktop actions and owns its own evidence. ReDown performs its own saves and recording. Neither manages the other's internals by default.
+3. **Explicit flags can govern a different interaction mode.** Such a mode is not forbidden in principle: the owner must select it and its exact allowed reads/actions must first be specified. No hidden coupling, automatic recorder ownership, or implied permission to change extension settings.
+4. **No cross-system access in the initial generic test path:** do not call recorder APIs, read operation journals, inspect privileged status or internal History, or manage extension recording *unless and until* a separately defined, expressly selected flag authorizes that particular behavior. Merely adding a vague integration switch is not sufficient authorization.
+5. **Human-equivalent gestures remain valid in every applicable mode:** navigate, scroll, point, right-click, choose a visually confirmed native menu leaf, and press `Alt+Q` when requested. These normal gestures do not constitute privileged extension access.
+6. **Default destinations are owner-configured** and selected through visible native menus. Any future destination-management feature would need its own explicit flag and defined behavior; do not introduce it as an incidental dependency.
+7. **Default evidence:** Python and ReDown independently timestamp their activity; later offline timestamp correlation may be added as its own defined operation. If the owner later selects a precisely specified observation/integration mode, only that flag's authorized data flow may occur. Timestamps alone never prove delivery.
+8. A future overarching observer is **not part of the initial implementation**. Design it separately if requested, with specifically authorized actions and optional flags.
+9. **Minimal changes only:** preserve working PID/foreground checks, OpenCV proposals, visible-image selection, OS hit checks, popup coordinate repair, and exact native menu-leaf verification. Do not recreate a research framework.
+10. Never silently repeat a committed but uncertain save merely because delivery evidence is unavailable. Report that uncertainty.
 
 ## 2. Proposed flag contract (not yet implemented)
 
@@ -69,8 +69,9 @@ Flags below are **desired CLI semantics**, not a statement about current CLI sup
 | `--max-attempts N` | User-selected attempt count, only if explicitly supplied | **No hidden attempt limit**. Continue the requested discovery work while productive, reporting actual results. |
 | `--preview` | Validate options, show planned action counts and destinations, **send no input gestures** | Must not mutate extension settings. |
 | `--diagnostic-screenshot` | Save Python's own viewport evidence | Distinct from the physical ReDown `Alt+Q` screenshot action. |
+| `--extension-interaction MODE` | **Proposed future, explicitly selected interaction mode** | Default `none` for the initial test; any other mode must have an individually defined permission/behavior contract before implementation. **Not a blanket authorization or a currently supported flag.** |
 
-**NO CONSTRAINTS policy:** Support any valid owner-requested count, including `--count unlimited`, with **no artificial product maximum, hidden deadline, hardcoded scan/scroll budget, site-count restriction, or arbitrary retry cutoff**. A run concludes when its requested goal is met, the site has genuinely run out of reachable content, or a **real, observed** technical limitation prevents execution. Existing physical hardware, website availability, and actual execution limits may be reported; do not invent rules to simulate them.
+**NO CONSTRAINTS policy:** **FLAGS control counts, duration and optional system interaction.** Support any valid owner-requested count, including `--count unlimited`, with **no artificial product maximum, hidden deadline, hardcoded scan/scroll budget, site-count restriction, or arbitrary retry cutoff**. A run concludes when its requested goal is met, the site has genuinely run out of reachable content, or a **real, observed** technical limitation prevents execution. Existing physical hardware, website availability, and actual execution limits may be reported; do not invent rules to simulate them.
 
 **Flag combination rules:**
 - `--screenshot` alone: one screenshot unless overridden with a screenshot count.
@@ -104,7 +105,7 @@ For image saves, define one candidate loop:
 7. Activate one safe continuation control, verify navigation/content advancement, rescan, and keep a record of visited pagination states to prevent loops.
 8. Continue while new images, scrolling, navigation, or other real progress remains available; there is **no preset scan/scroll/click/time ceiling**. If the webpage genuinely offers no further content, **report exhausted**, how many were attempted/verified, and why.
 9. If a target is rejected **before** a save gesture commits, choose another eligible target. If a save gesture commits but delivery cannot be checked independently, **do not retry it automatically**; preserve it as uncertain.
-10. Do not tie the discovery loop to extension recorder state, internal History or operation IDs.
+10. In the default independent mode, do not tie the discovery loop to extension recorder state, internal History or operation IDs. Any later explicitly flagged interaction must be separately specified and must not silently become a prerequisite of basic discovery.
 
 A screenshot mode never needs steps 2–4: navigate, verify current visible tab, physically press the configured screenshot shortcut (or take a separately requested Python diagnostic capture), and log what Python observed. Scroll-screenshot repeats this on meaningful new viewport positions.
 
@@ -158,7 +159,7 @@ Earliest identified commit introducing this version of `chrome_images.py`:
 | [`codex/golden-calf-instrument`](https://github.com/thanks-cohn/Click2Cloud/tree/codex/golden-calf-instrument) | `7c8c3fdd` (+25 beyond repair) | Viewport screenshot selection; broader discovery and scrolling, including nested containers; useful diagnostics and per-site controls. | Recorder variant/API coupling, cross-system operation journals, expanded framework, uncontrolled scope. |
 | [`codex/golden-calf-owner-history-repair`](https://github.com/thanks-cohn/Click2Cloud/tree/codex/golden-calf-owner-history-repair) | `1a08c52d` (+15 additional) | Lessons from Simple-Start's separation of recorder ownership and its failure/identity guards. | Simple-Start's extension operations/History introspection; ordinary modes' recorder coupling; carrying all 40 changes forward. |
 
-**Why marked architectural failures:** Both retain Python knowledge of internal ReDown state or recorder coupling. This is **not** a claim that all tests or subfeatures failed. The later branches have valuable experiments but are NOT parent branches for this consolidation.
+**Why marked architectural failures:** Both introduced or retained *implicit* Python knowledge of internal ReDown state or recorder coupling, rather than making the relationship an explicitly chosen, precisely defined flag-controlled mode. This is **not** a claim that all tests or subfeatures failed or that future owner-authorized integration is prohibited. The later branches have valuable experiments but are NOT parent branches for this consolidation.
 
 ## 6. Evidence and result accounting
 
@@ -181,7 +182,7 @@ For cloud destinations, a physical gesture is **not** proof of upload; until a s
 
 **Phase B — one screenshot:** One arbitrary HTTP(S) URL, visible browser window, physical `Alt+Q` or requested Python diagnostic capture, **zero image selection**, independent Python timestamps. Prove that the absence of `IMG` nodes does not block a screenshot.
 
-**Phase C — one physical Local save:** One ordinary visible image; use existing Golden Calf PID/window/point/menu safety; preconfigured Local menu target; independently observe a new stable Local file. Prove no recorder or operation-journal calls.
+**Phase C — one physical Local save in default independent mode:** One ordinary visible image; use existing Golden Calf PID/window/point/menu safety; preconfigured Local menu target; independently observe a new stable Local file. Prove that this mode requires no extension recorder or operation-journal calls.
 
 **Phase D — first 20:** One provided search/gallery URL; sequential distinct image discovery, scroll, load more and paginate as needed. **20 is merely an example requested workload, never a maximum.** Record requested, dispatched, verified and shortfall counts separately.
 
@@ -209,9 +210,10 @@ On each phase: preserve original `439cdd28` physical clicking regression coverag
 | 2026-12-17 | Read-only audit | Screenshot workflow unnecessarily calls image `locate()`; browser shortcut itself targets viewport. | Confirmed source finding; not repaired | `chrome_images.py`, `windows14.py` |
 | 2026-12-17 | Read-only audit | Python controls extension recorder, config and operation journals; the coupling predates repair. | Confirmed source finding; not repaired | `chrome_images.py`, `b42a07e2` |
 | 2026-12-17 | Desired interface | Generic URL + flags; screenshots, scroll-screenshots, native image saves, deterministic ordering, continuation and **NO CONSTRAINTS**. | **Desired; not implemented** | Top-level rule, Sections 2–3 |
-| 2026-12-17 | Architecture | Separate Python/extension; independent Python evidence; later offline timestamp-only reconciliation under its own contract. | **Required design constraint; not yet achieved** | Sections 1 and 6 |
+| 2026-12-17 | Architecture | **FLAGS determine system interaction**: default independence, explicitly flagged and precisely specified optional interaction later. No implicit cross-system control. | **Desired; not implemented** | Sections 1–2 |
 | 2026-12-17 | Documentation | Created this desired changes ledger only. | Completed | This file |
 | 2026-12-17 | Owner correction | **NO CONSTRAINTS** is the highest-priority requirement. No invented caps, deadlines, scroll/scan/retry maxima or preemptive restrictions. Prove functionality first; seek approval for a constraint only after showing real evidence. | **Documented; not yet implemented** | Top of this ledger |
+| 2026-12-17 | Owner clarification | **Interaction between Python and ReDown is determined by explicitly selected FLAGS**, not an absolute ban. Default remains independent; future integration must be deliberately selected and precisely defined. Workload counts/durations are owner flags, never hidden product limits. | **Documented; not implemented** | Top-level rule; Sections 1–2 |
 | TBD | Implementation | Source changes, live field tests and qualifications. | **Not started** | Append exact commits/test results when performed |
 
 **Immediate next action when authorized:** choose one observed failing screenshot or Local gesture and fix *only its narrow Python-side prerequisite*, then verify before proceeding. This file does not authorize starting implementation automatically.
