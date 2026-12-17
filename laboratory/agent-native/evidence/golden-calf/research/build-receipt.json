@@ -11,8 +11,8 @@
     "keySha256": "09fff7380c3e1adf0c274e7c31314e0baba1cedd67f37b30fc64d5515b422943"
   },
   "git": {
-    "revision": "4e5549cf5258c90ab8c341cd68db13427454e366",
-    "tree": "50ae1f25ccb9e03cddcbb4f03f8c15a25e00e541",
+    "revision": "ae7cbeaba391ecc36ceb62375fa643e158589bcd",
+    "tree": "37876c7763bcb5f002d3587d1339327e9aed5c90",
     "dirty": false
   },
   "permissions": [
@@ -39,7 +39,7 @@
     "https://*.sharepoint-df.com/*",
     "https://*.my.microsoftpersonalcontent.com/*"
   ],
-  "membersSha256": "54ebeb1ef004fc0f7b2c9240433cbba5b1df6f4edff55cb7006e1dfbf06ed247",
+  "membersSha256": "b3fb0f0d8ee3c209647616bd8990211cf035b9581644de79df101f879292368a",
   "members": [
     {
       "path": "api.mjs",
@@ -200,8 +200,8 @@
     {
       "path": "recorder.mjs",
       "mode": "0644",
-      "bytes": 27870,
-      "sha256": "fc1f31156668a5776159d3862f7c677b2026cbd6de442b9b8da123864d8da083"
+      "bytes": 28094,
+      "sha256": "5e8700955291c98bfd738aa58b6a4326fcce579518f66a8de457debd1f5f2188"
     },
     {
       "path": "reports.mjs",
