@@ -511,10 +511,11 @@ def parse(argv, home=None):
             args = ["--all", *args]
     # Simple-Start is intentionally run-only: the operator configures the
     # extension and Python observes its own attempts plus rendered History.
-    if args.count("--simple-start") > 1:
+    if args.count("--simple-start") > 1 or args.count("--verify-history") > 1:
         raise ValueError("DUPLICATE_OPTION")
     simple_start = "--simple-start" in args
-    args = [a for a in args if a != "--simple-start"]
+    verify_history = "--verify-history" in args or simple_start
+    args = [a for a in args if a not in ("--simple-start", "--verify-history")]
     settings, args = options(args, home)
     multi = any(settings.get(k) for k in MODES)
     if simple_start and multi:
@@ -627,6 +628,7 @@ def parse(argv, home=None):
         execute=not preview,
         automaticExport=True,
         simpleStart=simple_start,
+        verifyHistory=verify_history,
     )
 
     if multi:
