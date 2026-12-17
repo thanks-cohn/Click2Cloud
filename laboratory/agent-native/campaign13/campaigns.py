@@ -509,8 +509,16 @@ def parse(argv, home=None):
             args = ["--url", site, "--" + provider, *args]
         elif not any(t.partition("=")[0] == "--provider" for t in args):
             args = ["--all", *args]
+    # Simple-Start is intentionally run-only: the operator configures the
+    # extension and Python observes its own attempts plus rendered History.
+    if args.count("--simple-start") > 1:
+        raise ValueError("DUPLICATE_OPTION")
+    simple_start = "--simple-start" in args
+    args = [a for a in args if a != "--simple-start"]
     settings, args = options(args, home)
     multi = any(settings.get(k) for k in MODES)
+    if simple_start and multi:
+        raise ValueError("SIMPLE_START_IMAGES_ONLY")
     if multi and any(
         t.partition("=")[0]
         in {
@@ -618,6 +626,7 @@ def parse(argv, home=None):
         totalSeconds=ceiling,
         execute=not preview,
         automaticExport=True,
+        simpleStart=simple_start,
     )
 
     if multi:
