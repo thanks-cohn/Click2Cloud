@@ -69,6 +69,11 @@ class Policy(unittest.TestCase):
         simple = self.preview("--all --right-click --count 1 --simple-start")
         self.assertFalse(default["simpleStart"])
         self.assertTrue(simple["simpleStart"])
+        self.assertTrue(simple["verifyHistory"])
+        self.assertFalse(default["verifyHistory"])
+        history_only = self.preview("--all --right-click --count 1 --verify-history")
+        self.assertFalse(history_only["simpleStart"])
+        self.assertTrue(history_only["verifyHistory"])
         self.assertEqual(default["planned"], simple["planned"])
         with self.assertRaises(ValueError):
             self.preview("--discover-only --simple-start")
