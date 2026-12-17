@@ -936,30 +936,47 @@ class Driver(Recorder):
             self.scan()
 
     def verify_rendered_history(self, op, out):
-        """Read the actual Shelf History UI; do not start/stop a recorder."""
-        self.shelf.evaluate("""() => {
-            document.querySelector('#t-history').click();
-            document.querySelector('#refresh').click();
-        }""")
+        """Require the rendered Shelf History row to settle on the exact output."""
+        # The History view is asynchronous: clicking Refresh is not evidence
+        # that operations.reconcile, status, and renderActivity have finished.
+        self.shelf.evaluate("""() => document.querySelector('#t-history').click()""")
         limit = time.monotonic() + self.lane["view_timeout"]
+        observed = False
+        last = None
         while time.monotonic() < limit:
             self.guard()
+            # Query Mini's read-only status for a stable, matching record first.
+            rows = self.call("operations.list")
+            authoritative = next((r for r in rows if r["id"] == op["id"]), None)
+            if authoritative is None:
+                raise ValueError("HISTORY_UNAVAILABLE")
+            if (authoritative["state"] != "complete"
+                    or len(authoritative["outputs"]) != 1
+                    or authoritative["outputs"][0]["id"] != out["id"]):
+                raise ValueError("HISTORY_MISMATCH")
+            # Explicitly refresh the visible Shelf. Do not assume the UI
+            # has finished painting in the same event-loop turn.
+            self.shelf.evaluate("""() => document.querySelector('#refresh').click()""")
             result = self.shelf.evaluate("""({id, output}) => {
                 const rows = [...document.querySelectorAll('#activity li[data-operation-id]')];
                 const row = rows.find(item => item.dataset.operationId === id);
                 if (!row) return null;
+                const label = row.getAttribute('aria-label') || '';
                 return {
-                    label: row.getAttribute('aria-label') || '',
+                    complete: label.includes(' · complete · '),
                     output: [...row.querySelectorAll('[data-output-id]')]
                       .some(item => item.dataset.outputId === output)
                 };
             }""", dict(id=op["id"], output=out["id"]))
             if result is not None:
-                if not result["output"] or (" · complete · " not in result["label"]):
-                    raise ValueError("HISTORY_MISMATCH")
-                return "HISTORY_VERIFIED"
+                observed = True
+                last = result
+                if result["complete"] and result["output"]:
+                    return "HISTORY_VERIFIED"
             time.sleep(self.lane["poll_interval"])
-        raise ValueError("HISTORY_UNAVAILABLE")
+        # If a row was visible but never attained the settled output, the
+        # UI is inconsistent with the confirmed journal record. No replay.
+        raise ValueError("HISTORY_MISMATCH" if observed else "HISTORY_UNAVAILABLE")
 
     def act(self, target, entry, commit):
         lane = self.lane
