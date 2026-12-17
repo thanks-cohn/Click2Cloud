@@ -207,6 +207,26 @@ def execute(plan, report, driver, save, notify=lambda _: None):
             save()
 
 
+def candidate_totals(driver, lanes):
+    states = Counter(driver.outcomes.values())
+    # Compare distinct sources within an action, ignoring destination replays.
+    deliveries = {
+        (a["action"], a["sha256"], a["image"]["id"])
+        for lane in lanes
+        for a in lane["attempts"]
+        if a["state"] == "verified" and a.get("sha256")
+    }
+    return dict(
+        discovered=len(driver.outcomes),
+        pending=states["pending"],
+        verified=states["verified"],
+        excluded=states["excluded"],
+        unresolved=states["unresolved"],
+        repeatedSources=len(driver.repeated_sources),
+        duplicateDeliveries=len(deliveries) - len({d[:2] for d in deliveries}),
+    )
+
+
 def export(folder, report):
     lanes = report["lanes"]
     if report["schema"] != "image-report/1" or report["plan"]["planned"] != sum(
@@ -256,6 +276,13 @@ def export(folder, report):
             f"Completion {totals['completion']:.1%} · {totals['rejectedSources']} confirmed source failures · {totals['replacements']} replacement attempts · {totals['skipped']} skipped · {totals['blocked']} blocked",
         ]
     )
+    if "candidates" in report:
+        c = report["candidates"]
+        lines.append(
+            f"Sources · {c['discovered']} discovered · {c['pending']} pending · "
+            f"{c['verified']} verified · {c['excluded']} excluded · {c['unresolved']} unresolved · "
+            f"{c['repeatedSources']} seen again · {c['duplicateDeliveries']} duplicate deliveries"
+        )
     for name, key in (("First", "rightClickFirst"), ("All", "rightClickAll")):
         rates = totals[key]
         if rates["attempted"]:
@@ -276,6 +303,7 @@ def result_for(report):
     return dict(
         run=report["run"],
         totals=totals,
+        **({"candidates": report["candidates"]} if "candidates" in report else {}),
         restoration=report["restoration"],
         exports=[
             f"image-runs/{report['run']}/{name}"
@@ -441,6 +469,8 @@ def run(lab, plan, notify, ticket):
             except Exception as exc:
                 report["cleanupError"] = error(exc)
                 report["restoration"] = "RESTORE_PENDING"
+            if driver.exhaustive:
+                report["candidates"] = candidate_totals(driver, report["lanes"])
             report["ended"] = now()
             if any(l["restoration"] == "pending" for l in report["lanes"]):
                 report["restoration"] = "RESTORE_PENDING"

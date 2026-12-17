@@ -38,6 +38,7 @@ SWITCHES = {
     "scroll-delay",
     "continuation",
     "continuous",
+    "exhaustive",
 }
 DEFAULTS = dict(
     count=2,
@@ -268,6 +269,9 @@ def parse(argv):
     continuous = "--continuous" in args
     if continuous:
         args = [t for t in args if t != "--continuous"]
+    exhaustive = "--exhaustive" in args
+    if exhaustive:
+        args = [t for t in args if t != "--exhaustive"]
     global_block = args[:1] == ["--global"]
     args = args[int(global_block) :]
     preview = "--preview" in args
@@ -342,6 +346,7 @@ def parse(argv):
         execute=not preview,
         automaticExport=True,
         **({"continuous": True} if continuous else {}),
+        **({"exhaustive": True} if exhaustive else {}),
     )
 
 

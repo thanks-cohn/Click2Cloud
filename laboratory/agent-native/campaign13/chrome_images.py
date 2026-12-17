@@ -196,6 +196,10 @@ class Driver:
             notify,
         )
         self.pairs = {}
+        self.exhaustive = report.get("plan", {}).get("exhaustive", False)
+        if self.exhaustive:
+            self.outcomes = {}
+            self.repeated_sources = set()
         self.marker = lab.HOME / "image-restore.json"
         self._timings = {}
 
@@ -418,12 +422,18 @@ class Driver:
             self.check_page()
             if previous["format"] != l["format"]:
                 # Rescan pending images under the new filter at the current position.
+                if self.exhaustive:
+                    self.candidates.extend(self.deferred)
+                    self.deferred.clear()
                 self.seen.difference_update(t["src"] for t in self.candidates)
                 self.candidates.clear()
                 self.initial_scan_done = False
             self.prepared_lane = l
             return
         self.candidates = []
+        if self.exhaustive:
+            self.deferred = []
+            self.rescan_due = False
         self.seen = set()
         self.vision_disabled = False
         self.scan_count = 0
@@ -608,7 +618,7 @@ class Driver:
         self.marker.unlink()
         self.changed = False
 
-    def scan(self):
+    def scan(self, new_view=False):
         self.check_page()
         batch = []
         vision = []
@@ -631,6 +641,12 @@ class Driver:
                     sources = list(dict.fromkeys(sources + vision))
                 observed += len(sources)
                 for src in sources:
+                    if self.exhaustive:
+                        source_id = digest(src)
+                        if source_id in self.outcomes:
+                            self.repeated_sources.add(source_id)
+                        else:
+                            self.outcomes[source_id] = "excluded"
                     if src in self.seen or self.inventory and src not in self.inventory:
                         continue
                     if self.lane["format"] != "all":
@@ -638,6 +654,8 @@ class Driver:
                         if ("jpeg" if ext == "jpg" else ext) != self.lane["format"]:
                             continue
                     self.seen.add(src)
+                    if self.exhaustive and self.outcomes[source_id] == "excluded":
+                        self.outcomes[source_id] = "pending"
                     batch.append(
                         dict(
                             src=src,
@@ -645,7 +663,7 @@ class Driver:
                             top=self.top,
                             host=frame.url,
                             identity=dict(
-                                id=digest(src),
+                                id=source_id if self.exhaustive else digest(src),
                                 displayed=safe(src),
                                 host=safe(frame.url),
                                 frame=safe(
@@ -662,6 +680,8 @@ class Driver:
             visible = set(vision)
             batch.sort(key=lambda target: target["src"] not in visible)
         self.candidates.extend(batch)
+        if self.exhaustive:
+            self.rescan_due = new_view or bool(batch)
         self.row["discovery"] = dict(scans=self.scan_count, visualMatches=len(vision),
                                      domObserved=observed, newCandidates=len(batch),
                                      rejected=dict(self.discovery_rejections))
@@ -691,13 +711,18 @@ class Driver:
             raise ValueError("IMAGE_CHANGED")
         try:
             check = handle.evaluate(POINT)
-            if scroll and not check["visible"]:
+            reposition = scroll and not check["visible"]
+            if reposition:
+                if self.exhaustive:
+                    before = handle.bounding_box()
                 handle.scroll_into_view_if_needed(
                     timeout=self.lane["view_timeout"] * 1000
                 )
                 self.wait(self.lane["ui_settle"])
                 check = handle.evaluate(POINT)
             b = handle.bounding_box()
+            if self.exhaustive and reposition and before != b:
+                self.rescan_due = True
             if not b or not check["visible"] or check["url"] != target["src"]:
                 raise ValueError("TARGET_CHANGED")
             x = b["x"] + b["width"] * check["fx"]
@@ -756,6 +781,14 @@ class Driver:
         finally:
             handle.dispose()
 
+    def selected_target(self, target):
+        # A failed locate or an interrupted gesture must still have an outcome.
+        if self.exhaustive:
+            key = target["identity"]["id"]
+            if self.outcomes[key] != "verified":
+                self.outcomes[key] = "unresolved"
+        return target
+
     def candidate(self, index):
         # Continuous lanes consume the next image instead of replaying paired targets.
         paired = [] if self.continuous else self.pairs.setdefault(self.key, [])
@@ -781,7 +814,7 @@ class Driver:
             self.candidates.sort(key=distance)
             if not self.candidates or distance(self.candidates[0]) > 48:
                 raise ValueError("POINT_AT_IMAGE_CENTER")
-            return self.candidates.pop(0)
+            return self.selected_target(self.candidates.pop(0))
         while True:
             self.guard()
             if index < len(paired):
@@ -790,12 +823,28 @@ class Driver:
                 )
             else:
                 target = self.candidates[0] if self.candidates else None
+            recovering = False
             if target:
                 self.candidates.remove(target)
+            elif self.exhaustive and self.initial_scan_done:
+                if self.rescan_due:
+                    if self.scan():
+                        self.stagnant_scrolls = 0
+                    continue
+                if self.deferred and index >= len(paired):
+                    target = self.deferred.pop(0)
+                    recovering = True
+            if target:
+                self.selected_target(target)
                 try:
-                    xy = self.locate(target, True, verify_hit=False)
+                    # Delay scroll-into-view recovery until visible work is drained.
+                    scroll = not self.exhaustive or recovering or index < len(paired)
+                    xy = self.locate(target, scroll, verify_hit=False)
                 except Exception as exc:
                     code = error(exc)
+                    if not scroll and code in ("TARGET_CHANGED", "IMAGE_CHANGED"):
+                        self.deferred.append(target)
+                        continue
                     self.discovery_rejections[code] = self.discovery_rejections.get(code, 0) + 1
                     self.row.setdefault("discovery", {})["rejected"] = dict(self.discovery_rejections)
                     if self.discovery_rejections[code] <= 2:
@@ -810,10 +859,10 @@ class Driver:
             if not self.initial_scan_done:
                 self.initial_scan_done = True
                 self.stagnant_scrolls = 0
-                self.scan()
+                self.scan(new_view=True)
                 continue
             moved = self.scroll_step()
-            new_count = self.scan()
+            new_count = self.scan(new_view=moved)
             if moved or new_count > 0:
                 self.stagnant_scrolls = 0
                 continue
@@ -822,7 +871,7 @@ class Driver:
                 continue
             if self.continue_discovery(self.lane.get("continuation", "none")):
                 self.stagnant_scrolls = 0
-                self.scan()
+                self.scan(new_view=True)
                 continue
             if index < len(paired):
                 raise ValueError("PAIRED_TARGET_UNAVAILABLE")
@@ -1103,6 +1152,8 @@ class Driver:
         else:
             entry.update(independent=False, objectCorrelation=digest(out["objectId"]))
         entry["state"] = "verified"
+        if self.exhaustive:
+            self.outcomes[target["identity"]["id"]] = "verified"
 
     def close(self):
         try:
