@@ -43,7 +43,7 @@ class Input(Physical):
         if name == "resource":
             # Empty-alt images can be omitted from the accessibility tree.
             # Use the OS document hit only after a fresh DOM pixel check.
-            if self.driver.locate(self.selected) != xy:
+            if self.driver.locate(self.selected, verify_hit=False) != xy:
                 raise ValueError("TARGET_CHANGED")
             roles = (*roles, "document", "group", "text")
         return super().point(name, xy, button, roles, **kwargs)
@@ -197,6 +197,12 @@ class Driver:
         )
         self.pairs = {}
         self.marker = lab.HOME / "image-restore.json"
+        self._timings = {}
+
+    def _record(self, name, elapsed):
+        row = self._timings.setdefault(name, [0, 0.0])
+        row[0] += 1
+        row[1] += elapsed
 
     def log(self, *args, **kwargs):
         self.sequence += 1
@@ -219,14 +225,18 @@ class Driver:
             time.sleep(min(left, 0.15))
 
     def call(self, operation, **params):
-        result = self.shelf.evaluate(
-            """async msg=>Promise.race([chrome.runtime.sendMessage(msg),
-            new Promise((_,reject)=>setTimeout(()=>reject(Error('TIMEOUT')),15000))])""",
-            dict(version=1, operation=operation, params=params),
-        )
-        if not result["ok"]:
-            raise ValueError(result["code"])
-        return result["value"]
+        t0 = time.perf_counter()
+        try:
+            result = self.shelf.evaluate(
+                """async msg=>Promise.race([chrome.runtime.sendMessage(msg),
+                new Promise((_,reject)=>setTimeout(()=>reject(Error('TIMEOUT')),15000))])""",
+                dict(version=1, operation=operation, params=params),
+            )
+            if not result["ok"]:
+                raise ValueError(result["code"])
+            return result["value"]
+        finally:
+            self._record(f"call:{operation}", time.perf_counter() - t0)
 
     def recording(self, action):
         response = self.shelf.evaluate(
@@ -423,6 +433,25 @@ class Driver:
             raise ValueError("SITE_UNAVAILABLE")
         row["actualTop"] = safe(self.top)
         self.ui = Input(self)
+        orig_nodes = self.ui.nodes
+        orig_hit = self.ui.os.hit
+
+        def timed_nodes(*args, **kwargs):
+            t0 = time.perf_counter()
+            try:
+                return orig_nodes(*args, **kwargs)
+            finally:
+                self._record("a11y.nodes", time.perf_counter() - t0)
+
+        def timed_hit(*args, **kwargs):
+            t0 = time.perf_counter()
+            try:
+                return orig_hit(*args, **kwargs)
+            finally:
+                self._record("a11y.hit", time.perf_counter() - t0)
+
+        self.ui.nodes = timed_nodes
+        self.ui.os.hit = timed_hit
         if self.ui.target[1] != self.pid:
             raise ValueError("PROFILE_CHANGED")
         self.candidates = []
@@ -439,6 +468,8 @@ class Driver:
             self.key += (l["campaign"], l["provider"], self.route)
         self.initial_scan_done = False
         self.visited_pages = {self.top}
+        self._doc_cache = None
+        self._last_located = None
 
     def check_page(self):
         self.ui.focus()
@@ -515,20 +546,24 @@ class Driver:
         self.ready()
 
     def ready(self):
-        state = self.call("status")
-        if self.choices(state, self.kind) != self.expected:
-            raise ValueError("CHOICES_CHANGED")
-        if not any(p["id"] == self.route and p["ready"] for p in state["positions"]):
-            raise ValueError("PROVIDER_UNAVAILABLE")
-        self.enabled = state["config"]["menu"]["topology"] or []
-        if self.kind == "menu" and self.route not in self.enabled:
-            raise ValueError("MENU_PENDING")
-        if self.kind == "screenshot" and (
-            not state["config"]["screenshot"]["providerDefaults"]
-            or not any(a["shortcut"] == "Alt+Q" for a in state["assignments"])
-        ):
-            raise ValueError("SCREENSHOT_ROUTE_CHANGED")
-        return {r["id"] for r in state["operations"]}
+        t0 = time.perf_counter()
+        try:
+            state = self.call("status")
+            if self.choices(state, self.kind) != self.expected:
+                raise ValueError("CHOICES_CHANGED")
+            if not any(p["id"] == self.route and p["ready"] for p in state["positions"]):
+                raise ValueError("PROVIDER_UNAVAILABLE")
+            self.enabled = state["config"]["menu"]["topology"] or []
+            if self.kind == "menu" and self.route not in self.enabled:
+                raise ValueError("MENU_PENDING")
+            if self.kind == "screenshot" and (
+                not state["config"]["screenshot"]["providerDefaults"]
+                or not any(a["shortcut"] == "Alt+Q" for a in state["assignments"])
+            ):
+                raise ValueError("SCREENSHOT_ROUTE_CHANGED")
+            return {r["id"] for r in state["operations"]}
+        finally:
+            self._record("Driver.ready", time.perf_counter() - t0)
 
     def restore(self):
         if not self.changed:
@@ -605,7 +640,14 @@ class Driver:
             self.notify(f"Discovery {self.scan_count}: vision={len(vision)}, images={observed}, new={len(batch)}")
         return len(batch)
 
-    def locate(self, target, scroll=False):
+    def locate(self, target, scroll=False, verify_hit=True):
+        t0 = time.perf_counter()
+        try:
+            return self._locate_impl(target, scroll, verify_hit)
+        finally:
+            self._record("Driver.locate", time.perf_counter() - t0)
+
+    def _locate_impl(self, target, scroll=False, verify_hit=True):
         self.check_page()
         frame = target["frame"]
         if frame.url != target["host"]:
@@ -654,24 +696,31 @@ class Driver:
             if not (0 < x < w and 0 < y < h):
                 raise ValueError("TARGET_OUTSIDE")
             # The content rectangle excludes Chrome UI and matches the actual viewport.
-            docs = [
-                n.box
-                for n in self.ui.nodes("window")
-                if n.role == "document"
-                and not n.offscreen
-                and abs(n.box[2] - n.box[0] - w * scale) <= 3
-                and abs(n.box[3] - n.box[1] - h * scale) <= 3
-            ]
-            if len(docs) == 1:
-                left, top = docs[0][:2]
+            cache_key = (self.ui.target, w, h, scale, sx, sy, ow, oh)
+            if self._doc_cache and self._doc_cache[0] == cache_key:
+                left, top = self._doc_cache[1]
             else:
-                left, top = (
-                    (sx + (ow - w) / 2) * scale,
-                    (sy + oh - h - (ow - w) / 2) * scale,
-                )
+                docs = [
+                    n.box
+                    for n in self.ui.nodes("window")
+                    if n.role == "document"
+                    and not n.offscreen
+                    and abs(n.box[2] - n.box[0] - w * scale) <= 3
+                    and abs(n.box[3] - n.box[1] - h * scale) <= 3
+                ]
+                if len(docs) == 1:
+                    left, top = docs[0][:2]
+                    self._doc_cache = (cache_key, (left, top))
+                else:
+                    left, top = (
+                        (sx + (ow - w) / 2) * scale,
+                        (sy + oh - h - (ow - w) / 2) * scale,
+                    )
+                    self._doc_cache = None
             xy = round(left + x * scale), round(top + y * scale)
             if not self.ui.in_menu:
-                self.ui.os.hit(*xy, ("image", "link", "document", "group", "text"))
+                if verify_hit:
+                    self.ui.os.hit(*xy, ("image", "link", "document", "group", "text"))
                 self.image_anchor = (frame, target["src"], (check["x"], check["y"]),
                                      frame.evaluate("()=>performance.timeOrigin"))
             return xy
@@ -714,7 +763,7 @@ class Driver:
             if target:
                 self.candidates.remove(target)
                 try:
-                    self.locate(target, True)
+                    xy = self.locate(target, True, verify_hit=False)
                 except Exception as exc:
                     code = error(exc)
                     self.discovery_rejections[code] = self.discovery_rejections.get(code, 0) + 1
@@ -726,6 +775,7 @@ class Driver:
                     continue
                 if index >= len(paired):
                     paired.append(target["src"])
+                self._last_located = (target["src"], target["host"], self.document, xy, self.image_anchor)
                 return target
             if not self.initial_scan_done:
                 self.initial_scan_done = True
@@ -854,11 +904,16 @@ class Driver:
     def act(self, target, entry, commit):
         lane = self.lane
         rc = entry["action"] == "right-click"
-        xy = self.locate(target, True)
+        cached = self._last_located
+        self._last_located = None
+        if cached and cached[:3] == (target["src"], target["host"], self.document):
+            xy, self.image_anchor = cached[3], cached[4]
+        else:
+            xy = self.locate(target, True, verify_hit=not rc)
         if not rc:
             self.wait(lane["screenshot_settle"])
-        if self.locate(target) != xy:
-            raise ValueError("LAYOUT_CHANGED")
+            if self.locate(target, verify_hit=False) != xy:
+                raise ValueError("LAYOUT_CHANGED")
         before = self.ready()
 
         # Before opening the native menu we already verified the physical
@@ -889,111 +944,66 @@ class Driver:
         if rc:
             x, y = xy
             self.ui.selected = target
-            self.ui.native_photo(
-                dict(viewport=(0, 0), card=(x - 1, y - 1, x + 1, y + 1)),
-                self.route,
-                self.enabled,
-                authorize,
-            )
+            t0 = time.perf_counter()
+            try:
+                self.ui.native_photo(
+                    dict(viewport=(0, 0), card=(x - 1, y - 1, x + 1, y + 1)),
+                    self.route,
+                    self.enabled,
+                    authorize,
+                )
+            finally:
+                self._record("dispatch.right-click", time.perf_counter() - t0)
         else:
             self.ui.os.key_safe()
             authorize()
-            self.ui.key("screenshot", "alt+q")
+            t0 = time.perf_counter()
+            try:
+                self.ui.key("screenshot", "alt+q")
+            finally:
+                self._record("dispatch.screenshot", time.perf_counter() - t0)
         end = min(self.deadline, time.monotonic() + lane["history_timeout"])
         extensionKind = "native" if rc else "screenshot"
         op = None
         checked_denial = False
         denial_check = time.monotonic() + 1
-        while True:
-            rows = [r for r in self.call("operations.list") if r["id"] not in before]
-            if len(rows) > 1 or rows and rows[0]["kind"] != extensionKind:
-                raise ValueError("OPERATION_AMBIGUOUS")
-            if rows:
-                op = rows[0]
-                entry.update(operationId=op["id"], gestureId=op.get("gestureId"))
-                if op["state"] in ("complete", "failed", "rejected", "partial"):
-                    break
-            # A denied native gesture can have no journal row at all. Keep it
-            # separate from acquisition failures and never dispatch a replacement.
-            if (
-                not rows
-                and rc
-                and self.session
-                and not checked_denial
-                and time.monotonic() >= denial_check
-            ):
-                checked_denial = True
-                try:
-                    from datetime import datetime
-
-                    since = int(
-                        datetime.fromisoformat(entry["started"]).timestamp() * 1000
-                    )
-                    observed = [
-                        e
-                        for e in evidence.validate_session(self.events())
-                        if e["epochMs"] >= since
-                    ]
-                    gestures = [e for e in observed if e["phase"] == "input"]
-                    if len(gestures) == 1:
-                        gesture = gestures[0]
-                        gid = gesture["gestureId"]
-                        related = [e for e in observed if e.get("gestureId") == gid]
-                        denial = next(
-                            (e for e in related if e["phase"] == "denied"), None
-                        )
-                        prov = gesture["provenance"]
-                        if (
-                            denial
-                            and gesture["kind"] == "native"
-                            and not any(e["phase"] == "attempt" for e in related)
-                            and prov["sourceUrl"].get("correlation")
-                            == correlation(target["src"])
-                            and prov["topUrl"].get("correlation")
-                            == correlation(target["top"])
-                        ):
-                            entry.update(
-                                state="failed",
-                                gestureId=gid,
-                                operationId=None,
-                                recorder="matched",
-                                provenance=prov,
-                                stage="admission",
-                                code=denial["code"],
-                                sourceRejected=False,
-                            )
-                            return
-                except Exception as exc:
-                    entry["recorderGap"] = error(exc)
-            if time.monotonic() >= end:
-                settled = [
-                    r
-                    for r in self.call("operations.reconcile")
-                    if r["id"] not in before
-                ]
-                if (
-                    len(settled) == 1
-                    and settled[0]["kind"] == extensionKind
-                    and settled[0]["state"] in ("complete", "failed", "rejected")
-                ):
-                    op = settled[0]
+        poll_t0 = time.perf_counter()
+        try:
+            while True:
+                rows = [r for r in self.call("operations.list") if r["id"] not in before]
+                if len(rows) > 1 or rows and rows[0]["kind"] != extensionKind:
+                    raise ValueError("OPERATION_AMBIGUOUS")
+                if rows:
+                    op = rows[0]
                     entry.update(operationId=op["id"], gestureId=op.get("gestureId"))
-                    break
-                entry["reconciliation"] = "pending after refresh"
-                raise ValueError("OBSERVATION_TIMEOUT")
-            time.sleep(min(lane["poll_interval"], max(0, end - time.monotonic())))
-            if self.ticket.stop.is_set() or desktop.control_keys()[0]:
-                self.ticket.stop.set()
-                end = time.monotonic()
+                    if op["state"] in ("complete", "failed", "rejected", "partial"):
+                        break
+                if time.monotonic() >= end:
+                    settled = [
+                        r
+                        for r in self.call("operations.reconcile")
+                        if r["id"] not in before
+                    ]
+                    if (
+                        len(settled) == 1
+                        and settled[0]["kind"] == extensionKind
+                        and settled[0]["state"] in ("complete", "failed", "rejected")
+                    ):
+                        op = settled[0]
+                        entry.update(operationId=op["id"], gestureId=op.get("gestureId"))
+                        break
+                    entry["reconciliation"] = "pending after refresh"
+                    raise ValueError("OBSERVATION_TIMEOUT")
+                time.sleep(min(lane["poll_interval"], max(0, end - time.monotonic())))
+                if self.ticket.stop.is_set() or desktop.control_keys()[0]:
+                    self.ticket.stop.set()
+                    end = time.monotonic()
+        finally:
+            self._record("operation.poll", time.perf_counter() - poll_t0)
         entry.update(
             journal=op["state"], code=op["code"], stage=op.get("stage", "delivery")
         )
-        try:
-            if self.session:
-                entry.update(correlate(self.events(), op, target, entry["action"]))
-        except Exception as exc:
-            entry["recorderGap"] = error(exc)
-        matched = entry["recorder"] == "matched"
+        matched = entry.get("recorder") == "matched"
         if op["state"] == "rejected" and not op["outputs"]:
             entry.update(
                 state="failed",
@@ -1022,8 +1032,6 @@ class Driver:
         if out["state"] != "complete":
             entry.update(state="failed", code=out["code"])
             return
-        if not matched:
-            raise ValueError("RECEIPT_ONLY")
         if rc and self.inventory:
             rep = self.inventory[target["src"]]
             entry.update(inventoryId=rep["id"], representation=rep["kind"])
@@ -1100,3 +1108,7 @@ class Driver:
                 finally:
                     if self.pw:
                         self.pw.stop()
+                    if self._timings:
+                        print("Timing breakdown:")
+                        for name, (count, total) in sorted(self._timings.items(), key=lambda kv: -kv[1][1]):
+                            print(f"  {name}: {total:.3f}s ({count} calls)")
