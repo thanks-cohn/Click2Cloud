@@ -3001,8 +3001,8 @@
   },
   {
    "path": "campaign13/campaigns.py",
-   "sha256": "91df10f93aa16f6885de42555b4fdb39a2320e276b1436997866be1cfdc4c938",
-   "lines": 660,
+   "sha256": "124149f20f9d5122130e47fa352a42366dce78f5caa5c672a7c79b574fe4a0a3",
+   "lines": 664,
    "symbols": {
     "digest": [
      59
@@ -3037,21 +3037,21 @@
     "DUPLICATE_OPTION": [
      189,
      345,
-     538
+     542
     ],
     "NUMBER_RANGE": [
      195
     ],
     "DURATION_RANGE": [
      203,
-     541
+     545
     ],
     "MIXED_SELECTORS": [
      207
     ],
     "ROUTE_CONFLICT": [
      217,
-     561
+     565
     ],
     "cap": [
      275
@@ -3080,14 +3080,14 @@
     "UNSAFE_DEFAULTS": [
      355,
      365,
-     467
+     468
     ],
     "options": [
      359
     ],
     "MODE_CONFLICT": [
      369,
-     526
+     530
     ],
     "MULTISITE_ONLY": [
      378
@@ -3100,7 +3100,7 @@
     ],
     "LIMIT_OVERRIDE_REQUIRES_RECORDER_VARIANT": [
      398,
-     469
+     473
     ],
     "REDOWN_PAIR_IMAGES": [
      405
@@ -3110,34 +3110,38 @@
     ],
     "PLAN_LIMIT": [
      444,
-     581
+     585
     ],
     "parse": [
      447
     ],
-    "UNKNOWN_CAMPAIGN": [
-     478
-    ],
-    "PRESET_CONFLICT": [
-     500
-    ],
-    "GROUP_LIMIT": [
-     547
+    "INVALID_RUN": [
+     458
     ],
     "ATTEMPT_LIMIT_BELOW_COUNT": [
-     566
+     471,
+     570
+    ],
+    "UNKNOWN_CAMPAIGN": [
+     482
+    ],
+    "PRESET_CONFLICT": [
+     504
+    ],
+    "GROUP_LIMIT": [
+     551
     ],
     "ATTEMPT_LIMIT_RANGE": [
-     568
+     572
     ],
     "NO_SAVE_ARCHIVE": [
-     627
-    ],
-    "public": [
      631
     ],
+    "public": [
+     635
+    ],
     "dispatch": [
-     640
+     644
     ]
    }
   },
@@ -3168,38 +3172,38 @@
   },
   {
    "path": "campaign13/chrome_images.py",
-   "sha256": "7cb2de8c80caa1346726d6f476240e46e9cfa32230a269046188d2d7e131ad09",
-   "lines": 1179,
+   "sha256": "dcaea03b96bcfb93abf9fc99f93cfd8c483c547078145b819d2e0eb9963eaf8c",
+   "lines": 1198,
    "symbols": {
     "FRAME_CHANGED": [
      25,
-     754
+     768
     ],
     "IMAGE_CHANGED": [
      26,
-     762
+     776
     ],
     "TARGET_CHANGED": [
      27,
      64,
-     773
+     787
     ],
     "FRAME_OCCLUDED": [
      28,
-     790
+     804
     ],
     "TARGET_OUTSIDE": [
      29,
-     797
+     811
     ],
     "LAYOUT_CHANGED": [
      30,
-     911,
-     948
+     929,
+     967
     ],
     "IMAGE_ANCHOR_CHANGED": [
      31,
-     938
+     957
     ],
     "HIT_MISMATCH": [
      32
@@ -3272,8 +3276,8 @@
     ],
     "RESTORE_PENDING": [
      310,
-     636,
-     643
+     638,
+     645
     ],
     "REDOWN_USER_DATA_DIR": [
      311
@@ -3308,7 +3312,7 @@
     ],
     "PROVIDER_UNAVAILABLE": [
      406,
-     618
+     620
     ],
     "ROUTE_UNAVAILABLE": [
      409
@@ -3343,7 +3347,7 @@
     ],
     "PREVIEW_PENDING": [
      517,
-     600
+     602
     ],
     "checkpoint": [
      519
@@ -3366,98 +3370,101 @@
     "SHORTCUT_UNAVAILABLE": [
      585
     ],
+    "RECONCILIATION_REQUIRED": [
+     593
+    ],
     "ready": [
-     614
+     616
     ],
     "MENU_PENDING": [
-     621
+     623
     ],
     "SCREENSHOT_ROUTE_CHANGED": [
-     629
+     631
     ],
     "restore": [
-     632
+     634
     ],
     "scan": [
-     649
+     651
     ],
     "FRAME_UNCONFIRMED": [
-     702
+     715
     ],
     "locate": [
-     750
+     764
     ],
     "candidate": [
-     827
-    ],
-    "MANUAL_TIMEOUT": [
-     836
-    ],
-    "distance": [
      841
     ],
+    "MANUAL_TIMEOUT": [
+     854
+    ],
+    "distance": [
+     859
+    ],
     "POINT_AT_IMAGE_CENTER": [
-     850
+     868
     ],
     "PAIRED_TARGET_CHANGED": [
-     877
+     895
     ],
     "PAIRED_TARGET_UNAVAILABLE": [
-     888
+     906
     ],
     "act": [
-     902
+     920
     ],
     "authorize": [
-     926
+     938
     ],
     "OPERATIONS_CHANGED": [
-     928
+     947
     ],
     "VIEWPORT_CHANGED": [
-     946
+     965
     ],
     "OPERATION_AMBIGUOUS": [
-     977
+     996
     ],
     "OBSERVATION_TIMEOUT": [
-     1051
+     1070
     ],
     "RECEIPT_ONLY": [
-     1068,
-     1100
+     1087,
+     1119
     ],
     "OUTPUT_AMBIGUOUS": [
-     1084
+     1103
     ],
     "DESTINATION_MISMATCH": [
-     1088
+     1107
     ],
     "INVENTORY_MISMATCH": [
-     1105
+     1124
     ],
     "LOCAL_PATH_UNCONFIRMED": [
-     1109
+     1128
     ],
     "REDOWN_DOWNLOADS": [
-     1111
+     1130
     ],
     "LOCAL_PROOF_UNAVAILABLE": [
-     1126
+     1145
     ],
     "SCREENSHOT_INVALID": [
-     1131
+     1150
     ],
     "PROVIDER_PROOF_UNAVAILABLE": [
-     1138
+     1157
     ],
     "close": [
-     1143
+     1162
     ],
     "DEBUG_RESTORE_PENDING": [
-     1164,
-     1168,
-     1171
+     1183,
+     1187,
+     1190
     ]
    }
   },
@@ -3583,7 +3590,7 @@
   },
   {
    "path": "campaign13/daily14.py",
-   "sha256": "52f86f322148664a456d58693c89b33795c09fd87c552d5482caf38a5af1fc89",
+   "sha256": "0525150453bc8e0aafc61cbdac728a38690098e8e77d669ef1f92f77ded59e71",
    "lines": 1083,
    "symbols": {
     "summary": [
@@ -4215,8 +4222,8 @@
   },
   {
    "path": "campaign13/experiment.py",
-   "sha256": "3260d3dc72daf9958a72e056d0bd03fc47dd82cfff7f1e9b3f0dc3c265766ec3",
-   "lines": 612,
+   "sha256": "b343e3958b15c9ff1f2a5da6768d1ef96bde14259129d007d1081590b3a892b1",
+   "lines": 635,
    "symbols": {
     "now": [
      27
@@ -4225,125 +4232,125 @@
      31
     ],
     "rates": [
-     37
+     52
     ],
     "fill": [
-     68
+     89
     ],
     "lane_record": [
-     74
+     95
     ],
     "execute": [
-     90
+     111
     ],
     "guard": [
-     104
-    ],
-    "TIME_LIMIT": [
-     106
-    ],
-    "ATTEMPT_LIMIT_REACHED": [
      125
     ],
+    "TIME_LIMIT": [
+     127
+    ],
+    "ATTEMPT_LIMIT_REACHED": [
+     146
+    ],
     "CANDIDATE_EXHAUSTED": [
-     150
+     171
     ],
     "commit": [
-     174
+     195
     ],
     "GESTURE_MISSING": [
-     203
+     224
     ],
     "SOURCE_FAILURE_LIMIT_REACHED": [
-     214,
-     239
+     235,
+     260
     ],
     "RECONCILIATION_REQUIRED": [
-     219,
-     235
-    ],
-    "FOCUS_CHANGED": [
-     223,
-     252
-    ],
-    "PROFILE_CHANGED": [
-     224,
-     253
-    ],
-    "BROWSER_WINDOW_UNAVAILABLE": [
-     225,
-     254
-    ],
-    "BROWSER_WINDOW_AMBIGUOUS": [
-     226,
-     255
-    ],
-    "CHROME_ACCESSIBILITY_UNAVAILABLE": [
-     227,
+     240,
      256
     ],
+    "FOCUS_CHANGED": [
+     244,
+     273
+    ],
+    "PROFILE_CHANGED": [
+     245,
+     274
+    ],
+    "BROWSER_WINDOW_UNAVAILABLE": [
+     246,
+     275
+    ],
+    "BROWSER_WINDOW_AMBIGUOUS": [
+     247,
+     276
+    ],
+    "CHROME_ACCESSIBILITY_UNAVAILABLE": [
+     248,
+     277
+    ],
     "PROVIDER_UNAVAILABLE": [
-     249
+     270
     ],
     "RESTORE_PENDING": [
-     263,
-     382,
-     383,
-     605,
-     608
+     284,
+     403,
+     404,
+     626,
+     629
     ],
     "export": [
-     267
+     288
     ],
     "REPORT_INVALID": [
-     272,
-     396,
-     500
-    ],
-    "bundle": [
-     348
-    ],
-    "result_for": [
-     364
-    ],
-    "validate_export": [
-     389
-    ],
-    "LANE_INVALID": [
-     404
-    ],
-    "ATTEMPT_INVALID": [
-     411
-    ],
-    "REJECTION_INVALID": [
-     426
-    ],
-    "PROOF_INVALID": [
-     439
-    ],
-    "ATTEMPT_ORDER": [
-     443
-    ],
-    "run": [
-     446
-    ],
-    "INVALID_RUN": [
-     477
-    ],
-    "REPORT_IDENTITY": [
-     494
-    ],
-    "PARTIAL_EXPORT": [
-     504
-    ],
-    "PLAN_MEMORY_UNAVAILABLE": [
+     293,
+     417,
      521
     ],
-    "save": [
+    "bundle": [
+     369
+    ],
+    "result_for": [
+     385
+    ],
+    "validate_export": [
+     410
+    ],
+    "LANE_INVALID": [
+     425
+    ],
+    "ATTEMPT_INVALID": [
+     432
+    ],
+    "REJECTION_INVALID": [
+     447
+    ],
+    "PROOF_INVALID": [
+     460
+    ],
+    "ATTEMPT_ORDER": [
+     464
+    ],
+    "run": [
+     467
+    ],
+    "INVALID_RUN": [
+     498
+    ],
+    "REPORT_IDENTITY": [
+     515
+    ],
+    "PARTIAL_EXPORT": [
+     525
+    ],
+    "PLAN_MEMORY_UNAVAILABLE": [
      542
     ],
+    "save": [
+     563
+    ],
     "KIT_MISMATCH": [
-     581
+     602
     ]
    }
   },
@@ -4435,7 +4442,7 @@
   },
   {
    "path": "campaign13/launcher.py",
-   "sha256": "64912c7d52dadad0d18fc5654015c25bbbcc8ddec4d88c19e993b3ce4253a106",
+   "sha256": "c17000db17e46dfb7882f97cf16de12583bd3fbf45f3944c2f691eedbb6ac28c",
    "lines": 1016,
    "symbols": {
     "Launcher": [
@@ -5084,8 +5091,8 @@
   },
   {
    "path": "campaign13/recording.py",
-   "sha256": "f1b1967b9852c9b58aa697edf00a4c99e5b6ebae6677f6b5acf63bd89fb078ab",
-   "lines": 333,
+   "sha256": "1c21c0c67c2a47061dc1d1d1d148113aa8a72565c9a9184d63e485d5016a5f27",
+   "lines": 352,
    "symbols": {
     "validate": [
      14
@@ -5099,12 +5106,12 @@
     "SESSION_MISMATCH": [
      37,
      71,
-     263,
-     282
+     282,
+     301
     ],
     "REPORT_GAP": [
      42,
-     311
+     330
     ],
     "Index": [
      48
@@ -5114,7 +5121,7 @@
     ],
     "sync": [
      62,
-     279
+     298
     ],
     "select": [
      88
@@ -5156,49 +5163,52 @@
      199
     ],
     "RECORDING_STORAGE": [
-     202
+     203
     ],
     "preflight": [
-     205
+     207
     ],
     "ACTIVE_RECORDING": [
-     230
+     234
+    ],
+    "eligible": [
+     239
     ],
     "ARCHIVE_INCOMPLETE": [
-     247
+     263
     ],
     "ARCHIVE_CHANGED": [
-     250
+     266
     ],
     "REPORT_LIMIT": [
-     257
+     276
     ],
     "begin_recording": [
-     270
+     289
     ],
     "RECORDING_COVERAGE_LOST": [
-     294
+     313
     ],
     "RECONCILIATION_REQUIRED": [
-     296
+     315
     ],
     "LIMIT_MISMATCH": [
-     301
+     320
     ],
     "RECORDING_CAPACITY": [
-     305
+     324
     ],
     "events": [
-     308
+     327
     ],
     "finish": [
-     314
+     333
     ],
     "batches": [
-     326
+     345
     ],
     "RECORDING_INCOMPLETE": [
-     333
+     352
     ]
    }
   },
