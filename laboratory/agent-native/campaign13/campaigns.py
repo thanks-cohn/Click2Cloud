@@ -37,6 +37,7 @@ SWITCHES = {
     "scroll-distance",
     "scroll-delay",
     "continuation",
+    "continuous",
 }
 DEFAULTS = dict(
     count=2,
@@ -264,6 +265,9 @@ def parse(argv):
             args = ["--url", site, "--" + provider, *args]
         elif not any(t.partition("=")[0] == "--provider" for t in args):
             args = ["--all", *args]
+    continuous = "--continuous" in args
+    if continuous:
+        args = [t for t in args if t != "--continuous"]
     global_block = args[:1] == ["--global"]
     args = args[int(global_block) :]
     preview = "--preview" in args
@@ -337,6 +341,7 @@ def parse(argv):
         totalSeconds=ceiling,
         execute=not preview,
         automaticExport=True,
+        **({"continuous": True} if continuous else {}),
     )
 
 

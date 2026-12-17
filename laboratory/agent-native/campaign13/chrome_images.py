@@ -271,6 +271,8 @@ class Driver:
         self.deadline = time.monotonic() + (plan["totalSeconds"] or float("inf"))
         self.wait(first["delay"])
         self.first_group = first["group"]
+        self.continuous = plan.get("continuous", False)
+        self.prepared_lane = None
         end = min(self.deadline, time.monotonic() + first["timeout"])
         while True:
             try:
@@ -367,6 +369,7 @@ class Driver:
         )
 
     def prepare(self, l, row):
+        previous, self.prepared_lane = self.prepared_lane, None
         self.lane, self.row = l, row
         if self.first_group != l["group"]:
             self.first_group = l["group"]
@@ -398,6 +401,46 @@ class Driver:
                 for kind in ("original", "thumbnail"):
                     rep = photos.representation(photo, kind, site)
                     self.inventory[rep["url"]] = rep
+        reuse = (
+            self.continuous
+            and previous is not None
+            and previous["_url"] == l["_url"]
+            and not self.page.is_closed()
+        )
+        if reuse:
+            self.page.set_default_timeout(l["view_timeout"] * 1000)
+            self.page.bring_to_front()
+        else:
+            self._open_page(l, row)
+        self._prepare_input(row)
+        self._last_located = None
+        if reuse:
+            self.check_page()
+            if previous["format"] != l["format"]:
+                # Rescan pending images under the new filter at the current position.
+                self.seen.difference_update(t["src"] for t in self.candidates)
+                self.candidates.clear()
+                self.initial_scan_done = False
+            self.prepared_lane = l
+            return
+        self.candidates = []
+        self.seen = set()
+        self.vision_disabled = False
+        self.scan_count = 0
+        self.discovery_rejections = {}
+        self.rng = random.Random(l["seed"])
+        # Dynamic websites may change their feed between provider runs.
+        # Default to independent targets; exact cross-provider pairing is
+        # opt-in for controlled comparisons only.
+        self.key = (l["group"], l["_url"], l["seed"])
+        if os.environ.get("REDOWN_PAIR_IMAGES") != "1":
+            self.key += (l["campaign"], l["provider"], self.route)
+        self.initial_scan_done = False
+        self.visited_pages = {self.top}
+        self._doc_cache = None
+        self.prepared_lane = l
+
+    def _open_page(self, l, row):
         if self.page and not self.page.is_closed():
             self.page.close()
         self.page = self.context.new_page()
@@ -431,6 +474,8 @@ class Driver:
         self.document = self.page.evaluate("performance.timeOrigin")
         if not self.top.startswith(("http://", "https://")):
             raise ValueError("SITE_UNAVAILABLE")
+
+    def _prepare_input(self, row):
         row["actualTop"] = safe(self.top)
         self.ui = Input(self)
         orig_nodes = self.ui.nodes
@@ -454,22 +499,6 @@ class Driver:
         self.ui.os.hit = timed_hit
         if self.ui.target[1] != self.pid:
             raise ValueError("PROFILE_CHANGED")
-        self.candidates = []
-        self.seen = set()
-        self.vision_disabled = False
-        self.scan_count = 0
-        self.discovery_rejections = {}
-        self.rng = random.Random(l["seed"])
-        # Dynamic websites may change their feed between provider runs.
-        # Default to independent targets; exact cross-provider pairing is
-        # opt-in for controlled comparisons only.
-        self.key = (l["group"], l["_url"], l["seed"])
-        if os.environ.get("REDOWN_PAIR_IMAGES") != "1":
-            self.key += (l["campaign"], l["provider"], self.route)
-        self.initial_scan_done = False
-        self.visited_pages = {self.top}
-        self._doc_cache = None
-        self._last_located = None
 
     def check_page(self):
         self.ui.focus()
@@ -728,7 +757,8 @@ class Driver:
             handle.dispose()
 
     def candidate(self, index):
-        paired = self.pairs.setdefault(self.key, [])
+        # Continuous lanes consume the next image instead of replaying paired targets.
+        paired = [] if self.continuous else self.pairs.setdefault(self.key, [])
         if self.manual:
             self.notify("Point at the next distinct image in Chrome and hold F9")
             end = time.monotonic() + self.lane["readiness_timeout"]
