@@ -249,6 +249,13 @@ class Driver(Recorder):
         self.settings = report["plan"]["settings"]
         self.multi = report["plan"]["mode"] != "images"
         self.saving = bool(report["plan"]["planned"])
+        self.simple_start = bool(report["plan"].get("simpleStart", False))
+        if self.simple_start:
+            self.report["recorder"].update(
+                state="not-requested",
+                ownership="extension-recording-untouched",
+                verification="rendered-history-and-operation-journal",
+            )
         self.outstanding = False
         self.marker = lab.HOME / "image-restore.json"
 
@@ -407,7 +414,8 @@ class Driver(Recorder):
         self.route = row["route"] = l.get("route", positions[-1])
         if self.route not in positions:
             raise ValueError("ROUTE_UNAVAILABLE")
-        self.begin_recording(state)
+        if not self.simple_start:
+            self.begin_recording(state)
 
     def prepare(self, l, row):
         self.lane, self.row = l, row
@@ -917,6 +925,32 @@ class Driver(Recorder):
             self.budget -= 1
             self.scan()
 
+    def verify_rendered_history(self, op, out):
+        """Read the actual Shelf History UI; do not start/stop a recorder."""
+        self.shelf.evaluate("""() => {
+            document.querySelector('#t-history').click();
+            document.querySelector('#refresh').click();
+        }""")
+        limit = time.monotonic() + self.lane["view_timeout"]
+        while time.monotonic() < limit:
+            self.guard()
+            result = self.shelf.evaluate("""({id, output}) => {
+                const rows = [...document.querySelectorAll('#activity li[data-operation-id]')];
+                const row = rows.find(item => item.dataset.operationId === id);
+                if (!row) return null;
+                return {
+                    label: row.getAttribute('aria-label') || '',
+                    output: [...row.querySelectorAll('[data-output-id]')]
+                      .some(item => item.dataset.outputId === output)
+                };
+            }""", dict(id=op["id"], output=out["id"]))
+            if result is not None:
+                if not result["output"] or (" · complete · " not in result["label"]):
+                    raise ValueError("HISTORY_MISMATCH")
+                return "HISTORY_VERIFIED"
+            time.sleep(self.lane["poll_interval"])
+        raise ValueError("HISTORY_UNAVAILABLE")
+
     def act(self, target, entry, commit):
         lane = self.lane
         rc = entry["action"] == "right-click"
@@ -936,13 +970,14 @@ class Driver(Recorder):
         entry.update(session=self.session)
 
         def authorize():
-            try:
-                self.sync()
-            except Exception as exc:
-                self.fatal = error(exc)
-                raise
-            self.before_event = self.index.high
-            entry["beforeEvent"] = self.before_event
+            if not self.simple_start:
+                try:
+                    self.sync()
+                except Exception as exc:
+                    self.fatal = error(exc)
+                    raise
+                self.before_event = self.index.high
+                entry["beforeEvent"] = self.before_event
             if self.ready() != before:
                 raise ValueError("OPERATIONS_CHANGED")
             if rc:
@@ -1082,7 +1117,18 @@ class Driver(Recorder):
                 entry.update(correlate(self.events(op), op, target, entry["action"]))
         except Exception as exc:
             entry["recorderGap"] = error(exc)
-        matched = entry["recorder"] == "matched"
+        if self.simple_start:
+            # Unique operation appeared only after the Python gesture. Its
+            # identity, route and output are checked below. Do not pretend
+            # that REDOWN's separate recorder was correlated.
+            from datetime import datetime
+
+            if datetime.fromisoformat(op["started"].replace("Z", "+00:00")).timestamp() < (
+                datetime.fromisoformat(entry["started"].replace("Z", "+00:00")).timestamp() - 1
+            ):
+                raise ValueError("HISTORY_TIMESTAMP_MISMATCH")
+            entry["recorder"] = "not-requested"
+        matched = self.simple_start or entry.get("recorder") == "matched"
         if not matched:
             self.fatal = entry.get("recorderGap", "RECEIPT_ONLY")
             raise ValueError(self.fatal)
@@ -1157,6 +1203,8 @@ class Driver(Recorder):
             raise ValueError("PROVIDER_PROOF_UNAVAILABLE")
         else:
             entry.update(independent=False, objectCorrelation=digest(out["objectId"]))
+        if self.simple_start:
+            entry["historyVerification"] = self.verify_rendered_history(op, out)
         entry.update(state="verified", verifiedAt=time.time())
 
     def close(self):
