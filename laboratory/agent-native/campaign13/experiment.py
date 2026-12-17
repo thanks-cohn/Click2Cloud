@@ -1,6 +1,6 @@
 """One bounded runner. Physical actions are committed once, before observation."""
 
-import json
+import json, zipfile
 import os
 import time
 from collections import Counter
@@ -59,7 +59,7 @@ def summary(lanes):
         skipped=states["skipped"],
         untested=states["untested"],
         incomplete=len(slots) - states["verified"],
-        completion=states["verified"] / len(slots),
+        completion=states["verified"] / len(slots) if slots else 0,
         rightClickFirst=rates([a for a in rc if a["ordinal"] == 1]),
         rightClickAll=rates(rc),
     )
@@ -82,7 +82,7 @@ def lane_record(l):
         slots=[
             dict(action=action, index=i + 1, state="untested", attempts=[])
             for action in l["actions"]
-            for i in range(l["count"])
+            for i in range(l.get("planned", 0) if "captures" in l else l["count"])
         ],
     )
 
@@ -95,6 +95,7 @@ def execute(plan, report, driver, save, notify=lambda _: None):
     )
     previous = None
     for l, row in zip(plan["lanes"], report["lanes"]):
+        driver.row = row
         if previous != l["group"]:
             previous = l["group"]
             deadline = min(end, time.monotonic() + (l["max_seconds"] or float("inf")))
@@ -106,8 +107,8 @@ def execute(plan, report, driver, save, notify=lambda _: None):
             driver.guard()
 
         try:
-            if unsafe:
-                raise ValueError(unsafe)
+            if unsafe or getattr(driver, "fatal", None):
+                raise ValueError(unsafe or driver.fatal)
             guard()
             notify(f"Group {previous} · {l['campaign']} · {l['provider']}")
             driver.prepare(l, row)
@@ -122,25 +123,52 @@ def execute(plan, report, driver, save, notify=lambda _: None):
                             guard()
                             if action == "right-click" and used >= l["max_attempts"]:
                                 raise ValueError("ATTEMPT_LIMIT_REACHED")
-                            if used == len(targets):
-                                targets.append(driver.candidate(used))
-                            target = targets[used]
-                            used += 1
-                            if target is None:
-                                raise ValueError("CANDIDATE_EXHAUSTED")
+                            policy = (
+                                plan["settings"]["screenshot_target"]
+                                if action == "screenshot"
+                                else "image"
+                            )
+                            if (
+                                policy == "viewport"
+                                or policy == "prefer-image"
+                                and not targets
+                                and not driver.candidates
+                                and not driver.scan_count
+                            ):
+                                from discovery import target_for
+
+                                if policy == "prefer-image":
+                                    driver.scan()
+                                target = target_for(driver, policy)
+                            else:
+                                if used == len(targets):
+                                    targets.append(driver.candidate(used))
+                                target = targets[used]
+                                used += 1
+                                if target is None:
+                                    if policy != "prefer-image":
+                                        raise ValueError("CANDIDATE_EXHAUSTED")
+                                    from discovery import target_for
+
+                                    target = target_for(driver, policy)
                             entry = dict(
                                 schema="image-attempt/1",
                                 id=uuid4().hex,
                                 action=action,
                                 slot=slot["index"],
                                 ordinal=len(slot["attempts"]) + 1,
-                                image=target["identity"],
+                                image=target.get("identity"),
+                                viewport=target.get("viewport"),
+                                targetPolicy=policy,
                                 requested=l["site"]["requested"],
                                 state="unknown",
                                 recorder="unavailable",
                                 mechanism="unavailable",
                             )
-                            if targets[slot["index"] - 1]:
+                            if (
+                                len(targets) >= slot["index"]
+                                and targets[slot["index"] - 1]
+                            ):
                                 slot["initial"] = targets[slot["index"] - 1]["identity"]
 
                             def commit():
@@ -155,6 +183,19 @@ def execute(plan, report, driver, save, notify=lambda _: None):
                                 driver.act(target, entry, commit)
                             except Exception as ex:
                                 if entry.get("started") is None:
+                                    from chrome_images import REPLACEABLE
+
+                                    if (
+                                        error(ex) in REPLACEABLE
+                                        and "src" in target
+                                        and plan["settings"]["pairing"] == "independent"
+                                        and used < l["max_attempts"]
+                                    ):
+                                        notify(
+                                            "Replacing image before commit: "
+                                            + error(ex)
+                                        )
+                                        continue
                                     raise
                                 entry.update(state="unknown", code=error(ex))
                                 entry.setdefault("reconciliation", "review required")
@@ -178,6 +219,23 @@ def execute(plan, report, driver, save, notify=lambda _: None):
                                 raise ValueError("RECONCILIATION_REQUIRED")
                             break
                 except Exception as ex:
+                    if error(ex) in (
+                        "FOCUS_CHANGED",
+                        "PROFILE_CHANGED",
+                        "BROWSER_WINDOW_UNAVAILABLE",
+                        "BROWSER_WINDOW_AMBIGUOUS",
+                        "CHROME_ACCESSIBILITY_UNAVAILABLE",
+                    ):
+                        driver.fatal = error(ex)
+                    notify(error(ex))
+                    if getattr(driver, "outstanding", False) or getattr(
+                        driver, "fatal", None
+                    ):
+                        unsafe = (
+                            getattr(driver, "fatal", None) or "RECONCILIATION_REQUIRED"
+                        )
+                        fill(row, unsafe)
+                        break
                     if error(ex) == "SOURCE_FAILURE_LIMIT_REACHED":
                         row["limitReached"] = True
                     fill(row, error(ex), action=action)
@@ -190,7 +248,16 @@ def execute(plan, report, driver, save, notify=lambda _: None):
                 reason,
                 "skipped" if reason == "PROVIDER_UNAVAILABLE" else "blocked",
             )
+            if reason in (
+                "FOCUS_CHANGED",
+                "PROFILE_CHANGED",
+                "BROWSER_WINDOW_UNAVAILABLE",
+                "BROWSER_WINDOW_AMBIGUOUS",
+                "CHROME_ACCESSIBILITY_UNAVAILABLE",
+            ):
+                unsafe = reason
             row["blocker"] = reason
+            notify(reason)
         finally:
             if row["restoration"] == "pending":
                 unsafe = "RESTORE_PENDING"
@@ -213,7 +280,7 @@ def export(folder, report):
     acquire.durable(folder / "report.json", report)
     totals = report["totals"]
     lines = [
-        f"# Mini {BUILD} · Kit {KIT} · {report['run']}",
+        f"# Mini {report['plan']['build']} · Kit {report['plan']['kit']} · {report['run']}",
         report["started"],
         f"{totals['verified']} of {totals['planned']} verified · {totals['attempted']} attempts · {totals['failedAttempts']} failed · {totals['uncertain']} uncertain · {totals['independent']} independently checked",
         f"Restoration {report['restoration']} · recorder {report['recorder'].get('state')}",
@@ -258,13 +325,50 @@ def export(folder, report):
     (folder / "summary.md").write_text(
         "\n\n".join(lines[:5]) + "\n" + "\n".join(lines[5:]) + "\n", encoding="utf-8"
     )
+    if report.get("mode") in ("discover", "combined"):
+        with (folder / "summary.md").open("a", encoding="utf8") as f:
+            print(
+                "\nMode",
+                report["mode"],
+                "· diagnostic files",
+                report["diagnosticCount"],
+                "· physical attempts",
+                totals["attempted"],
+                file=f,
+            )
+            for i, row in enumerate(lanes, 1):
+                print(
+                    f"\nSite {i} · {row.get('outcome',row.get('blocker'))} · {row.get('unique',0)} unique · {row.get('scans',0)} scans · {row.get('diagnostics',0)} captures",
+                    file=f,
+                )
+    bundle(folder)
     return result_for(report)
+
+
+def bundle(folder):
+    tmp = folder / "bundle.partial"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as z:
+        for path in folder.iterdir():
+            if (
+                path.is_file()
+                and not path.is_symlink()
+                and path.suffix in (".json", ".jsonl", ".md", ".png")
+                and (
+                    path.name != "partial.json" or not (folder / "report.json").exists()
+                )
+            ):
+                z.write(path, path.name)
+    os.replace(tmp, folder / (folder.name + "-PRIVATE.zip"))
 
 
 def result_for(report):
     totals = report["totals"]
     return dict(
         run=report["run"],
+        mode=report.get("mode", "images"),
+        diagnosticCount=report.get("diagnosticCount", 0),
+        recorder=report["recorder"],
+        privateBundle=report["run"] + "-PRIVATE.zip",
         totals=totals,
         restoration=report["restoration"],
         exports=[
@@ -273,12 +377,11 @@ def result_for(report):
         ],
         blocker=report.get("blocker")
         or report.get("cleanupError")
+        or report["recorder"].get("reason")
         or (
             "RESTORE_PENDING"
             if report["restoration"] == "RESTORE_PENDING"
-            else "INCOMPLETE"
-            if totals["incomplete"]
-            else None
+            else "INCOMPLETE" if totals["incomplete"] else None
         ),
     )
 
@@ -326,7 +429,12 @@ def validate_export(data):
                 and a.get("outputId")
                 and a.get("sha256")
                 and a.get("proof")
-                and a.get("route") == row["route"]
+                and a.get("route")
+                == (
+                    row["slots"][a["slot"] - 1]["route"]
+                    if row["provider"] == "rotation"
+                    else row["route"]
+                )
             ):
                 raise ValueError("PROOF_INVALID")
         if [i for s in row["slots"] for i in s["attempts"]] != [
@@ -339,9 +447,28 @@ def run(lab, plan, notify, ticket):
     import chrome_images
 
     with lab.lock():
+        if plan.get("statusOnly"):
+            ticket = acquire.Start()
+            report = dict(plan=plan, recorder={})
+            driver = chrome_images.Driver(lab, ticket, report, lambda: None, notify)
+            try:
+                acquire.verify_build(lab)
+                driver.start(plan)
+                driver.preflight(driver.call("status"), inspect=True)
+                return dict(
+                    report["recorder"],
+                    settings=plan["settings"],
+                    providers=report["providerStates"],
+                )
+            finally:
+                driver.close()
         root = lab.HOME / "image-runs"
         if plan.get("reexport"):
-            run_id = json.loads((root / "latest.json").read_bytes())
+            run_id = (
+                json.loads((root / "latest.json").read_bytes())
+                if plan["reexport"] == "latest"
+                else plan["reexport"]
+            )
             if (
                 not isinstance(run_id, str)
                 or Path(run_id).name != run_id
@@ -349,16 +476,26 @@ def run(lab, plan, notify, ticket):
             ):
                 raise ValueError("INVALID_RUN")
             folder = root / run_id
+            if (
+                not (folder / "report.json").exists()
+                and (folder / "partial.json").exists()
+            ):
+                bundle(folder)
+                return dict(
+                    run=run_id,
+                    blocker="INTERRUPTED",
+                    privateBundle=run_id + "-PRIVATE.zip",
+                )
             data = json.loads((folder / "report.json").read_bytes())
-            if data["run"] != run_id or data["plan"]["kit"] != KIT:
+            if data["run"] != run_id or (
+                data["plan"]["kit"],
+                data["plan"]["build"],
+            ) not in {(KIT, BUILD), ("0.1.20", "0.1.17"), ("0.1.21", "0.1.17")}:
                 raise ValueError("REPORT_IDENTITY")
             if (
                 data["schema"] != "image-report/1"
                 or data["totals"] != summary(data["lanes"])
-                or (
-                    data["plan"]["planned"] != data["totals"]["planned"]
-                    or data["plan"]["build"] != BUILD
-                )
+                or (data["plan"]["planned"] != data["totals"]["planned"])
             ):
                 raise ValueError("REPORT_INVALID")
             if not all(
@@ -366,12 +503,28 @@ def run(lab, plan, notify, ticket):
             ):
                 raise ValueError("PARTIAL_EXPORT")
             validate_export(data)
+            bundle(folder)
             return result_for(data)
         ticket = ticket or acquire.Start()
+        # Check materialized v1 slot records against the actual host budget before input.
+        import psutil
+
+        available = psutil.virtual_memory().available
+        limit = Path("/sys/fs/cgroup/memory.max")
+        if limit.exists() and limit.read_text().strip().isdigit():
+            available = min(
+                available,
+                int(limit.read_text())
+                - int(limit.with_name("memory.current").read_text()),
+            )
+        if plan["planned"] * 2048 > available:
+            raise ValueError("PLAN_MEMORY_UNAVAILABLE")
         folder = root / ticket.run
         folder.mkdir(parents=True, mode=0o700)
         report = dict(
             schema="image-report/1",
+            mode=plan["mode"],
+            diagnosticCount=0,
             run=ticket.run,
             started=now(),
             plan=public(plan),
@@ -379,23 +532,36 @@ def run(lab, plan, notify, ticket):
             recorder=dict(state="unavailable"),
             lanes=[lane_record(l) for l in plan["lanes"]],
         )
-        logged = {}
         ledger = folder / "attempts.jsonl"
         ledger.touch(mode=0o600)
+        acquire.durable(folder / "partial.json", report)
+        acquire.durable(root / "latest.json", ticket.run)
+        indices = {id(row): i for i, row in enumerate(report["lanes"])}
+        last = None
 
         def save():
-            with ledger.open("a", encoding="utf8") as f:
-                for i, row in enumerate(report["lanes"]):
-                    for entry in row["attempts"]:
-                        snapshot = json.dumps(dict(lane=i, **entry))
-                        if logged.get(entry["id"]) != snapshot:
-                            print(snapshot, file=f)
-                            logged[entry["id"]] = snapshot
-                f.flush()
-                os.fsync(f.fileno())
-            acquire.durable(folder / "partial.json", report)
+            nonlocal last
+            row = getattr(driver, "row", None)
+            if row and row["attempts"]:
+                snapshot = json.dumps(
+                    dict(lane=indices[id(row)], **row["attempts"][-1])
+                )
+                if snapshot != last:
+                    with ledger.open("a", encoding="utf8") as f:
+                        print(snapshot, file=f)
+                        f.flush()
+                        os.fsync(f.fileno())
+                    last = snapshot
+            acquire.durable(
+                folder / "checkpoint.json",
+                dict(
+                    run=ticket.run,
+                    recorder=report["recorder"],
+                    lane=indices.get(id(row)),
+                    restoration=report["restoration"],
+                ),
+            )
 
-        save()
         driver = chrome_images.Driver(lab, ticket, report, save, notify)
         try:
             acquire.verify_build(lab)
@@ -420,9 +586,15 @@ def run(lab, plan, notify, ticket):
                 extensionId=lab.IDENTITY,
             )
             driver.start(plan)
-            execute(plan, report, driver, save, notify)
+            if plan["mode"] == "images":
+                execute(plan, report, driver, save, notify)
+            else:
+                import discovery
+
+                discovery.execute(plan, report, driver, save, notify)
         except (Exception, KeyboardInterrupt) as exc:
             report["blocker"] = error(exc)
+            notify(error(exc))
             for row in report["lanes"]:
                 fill(row, error(exc))
         finally:

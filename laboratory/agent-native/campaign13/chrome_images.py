@@ -14,10 +14,23 @@ import acquire
 import desktop
 import evidence
 import photos
-from campaigns import BUILD, digest, safe
+from campaigns import BUILD, digest, safe, cap
+from recording import Recorder
+import sys
 from routes import TIMES, error
 from windows14 import Physical, observer, prepare
 from experiment import STAGES
+
+REPLACEABLE = {
+    "FRAME_CHANGED",
+    "IMAGE_CHANGED",
+    "TARGET_CHANGED",
+    "FRAME_OCCLUDED",
+    "TARGET_OUTSIDE",
+    "LAYOUT_CHANGED",
+    "IMAGE_ANCHOR_CHANGED",
+    "HIT_MISMATCH",
+}
 
 
 # A context menu opened by the browser is outside the page DOM. Use the existing
@@ -29,8 +42,12 @@ class Input(Physical):
         self.orienting = True
         self.wait = driver.wait
         self.log = driver.log
-        desktop.focus_verified_browser(driver.pid, driver.pid_created, driver.guard, driver.wait)
-        desktop.Desktop.__init__(self, None, None, driver, driver.guard, expected_pid=driver.pid)
+        desktop.focus_verified_browser(
+            driver.pid, driver.pid_created, driver.guard, driver.wait
+        )
+        desktop.Desktop.__init__(
+            self, None, None, driver, driver.guard, expected_pid=driver.pid
+        )
         if self.target[2] != driver.pid_created:
             raise ValueError("PROFILE_CHANGED")
         self.os = observer(self.target)
@@ -50,14 +67,16 @@ class Input(Physical):
 
 
 # currentSrc is the displayed responsive image, never infer an original from a link.
-SCAN = """() => Array.from(document.images).filter(e=>{
+SCAN = """([W,H]) => Array.from(document.images).filter(e=>{
  const b=e.getBoundingClientRect(), style=getComputedStyle(e);
- return e.complete && e.naturalWidth && b.width>=72 && b.height>=60 &&
+ return e.complete && e.naturalWidth && b.width>=W && b.height>=H &&
  b.top<innerHeight && b.bottom>0 && b.right>0 && b.left<innerWidth &&
  style.visibility==='visible' && Number(style.opacity)>0 && !e.closest('[aria-hidden=true]') &&
  !/\\b(ads?|advertisement|sponsor(ed)?|logo|avatar|icon|tracking)\\b/i.test([e.alt,e.className,e.id].join(' ')) &&
  /^https?:/.test(e.currentSrc)
-}).slice(0,128).map(e=>e.currentSrc)"""
+}).map(e=>e.currentSrc)"""
+
+
 # Local visual proposals; DOM and native hit checks retain click authority.
 def visual_points(png):
     import cv2
@@ -73,27 +92,32 @@ def visual_points(png):
     step = max(48, min(96, round(min(w, h) / 10)))
     for y in range(0, h, step):
         for x in range(0, w, step):
-            g = gray[y:y+step, x:x+step]
-            e = edges[y:y+step, x:x+step]
+            g = gray[y : y + step, x : x + step]
+            e = edges[y : y + step, x : x + step]
             if min(g.shape) < 20:
                 continue
             contrast = float(g.std())
             density = float((e > 0).mean())
-            if contrast < 8 or density < .015:
+            if contrast < 8 or density < 0.015:
                 continue
-            proposals.append((contrast * min(density, .25), [x + g.shape[1]//2, y + g.shape[0]//2]))
+            proposals.append(
+                (
+                    contrast * min(density, 0.25),
+                    [x + g.shape[1] // 2, y + g.shape[0] // 2],
+                )
+            )
     proposals.sort(key=lambda p: p[0], reverse=True)
     return [point for _, point in proposals[:160]]
 
 
-VISION_HITS = """points=>{
+VISION_HITS = """([points,W,H])=>{
  const sources=new Set();
  for(const [x,y] of points){
    const e=document.elementFromPoint(x,y);
    if(!e || e.tagName!=='IMG' || !e.complete || !e.naturalWidth ||
       !/^https?:/.test(e.currentSrc)) continue;
    const b=e.getBoundingClientRect(), style=getComputedStyle(e);
-   if(b.width<72 || b.height<60 || style.visibility!=='visible' ||
+   if(b.width<W || b.height<H || style.visibility!=='visible' ||
       Number(style.opacity)<=0 || e.closest('[aria-hidden=true]') ||
       /\\b(ads?|advertisement|sponsor(ed)?|logo|avatar|icon|tracking)\\b/i.test([e.alt,e.className,e.id].join(' '))) continue;
    sources.add(e.currentSrc);
@@ -122,26 +146,49 @@ POINT = """e=>{
 
 
 def correlate(data, op, target, action):
-    if data["session"]["build"] != BUILD:
+    s, proof = data
+    if s["build"] != BUILD:
         raise ValueError("SESSION_MISMATCH")
-    events = evidence.validate_session(data)
     gid = op.get("gestureId")
-    if not gid:
-        return {}
-    rows = [r for r in events if r.get("gestureId") == gid]
-    inputs = [r for r in rows if r["phase"] == "input"]
-    if len(inputs) != 1:
-        return {}
-    gesture = inputs[0]
-    if not any(
-        r["phase"] == "attempt" and r.get("operationId") == op["id"] for r in rows
+    if not gid or any(
+        proof.get(k, {}).get("gestureId") != gid
+        for k in ("input", "attempt", "terminal")
     ):
         return {}
-    acquisitions = [
-        r
-        for r in rows
-        if r["phase"] == "acquisition" and r.get("operationId") == op["id"]
-    ]
+    gesture = proof["input"]
+    if (
+        any(proof[k].get("operationId") != op["id"] for k in ("attempt", "terminal"))
+        or proof["terminal"]["state"] != op["state"]
+    ):
+        return {}
+    if op["state"] == "complete":
+        if len(op["outputs"]) != 1:
+            return {}
+        out = op["outputs"][0]
+        row = proof.get("output", {})
+        if (
+            row.get("operationId"),
+            row.get("outputId"),
+            row.get("sha256"),
+            row.get("destination"),
+            row.get("provider"),
+            row.get("proof"),
+        ) != (
+            op["id"],
+            out["id"],
+            out["sha256"],
+            out["position"],
+            out["provider"],
+            out["evidence"],
+        ):
+            return {}
+    acquisitions = [proof["acquisition"]] if "acquisition" in proof else []
+    if action == "right-click" and (
+        not acquisitions
+        or acquisitions[0].get("operationId") != op["id"]
+        or acquisitions[0].get("gestureId") != gid
+    ):
+        return {}
     obs = acquisitions[0] if len(acquisitions) == 1 else gesture
     prov = obs.get("provenance", {})
     source = prov.get("sourceUrl", {})
@@ -180,7 +227,9 @@ def correlation(raw):
     return format(h, "x")
 
 
-class Driver:
+class Driver(Recorder):
+    fatal = None
+    cancelled = staticmethod(lambda: desktop.control_keys()[0])
     deadline = float("inf")
     pw = shelf = page = session = None
     changed_debug = False
@@ -196,6 +245,11 @@ class Driver:
             notify,
         )
         self.pairs = {}
+        self.folder = lab.HOME / "image-runs" / ticket.run
+        self.settings = report["plan"]["settings"]
+        self.multi = report["plan"]["mode"] != "images"
+        self.saving = bool(report["plan"]["planned"])
+        self.outstanding = False
         self.marker = lab.HOME / "image-restore.json"
 
     def log(self, *args, **kwargs):
@@ -228,25 +282,27 @@ class Driver:
             raise ValueError(result["code"])
         return result["value"]
 
-    def recording(self, action):
-        response = self.shelf.evaluate(
-            "m=>chrome.runtime.sendMessage(m)",
-            dict(
-                channel="mini-settings-v1",
-                action=action,
-                options=dict(mode="heavy", name=self.ticket.run),
-            ),
-        )
-        if response.get("error"):
-            raise ValueError(response["error"])
-        return response["value"]
-
     def start(self, plan):
         from playwright.sync_api import sync_playwright
 
-        prepare()
+        if sys.platform == "linux":
+            wayland = (
+                os.getenv("WAYLAND_DISPLAY")
+                or os.getenv("XDG_SESSION_TYPE") == "wayland"
+            )
+            self.report["desktop"] = (
+                "XWayland"
+                if wayland and os.getenv("DISPLAY")
+                else "Wayland" if wayland else "X11"
+            )
+            if self.saving and not os.getenv("DISPLAY"):
+                raise ValueError(
+                    "WAYLAND_X11_INPUT_REQUIRED" if wayland else "X_DISPLAY_UNAVAILABLE"
+                )
+        if self.saving:
+            prepare()
         prior = self.lab.HOME / "restore.json"
-        if (
+        if self.saving and (
             self.marker.exists()
             or prior.exists()
             and not json.loads(prior.read_bytes()).get("resolved")
@@ -303,11 +359,19 @@ class Driver:
         expected = os.getenv("REDOWN_PROFILE_DIRECTORY")
         if expected and "--profile-directory=" + expected not in opts:
             raise ValueError("PROFILE_MISMATCH")
-        self.shelf = self.context.new_page()
-        self.shelf.goto(
-            "chrome-extension://" + self.lab.IDENTITY + "/shelf.html",
-            timeout=first["shelf_timeout"] * 1000,
+        self.report["ownership"] = dict(
+            pid=self.pid, created=self.pid_created, profileVerified=True
         )
+        if not self.saving:
+            return
+        self.shelf = self.context.new_page()
+        try:
+            self.shelf.goto(
+                "chrome-extension://" + self.lab.IDENTITY + "/shelf.html",
+                timeout=first["shelf_timeout"] * 1000,
+            )
+        except Exception as exc:
+            raise ValueError("EXTENSION_SHELF_UNAVAILABLE") from exc
         receipt = json.loads(acquire.receipt(self.lab).read_bytes())
         verified = self.shelf.evaluate(
             """async rows=>{
@@ -330,56 +394,33 @@ class Driver:
         }
         self.save()
 
-    def begin_recording(self, state):
-        if self.session or self.report["recorder"].get("reason"):
-            return
-        try:
-            if not state["debug"]:
-                self.call("debug.set", enabled=True, confirmed=True)
-                self.changed_debug = True
-            self.session = self.recording("start")["current"]["sessionId"]
-            self.report["recorder"] = dict(state="recording", session=self.session)
-        except Exception as exc:
-            self.report["recorder"]["reason"] = error(exc)
-
-    def events(self):
-        if not self.session:
-            return None
-        status = self.recording("status")
-        session = next(s for s in status["reports"] if s["sessionId"] == self.session)
-        self.report["recorder"].update(
-            gaps=session["gaps"], events=session["count"], state=session["state"]
-        )
-        return self.shelf.evaluate(
-            """async s=>JSON.parse(await (await (await import(
-          chrome.runtime.getURL('recorder.mjs'))).exportReport(s,'json')).text())""",
-            session,
-        )
+    def route_for(self, l, row):
+        self.lane, self.row = l, row
+        state = self.call("status")
+        positions = [
+            p["id"]
+            for p in state["positions"]
+            if p["provider"] == l["provider"] and p["ready"]
+        ]
+        if not positions:
+            raise ValueError("PROVIDER_UNAVAILABLE")
+        self.route = row["route"] = l.get("route", positions[-1])
+        if self.route not in positions:
+            raise ValueError("ROUTE_UNAVAILABLE")
+        self.begin_recording(state)
 
     def prepare(self, l, row):
         self.lane, self.row = l, row
         if self.first_group != l["group"]:
             self.first_group = l["group"]
             self.wait(l["delay"])
-        self.changed = False
-        state = self.call("status")
-        positions = [
-            p
-            for p in state["positions"]
-            if p["provider"] == l["provider"] and p["ready"]
-        ]
-        if not positions:
-            raise ValueError("PROVIDER_UNAVAILABLE")
-        route = l.get("route", positions[-1]["id"])
-        if route not in [p["id"] for p in positions]:
-            raise ValueError("ROUTE_UNAVAILABLE")
-        row["route"] = route
-        self.route = route
-        self.begin_recording(state)
+        if not self.multi:
+            self.route_for(l, row)
         self.manual = l["navigation"] == "manual"
-        self.shelf.set_default_timeout(l["shelf_timeout"] * 1000)
+        if self.shelf:
+            self.shelf.set_default_timeout(l["shelf_timeout"] * 1000)
         self.inventory = {}
-        if l["site"]["mode"] == "photo-v2":
+        if not self.multi and l["site"]["mode"] == "photo-v2":
             site = photos.resolve(self.lab.HOME, "photo-v2")
             catalog = photos.verify(self.log, self.guard, site=site)
             photos.check_site(site, site["releaseSha256"])
@@ -408,6 +449,9 @@ class Driver:
                 break
             except Exception as e:
                 if retry == l["max_retries"] or isinstance(e, ValueError):
+                    match = re.search("net::(ERR_[A-Z_]+)", str(e))
+                    if match:
+                        raise ValueError(match[1]) from e
                     raise
                 self.wait(l["retry"])
         self.wait(l["ui_settle"])
@@ -422,8 +466,8 @@ class Driver:
         if not self.top.startswith(("http://", "https://")):
             raise ValueError("SITE_UNAVAILABLE")
         row["actualTop"] = safe(self.top)
-        self.ui = Input(self)
-        if self.ui.target[1] != self.pid:
+        self.ui = None if self.multi else Input(self)
+        if self.ui and self.ui.target[1] != self.pid:
             raise ValueError("PROFILE_CHANGED")
         self.candidates = []
         self.seen = set()
@@ -435,12 +479,17 @@ class Driver:
         # Default to independent targets; exact cross-provider pairing is
         # opt-in for controlled comparisons only.
         self.key = (l["group"], l["_url"], l["seed"])
-        if os.environ.get("REDOWN_PAIR_IMAGES") != "1":
-            self.key += (l["campaign"], l["provider"], self.route)
-        self.budget = l["discovery_budget"]
+        if self.settings["pairing"] != "paired":
+            self.key += (l["campaign"], l["provider"], getattr(self, "route", None))
+        self.budget = cap(l["discovery_budget"])
+        self.stalled = 0
+        self.scan_end = time.monotonic() + cap(self.settings["scroll_timeout"])
 
     def check_page(self):
-        self.ui.focus()
+        if self.ui:
+            self.ui.focus()
+        if psutil.Process(self.pid).create_time() != self.pid_created:
+            raise ValueError("PROFILE_CHANGED")
         if self.top != self.page.url or not self.page.evaluate(
             "t=>performance.timeOrigin===t && document.visibilityState==='visible'",
             self.document,
@@ -454,10 +503,35 @@ class Driver:
             for p in state["positions" if kind == "menu" else "screenshotPositions"]
         }
 
+    def rev(self, state):
+        c = state["config"][self.kind]
+        return [c["revision"], c.get("choiceRevision")]
+
+    def check_choices(self, state):
+        if (
+            self.rev(state) != self.revision
+            or self.choices(state, self.kind) != self.expected
+        ):
+            raise ValueError("CHOICES_CHANGED")
+        if state["config"][self.kind].get("preview"):
+            raise ValueError("PREVIEW_PENDING")
+
+    def checkpoint(self):
+        acquire.durable(
+            self.marker,
+            dict(
+                run=self.ticket.run,
+                kind=self.kind,
+                original=self.original,
+                desired=self.desired,
+                expected=self.expected,
+                revision=self.revision,
+            ),
+        )
+
     def write(self, key, enabled):
         state = self.call("status")
-        if self.choices(state, self.kind) != self.expected:
-            raise ValueError("CHOICES_CHANGED")
+        self.check_choices(state)
         cfg = state["config"][self.kind]
         params = dict(
             kind=self.kind,
@@ -471,8 +545,32 @@ class Driver:
             params.update(choiceRevision=cfg["choiceRevision"])
         self.call("destinations.set", **params)
         self.expected[key] = enabled
-        if self.choices(self.call("status"), self.kind) != self.expected:
+        after = self.call("status")
+        if self.choices(after, self.kind) != self.expected:
             raise ValueError("WRITE_UNCONFIRMED")
+        new = self.rev(after)
+        if self.kind == "screenshot" and new != [
+            self.revision[0],
+            self.revision[1] + 1,
+        ]:
+            raise ValueError("CHOICES_CHANGED")
+        self.revision = new
+        self.checkpoint()
+        self.log_transition(key, enabled)
+
+    def log_transition(self, key, enabled):
+        with (self.folder / "choices.jsonl").open("a") as f:
+            print(
+                json.dumps(
+                    dict(
+                        key=key,
+                        enabled=enabled,
+                        revision=self.revision,
+                        expected=self.expected,
+                    )
+                ),
+                file=f,
+            )
 
     def configure(self, action):
         state = self.call("status")
@@ -480,30 +578,30 @@ class Driver:
         if kind == "screenshot":
             if not state["config"][kind]["providerDefaults"]:
                 raise ValueError("IMPORTED_RULES")
-            if not any(a["shortcut"] == "Alt+Q" for a in state["assignments"]):
+            if not any(
+                a["command"] == "screenshot.capture.alt-q" and a["shortcut"] == "Alt+Q"
+                for a in state["assignments"]
+            ):
                 raise ValueError("SHORTCUT_UNAVAILABLE")
-        self.original = self.choices(state, kind)
-        self.expected = self.original.copy()
+        if not self.changed:
+            self.original = self.choices(state, kind)
+            self.expected = self.original.copy()
+            self.revision = self.rev(state)
+            self.owner_row = self.row
+        self.check_choices(state)
         desired = (
             dict(self.original)
             if kind == "menu"
             else dict.fromkeys(self.original, False)
         )
         desired[self.route] = True
-        if desired != self.original:
+        if desired != self.expected:
             if state["config"][kind].get("preview"):
                 raise ValueError("PREVIEW_PENDING")
-            acquire.durable(
-                self.marker,
-                dict(
-                    run=self.ticket.run,
-                    kind=kind,
-                    original=self.original,
-                    desired=desired,
-                ),
-            )
+            self.desired = desired
+            self.checkpoint()
             self.changed = True
-            self.row["restoration"] = "pending"
+            self.owner_row["restoration"] = "pending"
             for key, v in desired.items():
                 if self.expected[key] != v:
                     self.guard()
@@ -515,8 +613,7 @@ class Driver:
 
     def ready(self):
         state = self.call("status")
-        if self.choices(state, self.kind) != self.expected:
-            raise ValueError("CHOICES_CHANGED")
+        self.check_choices(state)
         if not any(p["id"] == self.route and p["ready"] for p in state["positions"]):
             raise ValueError("PROVIDER_UNAVAILABLE")
         self.enabled = state["config"]["menu"]["topology"] or []
@@ -524,7 +621,10 @@ class Driver:
             raise ValueError("MENU_PENDING")
         if self.kind == "screenshot" and (
             not state["config"]["screenshot"]["providerDefaults"]
-            or not any(a["shortcut"] == "Alt+Q" for a in state["assignments"])
+            or not any(
+                a["command"] == "screenshot.capture.alt-q" and a["shortcut"] == "Alt+Q"
+                for a in state["assignments"]
+            )
         ):
             raise ValueError("SCREENSHOT_ROUTE_CHANGED")
         return {r["id"] for r in state["operations"]}
@@ -532,13 +632,16 @@ class Driver:
     def restore(self):
         if not self.changed:
             return
+        if self.outstanding:
+            raise ValueError("RESTORE_PENDING")
+        self.check_choices(self.call("status"))
         for key, v in self.original.items():
             if self.expected[key] != v:
                 self.write(key, v)
         state = self.call("status")
         if self.choices(state, self.kind) != self.original:
             raise ValueError("RESTORE_PENDING")
-        self.row["restoration"] = "verified"
+        self.owner_row["restoration"] = "verified"
         self.report["restoration"] = "verified"
         self.marker.unlink()
         self.changed = False
@@ -547,30 +650,62 @@ class Driver:
         self.check_page()
         batch = []
         vision = []
-        if not self.manual and not self.vision_disabled:
+        size = [self.settings["min_width"], self.settings["min_height"]]
+        points = []
+        if (
+            not self.manual
+            and not self.vision_disabled
+            and (
+                self.settings["vision"] == "always"
+                or self.settings["vision"] == "auto"
+                and not self.page.evaluate(SCAN, size)
+            )
+        ):
             try:
                 png = self.page.screenshot(type="png", scale="css", timeout=3000)
                 points = visual_points(png)
                 self.check_page()
-                vision = self.page.main_frame.evaluate(VISION_HITS, points)
+                vision = self.page.main_frame.evaluate(VISION_HITS, [points, *size])
             except Exception as exc:
                 self.vision_disabled = True
-                self.notify("Vision unavailable; continuing DOM discovery: " + type(exc).__name__)
+                self.notify(
+                    "Vision unavailable; continuing DOM discovery: "
+                    + type(exc).__name__
+                )
         self.check_page()
         self.scan_count += 1
         observed = 0
-        for frame in self.page.frames[:24]:
+        duplicates = 0
+        for frame in self.page.frames:
             try:
-                sources = frame.evaluate(SCAN)
+                sources = frame.evaluate(SCAN, size)
                 if frame == self.page.main_frame:
                     sources = list(dict.fromkeys(sources + vision))
                 observed += len(sources)
                 for src in sources:
                     if src in self.seen or self.inventory and src not in self.inventory:
+                        duplicates += 1
                         continue
                     if self.lane["format"] != "all":
                         ext = urlsplit(src).path.rsplit(".", 1)[-1].lower()
                         if ("jpeg" if ext == "jpg" else ext) != self.lane["format"]:
+                            continue
+                    if self.multi:
+                        valid = frame.evaluate(
+                            "src=>Array.from(document.images).some(i=>i.currentSrc===src && ("
+                            + POINT
+                            + ")(i).visible)",
+                            src,
+                        )
+                        if not valid or frame != self.page.main_frame:
+                            k = (
+                                "FRAME_UNCONFIRMED"
+                                if frame != self.page.main_frame
+                                else "OCCLUDED"
+                            )
+                            self.discovery_rejections[k] = (
+                                self.discovery_rejections.get(k, 0) + 1
+                            )
                             continue
                     self.seen.add(src)
                     batch.append(
@@ -597,11 +732,20 @@ class Driver:
             visible = set(vision)
             batch.sort(key=lambda target: target["src"] not in visible)
         self.candidates.extend(batch)
-        self.row["discovery"] = dict(scans=self.scan_count, visualMatches=len(vision),
-                                     domObserved=observed, newCandidates=len(batch),
-                                     rejected=dict(self.discovery_rejections))
+        self.row["discovery"] = dict(
+            scans=self.scan_count,
+            visualMatches=len(vision),
+            proposals=len(points),
+            duplicates=duplicates,
+            unique=len(self.seen),
+            domObserved=observed,
+            newCandidates=len(batch),
+            rejected=dict(self.discovery_rejections),
+        )
         if self.scan_count <= 3 or batch or self.scan_count % 5 == 0:
-            self.notify(f"Discovery {self.scan_count}: vision={len(vision)}, images={observed}, new={len(batch)}")
+            self.notify(
+                f"Discovery {self.scan_count}: vision={len(vision)}, images={observed}, new={len(batch)}"
+            )
 
     def locate(self, target, scroll=False):
         self.check_page()
@@ -670,8 +814,12 @@ class Driver:
             xy = round(left + x * scale), round(top + y * scale)
             if not self.ui.in_menu:
                 self.ui.os.hit(*xy, ("image", "link", "document", "group", "text"))
-                self.image_anchor = (frame, target["src"], (check["x"], check["y"]),
-                                     frame.evaluate("()=>performance.timeOrigin"))
+                self.image_anchor = (
+                    frame,
+                    target["src"],
+                    (check["x"], check["y"]),
+                    frame.evaluate("()=>performance.timeOrigin"),
+                )
             return xy
         finally:
             handle.dispose()
@@ -715,8 +863,14 @@ class Driver:
                     self.locate(target, True)
                 except Exception as exc:
                     code = error(exc)
-                    self.discovery_rejections[code] = self.discovery_rejections.get(code, 0) + 1
-                    self.row.setdefault("discovery", {})["rejected"] = dict(self.discovery_rejections)
+                    if code not in REPLACEABLE:
+                        raise
+                    self.discovery_rejections[code] = (
+                        self.discovery_rejections.get(code, 0) + 1
+                    )
+                    self.row.setdefault("discovery", {})["rejected"] = dict(
+                        self.discovery_rejections
+                    )
                     if self.discovery_rejections[code] <= 2:
                         self.notify("Image candidate rejected before click: " + code)
                     if index < len(paired):
@@ -725,30 +879,49 @@ class Driver:
                 if index >= len(paired):
                     paired.append(target["src"])
                 return target
-            if self.budget <= 0:
+            if (
+                self.budget <= 0
+                or self.stalled >= cap(self.settings["no_progress_limit"])
+                or time.monotonic() >= self.scan_end
+            ):
                 if index < len(paired):
                     raise ValueError("PAIRED_TARGET_UNAVAILABLE")
                 return None
-            if self.budget != self.lane["discovery_budget"]:
-                self.page.evaluate("scrollBy(0,innerHeight*.72)")
-                self.wait(max(0.25, self.lane["ui_settle"]))
+            if self.scan_count:
+                from discovery import advance
+
+                if self.scan_count > cap(
+                    self.settings.get("scroll_count", "unlimited")
+                ):
+                    return None
+                movement = advance(self)
+                self.stalled = self.stalled + 1 if not movement["delta"] else 0
             self.budget -= 1
             self.scan()
 
     def act(self, target, entry, commit):
         lane = self.lane
         rc = entry["action"] == "right-click"
-        xy = self.locate(target, True)
+        viewport = not rc and "src" not in target
+        self.check_page()
+        xy = None if viewport else self.locate(target, not self.multi)
         if not rc:
             self.wait(lane["screenshot_settle"])
-        if self.locate(target) != xy:
+        if not viewport and self.locate(target) != xy:
             raise ValueError("LAYOUT_CHANGED")
         before = self.ready()
 
         # Before opening the native menu we already verified the physical
         # resource click. Native popup accessibility geometry can differ from
         # the page geometry; do not remap the original screen point afterward.
-        anchor = self.image_anchor
+        anchor = self.image_anchor if rc else None
+        try:
+            self.sync()
+        except Exception as e:
+            self.fatal = error(e)
+            raise
+        self.before_event = self.index.high
+        entry.update(session=self.session, beforeEvent=self.before_event)
 
         def authorize():
             if self.ready() != before:
@@ -765,10 +938,18 @@ class Driver:
                     raise ValueError("IMAGE_ANCHOR_CHANGED")
                 # Physical.point has freshly validated the exact enabled leaf
                 # and its native popup before invoking this callback.
+            elif viewport:
+                from discovery import geometry
+
+                self.check_page()
+                if target["viewport"] != geometry(self):
+                    raise ValueError("VIEWPORT_CHANGED")
             elif self.locate(target) != xy:
                 raise ValueError("LAYOUT_CHANGED")
             entry.update(point=xy, actualTop=safe(self.top), route=self.route)
+            entry.update(dispatch="armed", priorOperations=sorted(before))
             commit()
+            self.outstanding = True
 
         if rc:
             x, y = xy
@@ -783,7 +964,9 @@ class Driver:
             self.ui.os.key_safe()
             authorize()
             self.ui.key("screenshot", "alt+q")
-        end = min(self.deadline, time.monotonic() + lane["history_timeout"])
+        entry.update(dispatch="dispatched", gestureAt=time.time())
+        self.save()
+        end = time.monotonic() + lane["history_timeout"]
         extensionKind = "native" if rc else "screenshot"
         op = None
         checked_denial = False
@@ -794,7 +977,9 @@ class Driver:
                 raise ValueError("OPERATION_AMBIGUOUS")
             if rows:
                 op = rows[0]
-                entry.update(operationId=op["id"], gestureId=op.get("gestureId"))
+                if entry.get("operationId") != op["id"]:
+                    entry.update(operationId=op["id"], gestureId=op.get("gestureId"))
+                    self.save()
                 if op["state"] in ("complete", "failed", "rejected", "partial"):
                     break
             # A denied native gesture can have no journal row at all. Keep it
@@ -814,9 +999,7 @@ class Driver:
                         datetime.fromisoformat(entry["started"]).timestamp() * 1000
                     )
                     observed = [
-                        e
-                        for e in evidence.validate_session(self.events())
-                        if e["epochMs"] >= since
+                        e for e in self.events()[1].values() if e["epochMs"] >= since
                     ]
                     gestures = [e for e in observed if e["phase"] == "input"]
                     if len(gestures) == 1:
@@ -836,6 +1019,7 @@ class Driver:
                             and prov["topUrl"].get("correlation")
                             == correlation(target["top"])
                         ):
+                            self.outstanding = False
                             entry.update(
                                 state="failed",
                                 gestureId=gid,
@@ -869,15 +1053,20 @@ class Driver:
             if self.ticket.stop.is_set() or desktop.control_keys()[0]:
                 self.ticket.stop.set()
                 end = time.monotonic()
+        self.outstanding = False
+        entry.update(dispatch="terminal", receiptAt=time.time())
         entry.update(
             journal=op["state"], code=op["code"], stage=op.get("stage", "delivery")
         )
         try:
             if self.session:
-                entry.update(correlate(self.events(), op, target, entry["action"]))
+                entry.update(correlate(self.events(op), op, target, entry["action"]))
         except Exception as exc:
             entry["recorderGap"] = error(exc)
         matched = entry["recorder"] == "matched"
+        if not matched:
+            self.fatal = entry.get("recorderGap", "RECEIPT_ONLY")
+            raise ValueError(self.fatal)
         if op["state"] == "rejected" and not op["outputs"]:
             entry.update(
                 state="failed",
@@ -894,6 +1083,7 @@ class Driver:
         if len(op["outputs"]) != 1:
             raise ValueError("OUTPUT_AMBIGUOUS")
         out = op["outputs"][0]
+        entry["actualProvider"] = out["provider"]
         if out["position"] != self.route or out["provider"] != lane["provider"]:
             raise ValueError("DESTINATION_MISMATCH")
         entry.update(
@@ -948,31 +1138,34 @@ class Driver:
             raise ValueError("PROVIDER_PROOF_UNAVAILABLE")
         else:
             entry.update(independent=False, objectCorrelation=digest(out["objectId"]))
-        entry["state"] = "verified"
+        entry.update(state="verified", verifiedAt=time.time())
 
     def close(self):
+        self.deadline = float("inf")
         try:
             if self.session:
                 try:
-                    if (self.recording("status").get("current") or {}).get(
-                        "sessionId"
-                    ) == self.session:
-                        self.recording("stop")
-                    data = self.events()
-                    evidence.validate_session(data)
-                    self.report["recorder"]["complete"] = data["complete"]
-                    acquire.durable(
-                        self.lab.HOME
-                        / "image-runs"
-                        / self.ticket.run
-                        / "recorder.private.json",
-                        data,
-                    )
+                    self.finish()
                 except Exception as exc:
                     self.report["recorder"]["gap"] = error(exc)
+                    self.report.setdefault("blocker", error(exc))
+                finally:
+                    if hasattr(self, "index"):
+                        self.index.db.close()
         finally:
             try:
+                if self.changed and not self.outstanding:
+                    self.restore()
+                if self.changed_debug and self.report["recorder"].get("state") in (
+                    "Recording",
+                    "Finalizing",
+                    "recording",
+                ):
+                    raise ValueError("DEBUG_RESTORE_PENDING")
                 if self.changed_debug:
+                    active = self.status()["current"]
+                    if active and not active["endedAt"]:
+                        raise ValueError("DEBUG_RESTORE_PENDING")
                     self.call("debug.set", enabled=False, confirmed=True)
                     if self.call("status")["debug"]:
                         raise ValueError("DEBUG_RESTORE_PENDING")

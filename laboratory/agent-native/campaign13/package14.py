@@ -74,7 +74,7 @@ def build(destination, rev="HEAD"):
     files[LAB + "campaign12/fixtures/regular-92e7c980.json"] = git(
         "show", "92e7c980afa7925f8c452aa9ef1b15cee567154e:extension/manifest.json"
     )
-    for n in ["launch.cmd", "launch.sh", "README.md", "PARITY.md"]:
+    for n in ["launch.cmd", "launch.sh", "README.md", "PARITY.md", "INSTRUMENT.md"]:
         files[n] = files[HERE + n]
     receipt = files["build-receipt.json"] = blob(
         LAB + "evidence/source-acquisition-parity/build-receipt.json"

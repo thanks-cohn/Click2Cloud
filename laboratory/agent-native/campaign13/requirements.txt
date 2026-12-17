@@ -6,3 +6,6 @@ playwright==1.62.0
 pyperclip>=1.8
 python-xlib>=0.33 ; sys_platform == "linux"
 comtypes>=1.4 ; sys_platform == "win32"
+opencv-python-headless==5.1.0.95
+numpy==2.5.5 ; python_version >= "3.12"
+numpy==2.2.6 ; python_version < "3.12"

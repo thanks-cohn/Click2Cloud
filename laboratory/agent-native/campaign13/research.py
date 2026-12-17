@@ -69,7 +69,7 @@ class Parser(argparse.ArgumentParser):
         import campaigns
         args = sys.argv[1:] if args is None else args
         if campaigns.selected(args):
-            return argparse.Namespace(command="campaigns", suite=campaigns.parse(args))
+            return argparse.Namespace(command="campaigns", suite=campaigns.parse(args,HOME))
         return super().parse_args(args, namespace)
 
     def error(self, message):

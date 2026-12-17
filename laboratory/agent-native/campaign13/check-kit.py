@@ -20,6 +20,8 @@ if manifest.is_file():
 if sys.version_info < (3, 10):
     raise SystemExit("Use Python 3.10 or newer.")
 modules = {
+    "cv2": "opencv-python-headless==5.1.0.95",
+    "numpy": "numpy==2.5.5" if sys.version_info >= (3,12) else "numpy==2.2.6",
     "PIL": "Pillow>=10",
     "playwright": "playwright==1.62.0",
     "psutil": "psutil>=5.9",
