@@ -454,6 +454,8 @@ def parse(argv, home=None):
         if args == ["list"]:
             return dict(presets=PRESETS)
         if len(args) == 2 and args[0] == "export":
+            if not re.fullmatch(r"latest|[0-9]{8}-[0-9]{6}-[0-9a-f]{8}", args[1]):
+                raise ValueError("INVALID_RUN")
             return dict(reexport=args[1])
         if args[:1] == ["defaults"]:
             change = args[1:]
@@ -462,9 +464,11 @@ def parse(argv, home=None):
             elif not change:
                 return dict(showDefaults=True)
             values, rest = policy(change)
-            workload(rest)
             if any(k in values for k in (*MODES, "auto_archive")):
                 raise ValueError("UNSAFE_DEFAULTS")
+            base = workload(rest)
+            if base.get("max_attempts", MAX) < base.get("count", DEFAULTS["count"]):
+                raise ValueError("ATTEMPT_LIMIT_BELOW_COUNT")
             if BUILD == "0.1.17" and LIMITS.keys() & values.keys():
                 raise ValueError("LIMIT_OVERRIDE_REQUIRES_RECORDER_VARIANT")
             return dict(saveDefaults=change)

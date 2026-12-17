@@ -303,7 +303,7 @@ class Driver(Recorder):
             prepare()
         prior = self.lab.HOME / "restore.json"
         if self.saving and (
-            self.marker.exists()
+            (self.marker.exists() and not plan.get("statusOnly"))
             or prior.exists()
             and not json.loads(prior.read_bytes()).get("resolved")
         ):
@@ -589,6 +589,8 @@ class Driver(Recorder):
             self.revision = self.rev(state)
             self.owner_row = self.row
         self.check_choices(state)
+        if self.outstanding:
+            raise ValueError("RECONCILIATION_REQUIRED")
         desired = (
             dict(self.original)
             if kind == "menu"
@@ -652,13 +654,14 @@ class Driver(Recorder):
         vision = []
         size = [self.settings["min_width"], self.settings["min_height"]]
         points = []
+        main = self.page.evaluate(SCAN, size)
         if (
             not self.manual
             and not self.vision_disabled
             and (
                 self.settings["vision"] == "always"
                 or self.settings["vision"] == "auto"
-                and not self.page.evaluate(SCAN, size)
+                and not main
             )
         ):
             try:
@@ -676,28 +679,38 @@ class Driver(Recorder):
         self.scan_count += 1
         observed = 0
         duplicates = 0
+        previous_count = len(self.seen)
         for frame in self.page.frames:
             try:
-                sources = frame.evaluate(SCAN, size)
-                if frame == self.page.main_frame:
-                    sources = list(dict.fromkeys(sources + vision))
+                sources = (
+                    list(dict.fromkeys(main + vision))
+                    if frame == self.page.main_frame
+                    else frame.evaluate(SCAN, size)
+                )
+                visible_now = set()
+                if self.multi and sources and frame == self.page.main_frame:
+                    visible_now = set(
+                        frame.evaluate(
+                            "urls=>{const u=new Set(urls);return Array.from(document.images).filter(e=>u.has(e.currentSrc)&&("
+                            + POINT
+                            + ")(e).visible).map(e=>e.currentSrc)}",
+                            sources,
+                        )
+                    )
                 observed += len(sources)
                 for src in sources:
-                    if src in self.seen or self.inventory and src not in self.inventory:
-                        duplicates += 1
+                    if self.inventory and src not in self.inventory:
                         continue
+                    if src in self.seen:
+                        duplicates += 1
+                        if not self.multi:
+                            continue
                     if self.lane["format"] != "all":
                         ext = urlsplit(src).path.rsplit(".", 1)[-1].lower()
                         if ("jpeg" if ext == "jpg" else ext) != self.lane["format"]:
                             continue
                     if self.multi:
-                        valid = frame.evaluate(
-                            "src=>Array.from(document.images).some(i=>i.currentSrc===src && ("
-                            + POINT
-                            + ")(i).visible)",
-                            src,
-                        )
-                        if not valid or frame != self.page.main_frame:
+                        if src not in visible_now:
                             k = (
                                 "FRAME_UNCONFIRMED"
                                 if frame != self.page.main_frame
@@ -739,7 +752,8 @@ class Driver(Recorder):
             duplicates=duplicates,
             unique=len(self.seen),
             domObserved=observed,
-            newCandidates=len(batch),
+            newCandidates=len(self.seen) - previous_count,
+            visibleCandidates=len(batch),
             rejected=dict(self.discovery_rejections),
         )
         if self.scan_count <= 3 or batch or self.scan_count % 5 == 0:
@@ -825,7 +839,11 @@ class Driver(Recorder):
             handle.dispose()
 
     def candidate(self, index):
-        paired = self.pairs.setdefault(self.key, [])
+        paired = (
+            self.pairs.setdefault(self.key, [])
+            if self.settings["pairing"] == "paired"
+            else []
+        )
         if self.manual:
             self.notify("Point at the next distinct image in Chrome and hold F9")
             end = time.monotonic() + self.lane["readiness_timeout"]
@@ -876,7 +894,7 @@ class Driver(Recorder):
                     if index < len(paired):
                         raise ValueError("PAIRED_TARGET_CHANGED")
                     continue
-                if index >= len(paired):
+                if self.settings["pairing"] == "paired" and index >= len(paired):
                     paired.append(target["src"])
                 return target
             if (
@@ -915,15 +933,16 @@ class Driver(Recorder):
         # resource click. Native popup accessibility geometry can differ from
         # the page geometry; do not remap the original screen point afterward.
         anchor = self.image_anchor if rc else None
-        try:
-            self.sync()
-        except Exception as e:
-            self.fatal = error(e)
-            raise
-        self.before_event = self.index.high
-        entry.update(session=self.session, beforeEvent=self.before_event)
+        entry.update(session=self.session)
 
         def authorize():
+            try:
+                self.sync()
+            except Exception as exc:
+                self.fatal = error(exc)
+                raise
+            self.before_event = self.index.high
+            entry["beforeEvent"] = self.before_event
             if self.ready() != before:
                 raise ValueError("OPERATIONS_CHANGED")
             if rc:

@@ -199,13 +199,16 @@ class Recorder:
     def status(self):
         status = self.recording("status", compact=True)
         if status["failure"]:
-            raise ValueError("RECORDING_STORAGE")
+            raise ValueError(
+                (status.get("current") or {}).get("storageError", "RECORDING_STORAGE")
+            )
         return status
 
     def preflight(self, state, inspect=False):
         if not state["debug"]:
             self.call("debug.set", enabled=True, confirmed=True)
             self.changed_debug = True
+            self.report["recorder"]["debugInitiallyOff"] = True
         status = self.status()
         reports = [s for s in status.get("reports", []) if not s.get("console")]
         current = status.get("current")
@@ -225,15 +228,28 @@ class Recorder:
             archive=str(root),
         )
         if inspect:
+            info["activeLimits"] = (active or {}).get("effective")
             return
         if active:
             raise ValueError("ACTIVE_RECORDING")
         if self.settings.get("auto_archive") and info["reports"] >= cap(
             limits["report_limit"]
         ):
-            if not reports:
-                reports = self.recording("status")["reports"]
-            for s in reports:
+
+            def eligible():
+                if reports:
+                    yield from reports
+                    return
+                after = None
+                while True:
+                    page = self.recording("status", after=after)
+                    yield from page["reports"]
+                    after = page.get("next")
+                    if not after:
+                        return
+
+            for s in eligible():
+                self.guard()
                 if (
                     s.get("console")
                     or s["state"] != "Completed"
@@ -245,10 +261,13 @@ class Recorder:
                 receipt = export_session(root, s, pages(s, self.read))
                 if not receipt["complete"]:
                     raise ValueError("ARCHIVE_INCOMPLETE")
-                again = self.recording("status")["reports"]
+                again = self.recording("status", select=s["sessionId"])["reports"]
                 if s not in again:
                     raise ValueError("ARCHIVE_CHANGED")
-                self.recording("forget", sessionId=s["sessionId"], confirmed=True)
+                self.guard()
+                self.recording(
+                    "forget", sessionId=s["sessionId"], confirmed=True, compact=True
+                )
                 info.setdefault("archived", []).append(receipt)
                 info["reports"] -= 1
                 if info["reports"] < cap(limits["report_limit"]):

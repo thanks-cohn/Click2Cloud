@@ -859,7 +859,7 @@ class Launcher:
                 if self.running:
                     raise ValueError("RUN_LOCKED")
                 plan = lab.dispatch(
-                    [*argv, "--preview"] if argv[0] != "run" else ["plan", *argv[1:]]
+                    [*argv, "--preview"] if argv[0] != "run" else ["plan", *("--all" if arg == "--all-legacy" else arg for arg in argv[1:])]
                 )
                 if "timing" in plan:
                     self.log(

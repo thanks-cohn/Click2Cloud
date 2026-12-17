@@ -285,7 +285,7 @@ def validate(report, path):
     from acquire import workload
 
     p = report["plan"]
-    if report["kit"] in ("0.1.18", "0.1.19", KIT) and p.get("focused"):
+    if report["kit"] in ("0.1.18", "0.1.19", "0.1.20", "0.1.21", KIT) and p.get("focused"):
         if (report["coverage"]["destinations"] != acquire.denominators(report)
                 or report["coverage"].get("actionTotals") != acquire.focused_totals(report)):
             raise ValueError("ACTION_TOTALS")
@@ -303,7 +303,7 @@ def validate(report, path):
         key = (action["campaignId"], action["journey"])
         if key not in by_case or action["actionId"] in seen:
             raise ValueError("UNPLANNED_ACTION")
-        if report["kit"] in ("0.1.16", "0.1.17", "0.1.18", "0.1.19", KIT) and p.get("focused"):
+        if report["kit"] in ("0.1.16", "0.1.17", "0.1.18", "0.1.19", "0.1.20", "0.1.21", KIT) and p.get("focused"):
             step = next(
                 c["steps"][0] for c in p["cases"] if c["id"] == action["journey"]
             )
@@ -332,7 +332,7 @@ def validate(report, path):
                 or result.get("missing")
             ):
                 raise ValueError("INCOMPLETE_CASE")
-            if report["kit"] in ("0.1.16", "0.1.17", "0.1.18", "0.1.19", KIT) and p.get("focused"):
+            if report["kit"] in ("0.1.16", "0.1.17", "0.1.18", "0.1.19", "0.1.20", "0.1.21", KIT) and p.get("focused"):
                 step = entry["steps"][0]
                 for kind in step["kinds"]:
                     selected = result["screens" if kind == "screenshot" else "menu"]
@@ -347,10 +347,10 @@ def validate(report, path):
                     result["screens"],
                     p,
                     i,
-                    entry["id"] if report["kit"] in ("0.1.14", "0.1.15", "0.1.16", "0.1.17", "0.1.18", "0.1.19", KIT) else None,
+                    entry["id"] if report["kit"] in ("0.1.14", "0.1.15", "0.1.16", "0.1.17", "0.1.18", "0.1.19", "0.1.20", "0.1.21", KIT) else None,
                 )
             ]
-            if report["kit"] in ("0.1.14", "0.1.15", "0.1.16", "0.1.17", "0.1.18", "0.1.19", KIT):
+            if report["kit"] in ("0.1.14", "0.1.15", "0.1.16", "0.1.17", "0.1.18", "0.1.19", "0.1.20", "0.1.21", KIT):
                 ids_seen = result.get("images", [])
                 expected_ids = [
                     photo
@@ -452,7 +452,7 @@ def validate(report, path):
                 ):
                     raise ValueError("SCREENSHOT_PROOF")
                 if (
-                    report["kit"] in ("0.1.13", "0.1.14", "0.1.15", "0.1.16", "0.1.17", "0.1.18", "0.1.19", KIT)
+                    report["kit"] in ("0.1.13", "0.1.14", "0.1.15", "0.1.16", "0.1.17", "0.1.18", "0.1.19", "0.1.20", "0.1.21", KIT)
                     and o["provider"] == "local"
                     and not o.get("dimensions")
                 ):

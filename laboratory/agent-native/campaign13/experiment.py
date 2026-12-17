@@ -29,39 +29,60 @@ def now():
 
 
 def summary(lanes):
-    slots = [s for l in lanes for s in l["slots"]]
-    attempts = [a for l in lanes for a in l["attempts"]]
-    rc = [a for a in attempts if a["action"] == "right-click"]
-    states = Counter(s["state"] for s in slots)
+    states = Counter()
+    totals = Counter()
+    for lane in lanes:
+        for slot in lane["slots"]:
+            states[slot["state"]] += 1
+            totals["attemptedSlots"] += bool(slot["attempts"])
+        for a in lane["attempts"]:
+            totals["attempted"] += 1
+            totals["receiptComplete"] += a.get("journal") == "complete"
+            totals["independent"] += bool(a.get("independent"))
+            totals["failedAttempts"] += a["state"] == "failed"
+            totals["uncertain"] += a["state"] == "unknown"
+            totals["rejectedSources"] += bool(a.get("sourceRejected"))
+            totals["replacements"] += a["ordinal"] > 1
+            if a["action"] == "right-click":
+                for kind in ("all", "first") if a["ordinal"] == 1 else ("all",):
+                    totals[kind] += 1
+                    totals[kind + "A"] += a.get("acquired") is True
+                    totals[kind + "D"] += a["state"] == "verified"
 
-    def rates(rows):
-        n = len(rows)
+    def rates(kind):
+        n = totals[kind]
         return dict(
             attempted=n,
-            acquisition=sum(a.get("acquired") is True for a in rows) / n if n else None,
-            delivery=sum(a["state"] == "verified" for a in rows) / n if n else None,
+            acquisition=totals[kind + "A"] / n if n else None,
+            delivery=totals[kind + "D"] / n if n else None,
         )
 
+    n = sum(states.values())
     return dict(
-        planned=len(slots),
-        attempted=len(attempts),
+        planned=n,
         verified=states["verified"],
-        attemptedSlots=sum(bool(s["attempts"]) for s in slots),
-        unattempted=sum(not s["attempts"] for s in slots),
+        unattempted=n - totals["attemptedSlots"],
         failedSlots=states["failed"],
-        receiptComplete=sum(a.get("journal") == "complete" for a in attempts),
-        independent=sum(bool(a.get("independent")) for a in attempts),
-        failedAttempts=sum(a["state"] == "failed" for a in attempts),
-        rejectedSources=sum(bool(a.get("sourceRejected")) for a in attempts),
-        replacements=sum(a["ordinal"] > 1 for a in attempts),
-        uncertain=sum(a["state"] == "unknown" for a in attempts),
         blocked=states["blocked"],
         skipped=states["skipped"],
         untested=states["untested"],
-        incomplete=len(slots) - states["verified"],
-        completion=states["verified"] / len(slots) if slots else 0,
-        rightClickFirst=rates([a for a in rc if a["ordinal"] == 1]),
-        rightClickAll=rates(rc),
+        incomplete=n - states["verified"],
+        completion=states["verified"] / n if n else 0,
+        rightClickFirst=rates("first"),
+        rightClickAll=rates("all"),
+        **{
+            k: totals[k]
+            for k in (
+                "attempted",
+                "attemptedSlots",
+                "receiptComplete",
+                "independent",
+                "failedAttempts",
+                "uncertain",
+                "rejectedSources",
+                "replacements",
+            )
+        },
     )
 
 
@@ -118,7 +139,7 @@ def execute(plan, report, driver, save, notify=lambda _: None):
                     guard()
                     driver.configure(action)
                     failures = used = 0
-                    for slot in [s for s in row["slots"] if s["action"] == action]:
+                    for slot in (s for s in row["slots"] if s["action"] == action):
                         while True:
                             guard()
                             if action == "right-click" and used >= l["max_attempts"]:
@@ -607,6 +628,8 @@ def run(lab, plan, notify, ticket):
             if any(l["restoration"] == "pending" for l in report["lanes"]):
                 report["restoration"] = "RESTORE_PENDING"
             save()
+            if driver.fatal:
+                report.setdefault("blocker", driver.fatal)
             result = export(folder, report)
             acquire.durable(root / "latest.json", ticket.run)
         return result
