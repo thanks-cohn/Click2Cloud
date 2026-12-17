@@ -24,7 +24,7 @@ CHROME = (
 )
 
 
-def browser_windows(processes):
+def browser_windows(processes, *, verified_pid=False):
     """Top-level browser windows only. Do not activate transient dialogs."""
     candidates = []
     if sys.platform == "win32":
@@ -39,7 +39,9 @@ def browser_windows(processes):
             user.GetWindowThreadProcessId(w.HWND(hwnd), ctypes.byref(pid))
             if pid.value in processes and user.IsWindowVisible(w.HWND(hwnd)):
                 user.GetClassNameW(w.HWND(hwnd), name, len(name))
-                if name.value == "Chrome_WidgetWin_1":
+                if (verified_pid and not user.GetWindow(w.HWND(hwnd), 4)) or (
+                    not verified_pid and name.value == "Chrome_WidgetWin_1"
+                ):
                     user.GetWindowTextW(w.HWND(hwnd), name, len(name))
                     if name.value:
                         candidates.append((hwnd, pid.value, name.value))
@@ -62,10 +64,13 @@ def browser_windows(processes):
                 if (
                     pid
                     and pid.value[0] in processes
-                    and any(
+                    and ((verified_pid and not win.get_wm_transient_for() and (
+                        not (types := prop(win, "_NET_WM_WINDOW_TYPE"))
+                        or d.intern_atom("_NET_WM_WINDOW_TYPE_NORMAL") in types.value
+                    )) or (not verified_pid and any(
                         re.search(r"chrom(e|ium)", s, re.I)
                         for s in win.get_wm_class() or ()
-                    )
+                    )))
                 ):
                     name = prop(win, "_NET_WM_NAME")
                     if name:
@@ -201,7 +206,7 @@ def chrome_window(session, log):
             session[k] = v
 
 
-def foreground(popup_owner=None, *, observing=False):
+def foreground(popup_owner=None, *, observing=False, expected_pid=None):
     if sys.platform == "win32":
         from ctypes import wintypes
 
@@ -256,7 +261,7 @@ def foreground(popup_owner=None, *, observing=False):
             if not observing and title and excluded(bytes(title.value).decode(errors="replace")):
                 raise ValueError("CONSOLE_EXCLUDED")
             klass = win.get_wm_class() or ()
-            if not any(re.search(r"chrom(e|ium)", name, re.I) for name in klass):
+            if expected_pid is None and not any(re.search(r"chrom(e|ium)", name, re.I) for name in klass):
                 raise ValueError("NOT_CHROME")
             prop = win.get_full_property(
                 server.intern_atom("_NET_WM_PID"), X.AnyPropertyType
@@ -274,15 +279,50 @@ def foreground(popup_owner=None, *, observing=False):
             bounds = (pos.x, pos.y, pos.x + size.width, pos.y + size.height)
         finally:
             server.close()
+    if expected_pid is not None and pid != expected_pid:
+        raise ValueError("FOREGROUND_PID_MISMATCH")
     process = psutil.Process(pid)
-    if process.name().lower() not in CHROME:
+    if expected_pid is None and process.name().lower() not in CHROME:
         raise ValueError("NOT_CHROME")
     return handle, pid, process.create_time(), bounds
 
 
+def focus_verified_browser(pid, created, guard, wait):
+    """Focus only the already CDP/profile/member-verified browser, never by brand."""
+    def current():
+        guard()
+        if psutil.Process(pid).create_time() != created:
+            raise ValueError("PROFILE_CHANGED")
+    current()
+    try:
+        return foreground(expected_pid=pid)
+    except ValueError:
+        pass
+    candidates = [w for w in browser_windows({pid}, verified_pid=True) if not excluded(w[2])]
+    if not candidates:
+        raise ValueError("BROWSER_WINDOW_UNAVAILABLE")
+    if len(candidates) != 1:
+        raise ValueError("BROWSER_WINDOW_AMBIGUOUS")
+    current()
+    activate(candidates[0][0])
+    end = time.monotonic() + 2
+    while True:
+        current()
+        try:
+            target = foreground(expected_pid=pid)
+            if target[0] == candidates[0][0] and target[2] == created:
+                return target
+        except ValueError:
+            pass
+        if time.monotonic() >= end:
+            raise ValueError("BROWSER_FOCUS_UNAVAILABLE")
+        wait(0.1)
+
+
 class Desktop:
-    def __init__(self, site, folder, stream, guard):
-        self.target = foreground()
+    def __init__(self, site, folder, stream, guard, *, expected_pid=None):
+        self.expected_pid = expected_pid
+        self.target = foreground(expected_pid=expected_pid)
         import pyautogui as gui
         import pyperclip
 
@@ -302,7 +342,9 @@ class Desktop:
         if time.monotonic() > self.deadline:
             raise TimeoutError("CASE_TIMEOUT")
         active = (
-            foreground(self.target) if getattr(self, "in_menu", False) else foreground()
+            foreground(self.target, expected_pid=self.expected_pid)
+            if getattr(self, "in_menu", False)
+            else foreground(expected_pid=self.expected_pid)
         )
         if active != self.target or self.size != self.gui.size():
             raise ValueError("FOCUS_CHANGED")
