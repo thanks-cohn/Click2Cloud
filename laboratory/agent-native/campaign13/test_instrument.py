@@ -92,25 +92,38 @@ class Policy(unittest.TestCase):
         self.assertEqual(row["route"], "dropbox-root")
         driver.begin_recording.assert_not_called()
 
-    def test_rendered_history_verification_matches_identity(self):
+    def test_rendered_history_verification_waits_for_refresh(self):
         driver = Driver.__new__(Driver)
         driver.shelf = Mock()
         driver.guard = Mock()
+        driver.call = Mock(return_value={"unused": True})
+        driver.call.side_effect = lambda name: [{
+            "id": "abc", "state": "complete",
+            "outputs": [{"id": "out-1"}],
+        }] if name == "operations.list" else None
         driver.lane = {"view_timeout": 1, "poll_interval": 0.001}
-        driver.shelf.evaluate.side_effect = [None, {
-            "label": "Operation abc · native · complete · now · 1 · OK",
-            "output": True,
-        }]
+        driver.shelf.evaluate.side_effect = [
+            None,  # Select History tab.
+            None, {"complete": False, "output": False},  # Stale UI.
+            None, {"complete": True, "output": True},   # Refreshed UI.
+        ]
         self.assertEqual(
             driver.verify_rendered_history({"id": "abc"}, {"id": "out-1"}),
             "HISTORY_VERIFIED",
         )
-        driver.shelf.evaluate.side_effect = [None, {
-            "label": "Operation abc · native · complete · now · 1 · OK",
-            "output": False,
-        }]
+
+    def test_rendered_history_verification_rejects_wrong_output(self):
+        driver = Driver.__new__(Driver)
+        driver.shelf = Mock()
+        driver.guard = Mock()
+        driver.call = Mock(return_value=[{
+            "id": "abc", "state": "complete",
+            "outputs": [{"id": "wrong"}],
+        }])
+        driver.lane = {"view_timeout": 1, "poll_interval": 0.001}
+        driver.shelf.evaluate.return_value = None
         with self.assertRaisesRegex(ValueError, "HISTORY_MISMATCH"):
-            driver.verify_rendered_history({"id": "abc"}, {"id": "out-2"})
+            driver.verify_rendered_history({"id": "abc"}, {"id": "out-1"})
 
     def test_options(self):
         research.dispatch(
