@@ -250,6 +250,7 @@ class Driver(Recorder):
         self.multi = report["plan"]["mode"] != "images"
         self.saving = bool(report["plan"]["planned"])
         self.simple_start = bool(report["plan"].get("simpleStart", False))
+        self.verify_history = bool(report["plan"].get("verifyHistory", False))
         if self.simple_start:
             self.report["recorder"].update(
                 state="not-requested",
@@ -1216,7 +1217,7 @@ class Driver(Recorder):
             raise ValueError("PROVIDER_PROOF_UNAVAILABLE")
         else:
             entry.update(independent=False, objectCorrelation=digest(out["objectId"]))
-        if self.simple_start:
+        if self.verify_history:
             entry["historyVerification"] = self.verify_rendered_history(op, out)
         entry.update(state="verified", verifiedAt=time.time())
 
