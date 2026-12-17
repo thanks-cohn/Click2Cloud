@@ -29,7 +29,10 @@ class Input(Physical):
         self.orienting = True
         self.wait = driver.wait
         self.log = driver.log
-        desktop.Desktop.__init__(self, None, None, driver, driver.guard)
+        desktop.focus_verified_browser(driver.pid, driver.pid_created, driver.guard, driver.wait)
+        desktop.Desktop.__init__(self, None, None, driver, driver.guard, expected_pid=driver.pid)
+        if self.target[2] != driver.pid_created:
+            raise ValueError("PROFILE_CHANGED")
         self.os = observer(self.target)
         self.times = {key: driver.lane[key] for key in TIMES}
         self.tick = self.times["poll_interval"]
@@ -233,7 +236,9 @@ class Driver:
             for r in system.send("SystemInfo.getProcessInfo")["processInfo"]
             if r["type"] == "browser"
         )
-        opts = psutil.Process(self.pid).cmdline()
+        process = psutil.Process(self.pid)
+        self.pid_created = process.create_time()
+        opts = process.cmdline()
         if not any(
             a.startswith("--user-data-dir=")
             and Path(a.split("=", 1)[1]).resolve() == profile
