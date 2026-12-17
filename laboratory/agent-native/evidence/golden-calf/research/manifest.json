@@ -1,21 +1,21 @@
 {
-  "source": "9c83d52b0be00afbe4d2db0fd5c4f2a1b8e70b02",
+  "source": "6c55cfef4615302a5e9471cd56b4f5a541735d41",
   "kit": "0.1.22",
   "extension": "0.1.18",
   "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
   "site": "7badf56a06a3ae20d668373620411c7aadc0a2c6",
   "website": "https://redown-research-lab.pages.dev/",
-  "buildHash": "eb3be93502827642712f5137e509e86e8f7b7bed5e0e155ec5e7d7ef5f4afe0f",
+  "buildHash": "f6baf5368b9237e4f743b372b8d2ab01174293fc885675c60289bf782a201d6a",
   "artifacts": [
     {
       "file": "redown-mini-0.1.18-unpacked.zip",
-      "sha256": "d25d0f71576f6a55f4fab9bd3b506dfc03b17c0288e1790301e8be77d8fbe731",
-      "bytes": 364086
+      "sha256": "ce6a0a9bd06db5ed9708a89cd6f443e58ad309327b480b6b617881bad87e02db",
+      "bytes": 364310
     },
     {
       "file": "redown-mini-0.1.22-research-kit.zip",
-      "sha256": "86209805f02efb25928a9a1b982283b3d3bcda71c2a36c90c3fc4da83471b381",
-      "bytes": 696202
+      "sha256": "2f0c5b9db803fc62efcc884b103b91451660cde8a7a9bc8a22ba1a5d122a09d7",
+      "bytes": 696543
     }
   ]
 }
