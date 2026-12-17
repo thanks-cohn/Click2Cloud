@@ -56,11 +56,21 @@ campaigns export latest
 
 `run --url https://redown-research-lab.pages.dev/ --all --right-click --count 1 --simple-start --preview` previews a three-provider plan. Omit `--preview` **only after checking the previous campaign outputs and confirming all intended destinations are already enabled**.
 
-The `--simple-start` flag applies only to ordinary image campaigns. It uses an already-connected Mini profile and the operator's existing right-click/screenshot destinations. It does not toggle settings, start, stop, export, delete, or take ownership of a Mini recorder session. If the route is not enabled it blocks **before input** with `SIMPLE_START_ROUTE_NOT_ENABLED`. It still requires the extension's Shelf to be reachable through Chrome CDP.
+The `--verify-history` flag also works on ordinary recorder-backed campaigns. In Simple-Start it is always enabled (so adding both flags is harmless). The `--simple-start` flag applies only to ordinary image campaigns. It uses an already-connected Mini profile and the operator's existing right-click/screenshot destinations. It does not toggle settings, start, stop, export, delete, or take ownership of a Mini recorder session. If the route is not enabled it blocks **before input** with `SIMPLE_START_ROUTE_NOT_ENABLED`. It still requires the extension's Shelf to be reachable through Chrome CDP.
 
 Each dispatched save is correlated with Python's pre-gesture operation snapshot, timestamp and unique post-gesture operation, and checked for an exact provider/route/output identity. Simple-Start additionally opens the *rendered* Shelf History tab in the dedicated extension page, refreshes it and demands the matching completed History operation and output ID. It records `historyVerification: HISTORY_VERIFIED`. Missing or contradictory History is an error, never an automatic replay or a successful qualification. The extension may be recording separately; Python does not claim matched recorder events and marks `recorder: not-requested` for Simple-Start attempts. This is **History verification, not independent cloud-object readback**: cloud outputs remain externally reviewable; Local outputs retain the existing file hash check.
 
 Normal runs **without** `--simple-start` are unchanged and still own their own extension recording session, requiring the existing recorder evidence. The current source patch is not included in the published Golden Calf 0.1.22 ZIP. Do not overwrite a verified extracted kit and bypass its integrity receipt. First rebuild and requalify a fresh kit or run from an isolated developer checkout. Tests should cover an active unrelated recording, UI History missing/mismatching, disabled routes, no duplicate saves, and unchanged recorder ownership after finishing.
+
+### Build a separate patched kit from Git (do not modify the verified 0.1.22 ZIP)
+
+From the repository checkout on branch `codex/golden-calf-owner-history-repair`, run:
+
+```sh
+python laboratory/agent-native/campaign13/package14.py "$HOME/GoldenCalf/hotfix-packages"
+```
+
+The builder uses the unchanged extension 0.1.18 bytes and creates a separate manifest/checksummed kit archive with updated Python code. Extract the **kit ZIP** to a new empty kit folder (not the original GoldenCalf/kit). Continue using the existing correctly installed Mini 0.1.18. Point `REDOWN_LAB` at the existing private laboratory folder to retain prior evidence. First run `sh launch.sh run --all --right-click --count 1 --simple-start --verify-history --preview`, inspect settings and make a single real save on a reachable URL only after checking unresolved prior operations. The patch requires physical testing on the owner's desktop; unit tests alone are insufficient. Do not call it qualified without actually checking History and destination objects.
 
 ## Recovery and privacy
 
