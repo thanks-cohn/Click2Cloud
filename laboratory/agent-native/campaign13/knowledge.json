@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "version": "0.1.21",
- "extension": "0.1.17",
+ "version": "0.1.22",
+ "extension": "0.1.18",
  "requirements": [
   {
    "section": 1,
@@ -1230,7 +1230,7 @@
   },
   {
    "path": "redown-mini/src/manifest.json",
-   "sha256": "ac5c3b94da1744bab1328a87fdd93b39766b764943db5c4547d3ab8385b96dea",
+   "sha256": "0f2ecc3a378c6cf074aca03c39aa8d9613357ba6f1ed1ce8a73d9de29e3df58c",
    "lines": 76,
    "symbols": {}
   },
@@ -2046,126 +2046,150 @@
   },
   {
    "path": "redown-mini/src/recorder.mjs",
-   "sha256": "09da1aab599e97b177c7458fbe8e16f00289d6d4093bd9eeeb7f94cdbf840e98",
-   "lines": 714,
+   "sha256": "fc1f31156668a5776159d3862f7c677b2026cbd6de442b9b8da123864d8da083",
+   "lines": 764,
    "symbols": {
+    "policy": [
+     9
+    ],
+    "LIMIT_INVALID": [
+     12,
+     17,
+     19
+    ],
+    "DURATION_INVALID": [
+     22
+    ],
     "openDB": [
-     62
+     85
     ],
     "registry": [
-     71
+     94
     ],
     "PROVIDER_INVALID": [
-     86
+     109
     ],
     "envelope": [
-     97
+     120
     ],
     "recorder": [
-     134
+     157
     ],
     "writeView": [
-     169
+     192
     ],
     "CONSOLE_WRITE_FAILED": [
-     218,
-     231
+     240,
+     253
     ],
     "observe": [
-     234
+     256
     ],
     "RECORDING_UNAVAILABLE": [
-     238,
-     464
+     260,
+     513
     ],
     "CONSOLE_MODE": [
-     239
+     261
     ],
     "remove": [
-     283
+     305
     ],
     "append": [
-     298
+     320
+    ],
+    "SEQUENCE_RANGE": [
+     321
     ],
     "persist": [
-     323
+     347
     ],
     "RECORDING_STORAGE": [
-     327
+     351,
+     470
     ],
     "advance": [
-     341
+     365
     ],
     "commit": [
-     356
+     382
+    ],
+    "lookup": [
+     452
     ],
     "list": [
-     407
+     455
     ],
     "flush": [
-     411
+     458
+    ],
+    "QUOTA_EXCEEDED": [
+     470
     ],
     "schedule": [
-     431
+     479
     ],
     "emit": [
-     442
+     490
     ],
     "control": [
-     460
+     508
+    ],
+    "SESSION_MISMATCH": [
+     515
     ],
     "RECORDING_INVALID": [
-     480
+     520
     ],
     "REPORT_LIMIT": [
-     481
+     524
     ],
     "REPORT_LOCKED": [
-     516
+     562
     ],
     "withReportLock": [
-     541
+     591
     ],
     "range": [
-     547
+     597
     ],
     "REPORT_GAP": [
-     551,
-     661
+     601,
+     711
     ],
     "readRange": [
-     554
+     604
     ],
     "indexStore": [
-     579
+     629
     ],
     "add": [
-     587
+     637
     ],
     "EXPORT_STORAGE": [
-     603
+     653
     ],
     "rollingSnapshot": [
-     649
+     699
     ],
     "REPORT_MISSING": [
-     659
+     709
     ],
     "exportReport": [
-     674
+     724
     ],
     "REPORT_INVALID": [
-     675
+     725
     ],
     "STREAM_REQUIRED": [
-     676
+     726
     ]
    }
   },
   {
    "path": "redown-mini/src/reports.mjs",
-   "sha256": "48ab3095e1500d1e86362d3858997aac9ffb2016a2e3c51a3c474f5f1297361a",
-   "lines": 218,
+   "sha256": "74337cf8fe77653101a29864d042022e6d92f4187fcdf92633a7f7f86db0e0b8",
+   "lines": 225,
    "symbols": {
     "mountReports": [
      3
@@ -2181,31 +2205,31 @@
      39
     ],
     "paint": [
-     64
+     63
     ],
     "refresh": [
-     100
+     107
     ],
     "change": [
-     115
-    ],
-    "DURATION_INVALID": [
      122
     ],
+    "DURATION_INVALID": [
+     129
+    ],
     "STREAM_UNAVAILABLE": [
-     140
+     147
     ],
     "REPORT_MISSING": [
-     143
+     150
     ],
     "consoleControls": [
-     186
+     193
     ],
     "consoleAction": [
-     190
+     197
     ],
     "CONSOLE_UNKNOWN": [
-     203
+     210
     ]
    }
   },
@@ -2217,8 +2241,8 @@
   },
   {
    "path": "redown-mini/src/shelf.html",
-   "sha256": "0a5df135bcf2558a1d4443ede84dae7adbacfd440d74c4e0e0d261abac4e9fa6",
-   "lines": 223,
+   "sha256": "b91e7cfa0470394bb610608480035126f61044cab34816c6aa94f595a0823f97",
+   "lines": 224,
    "symbols": {}
   },
   {
@@ -2447,8 +2471,8 @@
   },
   {
    "path": "campaign13/INSTRUMENT.md",
-   "sha256": "673c83b04a3cda2443d52a6240957dac0b217ec2be3c63ce72b2749a346afa19",
-   "lines": 59,
+   "sha256": "880ac1ea38c16d02a2361aeb50a2be0aa0f4342acc462dbea11644249fe68caa",
+   "lines": 61,
    "symbols": {}
   },
   {
@@ -2486,7 +2510,7 @@
   },
   {
    "path": "campaign13/acquire.py",
-   "sha256": "60506413ac27cd8c6cd025a8f50cafe47d4b9d938ada628dfed9510da2392f27",
+   "sha256": "01a12ad769b308ea7711e4a6cfd0b73a6721ddcda74bf30b2e6235b4ccd1f70c",
    "lines": 2205,
    "symbols": {
     "durable": [
@@ -2995,14 +3019,18 @@
   },
   {
    "path": "campaign13/bench.mjs",
-   "sha256": "cf93241fc19e5c85358e55bf7291e1d6a4867af5f803674571e1969b5a0cb6fb",
-   "lines": 72,
-   "symbols": {}
+   "sha256": "8ee6b4e0321926b1b6b1d5be1cfbc3095f070869b85c5b8aa089cb404dabcd93",
+   "lines": 77,
+   "symbols": {
+    "sizeOf": [
+     54
+    ]
+   }
   },
   {
    "path": "campaign13/campaigns.py",
-   "sha256": "124149f20f9d5122130e47fa352a42366dce78f5caa5c672a7c79b574fe4a0a3",
-   "lines": 664,
+   "sha256": "16d89d3a0a33526721c93b51ce5c74273d4a7d4c808c601554b01228394c6cbc",
+   "lines": 668,
    "symbols": {
     "digest": [
      59
@@ -3037,21 +3065,21 @@
     "DUPLICATE_OPTION": [
      189,
      345,
-     542
+     546
     ],
     "NUMBER_RANGE": [
      195
     ],
     "DURATION_RANGE": [
      203,
-     545
+     549
     ],
     "MIXED_SELECTORS": [
      207
     ],
     "ROUTE_CONFLICT": [
      217,
-     565
+     569
     ],
     "cap": [
      275
@@ -3087,7 +3115,7 @@
     ],
     "MODE_CONFLICT": [
      369,
-     530
+     534
     ],
     "MULTISITE_ONLY": [
      378
@@ -3110,38 +3138,39 @@
     ],
     "PLAN_LIMIT": [
      444,
-     585
+     589
     ],
     "parse": [
      447
     ],
     "INVALID_RUN": [
-     458
+     458,
+     479
     ],
     "ATTEMPT_LIMIT_BELOW_COUNT": [
      471,
-     570
+     574
     ],
     "UNKNOWN_CAMPAIGN": [
-     482
+     486
     ],
     "PRESET_CONFLICT": [
-     504
+     508
     ],
     "GROUP_LIMIT": [
-     551
+     555
     ],
     "ATTEMPT_LIMIT_RANGE": [
-     572
+     576
     ],
     "NO_SAVE_ARCHIVE": [
-     631
-    ],
-    "public": [
      635
     ],
+    "public": [
+     639
+    ],
     "dispatch": [
-     644
+     648
     ]
    }
   },
@@ -3470,7 +3499,7 @@
   },
   {
    "path": "campaign13/console.test.mjs",
-   "sha256": "a821fd1e4f114d199f47221152b05ef54eba5016794b4bd7b197a61f1e411985",
+   "sha256": "d8c417de61db481b9898ebabc0a40f00a85321292638e9265080ffd0759fad54",
    "lines": 148,
    "symbols": {
     "fill": [
@@ -3590,7 +3619,7 @@
   },
   {
    "path": "campaign13/daily14.py",
-   "sha256": "0525150453bc8e0aafc61cbdac728a38690098e8e77d669ef1f92f77ded59e71",
+   "sha256": "ebb85e7c5349e9e7848bc789250f4863bb28aa594ab184d1325ade06cada4d5e",
    "lines": 1083,
    "symbols": {
     "summary": [
@@ -4222,8 +4251,8 @@
   },
   {
    "path": "campaign13/experiment.py",
-   "sha256": "b343e3958b15c9ff1f2a5da6768d1ef96bde14259129d007d1081590b3a892b1",
-   "lines": 635,
+   "sha256": "403ca13aa5ca05e3128f0afa559f69d5576a7200c4cc1f511d746df468b486ce",
+   "lines": 644,
    "symbols": {
     "now": [
      27
@@ -4296,8 +4325,8 @@
      284,
      403,
      404,
-     626,
-     629
+     635,
+     638
     ],
     "export": [
      288
@@ -4305,7 +4334,7 @@
     "REPORT_INVALID": [
      293,
      417,
-     521
+     530
     ],
     "bundle": [
      369
@@ -4335,22 +4364,23 @@
      467
     ],
     "INVALID_RUN": [
-     498
+     484,
+     507
     ],
     "REPORT_IDENTITY": [
-     515
+     524
     ],
     "PARTIAL_EXPORT": [
-     525
+     534
     ],
     "PLAN_MEMORY_UNAVAILABLE": [
-     542
+     551
     ],
     "save": [
-     563
+     572
     ],
     "KIT_MISMATCH": [
-     602
+     611
     ]
    }
   },
@@ -4417,7 +4447,7 @@
   },
   {
    "path": "campaign13/knowledge.py",
-   "sha256": "2ba4750bd7dc125825a9378e03e92f85c2827f5ccffe9177c0e59c25d0cd114f",
+   "sha256": "d7293c6b499f7eaf53b56b1d40dcd42d80a1cc4d2731f17a7700491415050d9f",
    "lines": 221,
    "symbols": {
     "inventory": [
@@ -4773,7 +4803,7 @@
   },
   {
    "path": "campaign13/package14.py",
-   "sha256": "38db94f5eb4f9e5c23def93cafd50a2ffbe3bd3e32ca9cfd0bed1a1efd4bd70c",
+   "sha256": "18c17dc8894842fd9f6c1bee93124b3d18fdb06ea8cfba95c984a12eaa3485af",
    "lines": 183,
    "symbols": {
     "git": [
@@ -4813,8 +4843,8 @@
   },
   {
    "path": "campaign13/paired-control.mjs",
-   "sha256": "b1c09ee2e00b6fcdf24691f9376251b302cdf31b01ed353023779844cdbf579b",
-   "lines": 58,
+   "sha256": "14e0487154e4b41883218f7eb00ff94b4e96df81a04a7269c115135e7f27b0b2",
+   "lines": 59,
    "symbols": {}
   },
   {
@@ -4932,7 +4962,7 @@
   },
   {
    "path": "campaign13/plan14.py",
-   "sha256": "bd31831fba4f273dcca5eb03901148ee825c941f48ebf3ce65630feb9c81957f",
+   "sha256": "61b450cac879fb86152f687dc5c364b7669b03c2e2eef55839ba970db1d02c1e",
    "lines": 414,
    "symbols": {
     "check_identity": [
@@ -5024,75 +5054,90 @@
   },
   {
    "path": "campaign13/quiet.mjs",
-   "sha256": "ff04d8ab204bfbd59a1c66da8a3c95778b01ccd8bdabd65c7b5bfde7522f5733",
-   "lines": 240,
+   "sha256": "02310f49eaca267f1252e8fb3c74dae60b843dd8cf93a7ead6ab05ebedd8e4fb",
+   "lines": 241,
    "symbols": {
     "event": [
-     18
+     19
     ],
     "rig": [
-     31
+     32
     ],
     "apply": [
-     147
+     148
     ],
     "screenshot.capture.alt-q": [
-     165,
-     198
+     166,
+     199
     ],
     "SCREENSHOT_DESTINATION_DISABLED": [
-     176
+     177
     ],
     "SCREENSHOT_CAPTURE_BUSY": [
-     221
+     222
     ],
     "SAVE_QUEUE_FULL": [
-     222
+     223
     ]
    }
   },
   {
    "path": "campaign13/receipt-check.mjs",
-   "sha256": "677a9de6152c701628f11f917761d96da35e7ef5963b4f4ea4f5f7b991aef763",
-   "lines": 29,
+   "sha256": "e13f1ac4afed6b839df762444ee45464f125b98aa586bf51a4211b3d5c669b1e",
+   "lines": 30,
    "symbols": {
     "worker": [
-     16
+     17
     ],
     "operations": [
-     17,
      18,
-     23,
-     27
+     19,
+     24,
+     28
     ],
     "google": [
-     22
+     23
     ]
    }
   },
   {
    "path": "campaign13/recorder.test.mjs",
-   "sha256": "6712297ea1dfaa5c4b2bdb81d27a502978e2e8f143a4eb44f78907b9910f18f4",
-   "lines": 84,
+   "sha256": "df3f4c20e4e77c9122e9c5d139c9ac8bd285129e43feca77759e99c4ead413c6",
+   "lines": 153,
    "symbols": {
     "worker": [
-     21,
-     82
+     22,
+     83,
+     97,
+     147,
+     148
     ],
     "operations": [
-     27,
      28,
      29,
-     39,
-     67,
-     72
+     30,
+     40,
+     68,
+     73,
+     122,
+     137
+    ]
+   }
+  },
+  {
+   "path": "campaign13/recording-test-helper.mjs",
+   "sha256": "b2e6f57d9f7038063104411625b4ccff17bcf497123a9189b7be0a37552ad40a",
+   "lines": 10,
+   "symbols": {
+    "fixtureText": [
+     2
     ]
    }
   },
   {
    "path": "campaign13/recording.py",
-   "sha256": "1c21c0c67c2a47061dc1d1d1d148113aa8a72565c9a9184d63e485d5016a5f27",
-   "lines": 352,
+   "sha256": "aea41f55b2a24ccd90759e8b7c37bc78bf45dc0905aa104bd2febf59a242e65a",
+   "lines": 431,
    "symbols": {
     "validate": [
      14
@@ -5107,7 +5152,10 @@
      37,
      71,
      282,
-     301
+     301,
+     360,
+     373,
+     412
     ],
     "REPORT_GAP": [
      42,
@@ -5209,6 +5257,21 @@
     ],
     "RECORDING_INCOMPLETE": [
      352
+    ],
+    "reconcile": [
+     355
+    ],
+    "emit": [
+     382
+    ],
+    "GESTURE_MISMATCH": [
+     387
+    ],
+    "LEDGER_TRUNCATED": [
+     409
+    ],
+    "REVIEW_REQUIRED": [
+     427
     ]
    }
   },
@@ -5654,6 +5717,40 @@
    }
   },
   {
+   "path": "campaign13/scale.py",
+   "sha256": "7e7d3e2ce2d6b7324845092e1f175d821c19d0af90391507e1b53dbef2fdd988",
+   "lines": 162,
+   "symbols": {
+    "meter": [
+     12
+    ],
+    "elapsed": [
+     17
+    ],
+    "bench": [
+     24
+    ],
+    "browser_cost": [
+     35
+    ],
+    "read": [
+     58
+    ],
+    "worker": [
+     71,
+     110
+    ],
+    "operations": [
+     111,
+     112,
+     113
+    ],
+    "REDOWN_USER_DATA_DIR": [
+     154
+    ]
+   }
+  },
+  {
    "path": "campaign13/scenarios.mjs",
    "sha256": "981f91e868d994bc7134b7c26ff442c4d1527442134a3c694d85ce18b9fb3dec",
    "lines": 88,
@@ -5671,7 +5768,7 @@
   },
   {
    "path": "campaign13/session.schema.json",
-   "sha256": "141aef767a71d3a006748a1fcaeadabaf35530b01bbf86b056e91318ee5322b2",
+   "sha256": "b377b96e33aaa6e494ed16119b91cd17ab7713c5465ab9b91ec2f310d50e0bec",
    "lines": 1,
    "symbols": {}
   },
@@ -5791,57 +5888,57 @@
   },
   {
    "path": "campaign13/source.test.mjs",
-   "sha256": "aca2db41a5ad5e1ae6f9f4c3fbf7b2b77665f825ea3ba7e02ed54d13ff51ad74",
-   "lines": 92,
+   "sha256": "6a0ca9e73090db8d1eb084d5976f5ab3a455f776a34895a1220c9f6c3eb2f19b",
+   "lines": 93,
    "symbols": {
     "SOURCE_URL_UNSUPPORTED": [
-     17
+     18
     ],
     "SOURCE_REDIRECT_UNAVAILABLE": [
-     32,
-     34
+     33,
+     35
     ],
     "SOURCE_PRIVATE_ADDRESS": [
-     33
+     34
     ],
     "SOURCE_HTTP_ERROR": [
-     35,
-     77
-    ],
-    "SOURCE_PARTIAL_REJECTED": [
-     36
-    ],
-    "SOURCE_LENGTH_MISMATCH": [
-     37
-    ],
-    "SOURCE_TOO_LARGE": [
-     38
-    ],
-    "SOURCE_HTML_REJECTED": [
-     39
-    ],
-    "SOURCE_EMPTY": [
-     40
-    ],
-    "SOURCE_TIMEOUT": [
-     41
-    ],
-    "SOURCE_PERMISSION_REQUIRED": [
-     43
-    ],
-    "SOURCE_ACCESS_CHECK_FAILED": [
-     46
-    ],
-    "worker": [
-     75,
-     79
-    ],
-    "operations": [
-     76,
+     36,
      78
     ],
+    "SOURCE_PARTIAL_REJECTED": [
+     37
+    ],
+    "SOURCE_LENGTH_MISMATCH": [
+     38
+    ],
+    "SOURCE_TOO_LARGE": [
+     39
+    ],
+    "SOURCE_HTML_REJECTED": [
+     40
+    ],
+    "SOURCE_EMPTY": [
+     41
+    ],
+    "SOURCE_TIMEOUT": [
+     42
+    ],
+    "SOURCE_PERMISSION_REQUIRED": [
+     44
+    ],
+    "SOURCE_ACCESS_CHECK_FAILED": [
+     47
+    ],
+    "worker": [
+     76,
+     80
+    ],
+    "operations": [
+     77,
+     79
+    ],
     "browser": [
-     77
+     78
     ]
    }
   },
@@ -6468,7 +6565,7 @@
   },
   {
    "path": "campaign13/test_xiv.py",
-   "sha256": "382fbf42b6369931e1610dd9436efaa21664bd14d27682a2c17a24d2586dfc6f",
+   "sha256": "45cbfa80bbf88d8b140e3ccddf6007f4da9b46ccd96f939f6f43cd84aea1a061",
    "lines": 851,
    "symbols": {
     "blob": [
@@ -7743,7 +7840,7 @@
    "phase": "gap",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 176,
+   "line": 199,
    "mode": "both"
   },
   {
@@ -7751,7 +7848,7 @@
    "phase": "stop",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 241,
+   "line": 263,
    "mode": "both"
   },
   {
@@ -7759,7 +7856,7 @@
    "phase": "start",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 278,
+   "line": 300,
    "mode": "both"
   },
   {
@@ -7767,7 +7864,7 @@
    "phase": "finalize",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 351,
+   "line": 377,
    "mode": "both"
   },
   {
@@ -7775,7 +7872,7 @@
    "phase": "gap",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 362,
+   "line": 388,
    "mode": "both"
   },
   {
@@ -7783,7 +7880,7 @@
    "phase": "worker",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 398,
+   "line": 432,
    "mode": "heavy"
   },
   {
@@ -7791,7 +7888,7 @@
    "phase": "worker",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 402,
+   "line": 436,
    "mode": "heavy"
   },
   {
@@ -7799,7 +7896,7 @@
    "phase": "start",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 508,
+   "line": 552,
    "mode": "both"
   },
   {
@@ -7904,7 +8001,7 @@
    "phase": "stop",
    "mode": "both",
    "source": "recorder.mjs",
-   "line": 345
+   "line": 371
   },
   {
    "id": "recorder.expiry",
@@ -7912,7 +8009,7 @@
    "phase": "expiry",
    "mode": "both",
    "source": "recorder.mjs",
-   "line": 345
+   "line": 371
   }
  ],
  "coverage": [

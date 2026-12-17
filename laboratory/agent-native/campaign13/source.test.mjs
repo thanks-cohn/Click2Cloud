@@ -1,3 +1,4 @@
+import { fixtureText } from './recording-test-helper.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -78,7 +79,7 @@ test('recorded redacted gesture and rejection survive real export',async()=>{
  r.emit('operations','terminal',{operationId,state:'rejected'});
  r.emit('worker','input',{kind:'screenshot',gestureId:'shot',provenance:{hostUrl:'https://top.test/'}});
  const s=await r.control('stop');
- const raw=await (await exportReport(s.reports[0],'json',factory)).text();
+ const raw=await fixtureText(exportReport, s.reports[0],'json',factory);
  assert.doesNotMatch(raw,/SECRET|a:b@/);
  const {events}=JSON.parse(raw);
  const a=events.find(x=>x.phase==='acquisition');

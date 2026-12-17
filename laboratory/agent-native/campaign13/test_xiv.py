@@ -166,7 +166,7 @@ class Cases(unittest.TestCase):
             plan = research.dispatch(research.command(arguments + " --preview"))
             self.assertIsNone(plan["durationBudget"])
             self.assertEqual(plan["timing"]["sources"]["retry"], "flag")
-            self.assertEqual(plan["kit"], "0.1.21")
+            self.assertEqual(plan["kit"], "0.1.22")
         for bad in ["0s", "-1s", "100", "1000", "infs", "NaNs"]:
             with self.assertRaises(ValueError):
                 routes.duration(bad)

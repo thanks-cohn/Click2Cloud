@@ -878,7 +878,7 @@ def export(lab, a):
         review="targeted private" if a.targeted else "redacted",
         recorder=dict(
             status="UNKNOWN",
-            warning="Owner recording is separate. Default 4 hours, 8 retained sessions, 20000 events, reduced detail after 16000.",
+            warning="Owner recording is separate. Check the recording session for effective limits and coverage.",
         ),
     )
     events = {}

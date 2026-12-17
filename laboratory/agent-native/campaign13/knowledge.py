@@ -141,8 +141,8 @@ def inventory():
                 raise ValueError("Missing link " + target)
     return dict(
         schemaVersion=1,
-        version="0.1.21",
-        extension="0.1.17",
+        version="0.1.22",
+        extension="0.1.18",
         requirements=sections,
         capabilities=capabilities,
         cases=[

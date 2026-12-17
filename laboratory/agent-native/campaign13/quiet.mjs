@@ -1,3 +1,4 @@
+import { fixtureText } from './recording-test-helper.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -216,7 +217,7 @@ async function rig(arm, mode) {
   await sleep(1000);
   const after = snapshot();
   const { current } = await recordings.control('stop');
-  const data = JSON.parse(await (await exportReport(current, 'json', factory)).text());
+  const data = JSON.parse(await fixtureText(exportReport, current, 'json', factory));
   assert.equal(before.captures, 1);
   assert.equal(before.rows.filter((r) => r.code === 'SCREENSHOT_CAPTURE_BUSY').length, 3);
   assert.equal(data.events.filter((e) => e.phase === 'rejection' && e.code === 'SAVE_QUEUE_FULL').length, 1);

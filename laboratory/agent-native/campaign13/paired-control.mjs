@@ -1,3 +1,4 @@
+import { fixtureText } from './recording-test-helper.mjs';
 // Offline test only. Real Mini journal + recorder with simulated Chrome/Drive boundaries.
 import { createInterface } from 'node:readline';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -8,7 +9,7 @@ import { createOperations } from '../../../redown-mini/src/operations.mjs';
 const { IDBFactory, IDBKeyRange }=createRequire(import.meta.url)('fake-indexeddb');
 globalThis.IDBKeyRange=IDBKeyRange;
 const factory=new IDBFactory();
-const recording=recorder("0.1.17",{factory});
+const recording=recorder("0.1.18",{factory});
 const storage={data:{},get:async()=>structuredClone(storage.data),set:async row=>Object.assign(storage.data,structuredClone(row))};
 const files=[];
 const downloads={
@@ -46,7 +47,7 @@ for await (const line of createInterface({input:process.stdin})) {
   const req=JSON.parse(line);
   if (req.stop) {
     const {current}=await recording.control('stop');
-    console.log(await (await exportReport(current,'json',factory)).text().then(s=>JSON.stringify(JSON.parse(s))));
+    console.log(await fixtureText(exportReport, current,'json',factory).then(s=>JSON.stringify(JSON.parse(s))));
     break;
   }
   const {kind,name,data,routes}=req;

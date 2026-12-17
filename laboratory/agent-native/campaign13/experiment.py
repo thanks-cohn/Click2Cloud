@@ -476,6 +476,15 @@ def run(lab, plan, notify, ticket):
                 acquire.verify_build(lab)
                 driver.start(plan)
                 driver.preflight(driver.call("status"), inspect=True)
+                if plan.get("reconcile"):
+                    from recording import reconcile
+
+                    folder = lab.HOME / "image-runs" / plan["reconcile"]
+                    if folder.is_symlink():
+                        raise ValueError("INVALID_RUN")
+                    result = reconcile(driver, folder)
+                    bundle(folder)
+                    return result
                 return dict(
                     report["recorder"],
                     settings=plan["settings"],

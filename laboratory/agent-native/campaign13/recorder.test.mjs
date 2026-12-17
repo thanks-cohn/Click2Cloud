@@ -1,3 +1,4 @@
+import { fixtureText } from './recording-test-helper.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -40,7 +41,7 @@ for (const mode of ['light', 'heavy'])
     }
     const { current } = await r.control('stop');
     assert.equal(current.state, 'Completed');
-    const data = await (await exportReport(current, 'json', factory)).text();
+    const data = await fixtureText(exportReport, current, 'json', factory);
     assert.doesNotMatch(data, /secret|private|https:/);
     const report = JSON.parse(data);
     assert.equal(Object.keys(report.outputs).length, 28 * Object.keys(adapters).length);
@@ -50,7 +51,7 @@ for (const mode of ['light', 'heavy'])
       mode === 'heavy',
     );
     assert.deepEqual(
-      (await (await exportReport(current, 'jsonl', factory)).text())
+      (await fixtureText(exportReport, current, 'jsonl', factory))
         .trim()
         .split('\n')
         .map((x) => JSON.parse(x)),
@@ -63,7 +64,7 @@ test('J21 J31 expiry, restart and settlement without new admission', async () =>
   const boot = () => recorder('test', { factory, clock: () => time });
   const r = boot();
   await assert.rejects(r.control('start', { hours: Infinity }));
-  await r.control('start', { hours: 1 });
+  await r.control('start', { hours: 1, limits: {finalization_timeout: 15} });
   r.emit('operations', 'attempt', { operationId: 'a' });
   await r.drain();
   time += 3600000;
@@ -79,6 +80,74 @@ test('J21 J31 expiry, restart and settlement without new admission', async () =>
 test('J22 overload cannot silently pass', async () => {
   const r = recorder('test', { factory: new IDBFactory() });
   await r.control('start');
-  for (let i = 0; i < 4300; i++) r.emit('worker', 'input');
+  for (let i = 0; i < 16572; i++) r.emit('worker', 'input');
   assert.ok((await r.control('stop')).current.gaps >= 188);
+});
+
+test('unlimited heavy, burst, report retention, paged streaming, restart', async () => {
+  const factory = new IDBFactory();
+  const r = recorder('0.1.18',{ factory });
+  for(let i=0;i<9;i++) {
+    await r.control('start',{mode:'heavy'});
+    await r.control('stop');
+  }
+  const {current:s} = await r.control('start',{mode:'heavy'});
+  assert.equal(s.deadline,null);
+  for(let step=0;step<4;step++) {
+    for(let i=0;i<5500;i++) r.emit('worker','queue');
+    await r.drain();
+  }
+  const {current:ended} = await r.control('stop');
+  assert.equal(ended.state,'Completed');
+  assert.equal(ended.count,22003);
+  const boot=recorder('0.1.18',{factory});
+  const status=await boot.control('status');
+  assert.equal(status.reports.length,10);
+  assert.equal(status.reportCount,10);
+  assert.equal(status.reports.find(x=>x.sessionId===s.sessionId).totals.queue,22000);
+  let n=0;
+  await exportReport(ended,'jsonl',factory,{
+    async write(part){for(const line of part.trim().split('\n'))assert.equal(JSON.parse(line).sequence,++n);},
+    async close(){}, async abort(){}
+  });
+  assert.equal(n,22003);
+});
+
+test('settle 300 operations past 15s, finite and unlimited finalization', async () => {
+  for(const timeout of ['unlimited',120,2]){
+    let t=100;
+    const factory=new IDBFactory();
+    const r=recorder('0.1.18',{factory,clock:()=>t});
+    const {current}=await r.control('start',{limits:{finalization_timeout:timeout}});
+    for(let i=0;i<300;i++)r.emit('operations','attempt',{operationId:'id-'+i});
+    t+=36000000;
+    assert.equal((await r.control('status')).current.state,'Recording');
+    await assert.rejects(r.control('stop',{sessionId:'other'}),/SESSION_MISMATCH/);
+    const s=(await r.control('stop',{sessionId:current.sessionId})).current;
+    assert.equal(s.pending.length,300);
+    assert.equal(s.gaps,0);
+    t+=16000;
+    if(timeout===2){
+      const end=(await r.control('status')).current;
+      assert.equal(end.state,'Incomplete/Error');
+      assert.deepEqual(end.pending,s.pending);
+    }else{
+      if(timeout==='unlimited') t+=86400000;
+      assert.equal((await r.control('status')).current.state,'Finalizing');
+      for(const operationId of s.pending)r.emit('operations','terminal',{operationId,state:'complete'});
+      assert.equal((await r.control('status')).current.state,'Completed');
+    }
+  }
+});
+
+test('finite policy validation and truthful detail cutoff',async()=>{
+  const r=recorder('0.1.18',{factory:new IDBFactory()});
+  for(const n of [0, -1, .2, null, Number.MAX_SAFE_INTEGER+1])await assert.rejects(r.control('start',{limits:{event_limit:n}}));
+  await r.control('start',{mode:'heavy',limits:{detail_limit:2,event_limit:5}});
+  r.emit('worker','queue');
+  r.emit('worker','queue');
+  const s=(await r.control('stop')).current;
+  assert.equal(s.state,'Incomplete/Error');
+  assert.equal(s.limitReached,'detail_limit');
+  assert.equal(s.totals.queue,1);
 });

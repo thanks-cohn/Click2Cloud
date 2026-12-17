@@ -474,6 +474,10 @@ def parse(argv, home=None):
             return dict(saveDefaults=change)
         if args == ["help"]:
             return dict(help=True)
+        if len(args) == 2 and args[0] == "reconcile":
+            if not re.fullmatch(r"[0-9]{8}-[0-9]{6}-[0-9a-f]{8}", args[1]):
+                raise ValueError("INVALID_RUN")
+            return dict(parse(["campaigns", "status"], home), reconcile=args[1])
         if args == ["status"]:
             return dict(
                 parse(["run", "--local", "--right-click"], home), statusOnly=True

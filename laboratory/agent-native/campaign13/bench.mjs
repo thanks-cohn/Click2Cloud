@@ -51,7 +51,12 @@ const s = (await r.control('stop')).current;
 const elapsed = performance.now() - start,
   used = process.cpuUsage(cpu);
 latencies.sort((a, b) => a - b);
-const bytes = s ? (await exportReport(s, 'jsonl', factory)).size : 0;
+async function sizeOf(format) {
+  let n = 0;
+  await exportReport(s, format, factory, { write(part) { n += Buffer.byteLength(part); }, close() {}, async abort() {} });
+  return n;
+}
+const bytes = s ? await sizeOf('jsonl') : 0;
 console.log(
   JSON.stringify({
     mode,
@@ -66,7 +71,7 @@ console.log(
     gaps: s?.gaps ?? 0,
     eventsPerSave: (s?.count ?? 0) / 105,
     bytesPerEvent: bytes / (s?.count || 1),
-    jsonBytes: s ? (await exportReport(s, 'json', factory)).size : 0,
+    jsonBytes: s ? await sizeOf('json') : 0,
     bytesPerSecond: (bytes * 1000) / elapsed,
   }),
 );

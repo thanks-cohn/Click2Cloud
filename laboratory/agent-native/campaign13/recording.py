@@ -350,3 +350,82 @@ class Recorder:
         self.report["recorder"].update(export=receipt, complete=receipt["complete"])
         if not receipt["complete"]:
             raise ValueError("RECORDING_INCOMPLETE")
+
+
+def reconcile(driver, folder):
+    """Observe the owned session and current journal without replay or changing old claims."""
+    checkpoint = json.loads((folder / "checkpoint.json").read_bytes())
+    sid = checkpoint["recorder"].get("session")
+    if not sid or checkpoint["run"] != folder.name:
+        raise ValueError("SESSION_MISMATCH")
+    current = driver.recording("status", select=sid)
+    session = next(
+        (
+            s
+            for s in current["reports"]
+            if s["sessionId"] == sid
+            and s["name"] == folder.name
+            and s["build"] == BUILD
+        ),
+        None,
+    )
+    if not session:
+        raise ValueError("SESSION_MISMATCH")
+    index = Index(folder / "recorder.sqlite")
+    try:
+        index.sync(session, driver.read)
+        active = {r["id"]: r for r in driver.call("operations.list")}
+        observed = folder / ("review-" + uuid4().hex + ".jsonl")
+        count = 0
+        with (folder / "attempts.jsonl").open("rb") as src, observed.open("x") as out:
+
+            def emit(entry):
+                if not entry or entry.get("state") != "unknown":
+                    return 0
+                operation = active.get(entry.get("operationId"))
+                if operation and entry.get("gestureId") != operation.get("gestureId"):
+                    raise ValueError("GESTURE_MISMATCH")
+                proof = (
+                    index.select(operation, entry["beforeEvent"]) if operation else {}
+                )
+                print(
+                    json.dumps(
+                        dict(
+                            attempt=entry["id"],
+                            dispatch=entry.get("dispatch"),
+                            operation=entry.get("operationId"),
+                            observed=operation and operation["state"],
+                            rows={k: r["sequence"] for k, r in proof.items()},
+                            reviewRequired=True,
+                        )
+                    ),
+                    file=out,
+                )
+                return 1
+
+            last = None
+            for line in src:
+                if not line.endswith(b"\n"):
+                    raise ValueError("LEDGER_TRUNCATED")
+                entry = json.loads(line)
+                if entry.get("session") != sid:
+                    raise ValueError("SESSION_MISMATCH")
+                if last and last["id"] != entry["id"]:
+                    count += emit(last)
+                last = entry
+            count += emit(last)
+        return dict(
+            session=sid,
+            state=session["state"],
+            pending=session["pending"],
+            gaps=session["gaps"],
+            events=index.high,
+            unresolved=count,
+            review=observed.name,
+            gestures=0,
+            blocker=(
+                "REVIEW_REQUIRED" if count or session["state"] != "Completed" else None
+            ),
+        )
+    finally:
+        index.db.close()

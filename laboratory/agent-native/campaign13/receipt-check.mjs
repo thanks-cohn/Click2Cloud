@@ -1,3 +1,4 @@
+import { fixtureText } from './recording-test-helper.mjs';
 // Controlled recorder boundary. No browser, UI, OAuth, files or network.
 import { createRequire } from 'node:module';
 import { recorder, exportReport } from '../../../redown-mini/src/recorder.mjs';
@@ -26,4 +27,4 @@ r.emit('operations', 'output', {
 });
 r.emit('operations', 'terminal', { operationId, state: 'complete' });
 const { current } = await r.control('stop');
-process.stdout.write(await (await exportReport(current, 'json', factory)).text());
+process.stdout.write(await fixtureText(exportReport, current, 'json', factory));

@@ -13,7 +13,7 @@ test('independent intervals, eviction, restart, snapshot and entire-range Forget
     await r.control('start');
     await r.control('stop');
   }
-  await r.control('start');
+  await r.control('start', { hours: 4 });
   const start = await r.observe(42);
   assert.equal(start.mode, 'CAPPED');
   async function fill(n) {
@@ -60,7 +60,7 @@ test('independent intervals, eviction, restart, snapshot and entire-range Forget
   await next.observe(null);
   const state = await next.control('status');
   assert.equal(state.reports.filter((x) => !x.console).length, 8);
-  await assert.rejects(next.control('start'), /REPORT_LIMIT/);
+  await assert.rejects(next.control('start', { limits: { report_limit: 8 } }), /REPORT_LIMIT/);
   const ended = state.reports.find((s) => s.sessionId === u.sessionId);
   assert.ok(ended.gaps);
   assert.equal((await exported(ended, 'jsonl')).trim().split('\n').length, ended.count);
