@@ -396,7 +396,7 @@ class Driver:
         self.manual = l["navigation"] == "manual"
         self.shelf.set_default_timeout(l["shelf_timeout"] * 1000)
         self.inventory = {}
-        if l["site"]["mode"] == "photo-v2":
+        if l["site"]["mode"] == "photo-v2" and not l.get("viewport_screenshots"):
             site = photos.resolve(self.lab.HOME, "photo-v2")
             catalog = photos.verify(self.log, self.guard, site=site)
             photos.check_site(site, site["releaseSha256"])
@@ -554,6 +554,8 @@ class Driver:
             if not any(a["shortcut"] == "Alt+Q" for a in state["assignments"]):
                 raise ValueError("SHORTCUT_UNAVAILABLE")
         self.original = self.choices(state, kind)
+        if action == "viewport" and self.route not in self.original:
+            raise ValueError("ROUTE_UNAVAILABLE")
         self.expected = self.original.copy()
         desired = (
             dict(self.original)
@@ -877,6 +879,87 @@ class Driver:
                 raise ValueError("PAIRED_TARGET_UNAVAILABLE")
             return None
 
+    def track_viewport(self):
+        self.check_page()
+        # Keep the handle in this document's execution context. A navigation
+        # invalidates it even if acquisition follows a same-URL pagination link.
+        self.viewport = self.page.evaluate_handle("""() => {
+            const root = document.scrollingElement || document.documentElement;
+            let el = root, furthest = 0;
+            function visible(e) {
+                if (e === root) return {height: root.clientHeight, inset: 0};
+                const r = e.getBoundingClientRect(), top = r.top + e.clientTop;
+                const inset = Math.max(0, -top);
+                return {height: Math.min(e.clientHeight, innerHeight - top) - inset, inset};
+            }
+            if (root.scrollHeight <= root.clientHeight + 1) {
+                let area = 0;
+                for (const e of document.querySelectorAll('*')) {
+                    if (e.scrollHeight <= e.clientHeight + 1 ||
+                        !/(auto|scroll)/.test(getComputedStyle(e).overflowY)) continue;
+                    const r = e.getBoundingClientRect();
+                    const size = visible(e).height *
+                        Math.max(0, Math.min(innerWidth, r.right) - Math.max(0, r.left));
+                    if (size > area) { area = size; el = e; }
+                }
+            }
+            function measure() {
+                if (!el.isConnected) return null;
+                const {height, inset} = visible(el);
+                const top = el.scrollTop + inset;
+                furthest = Math.max(furthest, top + height);
+                return {top, height, position: el.scrollTop, furthest,
+                        size: el.scrollHeight, nested: el !== root,
+                        bottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 1};
+            }
+            function track(event) {
+                const target = event.target === document ? root : event.target;
+                if (target !== root && target !== el && target.scrollTop > 0 &&
+                    (target.dataset?.redownScrollTarget === '1' ||
+                     (el === root && root.scrollHeight <= root.clientHeight + 1))) {
+                    el = target;
+                    furthest = 0;
+                }
+                if (target === el) measure();
+            }
+            measure();
+            document.addEventListener('scroll', track, true);
+            return (position, freeze) => {
+                if (freeze) document.removeEventListener('scroll', track, true);
+                if (position !== null && el.isConnected)
+                    el.scrollTo({top: position, behavior: 'instant'});
+                return measure();
+            };
+        }""")
+
+    def view(self, position=None, freeze=False):
+        self.guard()
+        self.check_page()
+        try:
+            current = self.viewport.evaluate(
+                "(read, args) => read(...args)", [position, freeze]
+            )
+        except Exception as exc:
+            raise ValueError("DOCUMENT_CHANGED") from exc
+        if not current or current["height"] <= 0:
+            raise ValueError("SCROLL_CONTAINER_UNAVAILABLE")
+        if position is not None:
+            self.settle_scroll()
+            return self.view()
+        return current
+
+    def release_viewport(self):
+        try:
+            self.viewport.evaluate("read => read(null, true)")
+        except Exception:
+            pass  # The document may already have been destroyed.
+        finally:
+            self.viewport.dispose()
+
+    def settle_scroll(self):
+        delay = self.lane.get("scroll_delay")
+        self.wait(delay if delay is not None else max(0.25, self.lane["ui_settle"]))
+
     def scroll_step(self):
         distance = self.lane.get("scroll_distance")
         before = self.page.evaluate(
@@ -917,8 +1000,7 @@ class Driver:
             }""",
             distance,
         )
-        delay = self.lane.get("scroll_delay")
-        self.wait(delay if delay is not None else max(0.25, self.lane["ui_settle"]))
+        self.settle_scroll()
         return bool(
             self.page.evaluate(
                 """before => {
@@ -985,11 +1067,13 @@ class Driver:
         rc = entry["action"] == "right-click"
         cached = self._last_located
         self._last_located = None
-        if cached and cached[:3] == (target["src"], target["host"], self.document):
+        if target is None:
+            self.wait(lane["screenshot_settle"])
+        elif cached and cached[:3] == (target["src"], target["host"], self.document):
             xy, self.image_anchor = cached[3], cached[4]
         else:
             xy = self.locate(target, True, verify_hit=not rc)
-        if not rc:
+        if not rc and target is not None:
             self.wait(lane["screenshot_settle"])
             if self.locate(target, verify_hit=False) != xy:
                 raise ValueError("LAYOUT_CHANGED")
@@ -998,7 +1082,7 @@ class Driver:
         # Before opening the native menu we already verified the physical
         # resource click. Native popup accessibility geometry can differ from
         # the page geometry; do not remap the original screen point afterward.
-        anchor = self.image_anchor
+        anchor = self.image_anchor if rc else None
 
         def authorize():
             if self.ready() != before:
@@ -1015,9 +1099,15 @@ class Driver:
                     raise ValueError("IMAGE_ANCHOR_CHANGED")
                 # Physical.point has freshly validated the exact enabled leaf
                 # and its native popup before invoking this callback.
+            elif target is None:
+                view = self.view()
+                if view["top"] != entry["top"] or view["height"] != entry["height"]:
+                    raise ValueError("LAYOUT_CHANGED")
             elif self.locate(target) != xy:
                 raise ValueError("LAYOUT_CHANGED")
-            entry.update(point=xy, actualTop=safe(self.top), route=self.route)
+            if target is not None:
+                entry["point"] = xy
+            entry.update(actualTop=safe(self.top), route=self.route)
             commit()
 
         if rc:
@@ -1036,6 +1126,10 @@ class Driver:
         else:
             self.ui.os.key_safe()
             authorize()
+            if target is None:
+                # Persisting the attempt can take time on long runs.
+                self.guard()
+                self.check_page()
             t0 = time.perf_counter()
             try:
                 self.ui.key("screenshot", "alt+q")
@@ -1099,7 +1193,8 @@ class Driver:
         if len(op["outputs"]) != 1:
             raise ValueError("OUTPUT_AMBIGUOUS")
         out = op["outputs"][0]
-        if out["position"] != self.route or out["provider"] != lane["provider"]:
+        provider = acquire.ROUTES[self.route].provider if target is None else lane["provider"]
+        if out["position"] != self.route or out["provider"] != provider:
             raise ValueError("DESTINATION_MISMATCH")
         entry.update(
             sha256=out["sha256"],
@@ -1117,7 +1212,7 @@ class Driver:
             if out["sha256"] != rep["sha256"]:
                 entry.update(state="failed", code="INVENTORY_MISMATCH")
                 return
-        if lane["provider"] == "local":
+        if provider == "local":
             if not out["targetMatches"] or not out["actualBasename"]:
                 raise ValueError("LOCAL_PATH_UNCONFIRMED")
             base = Path(
@@ -1152,7 +1247,7 @@ class Driver:
         else:
             entry.update(independent=False, objectCorrelation=digest(out["objectId"]))
         entry["state"] = "verified"
-        if self.exhaustive:
+        if self.exhaustive and target is not None:
             self.outcomes[target["identity"]["id"]] = "verified"
 
     def close(self):

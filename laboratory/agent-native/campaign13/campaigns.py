@@ -39,6 +39,11 @@ SWITCHES = {
     "continuation",
     "continuous",
     "exhaustive",
+    "viewport-screenshots",
+    "viewport-after",
+    "viewport-route",
+    "distance",
+    "bottom-page",
 }
 DEFAULTS = dict(
     count=2,
@@ -167,6 +172,11 @@ def scope(args):
     q.add_argument("--provider", choices=(*PROVIDERS, "all"))
     q.add_argument("--action", choices=(*ACTIONS, "all"))
     q.add_argument("--route", choices=ROUTES)
+    q.add_argument("--viewport-screenshots", action="store_true")
+    q.add_argument("--viewport-after", action="store_true")
+    q.add_argument("--viewport-route", choices=ROUTES)
+    q.add_argument("--distance", type=int)
+    q.add_argument("--bottom-page", action="store_true")
     q.add_argument("--format", choices=("all", "jpeg", "webp", "png"))
     q.add_argument("--sequential", action="store_true")
     q.add_argument("--url", action="append", type=url, dest="urls")
@@ -174,8 +184,8 @@ def scope(args):
     q.add_argument("--scroll-distance", type=int)
     q.add_argument("--scroll-delay", type=seconds)
     q.add_argument("--continuation", choices=("none", "load-more", "next-page", "auto"))
+    q.add_argument("--count", type=int)
     bounds = dict(
-        count=(1, 100),
         max_attempts=(1, 10000),
         max_source_failures=(1, 100),
         seed=(0, 2**32 - 1),
@@ -201,7 +211,7 @@ def scope(args):
             seen.add(flag)
     d = vars(q.parse_args(args))
     for key, n in d.items():
-        if key == "scroll_distance":
+        if key in ("scroll_distance", "distance", "count"):
             if n <= 0:
                 raise ValueError("NUMBER_RANGE")
         elif key in bounds:
@@ -301,13 +311,35 @@ def parse(argv):
         values = {**DEFAULTS, **defaults, **local}
         sites = values.pop("urls", SITES)
         providers = values.pop("providers", PROVIDERS[:3])
-        actions = values.pop("actions", ACTIONS)
+        actions = values.pop("actions", None)
+        standalone = values.get("viewport_screenshots")
+        after = values.get("viewport_after")
+        if standalone and (after or actions):
+            raise ValueError("VIEWPORT_ACTION_CONFLICT")
+        if standalone or after:
+            if standalone:
+                actions = ()
+                if "viewport_route" in values:
+                    values["route"] = values["viewport_route"]
+                    providers = [ROUTES[values["route"]].provider]
+            else:
+                actions = actions or ["right-click"]
+            explicit = "count" in defaults or "count" in local
+            count_only = standalone and not (values.get("distance") or values.get("bottom_page"))
+            if explicit or count_only:
+                values["viewport_count"] = values["count"]
+        elif any(k in values for k in ("viewport_route", "distance", "bottom_page")):
+            raise ValueError("VIEWPORT_MODE_REQUIRED")
+        else:
+            actions = actions or ACTIONS
+        if not standalone and values["count"] > 100:
+            raise ValueError("NUMBER_RANGE")
         if "route" in values and providers != [ROUTES[values["route"]].provider]:
             raise ValueError("ROUTE_CONFLICT")
         values.setdefault(
             "max_attempts", values["count"] * values["max_source_failures"]
         )
-        if values["max_attempts"] < values["count"]:
+        if not standalone and values["max_attempts"] < values["count"]:
             raise ValueError("ATTEMPT_LIMIT_BELOW_COUNT")
         values["discovery_budget"] = None
         for site in dict.fromkeys(sites):

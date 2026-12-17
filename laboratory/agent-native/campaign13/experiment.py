@@ -42,7 +42,14 @@ def summary(lanes):
             delivery=sum(a["state"] == "verified" for a in rows) / n if n else None,
         )
 
+    photos = [l["viewport"] for l in lanes if "viewport" in l]
+    shots = Counter(a["state"] for p in photos for a in p["attempts"])
+    viewport = dict(
+        successful=shots["verified"], failed=shots["failed"], unresolved=shots["unknown"],
+        interrupted=sum(p.get("stop") in (None, "stagnant", "interrupted") for p in photos),
+    )
     return dict(
+        **({"viewport": viewport} if photos else {}),
         planned=len(slots),
         attempted=len(attempts),
         verified=states["verified"],
@@ -59,7 +66,7 @@ def summary(lanes):
         skipped=states["skipped"],
         untested=states["untested"],
         incomplete=len(slots) - states["verified"],
-        completion=states["verified"] / len(slots),
+        completion=states["verified"] / len(slots) if slots else None,
         rightClickFirst=rates([a for a in rc if a["ordinal"] == 1]),
         rightClickAll=rates(rc),
     )
@@ -72,7 +79,7 @@ def fill(lane, reason, state="blocked", action=None):
 
 
 def lane_record(l):
-    return dict(
+    row = dict(
         group=l["group"],
         campaign=l["campaign"],
         provider=l["provider"],
@@ -85,6 +92,102 @@ def lane_record(l):
             for i in range(l["count"])
         ],
     )
+    if l.get("viewport_screenshots") or l.get("viewport_after"):
+        row["viewport"] = dict(
+            attempts=[], reached=0, verifiedExtent=0, count=l.get("viewport_count"),
+            bottomPage=l.get("bottom_page", False), distance=l.get("distance"),
+            route=l.get("viewport_route", l.get("route")),
+        )
+    return row
+
+
+def photograph(driver, lane, photo, save):
+    ending = driver.view(freeze=True)
+    distance = lane.get("distance")
+    if lane.get("viewport_after"):
+        photo.update(acquisitionEnd=ending["position"], acquisitionExtent=ending["furthest"])
+        if distance is None and not lane.get("bottom_page"):
+            distance = ending["furthest"]
+    photo.update(distance=distance, height=ending["height"], nested=ending["nested"])
+    original = driver.route
+    driver.route = photo["route"]
+    moved = False
+    try:
+        driver.configure("viewport")
+        moved = True
+        view = driver.view(0)
+        photo.update(height=view["height"], possibleGaps=view["top"] > 0)
+        if view["position"] != 0:
+            raise ValueError("TOP_UNREACHABLE")
+        while True:
+            driver.guard()
+            top, height = view["top"], view["height"]
+            step = lane["scroll_distance"] or height
+            if step > height or top > photo["reached"]:
+                photo["possibleGaps"] = True
+            entry = dict(
+                id=uuid4().hex, action="viewport", top=top, height=height,
+                route=driver.route, state="unknown",
+            )
+            photo["attempts"].append(entry)
+
+            def commit():
+                driver.guard()
+                entry["started"] = now()
+                save()
+
+            start = time.monotonic()
+            try:
+                driver.act(None, entry, commit)
+            except Exception as exc:
+                entry["code"] = error(exc)
+                if "started" not in entry:
+                    entry["state"] = "failed"
+                    if error(exc) != "LAYOUT_CHANGED":
+                        raise
+                else:
+                    entry["reconciliation"] = "review required"
+            finally:
+                entry["durationMs"] = round(1000 * (time.monotonic() - start))
+                photo["reached"] = max(photo["reached"], top + height)
+                if entry["state"] == "verified":
+                    photo["verifiedExtent"] = max(photo["verifiedExtent"], top + height)
+                save()
+            driver.guard()
+            current = driver.view()
+            if current["size"] != view["size"]:
+                photo["contentHeightChanged"] = True
+            if photo["count"] and len(photo["attempts"]) >= photo["count"]:
+                return "count"
+            if distance is not None and top + height >= distance:
+                return "distance"
+            # Allow the same two stagnant scrolls as discovery, without
+            # photographing the unchanged position or following pagination.
+            stagnant = 0
+            while True:
+                nxt = driver.view(view["position"] + step)
+                if nxt["size"] != current["size"]:
+                    photo["contentHeightChanged"] = True
+                if nxt["top"] > top:
+                    view = nxt
+                    break
+                stagnant = 0 if nxt["size"] > current["size"] else stagnant + 1
+                if stagnant >= 2:
+                    return "exhausted" if nxt["bottom"] else "stagnant"
+                current = nxt
+    finally:
+        try:
+            if moved and driver.continuous:
+                photo["positionRestored"] = False
+                restored = driver.view(ending["position"])
+                if abs(restored["position"] - ending["position"]) > 1:
+                    raise ValueError("POSITION_NOT_RESTORED")
+                photo["positionRestored"] = True
+        finally:
+            try:
+                driver.restore()
+            finally:
+                driver.route = original
 
 
 def execute(plan, report, driver, save, notify=lambda _: None):
@@ -105,12 +208,21 @@ def execute(plan, report, driver, save, notify=lambda _: None):
                 raise ValueError("TIME_LIMIT")
             driver.guard()
 
+        photo = row.get("viewport")
+        tracking = False
         try:
             if unsafe:
                 raise ValueError(unsafe)
             guard()
             notify(f"Group {previous} · {l['campaign']} · {l['provider']}")
             driver.prepare(l, row)
+            if photo:
+                photo["route"] = photo["route"] or row["route"]
+                try:
+                    driver.track_viewport()
+                    tracking = True
+                except Exception as exc:
+                    photo.update(stop="interrupted", blocker=error(exc))
             targets = []
             for action in l["actions"]:
                 try:
@@ -193,6 +305,12 @@ def execute(plan, report, driver, save, notify=lambda _: None):
                     fill(row, error(ex), action=action)
                 finally:
                     driver.restore()
+            if tracking:
+                try:
+                    guard()
+                    photo["stop"] = photograph(driver, l, photo, save)
+                except Exception as exc:
+                    photo.update(stop="interrupted", blocker=error(exc))
         except Exception as ex:
             reason = error(ex)
             fill(
@@ -202,6 +320,10 @@ def execute(plan, report, driver, save, notify=lambda _: None):
             )
             row["blocker"] = reason
         finally:
+            if tracking:
+                driver.release_viewport()
+            if photo and photo.get("positionRestored") is False:
+                unsafe = "POSITION_NOT_RESTORED"
             if row["restoration"] == "pending":
                 unsafe = "RESTORE_PENDING"
             save()
@@ -242,6 +364,7 @@ def export(folder, report):
     )
     acquire.durable(folder / "report.json", report)
     totals = report["totals"]
+    completion = f"{totals['completion']:.1%}" if totals["planned"] else "n/a"
     lines = [
         f"# Mini {BUILD} · Kit {KIT} · {report['run']}",
         report["started"],
@@ -273,7 +396,7 @@ def export(folder, report):
     lines.extend(
         [
             "",
-            f"Completion {totals['completion']:.1%} · {totals['rejectedSources']} confirmed source failures · {totals['replacements']} replacement attempts · {totals['skipped']} skipped · {totals['blocked']} blocked",
+            f"Completion {completion} · {totals['rejectedSources']} confirmed source failures · {totals['replacements']} replacement attempts · {totals['skipped']} skipped · {totals['blocked']} blocked",
         ]
     )
     if "candidates" in report:
@@ -283,6 +406,34 @@ def export(folder, report):
             f"{c['verified']} verified · {c['excluded']} excluded · {c['unresolved']} unresolved · "
             f"{c['repeatedSources']} seen again · {c['duplicateDeliveries']} duplicate deliveries"
         )
+    for row in lanes:
+        if "viewport" not in row:
+            continue
+        p = row["viewport"]
+        counts = row["totals"]["viewport"]
+        targets = []
+        if p["distance"] is not None:
+            targets.append(f"{p['distance']} px from top")
+        if p["bottomPage"]:
+            targets.append("bottom of page")
+        if p["count"]:
+            targets.append(f"{p['count']} screenshots")
+        lines.extend([
+            "",
+            f"Viewport · group {row['group']} · {row['campaign']} · {p['route']}",
+            f"Visible height {p.get('height', '—')} px · requested {', '.join(targets) or 'acquisition extent'} · "
+            f"reached {p['reached']} px · "
+            f"furthest verified edge {p['verifiedExtent']} px",
+            f"{counts['successful']} verified · {counts['failed']} failed · "
+            f"{counts['unresolved']} unresolved · "
+            f"{p.get('blocker') or p.get('stop') or row.get('blocker') or 'not started'}",
+        ])
+        if p.get("nested"):
+            lines.append("Coverage follows the selected nested scroll container.")
+        if p.get("possibleGaps") or counts["failed"] or counts["unresolved"]:
+            lines.append("Coverage may contain gaps.")
+        if p.get("contentHeightChanged"):
+            lines.append("Page height changed. Dynamic or virtualized content may differ.")
     for name, key in (("First", "rightClickFirst"), ("All", "rightClickAll")):
         rates = totals[key]
         if rates["attempted"]:
@@ -300,6 +451,7 @@ def export(folder, report):
 
 def result_for(report):
     totals = report["totals"]
+    shots = totals.get("viewport", {})
     return dict(
         run=report["run"],
         totals=totals,
@@ -315,7 +467,7 @@ def result_for(report):
             "RESTORE_PENDING"
             if report["restoration"] == "RESTORE_PENDING"
             else "INCOMPLETE"
-            if totals["incomplete"]
+            if totals["incomplete"] or any(shots.get(k) for k in ("failed", "unresolved", "interrupted"))
             else None
         ),
     )
@@ -337,6 +489,15 @@ def validate_export(data):
             or any(spec[k] != row[k] for k in ("group", "provider", "site", "campaign"))
         ):
             raise ValueError("LANE_INVALID")
+        for shot in row.get("viewport", {}).get("attempts", []):
+            if shot["id"] in ids or shot["action"] != "viewport" or (
+                shot["state"] == "verified" and not (
+                    shot.get("outputId") and shot.get("sha256") and shot.get("proof")
+                    and shot["route"] == row["viewport"]["route"]
+                )
+            ):
+                raise ValueError("VIEWPORT_PROOF_INVALID")
+            ids.add(shot["id"])
         for a in row["attempts"]:
             if (
                 a["schema"] != "image-attempt/1"
@@ -424,7 +585,7 @@ def run(lab, plan, notify, ticket):
         def save():
             with ledger.open("a", encoding="utf8") as f:
                 for i, row in enumerate(report["lanes"]):
-                    for entry in row["attempts"]:
+                    for entry in row["attempts"] + row.get("viewport", {}).get("attempts", []):
                         snapshot = json.dumps(dict(lane=i, **entry))
                         if logged.get(entry["id"]) != snapshot:
                             print(snapshot, file=f)
