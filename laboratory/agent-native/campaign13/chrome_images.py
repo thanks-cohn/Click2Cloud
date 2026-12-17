@@ -599,6 +599,15 @@ class Driver(Recorder):
         self.check_choices(state)
         if self.outstanding:
             raise ValueError("RECONCILIATION_REQUIRED")
+        if self.simple_start:
+            # The operator owns all settings in Simple-Start. Never toggle
+            # any destination or restore a configuration we did not change.
+            if not self.expected.get(self.route, False):
+                raise ValueError("SIMPLE_START_ROUTE_NOT_ENABLED")
+            if kind == "menu":
+                self.call("menu.reconcile")
+            self.ready()
+            return
         desired = (
             dict(self.original)
             if kind == "menu"
