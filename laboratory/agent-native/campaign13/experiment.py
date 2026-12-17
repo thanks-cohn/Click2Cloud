@@ -450,6 +450,10 @@ def validate_export(data):
                 and a.get("recorder") == "not-requested"
                 and a.get("historyVerification") == "HISTORY_VERIFIED"
             )
+            if a["state"] == "verified" and plan.get("verifyHistory", False) and (
+                a.get("historyVerification") != "HISTORY_VERIFIED"
+            ):
+                raise ValueError("HISTORY_PROOF_INVALID")
             if a["state"] == "verified" and not (
                 (a.get("recorder") == "matched" or history_pass)
                 and a.get("outputId")
