@@ -58,11 +58,66 @@ SCAN = """() => Array.from(document.images).filter(e=>{
  !/\\b(ads?|advertisement|sponsor(ed)?|logo|avatar|icon|tracking)\\b/i.test([e.alt,e.className,e.id].join(' ')) &&
  /^https?:/.test(e.currentSrc)
 }).slice(0,128).map(e=>e.currentSrc)"""
+# Local visual proposals; DOM and native hit checks retain click authority.
+def visual_points(png):
+    import cv2
+    import numpy as np
+
+    image = cv2.imdecode(np.frombuffer(png, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None:
+        raise ValueError("VISION_DECODE_FAILED")
+    h, w = image.shape[:2]
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(gray, 40, 100)
+    proposals = []
+    step = max(48, min(96, round(min(w, h) / 10)))
+    for y in range(0, h, step):
+        for x in range(0, w, step):
+            g = gray[y:y+step, x:x+step]
+            e = edges[y:y+step, x:x+step]
+            if min(g.shape) < 20:
+                continue
+            contrast = float(g.std())
+            density = float((e > 0).mean())
+            if contrast < 8 or density < .015:
+                continue
+            proposals.append((contrast * min(density, .25), [x + g.shape[1]//2, y + g.shape[0]//2]))
+    proposals.sort(key=lambda p: p[0], reverse=True)
+    return [point for _, point in proposals[:160]]
+
+
+VISION_HITS = """points=>{
+ const sources=new Set();
+ for(const [x,y] of points){
+   const e=document.elementFromPoint(x,y);
+   if(!e || e.tagName!=='IMG' || !e.complete || !e.naturalWidth ||
+      !/^https?:/.test(e.currentSrc)) continue;
+   const b=e.getBoundingClientRect(), style=getComputedStyle(e);
+   if(b.width<72 || b.height<60 || style.visibility!=='visible' ||
+      Number(style.opacity)<=0 || e.closest('[aria-hidden=true]') ||
+      /\\b(ads?|advertisement|sponsor(ed)?|logo|avatar|icon|tracking)\\b/i.test([e.alt,e.className,e.id].join(' '))) continue;
+   sources.add(e.currentSrc);
+ }
+ return [...sources];
+}"""
+
+
 POINT = """e=>{
- const b=e.getBoundingClientRect(), x=b.x+b.width/2,y=b.y+b.height/2;
- const hit=document.elementFromPoint(x,y);
- return {url:e.currentSrc, visible:hit===e && e.complete && !!e.naturalWidth &&
-   getComputedStyle(e).visibility==='visible' && Number(getComputedStyle(e).opacity)>0};
+ const b=e.getBoundingClientRect(), style=getComputedStyle(e);
+ const result={url:e.currentSrc,visible:false};
+ if(!e.complete || !e.naturalWidth || !b.width || !b.height ||
+    style.visibility!=='visible' || Number(style.opacity)<=0) return result;
+ const l=Math.max(1,b.left), t=Math.max(1,b.top),
+       r=Math.min(innerWidth-1,b.right), d=Math.min(innerHeight-1,b.bottom);
+ if(r-l<4 || d-t<4) return result;
+ // Try the visible center, then a grid covering the visible image.
+ const fractions=[.5,.25,.75,.1,.9,.375,.625];
+ for(const fy of fractions) for(const fx of fractions){
+   const x=l+(r-l)*fx,y=t+(d-t)*fy;
+   if(document.elementFromPoint(x,y)===e)
+     return {...result,visible:true,fx:(x-b.left)/b.width,fy:(y-b.top)/b.height};
+ }
+ return result;
 }"""
 
 
@@ -372,6 +427,9 @@ class Driver:
             raise ValueError("PROFILE_CHANGED")
         self.candidates = []
         self.seen = set()
+        self.vision_disabled = False
+        self.scan_count = 0
+        self.discovery_rejections = {}
         self.rng = random.Random(l["seed"])
         self.key = (l["group"], l["_url"], l["seed"])
         self.budget = l["discovery_budget"]
@@ -483,9 +541,26 @@ class Driver:
     def scan(self):
         self.check_page()
         batch = []
+        vision = []
+        if not self.manual and not self.vision_disabled:
+            try:
+                png = self.page.screenshot(type="png", scale="css", timeout=3000)
+                points = visual_points(png)
+                self.check_page()
+                vision = self.page.main_frame.evaluate(VISION_HITS, points)
+            except Exception as exc:
+                self.vision_disabled = True
+                self.notify("Vision unavailable; continuing DOM discovery: " + type(exc).__name__)
+        self.check_page()
+        self.scan_count += 1
+        observed = 0
         for frame in self.page.frames[:24]:
             try:
-                for src in frame.evaluate(SCAN):
+                sources = frame.evaluate(SCAN)
+                if frame == self.page.main_frame:
+                    sources = list(dict.fromkeys(sources + vision))
+                observed += len(sources)
+                for src in sources:
                     if src in self.seen or self.inventory and src not in self.inventory:
                         continue
                     if self.lane["format"] != "all":
@@ -509,11 +584,19 @@ class Driver:
                             ),
                         )
                     )
-            except Exception:
+            except Exception as exc:
+                self.notify("Image frame scan failed: " + type(exc).__name__)
                 continue
         if not self.lane["sequential"]:
             self.rng.shuffle(batch)
+            visible = set(vision)
+            batch.sort(key=lambda target: target["src"] not in visible)
         self.candidates.extend(batch)
+        self.row["discovery"] = dict(scans=self.scan_count, visualMatches=len(vision),
+                                     domObserved=observed, newCandidates=len(batch),
+                                     rejected=dict(self.discovery_rejections))
+        if self.scan_count <= 3 or batch or self.scan_count % 5 == 0:
+            self.notify(f"Discovery {self.scan_count}: vision={len(vision)}, images={observed}, new={len(batch)}")
 
     def locate(self, target, scroll=False):
         self.check_page()
@@ -521,22 +604,26 @@ class Driver:
         if frame.url != target["host"]:
             raise ValueError("FRAME_CHANGED")
         handle = frame.evaluate_handle(
-            "src=>Array.from(document.images).find(i=>i.currentSrc===src)",
+            "src=>{const point=(" + POINT + ");"
+            "const matches=Array.from(document.images).filter(i=>i.currentSrc===src);"
+            "return matches.find(i=>point(i).visible)||matches.find(i=>i.getClientRects().length);}",
             target["src"],
         ).as_element()
         if not handle:
             raise ValueError("IMAGE_CHANGED")
         try:
-            if scroll:
+            check = handle.evaluate(POINT)
+            if scroll and not check["visible"]:
                 handle.scroll_into_view_if_needed(
                     timeout=self.lane["view_timeout"] * 1000
                 )
                 self.wait(self.lane["ui_settle"])
+                check = handle.evaluate(POINT)
             b = handle.bounding_box()
-            check = handle.evaluate(POINT)
             if not b or not check["visible"] or check["url"] != target["src"]:
                 raise ValueError("TARGET_CHANGED")
-            x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+            x = b["x"] + b["width"] * check["fx"]
+            y = b["y"] + b["height"] * check["fy"]
             # Also check overlays in ancestors of a nested document.
             current = frame
             while current.parent_frame:
@@ -619,7 +706,12 @@ class Driver:
                 self.candidates.remove(target)
                 try:
                     self.locate(target, True)
-                except Exception:
+                except Exception as exc:
+                    code = error(exc)
+                    self.discovery_rejections[code] = self.discovery_rejections.get(code, 0) + 1
+                    self.row.setdefault("discovery", {})["rejected"] = dict(self.discovery_rejections)
+                    if self.discovery_rejections[code] <= 2:
+                        self.notify("Image candidate rejected before click: " + code)
                     if index < len(paired):
                         raise ValueError("PAIRED_TARGET_CHANGED")
                     continue
