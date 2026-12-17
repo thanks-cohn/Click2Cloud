@@ -431,7 +431,12 @@ class Driver:
         self.scan_count = 0
         self.discovery_rejections = {}
         self.rng = random.Random(l["seed"])
+        # Dynamic websites may change their feed between provider runs.
+        # Default to independent targets; exact cross-provider pairing is
+        # opt-in for controlled comparisons only.
         self.key = (l["group"], l["_url"], l["seed"])
+        if os.environ.get("REDOWN_PAIR_IMAGES") != "1":
+            self.key += (l["campaign"], l["provider"], self.route)
         self.budget = l["discovery_budget"]
 
     def check_page(self):
