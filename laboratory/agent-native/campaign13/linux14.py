@@ -268,8 +268,22 @@ class Observer:
             raise ValueError("OCCLUDED")
         if scope == "menu" and not self.popup_at(x, y):
             raise ValueError("OCCLUDED")
-        if scope != "menu" and child != root.translate_coords(self.window, 0, 0).child:
-            raise ValueError("OCCLUDED")
+        if scope != "menu":
+            # A reparenting window manager can put the client's origin outside
+            # the visible screen, or behind a decoration. Inspect the actual
+            # target point's X window ancestry instead of the client origin.
+            if not (self.bounds[0] <= x < self.bounds[2] and
+                    self.bounds[1] <= y < self.bounds[3]):
+                raise ValueError("POINT_OUTSIDE_CLIENT")
+            current = child
+            visited = set()
+            while current and current.id not in visited:
+                if current.id == self.handle:
+                    break
+                visited.add(current.id)
+                current = current.translate_coords(root, x, y).child
+            else:
+                raise ValueError("POINT_NOT_IN_BROWSER_WINDOW")
 
         def matches(n):
             l, t, r, b = n.box
