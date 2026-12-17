@@ -184,13 +184,14 @@
           <label><input type="radio" name="mode" value="heavy"> Detailed (Heavy)</label>
           <p>Includes decisions and queue measurements. Uses more memory and disk.</p>
           <label>Session name (optional)<input type="text" maxlength="80" id="session-name" placeholder="Example: Regression Run 001"></label>
-          <label>Recording duration (hours)<input type="number" id="session-hours" step="any" min="0" placeholder="Example: 4"></label>
+          <label>Recording duration (hours)<input type="number" id="session-hours" step="any" min="0" placeholder="Unlimited"></label>
         </fieldset>
         <p>Blank duration uses 4 hours. Profile-wide, private file identifiers. Up to 8 reports and 20,000 events each. Detail limited after 16,000.</p>
         <div class="record-buttons"><button id="start-recording">Start Recording</button><button id="stop-recording" disabled>Stop Recording</button></div>
         <output id="record-state" aria-live="polite">Ready to record</output>
         <div id="record-counts"></div>
         <label>Session Reports<select id="session-reports"></select></label>
+        <button id="more-reports" hidden>Next reports</button>
         <div class="record-buttons"><button id="export-json" disabled>Export JSON</button><button id="export-jsonl" disabled>Export JSONL</button></div>
         <button id="forget-report" disabled>Forget selected report</button>
         <output id="record-error" role="alert"></output>

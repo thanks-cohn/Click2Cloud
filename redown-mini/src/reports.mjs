@@ -48,8 +48,7 @@ export function mountReports($, settings) {
       new Date(s.startedAt).toISOString(),
       Math.floor((now - s.startedAt) / 1000) +
         ' s elapsed · ' +
-        Math.max(0, Math.ceil((s.deadline - now) / 1000)) +
-        ' s remaining',
+        (s.deadline === null ? 'unlimited' : Math.max(0, Math.ceil((s.deadline - now) / 1000)) + ' s remaining'),
       (t.attempt || 0) + ' attempts · ' + (t.api || 0) + ' API results',
       (t.receiptProofs || 0) + ' receipt proofs · ' + (t.acknowledged || 0) + ' acknowledged',
       (t.failed || 0) +
@@ -64,6 +63,8 @@ export function mountReports($, settings) {
   function paint(result) {
     if (!result?.reports) return;
     value = result;
+    $('more-reports').hidden = !after && !value.next;
+    $('more-reports').textContent = value.next ? 'Next reports' : 'First reports';
     const s = value.current,
       active = s?.state === 'Recording',
       settling = s?.state === 'Finalizing';
@@ -93,12 +94,18 @@ export function mountReports($, settings) {
     counts();
     clearTimeout(timer);
     if (enabled && (active || settling)) {
-      const until = active ? s.deadline : s.cutoff + 15000;
+      const until = active ? s.deadline : s.finalizeBy === undefined ? s.cutoff + 15000 : s.finalizeBy;
+      if (until === null) return;
       timer = setTimeout(refresh, Math.min(2147483000, Math.max(50, until - Date.now() + 10)));
     }
   }
+  let after;
+  $('more-reports').onclick = () => {
+    after = value?.next;
+    refresh();
+  };
   function refresh() {
-    if (enabled) call('status').then(paint).catch(error);
+    if (enabled) call('status', { after }).then(paint).catch(error);
   }
   setInterval(() => {
     if (enabled && value?.current && !value.current.endedAt) counts();
@@ -122,7 +129,7 @@ export function mountReports($, settings) {
     if (input.validity.badInput || !input.checkValidity()) return error(Error('DURATION_INVALID'));
     void change('start', {
       name: $('session-name').value.trim(),
-      hours: input.value === '' ? 4 : input.valueAsNumber,
+      hours: input.value === '' ? 'unlimited' : input.valueAsNumber,
       mode: document.querySelector('[name=mode]:checked').value,
     }).catch(error);
   };
@@ -136,10 +143,10 @@ export function mountReports($, settings) {
       try {
         const id = menu.value;
         const name = 'redown-session-' + id + '-' + Date.now() + '.' + format;
-        const stream = selected()?.mode === 'UNCAPPED';
+        const stream = selected()?.mode === 'UNCAPPED' || Boolean(selected()?.effective);
         if (stream && !window.showSaveFilePicker) throw Error('STREAM_UNAVAILABLE');
         const file = stream ? await window.showSaveFilePicker({ suggestedName: name }) : null;
-        const session = (await call('status')).reports.find((r) => r.sessionId === id);
+        const session = (await call('status', { select: id })).reports.find((r) => r.sessionId === id);
         if (!session) throw Error('REPORT_MISSING');
         await withReportLock(id, 'shared', async () => {
           if (file) await exportReport(session, format, indexedDB, await file.createWritable());

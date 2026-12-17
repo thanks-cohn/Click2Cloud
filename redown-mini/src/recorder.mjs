@@ -1,6 +1,29 @@
 import { provenance } from './provenance.mjs';
 // Private extension-origin storage. No transport, callbacks into saves or provider credentials.
-export const limits = Object.freeze({ sessions: 8, events: 20000, detail: 16000, pending: 4096, batch: 128 });
+// Engineering buffers bound simultaneous work only. No count-based report retention.
+export const limits = Object.freeze({ sessions: 'unlimited', events: 'unlimited', detail: 'unlimited',
+  pending: 16384, batch: 128 });
+const defaults = { report_limit: 'unlimited', event_limit: 'unlimited', detail_limit: 'unlimited',
+  recording_hours: 'unlimited', finalization_timeout: 120 };
+const reached = (n, max) => max !== 'unlimited' && n >= max;
+function policy(options, now) {
+  const overrides = options.limits ?? {};
+  if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides) ||
+      Object.keys(overrides).some(k => !Object.hasOwn(defaults, k))) throw Error('LIMIT_INVALID');
+  const result = { ...defaults, ...overrides };
+  if (Object.hasOwn(options, 'hours')) result.recording_hours = options.hours;
+  for (const [key, value] of Object.entries(result)) {
+    if (value === 'unlimited') continue;
+    if (!(value > 0 && Number.isFinite(value))) throw Error('LIMIT_INVALID');
+    if (key.endsWith('_limit')) {
+      if (!Number.isSafeInteger(value)) throw Error('LIMIT_INVALID');
+    } else {
+      const ms = value * (key === 'recording_hours' ? 3600000 : 1000);
+      if (ms < 1 || now + ms > 8.64e15) throw Error('DURATION_INVALID');
+    }
+  }
+  return result;
+}
 const detail = new Set([
   'worker',
   'policy',
@@ -196,8 +219,7 @@ export function recorder(
         }
       }
       if (row.phase === 'attempt' && row.operationId) {
-        if (s.pending.length < 256) s.pending.push(row.operationId);
-        else s.gaps++;
+        if (!s.pending.includes(row.operationId)) s.pending.push(row.operationId);
       }
       if (row.phase === 'rejection' || (row.phase === 'terminal' && row.state !== 'uncertain'))
         s.pending = s.pending.filter((id) => id !== row.operationId);
@@ -248,7 +270,7 @@ export function recorder(
         mode = mode || 'CAPPED';
         if (mode === 'CAPPED') {
           // Only the last disposable capped buffer is retained.
-          for (const old of (await list()).filter((x) => x.console && x.mode === 'CAPPED' && x.endedAt))
+          for await (const page of catalog()) for (const old of page.filter((x) => x.console && x.mode === 'CAPPED' && x.endedAt))
             await remove(old.sessionId);
         }
         sizes = [];
@@ -296,7 +318,9 @@ export function recorder(
     if (!loaded || view) missed++;
   };
   function append(s, row, batch) {
-    if (s.count >= limits.events || (detail.has(row.phase) && s.count >= limits.detail)) {
+    if (!Number.isSafeInteger(s.count + 1)) throw Error('SEQUENCE_RANGE');
+    if (reached(s.count, s.limits.events) || (detail.has(row.phase) && reached(s.count, s.limits.detail))) {
+      s.limitReached ??= reached(s.count, s.limits.events) ? 'event_limit' : 'detail_limit';
       s.gaps++;
       return;
     }
@@ -324,7 +348,7 @@ export function recorder(
     const tx = db.transaction(['sessions', 'events'], 'readwrite');
     const done = new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
-      tx.onabort = () => reject(Error('RECORDING_STORAGE'));
+      tx.onabort = () => reject(tx.error ?? Error('RECORDING_STORAGE'));
     });
     tx.objectStore('sessions').put(s);
     if (s.oldest > oldest)
@@ -339,12 +363,14 @@ export function recorder(
     } catch {}
   }
   function advance(s, time, batch, stop = false) {
-    if (s.state === 'Recording' && (stop || time >= s.deadline)) {
-      s.cutoff = Math.min(time, s.deadline);
+    if (s.state === 'Recording' && (stop || (s.deadline !== null && time >= s.deadline))) {
+      s.cutoff = s.deadline === null ? time : Math.min(time, s.deadline);
+      const timeout = s.effective?.finalization_timeout ?? 15;
+      s.finalizeBy = timeout === 'unlimited' ? null : s.cutoff + Math.round(timeout * 1000);
       s.state = 'Finalizing';
       append(s, event('recorder', stop ? 'stop' : 'expiry'), batch);
     }
-    if (s.state === 'Finalizing' && (!s.pending.length || time >= s.cutoff + 15000)) {
+    if (s.state === 'Finalizing' && (!s.pending.length || time >= (s.finalizeBy === null ? Infinity : s.finalizeBy ?? s.cutoff + 15000))) {
       s.endedAt = clock();
       s.durationMs = Math.max(0, s.endedAt - s.startedAt);
       s.gaps += s.pending.length;
@@ -353,7 +379,7 @@ export function recorder(
     }
   }
   const active = () => ['Recording', 'Finalizing'].includes(current?.state);
-  async function commit(rows, stop = false, snapshot = null) {
+  async function commit(rows, stop = false, snapshot = null, requestedAt = null) {
     if (!active()) return;
     const s = structuredClone(current),
       batch = [];
@@ -362,33 +388,41 @@ export function recorder(
       append(s, event('recorder', 'gap', { pending: lost }), batch);
       lost = 0;
     }
+    const pending = new Set(s.pending);
     for (const row of rows) {
-      advance(s, row.epochMs, batch);
+      if (s.state === 'Finalizing' || (s.deadline !== null && row.epochMs >= s.deadline)) {
+        s.pending = [...pending];
+        advance(s, row.epochMs, batch);
+      }
       if (s.endedAt || row.epochMs < s.startedAt || (s.mode === 'light' && detail.has(row.phase))) continue;
       const id = row.operationId;
-      if (s.state === 'Finalizing' && !s.pending.includes(id)) continue;
-      if (row.phase === 'attempt' && id && !s.pending.includes(id)) {
-        if (s.pending.length >= 256) {
-          s.gaps++;
-          continue;
-        }
-        s.pending.push(id);
-      } else if (id && !s.pending.includes(id) && row.phase !== 'notification') continue;
+      if (s.state === 'Finalizing' && !pending.has(id)) continue;
+      if (row.phase === 'attempt' && id && !pending.has(id)) {
+        pending.add(id);
+      } else if (id && !pending.has(id) && row.phase !== 'notification') continue;
       if ((row.phase === 'terminal' && row.state !== 'uncertain') || row.phase === 'rejection')
-        s.pending = s.pending.filter((x) => x !== id);
+        pending.delete(id);
       append(s, row, batch);
     }
+    s.pending = [...pending];
     if (stop && s.mode === 'heavy' && s.state === 'Recording' && snapshot) s.finalState = snapshot;
-    advance(s, clock(), batch, stop);
+    // Don't expire an earlier batch using the flush time of a later batch.
+    if (stop) advance(s, requestedAt, batch, true);
+    if (!rows.length || (!queued.length && outstanding <= rows.length)) advance(s, clock(), batch);
     if (batch.length || s.gaps !== current.gaps || s.state !== current.state) await persist(s, batch);
   }
   const ready = serial(async () => {
     if (!factory) return;
     db = await openDB(factory);
-    const all = await list();
-    const reports = all.filter(ordinary);
-    current = reports.find((s) => !s.endedAt) ?? reports.at(-1);
-    view = all.find((s) => s.console && !s.endedAt);
+    // Single paged boot pass is compatible with v1 stores, including pre-upgrade sessions.
+    for await (const page of catalog()) for (const s of page) {
+      if (s.console) {
+        if (!s.endedAt) view = s;
+      } else {
+        reportCount++;
+        if (!current || !s.endedAt || (current.endedAt && current.startedAt < s.startedAt)) current = s;
+      }
+    }
     if (view) {
       if (view.mode === 'CAPPED') {
         const range = IDBKeyRange.bound([view.sessionId, 0], [view.sessionId, view.newest]);
@@ -404,9 +438,22 @@ export function recorder(
   }).catch(() => {
     failure = true;
   });
-  async function list() {
-    const rows = await request(db.transaction('sessions').objectStore('sessions').getAll());
-    return rows.sort((a, b) => a.startedAt - b.startedAt);
+  let reportCount = 0;
+  async function* catalog(after) {
+    for (;;) {
+      const range = after ? IDBKeyRange.lowerBound(after, true) : null;
+      const page = await request(db.transaction('sessions').objectStore('sessions').getAll(range, limits.batch));
+      if (!page.length) return;
+      yield page;
+      if (page.length < limits.batch) return;
+      after = page.at(-1).sessionId;
+    }
+  }
+  async function lookup(id) {
+    return request(db.transaction('sessions').objectStore('sessions').get(id));
+  }
+  async function list(after) {
+    return (await catalog(after).next()).value ?? [];
   }
   function flush() {
     scheduled = false;
@@ -419,7 +466,8 @@ export function recorder(
         });
         await commit(rows);
       })
-        .catch(() => {
+        .catch((e) => {
+          if (current) current.storageError = e?.name === 'QuotaExceededError' ? 'QUOTA_EXCEEDED' : 'RECORDING_STORAGE';
           lost += rows.length;
           failure = true;
         })
@@ -458,27 +506,22 @@ export function recorder(
     }
   }
   async function control(action, options = {}, snapshot = null) {
+    const requestedAt = action === 'stop' ? clock() : null;
     await ready;
     while (queued.length) flush();
     return serial(async () => {
       if (!db) throw Error('RECORDING_UNAVAILABLE');
-      await commit([], action === 'stop', snapshot);
+      if (action === 'stop' && options.sessionId && options.sessionId !== current?.sessionId)
+        throw Error('SESSION_MISMATCH');
+      await commit([], action === 'stop', snapshot, requestedAt);
       if (action === 'start') {
-        const { name = '', hours = 4, mode = 'light' } = options;
-        const now = clock(),
-          deadline = now + Math.round(hours * 3600000);
-        if (
-          active() ||
-          !['light', 'heavy'].includes(mode) ||
-          typeof name !== 'string' ||
-          name.length > 80 ||
-          !Number.isFinite(hours) ||
-          !Number.isSafeInteger(deadline) ||
-          deadline <= now ||
-          deadline > 8.64e15
-        )
+        const { name = '', mode = 'light' } = options;
+        if (active() || !['light', 'heavy'].includes(mode) || typeof name !== 'string' || name.length > 80)
           throw Error('RECORDING_INVALID');
-        if ((await list()).filter(ordinary).length >= limits.sessions) throw Error('REPORT_LIMIT');
+        const now = clock(), effective = policy(options, now);
+        const deadline = effective.recording_hours === 'unlimited' ? null :
+          now + Math.round(effective.recording_hours * 3600000);
+        if (reached(reportCount, effective.report_limit)) throw Error('REPORT_LIMIT');
         const s = {
           schemaVersion: 1,
           build,
@@ -502,27 +545,34 @@ export function recorder(
           coverage: mode === 'heavy' ? 'essential and detail' : 'essential',
           detail: [...detail],
           clock: 'UTC ms, monotonic ms per context',
-          limits,
+          effective,
+          limits: { ...limits, sessions: effective.report_limit, events: effective.event_limit, detail: effective.detail_limit },
         };
         const batch = [];
         append(s, event('recorder', 'start'), batch);
         await persist(s, batch);
+        reportCount++;
         failure = false;
         lost = 0;
       }
       if (action === 'forget') {
         const id = options.sessionId;
-        if (!options.confirmed || !(await list()).some((s) => s.sessionId === id && s.endedAt))
+        const selected = await lookup(id);
+        if (!options.confirmed || !selected?.endedAt)
           throw Error('REPORT_LOCKED');
         await remove(id);
+        if (ordinary(selected)) reportCount--;
         if (current?.sessionId === id) current = null;
       }
-      const reports = await list();
+      if (options.compact) return { current, reportCount, failure };
+      const reports = options.select ? [await lookup(options.select)].filter(Boolean) : await list(options.after);
+      const next = reports.length === limits.batch ? reports.at(-1).sessionId : null;
+      reports.sort((a,b) => a.startedAt - b.startedAt);
       if (view?.storageError) {
         const idx = reports.findIndex((r) => r.sessionId === view.sessionId);
         if (idx >= 0) reports[idx] = view;
       }
-      return { current, reports, failure };
+      return { current, reports, failure, reportCount, next };
     });
   }
   return {
@@ -673,7 +723,7 @@ async function rollingSnapshot(selected, factory) {
 
 export async function exportReport(session, format, factory = globalThis.indexedDB, sink) {
   if (!session || !['json', 'jsonl'].includes(format)) throw Error('REPORT_INVALID');
-  if (!sink && session.mode === 'UNCAPPED') throw Error('STREAM_REQUIRED');
+  if (!sink && (session.mode === 'UNCAPPED' || session.effective)) throw Error('STREAM_REQUIRED');
   const lines = format === 'jsonl',
     parts = [];
   const write = (chunk) => (sink ? sink.write(chunk) : parts.push(chunk));
