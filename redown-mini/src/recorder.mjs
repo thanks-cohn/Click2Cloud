@@ -375,7 +375,7 @@ export function recorder(
       s.durationMs = Math.max(0, s.endedAt - s.startedAt);
       s.gaps += s.pending.length;
       append(s, event('recorder', 'finalize', { startedAt: s.startedAt }), batch);
-      s.state = s.gaps ? 'Incomplete/Error' : 'Completed';
+      s.state = s.gaps || s.storageError ? 'Incomplete/Error' : 'Completed';
     }
   }
   const active = () => ['Recording', 'Finalizing'].includes(current?.state);
@@ -383,10 +383,12 @@ export function recorder(
     if (!active()) return;
     const s = structuredClone(current),
       batch = [];
-    if (lost) {
-      s.gaps += lost;
-      append(s, event('recorder', 'gap', { pending: lost }), batch);
-      lost = 0;
+    // A quota failure can abort the gap write too. Acknowledge only durable
+    // loss records, preserving any new overruns during the transaction.
+    const missing = lost;
+    if (missing) {
+      s.gaps += missing;
+      append(s, event('recorder', 'gap', { pending: missing }), batch);
     }
     const pending = new Set(s.pending);
     for (const row of rows) {
@@ -409,7 +411,10 @@ export function recorder(
     // Don't expire an earlier batch using the flush time of a later batch.
     if (stop) advance(s, requestedAt, batch, true);
     if (!rows.length || (!queued.length && outstanding <= rows.length)) advance(s, clock(), batch);
-    if (batch.length || s.gaps !== current.gaps || s.state !== current.state) await persist(s, batch);
+    if (batch.length || s.gaps !== current.gaps || s.state !== current.state) {
+      await persist(s, batch);
+      lost -= missing;
+    }
   }
   const ready = serial(async () => {
     if (!factory) return;

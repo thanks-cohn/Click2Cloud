@@ -151,3 +151,27 @@ test('finite policy validation and truthful detail cutoff',async()=>{
   assert.equal(s.limitReached,'detail_limit');
   assert.equal(s.totals.queue,1);
 });
+
+test('a second aborted transaction cannot erase the previous recording gap', async (t) => {
+  const factory = new IDBFactory();
+  const r = recorder('0.1.18', { factory });
+  await r.control('start', { mode: 'heavy' });
+  const { IDBObjectStore } = createRequire(import.meta.url)('fake-indexeddb');
+  const add = IDBObjectStore.prototype.add;
+  const fault = t.mock.method(IDBObjectStore.prototype, 'add', function (...args) {
+    const result = add.apply(this, args);
+    queueMicrotask(() => this.transaction.abort());
+    return result;
+  });
+  r.emit('worker', 'queue');
+  await r.drain();
+  await assert.rejects(r.control('status'));
+  fault.mock.restore();
+  const { current, failure } = await r.control('stop');
+  assert.equal(failure, true);
+  assert.equal(current.gaps, 1);
+  assert.equal(current.state, 'Incomplete/Error');
+  const reopened = await recorder('0.1.18', { factory }).control('status');
+  assert.equal(reopened.current.gaps, 1);
+  assert.equal(reopened.current.state, 'Incomplete/Error');
+});
