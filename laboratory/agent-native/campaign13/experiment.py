@@ -445,8 +445,13 @@ def validate_export(data):
                 and not a.get("outputId")
             ):
                 raise ValueError("REJECTION_INVALID")
+            history_pass = (
+                plan.get("simpleStart", False)
+                and a.get("recorder") == "not-requested"
+                and a.get("historyVerification") == "HISTORY_VERIFIED"
+            )
             if a["state"] == "verified" and not (
-                a.get("recorder") == "matched"
+                (a.get("recorder") == "matched" or history_pass)
                 and a.get("outputId")
                 and a.get("sha256")
                 and a.get("proof")
