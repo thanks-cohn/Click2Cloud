@@ -115,7 +115,7 @@ POINT = """e=>{
  for(const fy of fractions) for(const fx of fractions){
    const x=l+(r-l)*fx,y=t+(d-t)*fy;
    if(document.elementFromPoint(x,y)===e)
-     return {...result,visible:true,fx:(x-b.left)/b.width,fy:(y-b.top)/b.height};
+     return {...result,visible:true,x,y,fx:(x-b.left)/b.width,fy:(y-b.top)/b.height};
  }
  return result;
 }"""
@@ -665,6 +665,8 @@ class Driver:
             xy = round(left + x * scale), round(top + y * scale)
             if not self.ui.in_menu:
                 self.ui.os.hit(*xy, ("image", "link", "document", "group", "text"))
+                self.image_anchor = (frame, target["src"], (check["x"], check["y"]),
+                                     frame.evaluate("()=>performance.timeOrigin"))
             return xy
         finally:
             handle.dispose()
@@ -738,9 +740,28 @@ class Driver:
             raise ValueError("LAYOUT_CHANGED")
         before = self.ready()
 
+        # Before opening the native menu we already verified the physical
+        # resource click. Native popup accessibility geometry can differ from
+        # the page geometry; do not remap the original screen point afterward.
+        anchor = self.image_anchor
+
         def authorize():
-            if self.ready() != before or self.locate(target) != xy:
-                raise ValueError("GESTURE_CHANGED")
+            if self.ready() != before:
+                raise ValueError("OPERATIONS_CHANGED")
+            if rc:
+                self.check_page()
+                frame, src, point, document = anchor
+                if frame.url != target["host"] or not frame.evaluate(
+                    """a=>{const e=document.elementFromPoint(...a.point);
+                    return performance.timeOrigin===a.document && e &&
+                    e.tagName==='IMG' && e.complete && e.currentSrc===a.src;}""",
+                    dict(point=point, document=document, src=src),
+                ):
+                    raise ValueError("IMAGE_ANCHOR_CHANGED")
+                # Physical.point has freshly validated the exact enabled leaf
+                # and its native popup before invoking this callback.
+            elif self.locate(target) != xy:
+                raise ValueError("LAYOUT_CHANGED")
             entry.update(point=xy, actualTop=safe(self.top), route=self.route)
             commit()
 
