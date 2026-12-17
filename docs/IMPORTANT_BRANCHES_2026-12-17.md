@@ -34,6 +34,20 @@
 
 **Recorded owner field results in the Codex request** include 1/1 independently checked Local save and 16/18 cloud slots recorded as verified (16 attempts); later 9 receipt-complete outcomes had **REPORT_LIMIT**, meaning recorder proof was unavailable—**do not infer those saves failed or succeeded from the receipts alone**. Those owner observations are not independent live-provider object readback.
 
+**The crucial missing Codex-directed clicking work — 17 commits after Source Acquisition (`0a4eee97`):**
+
+| Commit | Specific improvement | Why it matters |
+| --- | --- | --- |
+| [`9c098309`](https://github.com/thanks-cohn/Click2Cloud/commit/9c09830920) and [`4b19347c`](https://github.com/thanks-cohn/Click2Cloud/commit/4b19347c7e) | Match physical foreground/activation to the browser PID already verified through CDP rather than relying on Chrome branding or window class. | Reduces false `NOT_CHROME` and wrong-window focus decisions; still fail-closed on identity disagreement. |
+| [`da056422`](https://github.com/thanks-cohn/Click2Cloud/commit/da0564227d) | OpenCV image proposals, a grid of visible eligible image points, and diagnostic counters. | Helps the instrument discover image targets and choose actual clickable points rather than assuming a central pixel will work. |
+| [`e8aa2769`](https://github.com/thanks-cohn/Click2Cloud/commit/e8aa276984) | Validate physical hits through X11 window ancestry instead of a client-origin probe. | Avoids false physical-hit rejection when the accessibility hierarchy/window coordinates disagree. |
+| [`204b9aef`](https://github.com/thanks-cohn/Click2Cloud/commit/204b9aef2d) | Preserve verified pre-popup image point and independently authorize the final context-menu leaf. | Prevents a native popup from remapping the underlying image's screen coordinates. |
+| [`2fc3a9ec`](https://github.com/thanks-cohn/Click2Cloud/commit/2fc3a9ecee) | Independent image selection per provider; `REDOWN_PAIR_IMAGES=1` for explicit paired comparisons. | Avoids forcing an image from one provider's pass onto another provider's changing feed. |
+
+These were deliberate, targeted **Python-driven native click/selection fixes**. They are different from the extension's **source-acquisition byte-fetch enhancements**, and different from the **later large Codex recorder/History expansion**. The commit sequence also added separately pinned, hash-verifying, rollback-capable installers: `56c3c1cd` (PID), `09e7e17b` (vision), `99b9bc7a` (X11), `2f30bf0a` (menu), and `ed653f01` (independent targets). The subsequent commits `f1ecc064`, `c335fde0`, `0465653d` and `439cdd28` expanded **Codex instructions** rather than delivering the later recorder implementation.
+
+**Evidence and qualification boundary:** The owner work order preserves 1/1 Local physical verification and 16/18 cloud-slot recorded success (16 attempts); after independent selection, recorder exhaustion caused nine receipt-only uncertainties. These reported observations are not an all-provider object-readback benchmark or proof of universal clicking superiority. The later Codex branch inherits these fixes, but its additional instrumentation work is a separate stage.
+
 **Critical boundary:** This is the **selected rollback/development reference before the later large Codex recorder expansion**. The branch includes detailed **instructions requesting an uncapped recorder**, but **does not itself implement the later uncapped recorder**. The research recorder and History ownership changes belong to later branches. Do not conflate them.
 
 ### 3. Aesthetics — Cluddy and allowance UI
@@ -85,7 +99,7 @@ These relationships were verified with GitHub compare/merge-base results: zero c
 | Feature or evidence | Primary owner | Caveat |
 | --- | --- | --- |
 | Cross-origin website bytes, redirects, original Local file hashes | Source acquisition | Not a cloud-success guarantee |
-| Native hit verification, popup coordinate handling, provider image independence | Golden Calf repair | Recorder limits still exist in earlier Mini |
+| CDP-bound browser PID, OpenCV clickable-point proposals, X11 native-hit ancestry, popup-coordinate preservation and provider image independence | Golden Calf repair | Targeted click fixes and owner field evidence; recorder limits still exist in earlier Mini |
 | Uncapped research recording, paging, high-volume qualification | **Later supporting Codex branch**, not selected primary | Do not silently graft it back; qualify independently |
 | Cluddy, shelf header, allowance drawer, theme design references | Aesthetics graft 02 | Visual reference ≠ deployment/authorization |
 | Supabase SQL, Stripe webhook, lease rules, refund/dispute backend | Licensing .917 | Sandbox tested; production unqualified |
