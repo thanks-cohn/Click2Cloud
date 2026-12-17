@@ -1,0 +1,4 @@
+Start Right-click only 4 ['onedrive-root', 'onedrive-folder']
+Start Screenshots only 2 ['onedrive-root', 'onedrive-folder']
+Start All 6 ['onedrive-root', 'onedrive-folder']
+PASS · Tk defaults, custom trust interlock, All, blocked setup and report

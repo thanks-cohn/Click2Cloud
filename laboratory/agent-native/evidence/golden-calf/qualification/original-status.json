@@ -1,0 +1,17 @@
+{
+  "build": "0.1.17",
+  "limits": {
+    "report_limit": 8,
+    "event_limit": 20000,
+    "detail_limit": 16000,
+    "recording_hours": 4,
+    "finalization_timeout": 15
+  },
+  "reports": 8,
+  "events": 68,
+  "storage": {
+    "usage": 2860169,
+    "quota": 8592794761
+  },
+  "activeLimits": null
+}

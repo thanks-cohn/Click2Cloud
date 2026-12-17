@@ -1,0 +1,17 @@
+{
+  "build": "0.1.18",
+  "metrics": {
+    "seq": 21003,
+    "details": 21000,
+    "after": 5001
+  },
+  "retained": 11,
+  "reportsDigest": "4ae13db741efdcd09a5eb6238ad8bc4a59a18c501f4ae9a8d617343d9abafead",
+  "configDigest": "fdbdbad7d0522d74301343064870552ebc230301cbda5084338a2cffb9254cd2",
+  "operations": 38,
+  "providers": [
+    "disconnected",
+    "disconnected",
+    "disconnected"
+  ]
+}

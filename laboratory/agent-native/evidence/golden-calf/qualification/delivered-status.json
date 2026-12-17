@@ -1,0 +1,17 @@
+{
+  "build": "0.1.18",
+  "limits": {
+    "report_limit": "unlimited",
+    "event_limit": "unlimited",
+    "detail_limit": "unlimited",
+    "recording_hours": "unlimited",
+    "finalization_timeout": 120
+  },
+  "reports": 28,
+  "events": 100,
+  "storage": {
+    "usage": 6716635,
+    "quota": 8596651227
+  },
+  "activeLimits": null
+}

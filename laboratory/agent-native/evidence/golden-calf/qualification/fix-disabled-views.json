@@ -1,0 +1,125 @@
+[
+  {
+    "site": 1,
+    "ordinal": 1,
+    "observed": "2026-12-17T04:46:47.014586+00:00",
+    "viewport": {
+      "width": 1232,
+      "height": 809,
+      "scale": 1,
+      "x": 0,
+      "y": 0,
+      "nested": false,
+      "extent": 4300,
+      "view": 809,
+      "images": 0,
+      "loading": false
+    },
+    "scroll": {
+      "delta": 0,
+      "progress": "initial"
+    },
+    "scans": 1,
+    "visualMatches": 0,
+    "proposals": 37,
+    "duplicates": 0,
+    "unique": 0,
+    "domObserved": 0,
+    "newCandidates": 0,
+    "visibleCandidates": 0,
+    "rejected": {}
+  },
+  {
+    "site": 1,
+    "ordinal": 2,
+    "observed": "2026-12-17T04:46:47.584611+00:00",
+    "viewport": {
+      "width": 1232,
+      "height": 809,
+      "scale": 1,
+      "x": 0,
+      "y": 240,
+      "nested": false,
+      "extent": 4300,
+      "view": 809,
+      "images": 0,
+      "loading": false
+    },
+    "scroll": {
+      "requested": 240.0,
+      "delta": 240,
+      "progress": "full"
+    },
+    "scans": 2,
+    "visualMatches": 0,
+    "proposals": 29,
+    "duplicates": 0,
+    "unique": 0,
+    "domObserved": 0,
+    "newCandidates": 0,
+    "visibleCandidates": 0,
+    "rejected": {}
+  },
+  {
+    "site": 1,
+    "ordinal": 3,
+    "observed": "2026-12-17T04:46:47.981102+00:00",
+    "viewport": {
+      "width": 1232,
+      "height": 809,
+      "scale": 1,
+      "x": 0,
+      "y": 480,
+      "nested": false,
+      "extent": 4300,
+      "view": 809,
+      "images": 0,
+      "loading": false
+    },
+    "scroll": {
+      "requested": 240.0,
+      "delta": 240,
+      "progress": "full"
+    },
+    "scans": 3,
+    "visualMatches": 0,
+    "proposals": 30,
+    "duplicates": 0,
+    "unique": 0,
+    "domObserved": 0,
+    "newCandidates": 0,
+    "visibleCandidates": 0,
+    "rejected": {}
+  },
+  {
+    "site": 1,
+    "ordinal": 4,
+    "observed": "2026-12-17T04:46:48.471488+00:00",
+    "viewport": {
+      "width": 1232,
+      "height": 809,
+      "scale": 1,
+      "x": 0,
+      "y": 720,
+      "nested": false,
+      "extent": 4300,
+      "view": 809,
+      "images": 0,
+      "loading": false
+    },
+    "scroll": {
+      "requested": 240.0,
+      "delta": 240,
+      "progress": "full"
+    },
+    "scans": 4,
+    "visualMatches": 0,
+    "proposals": 30,
+    "duplicates": 0,
+    "unique": 0,
+    "domObserved": 0,
+    "newCandidates": 0,
+    "visibleCandidates": 0,
+    "rejected": {}
+  }
+]

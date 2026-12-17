@@ -1,0 +1,2 @@
+{"label": "unloaded1", "run": "20261217-094732-472308d2", "verified": 0, "code": 3, "wall": 5.211, "childrenCPUCumulative": 3.155, "childTreePeakBytes": 231501824, "browserCPUDelta": 2.04, "browserStartBytes": 1234997248, "browserPeakBytes": 1461194752, "browserEndBytes": 1276547072}
+{"label": "resumed-sites", "run": "20261217-094737-3d80d785", "verified": 0, "code": 0, "wall": 6.507, "childrenCPUCumulative": 5.769, "childTreePeakBytes": 210112512, "browserCPUDelta": 1.98, "browserStartBytes": 1276547072, "browserPeakBytes": 1471348736, "browserEndBytes": 1277005824}

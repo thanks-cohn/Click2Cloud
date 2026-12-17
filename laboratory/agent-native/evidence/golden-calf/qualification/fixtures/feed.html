@@ -1,0 +1,7 @@
+<!doctype html><title>Feed</title>
+<script>
+let i=0;function add(){
+ let img=document.createElement('img');img.width=450;img.height=300;img.style.display='block';img.style.marginBottom='45vh';img.loading='lazy';img.src='https://go.dev/blog/gopher/'+['header.jpg','wfmu.jpg','avatars.png','glenda.png','gopher.png'][i++%5];document.body.append(img)
+}
+onload=()=>{add();add();add()};onscroll=()=>{if(scrollY+innerHeight*2>document.body.scrollHeight)setTimeout(add,70)}
+</script><body></body>
