@@ -2046,8 +2046,8 @@
   },
   {
    "path": "redown-mini/src/recorder.mjs",
-   "sha256": "fc1f31156668a5776159d3862f7c677b2026cbd6de442b9b8da123864d8da083",
-   "lines": 764,
+   "sha256": "5e8700955291c98bfd738aa58b6a4326fcce579518f66a8de457debd1f5f2188",
+   "lines": 769,
    "symbols": {
     "policy": [
      9
@@ -2087,7 +2087,7 @@
     ],
     "RECORDING_UNAVAILABLE": [
      260,
-     513
+     518
     ],
     "CONSOLE_MODE": [
      261
@@ -2106,7 +2106,7 @@
     ],
     "RECORDING_STORAGE": [
      351,
-     470
+     475
     ],
     "advance": [
      365
@@ -2115,74 +2115,74 @@
      382
     ],
     "lookup": [
-     452
+     457
     ],
     "list": [
-     455
+     460
     ],
     "flush": [
-     458
+     463
     ],
     "QUOTA_EXCEEDED": [
-     470
+     475
     ],
     "schedule": [
-     479
+     484
     ],
     "emit": [
-     490
+     495
     ],
     "control": [
-     508
+     513
     ],
     "SESSION_MISMATCH": [
-     515
-    ],
-    "RECORDING_INVALID": [
      520
     ],
+    "RECORDING_INVALID": [
+     525
+    ],
     "REPORT_LIMIT": [
-     524
+     529
     ],
     "REPORT_LOCKED": [
-     562
+     567
     ],
     "withReportLock": [
-     591
+     596
     ],
     "range": [
-     597
+     602
     ],
     "REPORT_GAP": [
-     601,
-     711
+     606,
+     716
     ],
     "readRange": [
-     604
+     609
     ],
     "indexStore": [
-     629
+     634
     ],
     "add": [
-     637
+     642
     ],
     "EXPORT_STORAGE": [
-     653
+     658
     ],
     "rollingSnapshot": [
-     699
+     704
     ],
     "REPORT_MISSING": [
-     709
+     714
     ],
     "exportReport": [
-     724
+     729
     ],
     "REPORT_INVALID": [
-     725
+     730
     ],
     "STREAM_REQUIRED": [
-     726
+     731
     ]
    }
   },
@@ -5102,15 +5102,16 @@
   },
   {
    "path": "campaign13/recorder.test.mjs",
-   "sha256": "df3f4c20e4e77c9122e9c5d139c9ac8bd285129e43feca77759e99c4ead413c6",
-   "lines": 153,
+   "sha256": "67d9c4a797d018971a03c7c9d3aac854ef070a9de21a579a5a96ab2e1c882547",
+   "lines": 177,
    "symbols": {
     "worker": [
      22,
      83,
      97,
      147,
-     148
+     148,
+     166
     ],
     "operations": [
      28,
@@ -7872,7 +7873,7 @@
    "phase": "gap",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 388,
+   "line": 391,
    "mode": "both"
   },
   {
@@ -7880,7 +7881,7 @@
    "phase": "worker",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 432,
+   "line": 437,
    "mode": "heavy"
   },
   {
@@ -7888,7 +7889,7 @@
    "phase": "worker",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 436,
+   "line": 441,
    "mode": "heavy"
   },
   {
@@ -7896,7 +7897,7 @@
    "phase": "start",
    "producer": "recorder",
    "source": "recorder.mjs",
-   "line": 552,
+   "line": 557,
    "mode": "both"
   },
   {
