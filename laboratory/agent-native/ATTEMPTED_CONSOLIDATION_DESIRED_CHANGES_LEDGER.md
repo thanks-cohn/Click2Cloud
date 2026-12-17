@@ -1,3 +1,15 @@
+# NO CONSTRAINTS
+
+**OWNER'S PRIMARY RULE — NO ARBITRARY LIMITS, RESTRICTIONS, OR PREEMPTIVE SAFEGUARDS.**
+
+Build the generic, flag-driven Python tool **to work first**. Do **not** impose artificial caps on images, screenshots, scrolling, websites, frames, attempts, groups, duration, discovery, or operation counts. Do not invent limits to pre-solve hypothetical problems. The **only limits accepted at this stage are unavoidable realities of actual hardware, website behavior, and execution functionality**. Report those realities accurately rather than disguising them as product rules.
+
+The operator decides what to do through explicit flags. An operator-requested count or duration is **their chosen workload, not a system-imposed ceiling**. Where no limit is requested, do not silently add one. Follow actual progress and real site exhaustion. If a future constraint proves necessary, **first demonstrate a successful implementation**, then show concrete evidence of the problem and propose the smallest necessary change for separate owner approval. Never quietly introduce constraints into the design.
+
+This does **not** cancel the owner's separate architectural decision: **Python and the extension must remain independent**, and the extension is out of scope. These are the requirements of the product, not excuses to limit what the Python instrument can accomplish.
+
+---
+
 # Attempted Consolidation — Desired Changes Ledger
 
 **Created:** 2026-12-17 (America/Chicago, CST)  
@@ -19,9 +31,9 @@ Examples of the intended outcomes:
 
 The **flags are the control plane**; the URL is input data. The core execution logic remains site-agnostic, deterministic, independently timestamped, and simple. Useful features from later branches may be studied as behavior, **not merged as code or architecture**.
 
-The system is not expected to defeat site access restrictions, CAPTCHAs, logins, anti-automation measures, browser limitations, non-HTML image renderers, or endlessly changing feeds. It must report those limitations truthfully.
+Website and browser behavior may present real obstacles. **Do not preemptively forbid, skip, or cap sites based on hypothetical obstacles.** Attempt the requested generic workflow, observe what actually works, and truthfully report any real blocker.
 
-## 1. Absolute architectural rules
+## 1. Owner-defined system separation (not operational constraints)
 
 1. **No ReDown extension modification**: no source, manifest, assets, bundled ZIPs, Chrome extension settings or release changes.
 2. **Python is independent**. It controls only ordinary browser/desktop actions, its own screenshots, actions, local filesystem observations, logs and evidence.
@@ -53,12 +65,12 @@ Flags below are **desired CLI semantics**, not a statement about current CLI sup
 | `--seed N` | Set deterministic random seed | Does not guarantee dynamic websites return identical content. |
 | `--scroll-distance 0.8` | Scroll 80% of visible viewport per step | Could alternatively support pixel distance; avoid hidden page-specific movement. |
 | `--scroll-delay SECONDS` | Brief settle allowance after scroll or continuation | Prefer detecting content stability over fixed sleeps where feasible. |
-| `--max-duration SECONDS` | Optional whole-run execution budget | A safeguard, not an arbitrary image-count product cap. |
-| `--max-attempts N` | Optional preselected/failed-target budget | Never use it to silently claim completed saves. |
+| `--max-duration SECONDS` | User-selected whole-run duration, only if explicitly supplied | **No hidden default deadline**; no system-imposed duration cap. |
+| `--max-attempts N` | User-selected attempt count, only if explicitly supplied | **No hidden attempt limit**. Continue the requested discovery work while productive, reporting actual results. |
 | `--preview` | Validate options, show planned action counts and destinations, **send no input gestures** | Must not mutate extension settings. |
 | `--diagnostic-screenshot` | Save Python's own viewport evidence | Distinct from the physical ReDown `Alt+Q` screenshot action. |
 
-**Desired no-hidden-limits policy:** If the user asks for 20 or 2,000 images, the CLI must not fail because of an arbitrary historical limit such as `count <= 100`. It may accept `--count unlimited` only with truthful termination/exhaustion and resource safeguards. Technical integer, RAM, OS, time, storage and site limitations remain real and must surface explicitly. Never claim boundless real-world capability.
+**NO CONSTRAINTS policy:** Support any valid owner-requested count, including `--count unlimited`, with **no artificial product maximum, hidden deadline, hardcoded scan/scroll budget, site-count restriction, or arbitrary retry cutoff**. A run concludes when its requested goal is met, the site has genuinely run out of reachable content, or a **real, observed** technical limitation prevents execution. Existing physical hardware, website availability, and actual execution limits may be reported; do not invent rules to simulate them.
 
 **Flag combination rules:**
 - `--screenshot` alone: one screenshot unless overridden with a screenshot count.
@@ -90,7 +102,7 @@ For image saves, define one candidate loop:
 5. If no eligible new image remains, **scroll** a meaningful amount (document or correct nested scroll container), allow lazy-loaded images to appear, and rescan.
 6. If scrolling cannot advance and new content does not appear, inspect **verified continuation controls**: e.g. “Load more,” “Show more,” “More results,” “Next,” pagination, accessible equivalents. Use button/link role, location and expected content-change behavior; never indiscriminately click arbitrary page controls, advertisements, shopping actions, login prompts or destructive elements.
 7. Activate one safe continuation control, verify navigation/content advancement, rescan, and keep a record of visited pagination states to prevent loops.
-8. Repeat while progress occurs and the requested count has not been achieved. If no scroll, continuation, or new eligible image is possible, **report exhausted**, how many were attempted/verified, and why.
+8. Continue while new images, scrolling, navigation, or other real progress remains available; there is **no preset scan/scroll/click/time ceiling**. If the webpage genuinely offers no further content, **report exhausted**, how many were attempted/verified, and why.
 9. If a target is rejected **before** a save gesture commits, choose another eligible target. If a save gesture commits but delivery cannot be checked independently, **do not retry it automatically**; preserve it as uncertain.
 10. Do not tie the discovery loop to extension recorder state, internal History or operation IDs.
 
@@ -120,14 +132,14 @@ Source: commit `439cdd28`, mostly `laboratory/agent-native/campaign13/`.
 - Default discovery can shuffle image candidates; “first 20” requires deterministic visual order.
 - The baseline intentionally filters images via `document.images` / `IMG` / `currentSrc`. CSS backgrounds, canvas, video poster, shadow DOM and inaccessible/cross-origin frames can be missed; report support scope rather than asserting universal coverage.
 
-**Artificial ceilings observed in baseline (to audit and remove only as needed):**
+**Artificial ceilings observed in baseline (all incompatible with NO CONSTRAINTS; remove from the new generic path):**
 - Per-lane count `1..100`.
 - `SCAN` limits `128` images per frame scan.
 - At most `24` frames per scan.
 - `discovery_budget` capped at `120`.
 - At most `10,000` planned operations, `1,000` lanes, `257` groups.
 
-Removing caps is not an excuse for uncontrolled loops or huge unbounded work on finite systems. Prefer configurable limits, measurable progress and explicit exhaustion/blockers; remove only when they block an actual valid request.
+**Do not preserve or replace these caps with new arbitrary maxima.** The user can request their own counts and limits via flags. Detect real progress/exhaustion and report actual hardware, website or execution errors. First prove the working engine; review any proposed operational constraint only afterward and only with observed evidence.
 
 ### Where the coupling originated
 
@@ -163,7 +175,7 @@ Python must own an append-only or durable action ledger with, at minimum:
 
 For cloud destinations, a physical gesture is **not** proof of upload; until a separately authorized independent external check is available, classify cloud delivery as **unverified**. Preserve the evidence, don't invent success.
 
-## 7. Minimal validation ladder (stop after actual success)
+## 7. Functional proof milestones (not workload ceilings)
 
 **Phase A — pure audit:** Confirm existing interfaces and exact blockers. No functional changes.
 
@@ -171,7 +183,7 @@ For cloud destinations, a physical gesture is **not** proof of upload; until a s
 
 **Phase C — one physical Local save:** One ordinary visible image; use existing Golden Calf PID/window/point/menu safety; preconfigured Local menu target; independently observe a new stable Local file. Prove no recorder or operation-journal calls.
 
-**Phase D — first 20:** One provided search/gallery URL; sequential distinct image discovery, scroll as needed, safe continuation if genuinely necessary; no hidden 100-image hard stop; record the requested, dispatched, verified and shortfall counts separately.
+**Phase D — first 20:** One provided search/gallery URL; sequential distinct image discovery, scroll, load more and paginate as needed. **20 is merely an example requested workload, never a maximum.** Record requested, dispatched, verified and shortfall counts separately.
 
 **Phase E — varied sites:** Run the *same* flags and logic against at least two additional permitted/free image sites. Note thumbnail differences, lazy loading, inaccessible media and exhausted pages; no site-specific branches.
 
@@ -179,7 +191,7 @@ For cloud destinations, a physical gesture is **not** proof of upload; until a s
 
 On each phase: preserve original `439cdd28` physical clicking regression coverage, run tests that exist, and halt feature expansion on serious regressions. Do not weaken browser ownership or physical hit verification just to pass.
 
-## 8. Strict minimal-change / stop rules
+## 8. Minimal-scope implementation rules — no operational limits
 
 - No code changes are authorized by this ledger alone.
 - No Codex requests or agents. No extension source/artifact changes.
@@ -187,7 +199,7 @@ On each phase: preserve original `439cdd28` physical clicking regression coverag
 - Make the **smallest source change justified by a reproduced blocker**; avoid speculative helpers, flags or additional abstractions.
 - Do not execute gestures on untrusted pages without explicit operator invocation; preview must remain input-free.
 - Log and preserve failures; never silently skip target identity checks, invent “verified” results or blindly repeat an uncertain save.
-- Once the specified test succeeds and relevant regression tests pass, **stop**. A follow-up phase requires a new deliberate decision.
+- Finish each selected feature and prove it works. **Do not interpret a test milestone as an arbitrary cap on future workloads or future development.** Any additional operational constraint requires a demonstrated need after successful implementation and separate owner approval.
 
 ## 9. Running change ledger (append evidence, do not rewrite history)
 
@@ -196,9 +208,10 @@ On each phase: preserve original `439cdd28` physical clicking regression coverag
 | 2026-12-17 | Branch baseline | Created `attempted-consolidation-2026-12-17-0518-CST-LATEST` from `439cdd28`. | Completed | Branch base ancestry |
 | 2026-12-17 | Read-only audit | Screenshot workflow unnecessarily calls image `locate()`; browser shortcut itself targets viewport. | Confirmed source finding; not repaired | `chrome_images.py`, `windows14.py` |
 | 2026-12-17 | Read-only audit | Python controls extension recorder, config and operation journals; the coupling predates repair. | Confirmed source finding; not repaired | `chrome_images.py`, `b42a07e2` |
-| 2026-12-17 | Desired interface | Generic URL + flags; screenshots, scroll-screenshots, native image saves, deterministic ordering, safe continuation and no arbitrary product caps. | **Desired; not implemented** | Sections 2–3 |
+| 2026-12-17 | Desired interface | Generic URL + flags; screenshots, scroll-screenshots, native image saves, deterministic ordering, continuation and **NO CONSTRAINTS**. | **Desired; not implemented** | Top-level rule, Sections 2–3 |
 | 2026-12-17 | Architecture | Separate Python/extension; independent Python evidence; later offline timestamp-only reconciliation under its own contract. | **Required design constraint; not yet achieved** | Sections 1 and 6 |
 | 2026-12-17 | Documentation | Created this desired changes ledger only. | Completed | This file |
+| 2026-12-17 | Owner correction | **NO CONSTRAINTS** is the highest-priority requirement. No invented caps, deadlines, scroll/scan/retry maxima or preemptive restrictions. Prove functionality first; seek approval for a constraint only after showing real evidence. | **Documented; not yet implemented** | Top of this ledger |
 | TBD | Implementation | Source changes, live field tests and qualifications. | **Not started** | Append exact commits/test results when performed |
 
 **Immediate next action when authorized:** choose one observed failing screenshot or Local gesture and fix *only its narrow Python-side prerequisite*, then verify before proceeding. This file does not authorize starting implementation automatically.
