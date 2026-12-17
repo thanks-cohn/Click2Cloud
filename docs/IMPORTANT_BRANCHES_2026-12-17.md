@@ -3,6 +3,36 @@
 **Repository:** https://github.com/thanks-cohn/Click2Cloud  
 **Scope:** Owner-selected recent milestones and support branches. This is a **historical comparison / preservation map**, not a claim that these branches can be merged without integration work or that all features are production-qualified.
 
+## FIRST VERIFIED RIGHT-CLICK SAVING MILESTONE — owner priority
+
+**Branch:** [`source-acquisition-parity`](https://github.com/thanks-cohn/Click2Cloud/tree/source-acquisition-parity)  
+**Commit:** [`0a4eee978e377f18e9df90781ce19c835fab7c07`](https://github.com/thanks-cohn/Click2Cloud/commit/0a4eee978e377f18e9df90781ce19c835fab7c07)  
+**Installable builds:** ReDown Mini **0.1.17** and Python Research Kit **0.1.20**.  
+**Owner's historical designation:** This is the **first demonstrated successful right-click saving fix** in the current milestone sequence, not merely a byte-fetch experiment or a precursor to later Golden Calf automation fixes.
+
+This release documented the end-to-end Chrome workflow: select a displayed image, use the **native right-click → ReDown → destination** menu, and verify the Local output and Shelf History. It also corrected **cross-origin source acquisition without page CORS**, redirected image delivery, long-running saves even after the source tab closes, and original MP4 byte integrity. The source-byte and native-save result is the milestone; later Python clicking instrument changes must be described separately, not credited with first fixing right-click saves.
+
+| Recorded acceptance | Result |
+| --- | --- |
+| Packaged physical Local campaign | **8/8 verified outputs, 9 attempts** |
+| JavaScript / Python tests | **146/146 and 93/93 passed** |
+| Cross-origin native saving; redirected image saving | **Passed** |
+| Concurrent 32-second saves after originating tab closed | **Passed** |
+| MP4 original-byte integrity | **Passed** |
+| Three-provider cloud campaign | **36 slots skipped** (cloud accounts disconnected) |
+
+In its controlled comparison, Mini matched Base v4 on a direct PNG and saved a redirected WebP that the tested Base failed to deliver. **Qualification limits:** that comparison does not establish all-around superiority over Base v4; cloud parity, inaccessible external sites and Windows physical acceptance remained unverified.
+
+**Owner handoff:**
+- [Installable Mini 0.1.17 ZIP](https://github.com/thanks-cohn/Click2Cloud/raw/source-acquisition-parity/laboratory/agent-native/evidence/source-acquisition-parity/redown-mini-0.1.17-unpacked.zip)
+- [Research Kit 0.1.20 ZIP](https://github.com/thanks-cohn/Click2Cloud/raw/source-acquisition-parity/laboratory/agent-native/evidence/source-acquisition-parity/redown-mini-0.1.20-research-kit.zip)
+- [Evidence and SHA256 checksums](https://github.com/thanks-cohn/Click2Cloud/tree/source-acquisition-parity/laboratory/agent-native/evidence/source-acquisition-parity)
+- [Installation and owner commands, including `run --all`](https://github.com/thanks-cohn/Click2Cloud/blob/source-acquisition-parity/laboratory/agent-native/campaign13/PARITY.md)
+
+**Do not confuse:** `golden-calf-instrument-repair` builds on this foundation with browser focus, OpenCV target proposals, X11 physical-hit checks and context-menu coordinate corrections; `codex/golden-calf-instrument` subsequently expands the testing/recording instrument. Neither replaces the original `source-acquisition-parity` achievement or its distinct evidence.
+
+---
+
 ## 0. Shared foundation — nearest common ancestor of the four primary branches
 
 **Commit:** [`5d151d7538807af87b007eb356cdeb8ea98da818`](https://github.com/thanks-cohn/Click2Cloud/commit/5d151d7538807af87b007eb356cdeb8ea98da818)  
