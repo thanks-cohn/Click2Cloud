@@ -64,6 +64,17 @@ class Policy(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.preview("--all --report-limit 9")
 
+    def test_simple_start_is_opt_in_and_only_for_image_campaigns(self):
+        default = self.preview("--all --right-click --count 1")
+        simple = self.preview("--all --right-click --count 1 --simple-start")
+        self.assertFalse(default["simpleStart"])
+        self.assertTrue(simple["simpleStart"])
+        self.assertEqual(default["planned"], simple["planned"])
+        with self.assertRaises(ValueError):
+            self.preview("--discover-only --simple-start")
+        with self.assertRaises(ValueError):
+            self.preview("--all --simple-start --simple-start")
+
     def test_options(self):
         research.dispatch(
             "campaigns defaults --screenshot-target image --max-scans unlimited --count 101 --scroll-pixels 200".split()
