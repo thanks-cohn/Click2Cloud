@@ -75,6 +75,38 @@ class Policy(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.preview("--all --simple-start --simple-start")
 
+    def test_simple_start_does_not_take_ownership_of_recorder(self):
+        driver = Driver.__new__(Driver)
+        driver.simple_start = True
+        driver.call = Mock(return_value={"positions": [
+            {"provider": "dropbox", "id": "dropbox-root", "ready": True}
+        ]})
+        driver.begin_recording = Mock(side_effect=AssertionError("must not start"))
+        row = {}
+        driver.route_for({"provider": "dropbox"}, row)
+        self.assertEqual(row["route"], "dropbox-root")
+        driver.begin_recording.assert_not_called()
+
+    def test_rendered_history_verification_matches_identity(self):
+        driver = Driver.__new__(Driver)
+        driver.shelf = Mock()
+        driver.guard = Mock()
+        driver.lane = {"view_timeout": 1, "poll_interval": 0.001}
+        driver.shelf.evaluate.side_effect = [None, {
+            "label": "Operation abc · native · complete · now · 1 · OK",
+            "output": True,
+        }]
+        self.assertEqual(
+            driver.verify_rendered_history({"id": "abc"}, {"id": "out-1"}),
+            "HISTORY_VERIFIED",
+        )
+        driver.shelf.evaluate.side_effect = [None, {
+            "label": "Operation abc · native · complete · now · 1 · OK",
+            "output": False,
+        }]
+        with self.assertRaisesRegex(ValueError, "HISTORY_MISMATCH"):
+            driver.verify_rendered_history({"id": "abc"}, {"id": "out-2"})
+
     def test_options(self):
         research.dispatch(
             "campaigns defaults --screenshot-target image --max-scans unlimited --count 101 --scroll-pixels 200".split()
