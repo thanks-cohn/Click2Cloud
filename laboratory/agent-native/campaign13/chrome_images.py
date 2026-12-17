@@ -1132,8 +1132,12 @@ class Driver(Recorder):
             # that REDOWN's separate recorder was correlated.
             from datetime import datetime
 
-            if datetime.fromisoformat(op["started"].replace("Z", "+00:00")).timestamp() < (
-                datetime.fromisoformat(entry["started"].replace("Z", "+00:00")).timestamp() - 1
+            # Mini's operation timestamps are epoch milliseconds, while
+            # Python's own attempt timestamps are ISO-8601 UTC.
+            observed_ms = op["started"]
+            if not isinstance(observed_ms, (int, float)) or (
+                observed_ms < 1000 * datetime.fromisoformat(entry["started"]).timestamp() - 1000
+                or observed_ms > 1000 * time.time() + 1000
             ):
                 raise ValueError("HISTORY_TIMESTAMP_MISMATCH")
             entry["recorder"] = "not-requested"
