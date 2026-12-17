@@ -155,6 +155,18 @@ def execute(plan, report, driver, save, notify=lambda _: None):
                                 driver.act(target, entry, commit)
                             except Exception as ex:
                                 if entry.get("started") is None:
+                                    code = error(ex)
+                                    if code in ("IMAGE_ANCHOR_CHANGED", "TARGET_CHANGED", "LAYOUT_CHANGED"):
+                                        row.setdefault("rejectedTargets", []).append(
+                                            dict(
+                                                slot=slot["index"],
+                                                action=action,
+                                                image=target["identity"],
+                                                code=code,
+                                            )
+                                        )
+                                        save()
+                                        continue
                                     raise
                                 entry.update(state="unknown", code=error(ex))
                                 entry.setdefault("reconciliation", "review required")
@@ -174,8 +186,6 @@ def execute(plan, report, driver, save, notify=lambda _: None):
                                 continue
                             slot.update(state=entry["state"], reason=entry.get("code"))
                             save()
-                            if entry["state"] == "unknown":
-                                raise ValueError("RECONCILIATION_REQUIRED")
                             break
                 except Exception as ex:
                     if error(ex) == "SOURCE_FAILURE_LIMIT_REACHED":

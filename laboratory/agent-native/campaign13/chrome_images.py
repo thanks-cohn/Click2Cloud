@@ -729,52 +729,84 @@ class Driver:
                 return target
             if not self.initial_scan_done:
                 self.initial_scan_done = True
+                self.stagnant_scrolls = 0
                 self.scan()
                 continue
             moved = self.scroll_step()
             new_count = self.scan()
-            if not moved and new_count == 0:
-                if self.continue_discovery(self.lane.get("continuation", "none")):
-                    self.scan()
-                    continue
-                if index < len(paired):
-                    raise ValueError("PAIRED_TARGET_UNAVAILABLE")
-                return None
+            if moved or new_count > 0:
+                self.stagnant_scrolls = 0
+                continue
+            self.stagnant_scrolls = getattr(self, "stagnant_scrolls", 0) + 1
+            if self.stagnant_scrolls < 2:
+                continue
+            if self.continue_discovery(self.lane.get("continuation", "none")):
+                self.stagnant_scrolls = 0
+                self.scan()
+                continue
+            if index < len(paired):
+                raise ValueError("PAIRED_TARGET_UNAVAILABLE")
+            return None
 
     def scroll_step(self):
         distance = self.lane.get("scroll_distance")
-        moved = self.page.evaluate(
+        before = self.page.evaluate(
             """dist => {
                 const dy = dist || Math.max(1, Math.round(window.innerHeight * 0.72));
-                const beforeY = window.scrollY;
+                const state = {
+                    winY: window.scrollY,
+                    winH: document.documentElement ? document.documentElement.scrollHeight : 0,
+                    nested: false,
+                    nestTop: 0,
+                    nestH: 0,
+                };
                 window.scrollBy(0, dy);
-                if (window.scrollY !== beforeY) return true;
-                let best = null;
-                let bestArea = 0;
-                for (const el of document.querySelectorAll('*')) {
-                    const style = getComputedStyle(el);
-                    if (!/(auto|scroll)/.test(style.overflowY)) continue;
-                    if (el.scrollHeight <= el.clientHeight + 2) continue;
-                    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) continue;
-                    const rect = el.getBoundingClientRect();
-                    const area = rect.width * rect.height;
-                    if (area > bestArea) {
-                        bestArea = area;
-                        best = el;
+                if (window.scrollY === state.winY) {
+                    let best = null;
+                    let bestArea = 0;
+                    for (const el of document.querySelectorAll('*')) {
+                        const style = getComputedStyle(el);
+                        if (!/(auto|scroll)/.test(style.overflowY)) continue;
+                        if (el.scrollHeight <= el.clientHeight + 2) continue;
+                        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) continue;
+                        const rect = el.getBoundingClientRect();
+                        const area = rect.width * rect.height;
+                        if (area > bestArea) {
+                            bestArea = area;
+                            best = el;
+                        }
+                    }
+                    if (best) {
+                        state.nested = true;
+                        state.nestTop = best.scrollTop;
+                        state.nestH = best.scrollHeight;
+                        best.dataset.redownScrollTarget = '1';
+                        best.scrollTop += dy;
                     }
                 }
-                if (best) {
-                    const prev = best.scrollTop;
-                    best.scrollTop += dy;
-                    return best.scrollTop !== prev;
-                }
-                return false;
+                return state;
             }""",
             distance,
         )
         delay = self.lane.get("scroll_delay")
         self.wait(delay if delay is not None else max(0.25, self.lane["ui_settle"]))
-        return bool(moved)
+        return bool(
+            self.page.evaluate(
+                """before => {
+                    const winH = document.documentElement ? document.documentElement.scrollHeight : 0;
+                    if (window.scrollY !== before.winY || winH > before.winH) return true;
+                    if (before.nested) {
+                        const el = document.querySelector('[data-redown-scroll-target="1"]');
+                        if (el) {
+                            delete el.dataset.redownScrollTarget;
+                            return el.scrollTop !== before.nestTop || el.scrollHeight > before.nestH;
+                        }
+                    }
+                    return false;
+                }""",
+                before,
+            )
+        )
 
     def continue_discovery(self, mode):
         if mode == "none":
