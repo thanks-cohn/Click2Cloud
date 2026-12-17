@@ -142,6 +142,20 @@ class Launcher:
         ttk.Button(limits, text="Export Latest", command=self.export).pack(
             side="left", padx=5
         )
+        self.scroll_distance = tk.StringVar(value="")
+        self.scroll_delay = tk.StringVar(value="")
+        for text, var in [
+            ("Scroll px", self.scroll_distance),
+            ("Scroll delay", self.scroll_delay),
+        ]:
+            ttk.Label(limits, text=text).pack(side="left", padx=(6, 0))
+            ttk.Entry(limits, width=5, textvariable=var).pack(side="left", padx=(3, 4))
+        ttk.Label(limits, text="Continuation").pack(side="left", padx=(6, 0))
+        self.continuation = ttk.Combobox(
+            limits, values=["none", "load-more", "next-page", "auto"], state="readonly", width=10
+        )
+        self.continuation.current(0)
+        self.continuation.pack(side="left", padx=(3, 4))
         filters = ttk.Frame(frame)
         filters.grid(row=9, column=0, columnspan=2, sticky="ew", pady=(6, 0))
         for field, choices in [
@@ -520,6 +534,12 @@ class Launcher:
             flags += ["--campaigns", self.campaigns.get()]
         if self.seconds.get().strip():
             flags += ["--max-seconds", self.seconds.get()]
+        if self.scroll_distance.get().strip():
+            flags += ["--scroll-distance", self.scroll_distance.get().strip()]
+        if self.scroll_delay.get().strip():
+            flags += ["--scroll-delay", self.scroll_delay.get().strip()]
+        if self.continuation.get() != "none":
+            flags += ["--continuation", self.continuation.get()]
         return flags
 
     def inspect(self):

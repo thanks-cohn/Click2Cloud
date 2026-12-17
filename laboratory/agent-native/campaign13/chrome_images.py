@@ -57,7 +57,7 @@ SCAN = """() => Array.from(document.images).filter(e=>{
  style.visibility==='visible' && Number(style.opacity)>0 && !e.closest('[aria-hidden=true]') &&
  !/\\b(ads?|advertisement|sponsor(ed)?|logo|avatar|icon|tracking)\\b/i.test([e.alt,e.className,e.id].join(' ')) &&
  /^https?:/.test(e.currentSrc)
-}).slice(0,128).map(e=>e.currentSrc)"""
+}).map(e=>e.currentSrc)"""
 # Local visual proposals; DOM and native hit checks retain click authority.
 def visual_points(png):
     import cv2
@@ -437,7 +437,8 @@ class Driver:
         self.key = (l["group"], l["_url"], l["seed"])
         if os.environ.get("REDOWN_PAIR_IMAGES") != "1":
             self.key += (l["campaign"], l["provider"], self.route)
-        self.budget = l["discovery_budget"]
+        self.initial_scan_done = False
+        self.visited_pages = {self.top}
 
     def check_page(self):
         self.ui.focus()
@@ -559,7 +560,7 @@ class Driver:
         self.check_page()
         self.scan_count += 1
         observed = 0
-        for frame in self.page.frames[:24]:
+        for frame in self.page.frames:
             try:
                 sources = frame.evaluate(SCAN)
                 if frame == self.page.main_frame:
@@ -602,6 +603,7 @@ class Driver:
                                      rejected=dict(self.discovery_rejections))
         if self.scan_count <= 3 or batch or self.scan_count % 5 == 0:
             self.notify(f"Discovery {self.scan_count}: vision={len(vision)}, images={observed}, new={len(batch)}")
+        return len(batch)
 
     def locate(self, target, scroll=False):
         self.check_page()
@@ -725,15 +727,97 @@ class Driver:
                 if index >= len(paired):
                     paired.append(target["src"])
                 return target
-            if self.budget <= 0:
+            if not self.initial_scan_done:
+                self.initial_scan_done = True
+                self.scan()
+                continue
+            moved = self.scroll_step()
+            new_count = self.scan()
+            if not moved and new_count == 0:
+                if self.continue_discovery(self.lane.get("continuation", "none")):
+                    self.scan()
+                    continue
                 if index < len(paired):
                     raise ValueError("PAIRED_TARGET_UNAVAILABLE")
                 return None
-            if self.budget != self.lane["discovery_budget"]:
-                self.page.evaluate("scrollBy(0,innerHeight*.72)")
-                self.wait(max(0.25, self.lane["ui_settle"]))
-            self.budget -= 1
-            self.scan()
+
+    def scroll_step(self):
+        distance = self.lane.get("scroll_distance")
+        moved = self.page.evaluate(
+            """dist => {
+                const dy = dist || Math.max(1, Math.round(window.innerHeight * 0.72));
+                const beforeY = window.scrollY;
+                window.scrollBy(0, dy);
+                if (window.scrollY !== beforeY) return true;
+                let best = null;
+                let bestArea = 0;
+                for (const el of document.querySelectorAll('*')) {
+                    const style = getComputedStyle(el);
+                    if (!/(auto|scroll)/.test(style.overflowY)) continue;
+                    if (el.scrollHeight <= el.clientHeight + 2) continue;
+                    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) continue;
+                    const rect = el.getBoundingClientRect();
+                    const area = rect.width * rect.height;
+                    if (area > bestArea) {
+                        bestArea = area;
+                        best = el;
+                    }
+                }
+                if (best) {
+                    const prev = best.scrollTop;
+                    best.scrollTop += dy;
+                    return best.scrollTop !== prev;
+                }
+                return false;
+            }""",
+            distance,
+        )
+        delay = self.lane.get("scroll_delay")
+        self.wait(delay if delay is not None else max(0.25, self.lane["ui_settle"]))
+        return bool(moved)
+
+    def continue_discovery(self, mode):
+        if mode == "none":
+            return False
+        kinds = ["load-more", "next-page"] if mode == "auto" else [mode]
+        for kind in kinds:
+            clicked = self.page.evaluate(
+                """kind => {
+                    const re = kind === 'load-more'
+                        ? /\\b(load\\s*more|show\\s*more|more\\s*results|view\\s*more|see\\s*more)\\b/i
+                        : /\\b(next(\\s*page)?|older)\\b|^[›»]$/i;
+                    const candidates = Array.from(document.querySelectorAll(
+                        'button, a, [role="button"], [role="link"]'
+                    ));
+                    for (const el of candidates) {
+                        if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
+                        const rect = el.getBoundingClientRect();
+                        const style = getComputedStyle(el);
+                        if (rect.width < 8 || rect.height < 8 || style.visibility !== 'visible' || Number(style.opacity) <= 0) continue;
+                        const label = (el.innerText || el.getAttribute('aria-label') || '').trim();
+                        const isNextRel = kind === 'next-page' && el.getAttribute('rel') === 'next';
+                        if (isNextRel || re.test(label)) {
+                            el.scrollIntoView({block: 'center'});
+                            el.click();
+                            return true;
+                        }
+                    }
+                    return false;
+                }""",
+                kind,
+            )
+            if clicked:
+                delay = self.lane.get("scroll_delay")
+                self.wait(delay if delay is not None else max(0.25, self.lane["ui_settle"]))
+                new_url = self.page.url
+                if new_url != self.top:
+                    if new_url in self.visited_pages:
+                        return False
+                    self.visited_pages.add(new_url)
+                    self.top = new_url
+                    self.document = self.page.evaluate("performance.timeOrigin")
+                return True
+        return False
 
     def act(self, target, entry, commit):
         lane = self.lane

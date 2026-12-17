@@ -34,6 +34,9 @@ SWITCHES = {
     "max-source-failures",
     "export",
     "total-seconds",
+    "scroll-distance",
+    "scroll-delay",
+    "continuation",
 }
 DEFAULTS = dict(
     count=2,
@@ -46,6 +49,9 @@ DEFAULTS = dict(
     max_seconds=None,
     format="all",
     sequential=False,
+    scroll_distance=None,
+    scroll_delay=None,
+    continuation="none",
     **{k: seconds(v) for k, v in TIMES.items()},
 )
 DEFAULTS.update(history_timeout=150, output_timeout=30)
@@ -163,6 +169,9 @@ def scope(args):
     q.add_argument("--sequential", action="store_true")
     q.add_argument("--url", action="append", type=url, dest="urls")
     q.add_argument("--navigation", choices=("automatic", "manual"))
+    q.add_argument("--scroll-distance", type=int)
+    q.add_argument("--scroll-delay", type=seconds)
+    q.add_argument("--continuation", choices=("none", "load-more", "next-page", "auto"))
     bounds = dict(
         count=(1, 100),
         max_attempts=(1, 10000),
@@ -190,7 +199,10 @@ def scope(args):
             seen.add(flag)
     d = vars(q.parse_args(args))
     for key, n in d.items():
-        if key in bounds:
+        if key == "scroll_distance":
+            if n <= 0:
+                raise ValueError("NUMBER_RANGE")
+        elif key in bounds:
             if not bounds[key][0] <= n <= bounds[key][1]:
                 raise ValueError("NUMBER_RANGE")
         elif isinstance(n, float) and (
@@ -289,7 +301,7 @@ def parse(argv):
         )
         if values["max_attempts"] < values["count"]:
             raise ValueError("ATTEMPT_LIMIT_BELOW_COUNT")
-        values["discovery_budget"] = min(120, 8 + values["max_attempts"] * 2)
+        values["discovery_budget"] = None
         for site in dict.fromkeys(sites):
             for provider in providers:
                 key = next(
