@@ -36,6 +36,8 @@ SWITCHES = {
     "total-seconds",
     "scroll-distance",
     "scroll-delay",
+    "min-delay",
+    "max-delay",
     "continuation",
     "continuous",
     "exhaustive",
@@ -133,6 +135,8 @@ def selected(argv):
 
 class Options(argparse.ArgumentParser):
     def error(self, message):
+        if message.startswith(("argument --min-delay:", "argument --max-delay:")):
+            raise ValueError("INVALID_DELAY_SECONDS")
         raise ValueError("INVALID_CAMPAIGN_ARGUMENTS")
 
 
@@ -183,6 +187,8 @@ def scope(args):
     q.add_argument("--navigation", choices=("automatic", "manual"))
     q.add_argument("--scroll-distance", type=int)
     q.add_argument("--scroll-delay", type=seconds)
+    q.add_argument("--min-delay", type=seconds)
+    q.add_argument("--max-delay", type=seconds)
     q.add_argument("--continuation", choices=("none", "load-more", "next-page", "auto"))
     q.add_argument("--count", type=int)
     bounds = dict(
@@ -217,6 +223,9 @@ def scope(args):
         elif key in bounds:
             if not bounds[key][0] <= n <= bounds[key][1]:
                 raise ValueError("NUMBER_RANGE")
+        elif key in ("min_delay", "max_delay"):
+            if not math.isfinite(n) or n < 0:
+                raise ValueError("DELAY_MUST_BE_FINITE_AND_NONNEGATIVE")
         elif isinstance(n, float) and (
             not math.isfinite(n)
             or n > 86400
@@ -309,6 +318,10 @@ def parse(argv):
     for group, block in enumerate(blocks, 1):
         local = scope(block)
         values = {**DEFAULTS, **defaults, **local}
+        if ("min_delay" in values) != ("max_delay" in values):
+            raise ValueError("MIN_AND_MAX_DELAY_REQUIRED")
+        if "min_delay" in values and values["min_delay"] > values["max_delay"]:
+            raise ValueError("MIN_DELAY_EXCEEDS_MAX_DELAY")
         sites = values.pop("urls", SITES)
         providers = values.pop("providers", PROVIDERS[:3])
         actions = values.pop("actions", None)

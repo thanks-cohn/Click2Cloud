@@ -36,10 +36,13 @@ class Input(Physical):
         self.os = observer(self.target)
         self.times = {key: driver.lane[key] for key in TIMES}
         self.tick = self.times["poll_interval"]
-        self.action_delay = self.times["action_delay"]
+        self.action_delay = 0 if "min_delay" in driver.lane else self.times["action_delay"]
         self.settle = self.times["ui_settle"]
 
     def point(self, name, xy, button="left", roles=(), **kwargs):
+        # Wait before the fresh hit checks and the irreversible leaf callback.
+        action = "menu-hover" if kwargs.get("hover") else "menu-select"
+        self.driver.pace("right-click" if name == "resource" else action)
         if name == "resource":
             # Empty-alt images can be omitted from the accessibility tree.
             # Use the OS document hit only after a fresh DOM pixel check.
@@ -228,6 +231,21 @@ class Driver:
                 return
             time.sleep(min(left, 0.15))
 
+    def pace(self, action):
+        if "min_delay" not in self.lane:
+            return
+        sample = self.timing_rng.uniform(self.lane["min_delay"], self.lane["max_delay"])
+        event = dict(action=action, sampledSeconds=sample)
+        self.row.setdefault("pacing", []).append(event)
+        start = time.monotonic()
+        try:
+            self.wait(min(sample, max(0, self.deadline - start)))
+        except (Exception, KeyboardInterrupt) as exc:
+            event["interrupted"] = error(exc)
+            raise
+        finally:
+            event["elapsedSeconds"] = time.monotonic() - start
+
     def call(self, operation, **params):
         t0 = time.perf_counter()
         try:
@@ -375,6 +393,8 @@ class Driver:
     def prepare(self, l, row):
         previous, self.prepared_lane = self.prepared_lane, None
         self.lane, self.row = l, row
+        if "min_delay" in l:
+            self.timing_rng = random.Random(f"pacing:{l['seed']}")
         if self.first_group != l["group"]:
             self.first_group = l["group"]
             self.wait(l["delay"])
@@ -458,6 +478,7 @@ class Driver:
         self.page.bring_to_front()
         for retry in range(l["max_retries"] + 1):
             self.guard()
+            self.pace("navigate")
             try:
                 response = self.page.goto(
                     l["_url"],
@@ -479,6 +500,7 @@ class Driver:
                 button = self.page.get_by_role("button", name=name, exact=True)
                 button.wait_for(state="visible", timeout=l["view_timeout"] * 1000)
                 if button.get_attribute("aria-pressed") != "true":
+                    self.pace("filter-click")
                     button.click()
         self.top = self.page.url
         self.document = self.page.evaluate("performance.timeOrigin")
@@ -717,6 +739,7 @@ class Driver:
             if reposition:
                 if self.exhaustive:
                     before = handle.bounding_box()
+                self.pace("scroll-to-image")
                 handle.scroll_into_view_if_needed(
                     timeout=self.lane["view_timeout"] * 1000
                 )
@@ -844,6 +867,8 @@ class Driver:
                     xy = self.locate(target, scroll, verify_hit=False)
                 except Exception as exc:
                     code = error(exc)
+                    if code in ("STOPPED", "TIME_LIMIT"):
+                        raise
                     if not scroll and code in ("TARGET_CHANGED", "IMAGE_CHANGED"):
                         self.deferred.append(target)
                         continue
@@ -932,7 +957,9 @@ class Driver:
             };
         }""")
 
-    def view(self, position=None, freeze=False):
+    def view(self, position=None, freeze=False, *, restoring=False):
+        if position is not None and not restoring:
+            self.pace("viewport-scroll")
         self.guard()
         self.check_page()
         try:
@@ -961,6 +988,7 @@ class Driver:
         self.wait(delay if delay is not None else max(0.25, self.lane["ui_settle"]))
 
     def scroll_step(self):
+        self.pace("scroll")
         distance = self.lane.get("scroll_distance")
         before = self.page.evaluate(
             """dist => {
@@ -1024,8 +1052,10 @@ class Driver:
             return False
         kinds = ["load-more", "next-page"] if mode == "auto" else [mode]
         for kind in kinds:
-            clicked = self.page.evaluate(
-                """kind => {
+            paced = "min_delay" in self.lane
+            evaluate = self.page.evaluate_handle if paced else self.page.evaluate
+            clicked = evaluate(
+                """([kind, paced]) => {
                     const re = kind === 'load-more'
                         ? /\\b(load\\s*more|show\\s*more|more\\s*results|view\\s*more|see\\s*more)\\b/i
                         : /\\b(next(\\s*page)?|older)\\b|^[›»]$/i;
@@ -1040,6 +1070,7 @@ class Driver:
                         const label = (el.innerText || el.getAttribute('aria-label') || '').trim();
                         const isNextRel = kind === 'next-page' && el.getAttribute('rel') === 'next';
                         if (isNextRel || re.test(label)) {
+                            if (paced) return el;
                             el.scrollIntoView({block: 'center'});
                             el.click();
                             return true;
@@ -1047,11 +1078,21 @@ class Driver:
                     }
                     return false;
                 }""",
-                kind,
+                [kind, paced],
             )
+            if paced:
+                # No sample for an unsuccessful continuation lookup.
+                try:
+                    if not clicked.as_element():
+                        continue
+                    self.pace("continuation-scroll")
+                    clicked.evaluate("el => el.scrollIntoView({block:'center'})")
+                    self.pace(kind)
+                    clicked.evaluate("el => el.click()")
+                finally:
+                    clicked.dispose()
             if clicked:
-                delay = self.lane.get("scroll_delay")
-                self.wait(delay if delay is not None else max(0.25, self.lane["ui_settle"]))
+                self.settle_scroll()
                 new_url = self.page.url
                 if new_url != self.top:
                     if new_url in self.visited_pages:
@@ -1124,6 +1165,7 @@ class Driver:
             finally:
                 self._record("dispatch.right-click", time.perf_counter() - t0)
         else:
+            self.pace("viewport-shortcut" if target is None else "screenshot-shortcut")
             self.ui.os.key_safe()
             authorize()
             if target is None:

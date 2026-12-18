@@ -8,6 +8,7 @@ import subprocess
 import threading
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
+import campaigns
 import research as lab
 from sites import canonical
 from routes import ROUTES
@@ -124,8 +125,10 @@ class Launcher:
             ttk.Button(buttons, text=name, command=fn).pack(side="left", padx=(0, 5))
         self.site_note = ttk.Label(frame)
         self.site_note.grid(row=6, column=0, sticky="e")
-        limits = ttk.Frame(frame)
-        limits.grid(row=8, column=0, columnspan=2, sticky="ew", pady=(9, 0))
+        settings = ttk.Frame(frame)
+        settings.grid(row=8, column=0, columnspan=2, sticky="ew", pady=(9, 0))
+        limits = ttk.Frame(settings)
+        limits.pack(anchor="w")
         self.count = tk.StringVar(value="5")
         self.campaigns = tk.StringVar(value="")
         self.seconds = tk.StringVar(value="7200")
@@ -142,6 +145,8 @@ class Launcher:
         ttk.Button(limits, text="Export Latest", command=self.export).pack(
             side="left", padx=5
         )
+        limits = ttk.Frame(settings)
+        limits.pack(anchor="w", pady=(5, 0))
         self.scroll_distance = tk.StringVar(value="")
         self.scroll_delay = tk.StringVar(value="")
         for text, var in [
@@ -156,6 +161,16 @@ class Launcher:
         )
         self.continuation.current(0)
         self.continuation.pack(side="left", padx=(3, 4))
+        timing = ttk.Frame(settings)
+        timing.pack(anchor="w", pady=(5, 0))
+        ttk.Label(timing, text="Image campaign console").pack(side="left")
+        self.min_delay = tk.StringVar()
+        self.max_delay = tk.StringVar()
+        self.seed = tk.StringVar(value=str(campaigns.DEFAULTS["seed"]))
+        for title, value in (("Min delay (s)", self.min_delay),
+                             ("Max delay (s)", self.max_delay), ("Seed", self.seed)):
+            ttk.Label(timing, text=title).pack(side="left", padx=(10, 3))
+            ttk.Entry(timing, width=10, textvariable=value).pack(side="left")
         filters = ttk.Frame(frame)
         filters.grid(row=9, column=0, columnspan=2, sticky="ew", pady=(6, 0))
         for field, choices in [
@@ -765,6 +780,37 @@ class Launcher:
             argv.append("--drive-witness")
         self.issue(argv + self.filters())
 
+    def campaign_args(self, argv):
+        # Only image commands use this planner. Explicit command values win.
+        if not (
+            argv[:2] == ["campaigns", "run"]
+            or argv[:1] == ["run"] and campaigns.selected(argv)
+        ):
+            return argv
+        seed = self.seed.get().strip()
+        fields = {
+            "--min-delay": self.min_delay.get().strip(),
+            "--max-delay": self.max_delay.get().strip(),
+            "--seed": seed if seed != str(campaigns.DEFAULTS["seed"]) else "",
+        }
+        if not any(fields.values()):
+            return argv
+        result = []
+        start = 0
+        for end in [i for i, arg in enumerate(argv) if arg == "--next"] + [len(argv)]:
+            block = argv[start:end]
+            result.extend(block)
+            flags = {arg.partition("=")[0] for arg in block}
+            if flags == {"--next"}:
+                return argv  # Preserve the parser’s empty-group error.
+            for flag, value in fields.items():
+                if value and flag not in flags:
+                    result.append(f"{flag}={value}")
+            if "--global" in flags:
+                return result + argv[end:]
+            start = end
+        return result
+
     def enter(self, event=None):
         text = self.input.get()
         self.input.delete(0, "end")
@@ -792,7 +838,7 @@ class Launcher:
             self.cursor = len(self.history)
         if argv == ["run", "--custom"] and self.trusted:
             argv += [self.trusted["path"], "--trust", self.trusted["sha256"]]
-        self.issue(argv)
+        self.issue(self.campaign_args(argv))
 
     def issue(self, argv):
         if argv == ["stop"] and self.ticket:

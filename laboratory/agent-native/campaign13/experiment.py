@@ -179,7 +179,7 @@ def photograph(driver, lane, photo, save):
         try:
             if moved and driver.continuous:
                 photo["positionRestored"] = False
-                restored = driver.view(ending["position"])
+                restored = driver.view(ending["position"], restoring=True)
                 if abs(restored["position"] - ending["position"]) > 1:
                     raise ValueError("POSITION_NOT_RESTORED")
                 photo["positionRestored"] = True
