@@ -1,0 +1,30 @@
+identity [
+  {
+    current_user: 'supabase_read_only_user',
+    ro: 'on',
+    rolcreaterole: false,
+    ddl: false,
+    collision: false,
+    role_exists: false,
+    cron: false,
+    net: false,
+    vault: false
+  }
+]
+[ { total: 11, hashes: 10, duplicate_hashes: 0, fps: 11 } ]
+activations [ { state: 'active', count: 12, ids: 12 } ]
+leases [ { state: 'signed', count: 14, ids: 14 } ]
+checkout_attempts [
+  { state: 'paid', count: 10, ids: 10 },
+  { state: 'pending', count: 2, ids: 2 }
+]
+purchases [ { state: 'paid', count: 10, ids: 10 } ]
+licenses [ { state: 'active', count: 10, ids: 10 } ]
+[ { unmapped: 2, mapped: 8 } ]
+[ { v2_vault: 0 } ]
+[ { constraints: 128 } ]
+[ { v2_migrations: 0 } ]
+deployed false
+secret listing HTTP 403
+unshared sandbox permission probe created, read match true
+expired unpaid true
