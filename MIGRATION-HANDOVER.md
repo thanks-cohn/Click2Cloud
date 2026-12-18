@@ -1,5 +1,7 @@
 # Click2Cloud · Codex environment migration
 
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Historical migration checkpoint; do not rerun provisioning, migrations, pause purchases or interpret old deployment/status assertions as current. Follow [the current owner-approved Codex request](CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
+
 **Stop point — Campaign III in progress, sandbox revision 6 deployed, production trust blocked.** This is an environment transfer, not campaign acceptance. No operational action is needed to restore the checkout. The owner stopped the prior run and authorized preservation and publication only for this turn. Wait for a new instruction to resume operational work.
 
 Repository [thanks-cohn/Click2Cloud](https://github.com/thanks-cohn/Click2Cloud), branch `stripe-rdata-integration` only. The handover commit immediately follows evidence commit `dae40d6e8d0f9da4e41895e03ecc92b02291a9a4`. Use the full handover SHA from the owner message or the branch history. Do not reset a newer checkout.

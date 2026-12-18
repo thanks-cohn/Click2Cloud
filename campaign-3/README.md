@@ -1,5 +1,7 @@
 # Campaign III · ReDown 0.1.18.30 production-readiness audit
 
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Historical Campaign III audit; pause/hold and preproduction statements document that checkpoint, not a current stop or production instruction. Preserve accepted evidence and do not repeat operations. Follow [the current owner-approved Codex request](../CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](../CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
+
 **Latest qualification** · [Results and remaining gates](QUALIFICATION.md) · [Owner commands](OWNER-CHECKS.md)
 
 **Deployment checkpoint** · [Sandbox v2 delivery and production trust](evidence/v6-delivery.md). Revision 6 and all 13 sandbox subscriptions are in place. Production purchases remain disabled. Earlier staging and upgrade instructions below are historical for this sandbox. Do not repeat them.

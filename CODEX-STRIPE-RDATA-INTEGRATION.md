@@ -1,4 +1,6 @@
 # Codex request — stripe-rdata-integration
+
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Compatible technical reference only. The Campaign IV request takes precedence on provisional enrollment, offline internal state, replica scope/placement, lowest allowances, Premium preservation, current price, checkout and UI. Follow [the current owner-approved Codex request](CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
 Repository: `thanks-cohn/Click2Cloud`
 Target branch: `stripe-rdata-integration`
 Saving and Python foundation: `screenshot-and-more` @ `49f37f38c02ef2da5e3b2225260f7d6c01c9ab5c`

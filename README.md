@@ -1,5 +1,7 @@
 # Click2Cloud — V3+1 /scaffold Chrome Product
 
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Active commercial work on this branch is Campaign IV. The Regular/Mini/research material below describes historical versions and must not be treated as the next implementation order. Follow [the current owner-approved Codex request](CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
+
 **[Download Research Kit 0.1.13](laboratory/agent-native/evidence/autonomous-research/redown-mini-0.1.13-research-kit.zip)** · [Launch with Mini 0.1.11](laboratory/agent-native/campaign13/README.md) · [Verification and limitations](laboratory/agent-native/evidence/autonomous-research/) · [Previous kit](laboratory/agent-native/evidence/simplify4gui/). The reference below describes Regular.
 
 [Current Version and engineering qualification](laboratory/agent-native/CURRENT-VERSION.md) links the local research checkpoint, package proof, and Reconstruction Reference.

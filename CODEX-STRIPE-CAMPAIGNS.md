@@ -1,4 +1,6 @@
 # Stripe Phase 1 — gated Codex campaigns
+
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Historical Campaign I–III sequencing and checkpoint instructions; do not repeat completed migrations or enforce their old stop/phase restrictions. Follow [the current owner-approved Codex request](CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
 Target branch: `stripe-rdata-integration`
 Repository: `thanks-cohn/Click2Cloud`
 Saving and Python foundation: `screenshot-and-more` @ `49f37f38c02ef2da5e3b2225260f7d6c01c9ab5c`

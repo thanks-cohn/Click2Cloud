@@ -1,4 +1,6 @@
 # ReDown Mini — right-click capability restoration and qualification
+
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Historical acquisition-parity work order. Preserve its compatible saving guarantees; its old branch-only/no-Stripe/no-RData restrictions are superseded for the current branch. Follow [the current owner-approved Codex request](../CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](../CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
 Owner-authorized active work order · 2026-12-16
 
 ## 1. Mission and immutable references

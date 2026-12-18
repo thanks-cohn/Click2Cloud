@@ -1,5 +1,7 @@
 # Campaign IV research guide
 
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Historical, separate laboratory research Campaign IV; this is not the current commercial work order. Follow [the current owner-approved Codex request](../../CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](../../CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
+
 Start from the [owner work order](../CODEX_CAMPAIGN_IV_KNOWLEDGE_PRODUCTION.md), [permanent charter](../../self-sustaining-and-understanding-aspect/README.md), [canonical capability index](Script_belongs_here.md) and [Base v4 standing ratchet](../CODEX_STANDING_BASE_V4_DELTA.md). The [Campaign III guide](CAMPAIGN-III.md) supplies the .16 replay contract and historical query syntax.
 
 ## Find evidence by question

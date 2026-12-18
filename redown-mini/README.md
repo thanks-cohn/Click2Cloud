@@ -1,5 +1,7 @@
 # ReDown 0.1.17 for Chrome
 
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Historical Mini 0.1.17 instructions and package links below are not the latest commercial release. Current baseline is 0.1.18.31; use Campaign IV and the existing redown-mini/build.mjs for the next candidate. Follow [the current owner-approved Codex request](../CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](../CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
+
 [Research Kit 0.1.20 for Windows and Linux](../laboratory/agent-native/campaign13/README.md) · [Evidence](../laboratory/agent-native/evidence/source-acquisition-parity/) · [0.1.10 rollback](../laboratory/agent-native/evidence/campaign-xiii/redown-mini-0.1.10-unpacked.zip)
 
 Ctrl+Shift+8 opens Settings and closes this window’s Shelf on Chrome 142+. Older Chrome keeps open behavior. Expand All (Development) at the bottom of Settings persists across tabs, reloads and new History entries. Concurrency has separate optional Screenshot and Right Click + limits. Debug Mode reveals Recording Sessions. Recording starts only when requested. Keep exports private.
