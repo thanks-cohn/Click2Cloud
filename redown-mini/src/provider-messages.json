@@ -1,0 +1,32 @@
+{
+  "google": {
+    "disconnected": "Let's get connected!",
+    "connecting": "Almost there!",
+    "connected": "Ready when you are!",
+    "folderPending": "Making a little home for your files…",
+    "folderReady": "All settled in!",
+    "expired": "Missed ya! Please reconnect.",
+    "error": "Oops! Let's try again."
+  },
+  "dropbox": {
+    "disconnected": "Come say hello!",
+    "connecting": "Just a little moment!",
+    "connected": "Ready to tuck things away!",
+    "folderPending": "Making room for you…",
+    "folderReady": "All tucked in!",
+    "expired": "Where did you go? Please reconnect.",
+    "error": "Oh, bother! Let's try again."
+  },
+  "onedrive": {
+    "disconnected": "Let's be friends!",
+    "connecting": "One little moment!",
+    "connected": "Ready to go!",
+    "folderPending": "Making a cozy spot…",
+    "folderReady": "Safe and sound!",
+    "expired": "Missed you! Please reconnect.",
+    "error": "A little hiccup! Let's try again."
+  },
+  "local": {
+    "ready": "Home sweet home! Saves go to Downloads."
+  }
+}

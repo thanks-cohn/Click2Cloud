@@ -4,6 +4,9 @@ import { mountReports } from './reports.mjs';
 import { presenter } from './notifications.mjs';
 import { apiVersion, commandRequest } from './api.mjs';
 import { manifestLimit } from './contract.mjs';
+import { loadProviderMessages, providerCondition, providerMessage } from './provider-messages.mjs';
+
+const providerMessages = await loadProviderMessages();
 
 const $ = id => document.getElementById(id);
 const expand = disclosures(document, chrome.storage);
@@ -252,7 +255,9 @@ function renderProviders() {
     $(provider+'-connect').disabled = db.state === 'connecting';
     $(provider+'-forget').hidden = ready || !db.connectionError;
     const problem = db.connectionError || (state[provider+'Selected'] && db.folderError);
-    $(provider+'-note').textContent = (ready ? db.label + ' · ' : '') + (problem ? explain(Error(problem)) + ' (' + problem + ')' :
+    $(provider+'-note').textContent = providerMessage(providerMessages, provider, providerCondition(provider, db, state[provider+'Selected']));
+    $(provider+'-diagnostic').hidden = !state.debug;
+    $(provider+'-diagnostic').textContent = (ready ? db.label + ' · ' : '') + (problem ? explain(Error(problem)) + ' (' + problem + ')' :
       ready ? db.folderPending ? 'Preparing /redown…' : db.folderReady ? home + ' and /redown ready.' :
         home + ' ready. Choose ' + label + ' in Settings or Screenshots.' : 'Connect with your ' + label + ' account.');
     $(provider+'-prepare').hidden = !ready || !state[provider+'Selected'] || db.folderReady || db.folderPending;
@@ -263,15 +268,18 @@ function renderProviders() {
   $('drive-state').textContent = connected ? 'Connected' : state.google.state === 'connecting' ? 'Connecting' : 'Not connected';
   $('connect').textContent = connected ? 'Log out' : 'Connect';
   const error = state.google.connectionError ?? (state.folderSelected && state.google.folderError);
-  $('drive-note').textContent = error ? explain(Error(error)) + ' (' + error + ')' : connected
+  $('drive-note').textContent = providerMessage(providerMessages, 'google', providerCondition('google', state.google, state.folderSelected));
+  $('drive-diagnostic').hidden = !state.debug;
+  $('drive-diagnostic').textContent = error ? explain(Error(error)) + ' (' + error + ')' : connected
     ? state.google.folderPending ? 'Preparing the Drive folder…' : state.folderSelected && state.google.folderReady
       ? 'My Drive/redown is ready.' : 'Choose Drive in Screenshots or Settings.'
     : 'Connect to save files to Google Drive.';
   if (state.google.authFailure && error==='GOOGLE_TOKEN_EXPIRED') {
-    $('drive-note').textContent+=' HTTP 401 · '+state.google.authFailure.stage+
+    $('drive-diagnostic').textContent+=' HTTP 401 · '+state.google.authFailure.stage+
       '. Reconnect the same account. Check History before attempting another save.';
   }
   $('prepare-folder').hidden = !connected || !state.folderSelected || state.google.folderReady || state.google.folderPending;
+  $('local-note').textContent = providerMessage(providerMessages, 'local', 'ready');
   const { providerDefaults, hasManifest, activeRules } = state.config.screenshot;
   $('toggle-rules').hidden = !hasManifest;
   $('toggle-rules').textContent = providerDefaults ? 'Resume imported rules' : 'Use saved choices';
