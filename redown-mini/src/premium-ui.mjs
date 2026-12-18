@@ -1,3 +1,4 @@
+import { checkout } from './checkout.mjs';
 import { live } from './premium-registry.mjs';
 import { premium } from './premium.mjs';
 import { el, enter, message, observe } from './membership.mjs';
@@ -29,25 +30,12 @@ unlock.onclick = async () => {
   if (busy) return;
   busy = true;
   unlock.disabled = true;
-  status.textContent = pending ? 'Checking existing checkout…' : 'Checking current price…';
+  status.textContent = pending ? "Checking existing checkout…" : "Checking current price…";
   try {
-    const quote = await premium('quote', { resume: pending });
-    const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
-      quote.amount / 100,
-    );
-    if (
-      confirm(
-        (quote.mode === 'sandbox' ? 'Test mode · ' : '') +
-          (quote.resume ? 'Resume ReDown Premium checkout for ' : 'Unlock ReDown Premium for ') +
-          amount +
-          ' USD once? Continue to Stripe.',
-      )
-    ) {
-      status.textContent = 'Opening Stripe Checkout…';
-      await premium('buy', quote);
+    if (await checkout(pending,status)) {
+      busy = false;
+      await refresh();
     }
-    busy = false;
-    await refresh();
   } catch (e) {
     status.textContent = message(e);
   } finally {

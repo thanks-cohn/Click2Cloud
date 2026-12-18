@@ -260,5 +260,15 @@ export function createOneDrive({ identity, extensionId, storage, request = fetch
     await checkParent();
     return {...proof, observedPath:(managed ? '/redown/' : '/')+proof.observedBasename};
   }
-  return {status,readiness,connect,disconnect,restore,prepareFolder,publish:transfer,reconcile:output=>transfer(output)};
+  async function replica(free) {
+    await restore();
+    const grant = current;
+    if (!folder) await prepareFolder(grant);
+    if (!grant || grant !== current) stop('ONEDRIVE_AUTH_CHANGED');
+    const remote = session(grant,generation);
+    const parent = folder.id;
+    if ((await remote.findFolder())?.id !== parent) stop('REDOWN_FOLDER_UNVERIFIED');
+    return remote.replica(parent,clientId,free);
+  }
+  return {replica,status,readiness,connect,disconnect,restore,prepareFolder,publish:transfer,reconcile:output=>transfer(output)};
 }

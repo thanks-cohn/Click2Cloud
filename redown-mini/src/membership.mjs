@@ -26,7 +26,19 @@ export async function enter() {
     focused: true,
   });
 }
+// Share one status check and one refresh timer per document.
+const observers = new Set();
+let refreshMembership, latest;
 export function observe(render) {
+  observers.add(render);
+  if (latest) render(latest);
+  refreshMembership ??= watch(state => {
+    latest = state;
+    for (const observer of observers) observer(state);
+  });
+  return refreshMembership;
+}
+function watch(render) {
   let revision = 0;
   async function refresh() {
     const n = ++revision;

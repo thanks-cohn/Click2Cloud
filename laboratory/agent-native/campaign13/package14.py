@@ -77,7 +77,7 @@ def build(destination, rev="HEAD"):
     for n in ["launch.cmd", "launch.sh", "README.md", "PARITY.md"]:
         files[n] = files[HERE + n]
     receipt = files["build-receipt.json"] = blob(
-        LAB + "evidence/source-acquisition-parity/build-receipt.json"
+        "CAMPAIGN-IV/release/build-receipt.json"
     )
     build = json.loads(receipt)
     extension = {

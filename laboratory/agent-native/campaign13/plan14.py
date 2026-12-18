@@ -8,7 +8,7 @@ from routes import ROUTES, route, timing, seconds, TIMES, OPTIONAL
 from evidence import digest
 
 KIT = "0.1.20"
-BUILD = "0.1.17"
+BUILD = "0.1.18.32"
 LEGACY_SITES = ("0.1.12", "0.1.13", "0.1.14")
 HISTORICAL = (*LEGACY_SITES, "0.1.15", "0.1.16", "0.1.17", "0.1.18", "0.1.19")
 DIAGNOSTICS_RECEIPT = "7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb"
@@ -57,6 +57,9 @@ def check_identity(p, receipt):
         p["kit"] == "0.1.19" and p["build"] == "0.1.16"
         and p["buildHash"] == "22e4204785e24ac5814f071852cc194db3d2185982c9d7bc580fe9453e24ee24"
     ):
+        photos.check_site(p["site"], p["release"])
+    elif (p["kit"] == KIT and p["build"] == "0.1.17"
+          and p["buildHash"] == "5e2493a5c82e2c4e61ed1fdf183b60177885dbb8f015a0a887ff234b93a7eb8e"):
         photos.check_site(p["site"], p["release"])
     elif (
         p["kit"] == KIT

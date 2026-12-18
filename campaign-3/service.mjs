@@ -234,7 +234,7 @@ export function service(
         c.amount === a.amount &&
         c.currency === 'usd',
     );
-    let outcome = 'eligible';
+    let outcome = 'eligible', lost = false;
     if (c.refunded === true && c.amount_refunded === a.amount) outcome = 'refunded';
     else if (c.refunded !== false || c.amount_refunded !== 0) outcome = 'review';
     else if (c.disputed === true) {
@@ -245,9 +245,10 @@ export function service(
           list.data.length &&
           list.data.every((d) => d.charge === c.id && d.livemode === live),
       );
+      lost = list.data.some(d => d.status === 'lost');
       if (!list.data.every((d) => d.status === 'won')) outcome = 'disputed';
     } else need(c.disputed === false);
-    if (inspect) return { s, outcome };
+    if (inspect) return { s, outcome, lost };
     need(outcome !== 'review', 'REVIEW');
     need(outcome === 'eligible', 'REVOKED');
     return s;
@@ -481,7 +482,15 @@ select o.*,j.cipher from job j join licensing.orders o using(id) where o.state='
         else {
           need(a?.state === 'paid', 'PENDING');
           await identity();
-          await paid(a);
+          // Only a refreshing installation can ask for a signed Free transition.
+          // Reuse authoritative Stripe verification. Never issue a lease on denial.
+          const {outcome,lost} = await paid(a,true);
+          need(outcome !== 'review','REVIEW');
+          if (outcome !== 'eligible') {
+            need(b.transition && b.transition === a.license, 'REVOKED');
+            const transition = outcome === 'refunded' || lost ? 'zero' : 'disputed';
+            return signed({transition,license:a.license,checkedAt:now()});
+          }
           need(a.license, 'REVIEW');
           let slot = await one('select * from licensing.slots where license=$1 and fp=$2', a.license, fp);
           for (let i = 1; !slot && i <= 3; i++) {
@@ -521,21 +530,24 @@ select o.*,j.cipher from job j join licensing.orders o using(id) where o.state='
         }
       }
     }
-    return {
-      certificate,
-      reply: await seal(
-        {
-          kind: 'reply',
-          iss,
-          env: p.mode,
-          fp,
-          request: b.request,
-          until: Math.min(allowed ? Number(allowed.deadline) : now() + 300, now() + 300),
-          ...data,
-        },
-        key,
-      ),
-    };
+    return signed(data);
+    async function signed(data) {
+      return {
+        certificate,
+        reply: await seal(
+          {
+            kind: 'reply',
+            iss,
+            env: p.mode,
+            fp,
+            request: b.request,
+            until: Math.min(allowed ? Number(allowed.deadline) : now() + 300, now() + 300),
+            ...data,
+          },
+          key,
+        ),
+      };
+    }
   }
   async function health() {
     await identity();

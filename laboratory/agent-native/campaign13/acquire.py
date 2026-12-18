@@ -37,7 +37,7 @@ def receipt(lab):
     packaged = root / "build-receipt.json"
     if packaged.is_file():
         return packaged
-    return lab.HERE.parent / "evidence/source-acquisition-parity/build-receipt.json"
+    return root / "CAMPAIGN-IV/release/build-receipt.json"
 
 
 def preview(lab, args):

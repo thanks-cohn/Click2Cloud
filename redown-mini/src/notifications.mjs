@@ -16,6 +16,8 @@ export const rules = [
   rule('uncertain', { type: 'save', state: 'uncertain' }, 'Save unconfirmed. Check History before retrying.', 'warning'),
   rule('pending', { type: 'save', state: 'pending' }, 'Saving… Check History for the result.', 'info'),
   rule('partial', { type: 'save', state: 'partial' }, 'Only some destinations saved. Check History.', 'warning'),
+  rule('exhausted', { type: 'save', code:'GROUP_QUOTA_EXHAUSTED' }, 'Not enough saves for this destination. Check Remaining Saves.', 'warning'),
+  rule('allowance', { type: 'save', code:'ALLOWANCE_UNAVAILABLE' }, 'Cloud allowance unavailable. Check your license and Remaining Saves.', 'warning'),
   rule('captured', { type: 'save', kind: 'screenshot', state: 'complete' }, 'Screenshot saved.'),
   rule('saved', { type: 'save', kind: 'native', state: 'complete' }, 'File saved.'),
   rule('capture-failed', { type: 'save', kind: 'screenshot', state: ['failed', 'rejected'] }, 'Screenshot failed. See History for details.', 'error'),

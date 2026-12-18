@@ -83,7 +83,7 @@ function validFilename(output) {
   catch { return false; }
 }
 
-export function createOperations(storage, downloads, { extensionId, google, dropbox, onedrive, outcome, emit = () => {}, clock = Date.now,
+export function createOperations(storage, downloads, { allowance, extensionId, google, dropbox, onedrive, outcome, emit = () => {}, clock = Date.now,
   id = crypto.randomUUID.bind(crypto) }) {
   let pending = Promise.resolve();
   const providers = {google,dropbox,onedrive};
@@ -148,7 +148,7 @@ export function createOperations(storage, downloads, { extensionId, google, drop
       if (!['pending','preparing','prepared'].includes(state))
         emit('operations','terminal',{operationId:id,gestureId:result.gestureId,stage:result.stage ?? 'delivery',state,code:result.code,startedAt:result.started});
       try {
-        outcome?.({ type: 'save', kind: result.kind, operationId: id, state, code: result.code }, result.started);
+        outcome?.({ type: 'save', kind: result.kind, operationId: id, state, code: result.code || result.outputs.find(o=>o.code)?.code }, result.started);
       } catch { /* A closed presentation surface cannot change a durable outcome. */ }
     }
     return result;
@@ -263,10 +263,13 @@ export function createOperations(storage, downloads, { extensionId, google, drop
   }
 
   async function settle(id, index, fields) {
-    return (await update(id, current => {
+    const output = (await update(id, current => {
       const latest = current.outputs[index];
       if (!terminal.has(latest.state)) Object.assign(latest, fields);
     })).outputs[index];
+    if (output.freeReservation && terminal.has(output.state))
+      void allowance?.finish(output).catch(() => {});
+    return output;
   }
 
   async function dispatchLocal(row, output, data) {
@@ -437,8 +440,18 @@ export function createOperations(storage, downloads, { extensionId, google, drop
           }
           if (lane === 'screenshot') screenshotDrive++;
           try {
-            const resolved = outputs.some(output => !output.authority) ? (payload.resolveCloud ?? payload.resolveGoogle)?.() : null;
+            let decisions;
+            if (allowance) {
+              try { decisions = await allowance.reservePlan(outputs,kind); }
+              catch { decisions = {}; }
+              if (decisions) await update(row.id, current => {
+                for (const o of current.outputs) if (decisions[o.id] === 'RESERVED') o.freeReservation = true;
+              });
+            }
+            const resolved = outputs.some(output => !output.authority && (!decisions || decisions[output.id]==='RESERVED')) ? (payload.resolveCloud ?? payload.resolveGoogle)?.() : null;
             await Promise.all(outputs.map(async output => {
+              if (decisions && decisions[output.id] !== 'RESERVED')
+                return settle(row.id, output.index, { state:'failed', code:decisions[output.id] || 'ALLOWANCE_UNAVAILABLE' });
               if (output.authority) return dispatchCloud(row, output, bytes);
               // Re-evaluate the same immutable capture plan in its original
               // order. Different actors can select the same location.
@@ -502,7 +515,7 @@ export function createOperations(storage, downloads, { extensionId, google, drop
     for (const row of await read()) {
       if (inFlight.has(row.id)) continue;
       if (row.state === 'preparing' || row.outputs.some(output => output.state === 'prepared')) {
-        await update(row.id, latest => {
+        const interrupted = await update(row.id, latest => {
           if (inFlight.has(latest.id)) return;
           if (latest.state === 'preparing' && !latest.outputs.length) {
             latest.state = 'failed';
@@ -513,6 +526,10 @@ export function createOperations(storage, downloads, { extensionId, google, drop
             output.code = 'INTERRUPTED_BEFORE_SUBMIT';
           }
         });
+        for (const output of interrupted.outputs) {
+          if (cloud(output) && output.code === 'INTERRUPTED_BEFORE_SUBMIT')
+            void allowance?.finish(output).catch(()=>{});
+        }
       }
       for (const output of row.outputs) if (!cloud(output)) await observe(row, output);
     }

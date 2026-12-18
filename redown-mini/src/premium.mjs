@@ -35,6 +35,8 @@ export function keyStore(p) {
 export async function rpc(p, k, action, code, offer, transport = fetch) {
   const request = crypto.randomUUID();
   const body = { kind: 'installation', iss: p.issuer, env: p.mode, jwk: k.jwk, time: now(), request, action };
+  const prior = k.saved?.license ?? k.transition?.license;
+  if (action === 'claim' && prior) body.transition = prior;
   if (code) body.code = code;
   if (offer) body.offer = offer;
   const packet = await seal(body, k.privateKey);
@@ -53,6 +55,11 @@ export async function rpc(p, k, action, code, offer, transport = fetch) {
         : 'UNAVAILABLE',
     );
   const out = await response(p, data, request, k, k.seq || 1);
+  if (action === 'claim' && out.transition) {
+    need(prior && out.license === prior && ['zero','disputed'].includes(out.transition) &&
+      Number.isSafeInteger(out.checkedAt) && out.checkedAt <= now()+120);
+    throw Object.assign(Error('REVOKED'), {transition:out.transition, checkedAt:out.checkedAt});
+  }
   k.seq = out.seq;
   if (action === 'enroll' || action === 'claim') k.admission = data;
   return { ...out, certificate: data.certificate };
@@ -132,7 +139,7 @@ async function run(p, action, arg) {
       need(!k.saved, 'REVIEW');
     }
     if (action === 'status' || action === 'tick') {
-      if (!k.pending && !k.saved) {
+      if (!k.pending && !k.saved && k.transition?.kind !== 'disputed') {
         return { verified: false };
       }
       if (claims && claims.refresh_after > now() && (p.mode === 'live' || k.assignment > now()))
@@ -186,6 +193,7 @@ async function run(p, action, arg) {
       const issued = await authorized(p, result, k);
       need(issued.recovery_hash === hex(await sha(utf8(code))));
       if (k.saved) need(k.saved.license === result.license && k.saved.activation === result.activation);
+      delete k.transition;
       k.saved = result;
       k.assignment = result.until;
       k.pending = false;
@@ -198,10 +206,15 @@ async function run(p, action, arg) {
       if (action !== 'redeem' || (k.saved && ['REVIEW','REVOKED','SLOTS','DENIED'].includes(e.message))) {
         k.next = now() + (k.pending ? 10 : 900);
         if (['DENIED', 'REVOKED', 'SLOTS', 'REVIEW'].includes(e.message)) {
+          if (e.transition) k.transition = {
+            kind:e.transition, checkedAt:e.checkedAt,
+            ...(e.transition==='disputed' && {license:k.saved?.license ?? k.transition?.license})
+          };
           delete k.saved;
           k.assignment = 0;
         }
         await db.write(k);
+        if (e.transition) await changed().catch(()=>{});
         if (k.saved && claims && (p.mode === 'live' || k.assignment > now()))
           return { verified: true, expires: claims.exp, offline: true };
         if (k.pending && e.message === 'PENDING') return { verified: false, pending: true };
@@ -249,4 +262,25 @@ export function premium(action, arg) {
     const result = await run(p, action, arg);
     return typeof result === 'object' ? { ...result, mode: p.mode } : result;
   });
+}
+
+// Read the existing installation proof without acquiring the purchase lock,
+// refreshing credentials or waiting for a network request on the delivery path.
+export async function cachedAccess() {
+  const qa = (await chrome.storage.local.get('privateContext')).privateContext === true;
+  const p = selectProfile(qa, { sandbox, live });
+  const db = await keyStore(p);
+  try {
+    const k = await db.read();
+    if (!k?.saved) {
+      if (k?.transition?.kind === 'zero') return k.transition;
+      if (k?.transition?.kind === 'disputed') return 'unknown';
+      if (qa && (await chrome.storage.local.get('redown-mini.licensing-lab.v1'))['redown-mini.licensing-lab.v1'])
+        return (await premium('status')).verified ? 'paid' : 'unknown';
+      return 'free';
+    }
+    const claims = await authorized(p, k.saved, k);
+    return claims && (!qa || k.assignment > now()) ? 'paid' : 'unknown';
+  } catch { return 'unknown'; }
+  finally { db.close(); }
 }

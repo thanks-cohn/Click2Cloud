@@ -1,3 +1,4 @@
+import {driveReplica} from './rdata/replicas.mjs';
 import { byteLimit, equalData, issue } from './contract.mjs';
 import { sha256 } from './operations.mjs';
 
@@ -477,5 +478,19 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     return verify(target, output, output.objectId, await context(target));
   }
 
-  return { connect, restore, disconnect, invalidate, prepareFolder, publish, reconcile, readiness, status };
+  async function replica(free) {
+    if (!current?.folder) await prepareFolder();
+    const target = readiness()['redown-folder'];
+    const grant = await context(target);
+    const {token,epoch,signal} = grant;
+    const parent = target.parentId;
+    if (!writable(await lookup(parent,grant,epoch))) stop('GOOGLE_FOLDER_UNVERIFIED');
+    return driveReplica('google:'+target.accountId,parent,async (path,options) => {
+      await free();
+      if (current?.folder !== parent) stop('GOOGLE_FOLDER_UNVERIFIED');
+      return send(path,token,epoch,signal,options);
+    });
+  }
+
+  return { replica, connect, restore, disconnect, invalidate, prepareFolder, publish, reconcile, readiness, status };
 }

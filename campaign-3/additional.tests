@@ -125,6 +125,12 @@ for (const mode of ['sandbox', 'live']) {
                 ? 'review'
                 : 'eligible';
           await deliver(type, expected);
+          if (['disputed','refunded'].includes(expected)) {
+            keys.saved = lease;
+            await assert.rejects(call(next,'claim',recovery), error =>
+              error.message==='REVOKED' && error.transition===(status==='needs_response'?'disputed':'zero'));
+            delete keys.saved;
+          }
           if (expected === 'eligible')
             assert.equal((await call(next, 'claim', recovery)).license, lease.license);
           else
@@ -339,7 +345,10 @@ test('one browser bundle, independent QA and simulated production, stale assignm
     offline = true;
     await clock(paid.expires - 172800);
     assert.equal((await run('status')).offline, true);
+    const access = () => page.evaluate(async () => (await import('/premium.mjs')).cachedAccess());
+    assert.equal(await access(), 'paid');
     await clock(paid.expires);
+    assert.equal(await access(), 'unknown');
     assert.ok(!(await run('status')).verified);
     offline = false;
     // Restore a running browser clock. Freezing it at the start of the RPC can

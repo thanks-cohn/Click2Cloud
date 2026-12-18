@@ -1,3 +1,4 @@
+import {graphReplica} from './rdata/replicas.mjs';
 // Base V4 src/basic/providers/index.js, adapted to Mini's durable operation stages.
 import { byteLimit, issue } from './contract.mjs';
 import { sha256 } from './operations.mjs';
@@ -116,11 +117,11 @@ export function createGraph({request,emit}) {
       return folder(await json(await call('folder.create',encodeURIComponent(rootId)+'/children',
         {name:'redown',folder:{},'@microsoft.graph.conflictBehavior':'fail'})));
     }
-    async function upload(bytes,filename,parentId,beforeCommit) {
+    async function upload(bytes,filename,parentId,beforeCommit,conflict='rename') {
       if (!bytes.length || bytes.length > byteLimit || !validId(parentId)) stop('BYTES_INVALID');
       const session = await json(await call('session.create',
         encodeURIComponent(parentId)+':/'+encodeURIComponent(filename)+':/createUploadSession',
-        {item:{'@microsoft.graph.conflictBehavior':'rename',name:filename}}));
+        {item:{'@microsoft.graph.conflictBehavior':conflict,name:filename}}));
       const endpoint = microsoftUploadURL(session.uploadUrl);
       for (let offset=0;offset<bytes.length;offset+=ONEDRIVE_CHUNK) {
         const end = Math.min(offset+ONEDRIVE_CHUNK,bytes.length);
@@ -181,7 +182,29 @@ export function createGraph({request,emit}) {
       return {objectId:item.id,rev:item.eTag,observedBasename:item.name,observedSize:item.size,
         targetMatches:true,evidence:'provider-content-readback'};
     }
-    return {findFolder,createFolder,upload,prove};
+    async function replica(parent,app,free) {
+      await free();
+      return graphReplica('onedrive:'+driveId,parent,driveId,app,
+        path=>call('ledger.find',path),
+        async url=>{
+          await free();
+          return send('ledger.read',microsoftUploadURL(url),{method:'GET'},guard);
+        },
+        async bytes=>{
+          await free();
+          return (await upload(bytes,'rdata.json',parent,free,'fail')).id;
+        },
+        async (id,tag,body)=>{
+          await free();
+          if (!validId(id) || (await findFolder())?.id!==parent) stop('REDOWN_FOLDER_UNVERIFIED');
+          await free();
+          const r = await send('ledger.write',GRAPH+items+encodeURIComponent(id)+'/content',
+            {method:'PUT',headers:{Authorization:'Bearer '+accessToken,'If-Match':tag,'Content-Type':'application/json'},body},guard);
+          if ((await json(r)).id!==id) stop('ONEDRIVE_RESPONSE_INVALID');
+          return id;
+        });
+    }
+    return {replica,findFolder,createFolder,upload,prove};
   }
   return {probe,session};
 }

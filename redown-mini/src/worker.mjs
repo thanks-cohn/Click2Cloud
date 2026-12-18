@@ -1,3 +1,4 @@
+import { controller } from './rdata/controller.mjs';
 import { observation } from './observation.mjs';
 import { policies } from './policy.mjs';
 import { navigation } from './navigation.mjs';
@@ -27,19 +28,34 @@ export function start(api, options = {}) {
   const storage = api.storage.local;
   const rates = policies(storage,emit);
   const config = createConfig(storage, { version });
-  const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage, emit,
+  // Reuse TLS Date on ordinary provider responses, including Dropbox-only
+  // installations. No clock probe, extra scope or Dropbox ledger request.
+  let serverTime;
+  async function providerRequest(url, options) {
+    const response = await fetch(url,options);
+    if (response.ok && ['www.googleapis.com','api.dropboxapi.com','content.dropboxapi.com','graph.microsoft.com'].includes(new URL(url).hostname)) {
+      const stamp = Date.parse(response.headers.get('date'));
+      if (Number.isFinite(stamp)) serverTime = {stamp,received:performance.now()};
+    }
+    return response;
+  }
+  const verifiedTime = () => serverTime && new Date(serverTime.stamp + performance.now() - serverTime.received).toISOString();
+  const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage, emit, request:providerRequest,
     changed: () => {
       background(project());
+      queueMicrotask(connectionChanged);
       void api.runtime.sendMessage?.({ event: 'redown-google-status' })?.catch(() => {});
     } });
-  const dropbox = options.dropbox ?? createDropbox({identity:api.identity, extensionId:api.runtime.id, storage, emit,
+  const dropbox = options.dropbox ?? createDropbox({identity:api.identity, extensionId:api.runtime.id, storage, emit, request:providerRequest,
     changed: () => {
       background(project());
+      queueMicrotask(connectionChanged);
       void api.runtime.sendMessage?.({event:'redown-dropbox-status'})?.catch(() => {});
     }});
-  const onedrive = options.onedrive ?? createOneDrive({identity:api.identity, extensionId:api.runtime.id, storage, emit,
+  const onedrive = options.onedrive ?? createOneDrive({identity:api.identity, extensionId:api.runtime.id, storage, emit, request:providerRequest,
     changed: () => {
       background(project());
+      queueMicrotask(connectionChanged);
       void api.runtime.sendMessage?.({event:'redown-onedrive-status'})?.catch(() => {});
     }});
   const combined = () => ({...google.readiness(),...dropbox.readiness(),...onedrive.readiness()});
@@ -55,7 +71,26 @@ export function start(api, options = {}) {
     feedback.notify(event, started);
     void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});
   }
-  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, dropbox, onedrive, outcome, emit });
+  let connections = '';
+  function connectionChanged() {
+    const next = JSON.stringify(combined());
+    if (connections !== next) allowance?.schedule();
+    connections = next;
+  }
+  const allowance = api === globalThis.chrome ? controller({storage,verifiedTime,providers:[google,onedrive]}) : options.allowance;
+  if (allowance) {
+    api.alarms.onAlarm.addListener(a => {
+      if (a.name === 'rdata-sync') allowance.schedule();
+    });
+    api.alarms.get('rdata-sync').then(a => {
+      if (!a) api.alarms.create('rdata-sync',{periodInMinutes:15});
+    });
+    api.storage.onChanged.addListener(c => {
+      if (c.premiumRevision || c.privateContext) allowance.schedule();
+    });
+    allowance.schedule();
+  }
+  const operations = createOperations(storage, api.downloads, { allowance, extensionId: api.runtime.id, google, dropbox, onedrive, outcome, emit });
   const menu = createMenu(api);
   const shelfUrl = api.runtime.getURL('shelf.html');
   let nextCapture = 0;
@@ -81,7 +116,7 @@ export function start(api, options = {}) {
   function initialize() {
     background(api.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }));
     background(project());
-    background(operations.reconcile());
+    background(operations.reconcile().then(()=>allowance?.schedule()));
   }
 
   api.runtime.onInstalled.addListener(initialize);
@@ -258,6 +293,10 @@ export function start(api, options = {}) {
     if (sender.id === api.runtime.id && sender.url === consoleWindow.url && message?.channel === 'mini-observation') {
       consoleWindow.sync(message.mode ? 'mode' : 'status',message,sender)
         .then(value=>sendResponse({value}),()=>sendResponse({error:'CONSOLE_UNAVAILABLE'}));
+      return true;
+    }
+    if (sender.id === api.runtime.id && [shelfUrl,api.runtime.getURL('remaining.html')].includes(sender.url) && message?.channel === 'remaining') {
+      allowance.snapshot().then(sendResponse,()=>sendResponse(null));
       return true;
     }
     if (sender.id !== api.runtime.id || sender.url !== shelfUrl) return false;

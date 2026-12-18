@@ -9,6 +9,7 @@
   <script type="module" src="shelf-theme.mjs"></script>
   <script type="module" src="shelf.mjs"></script>
   <script type="module" src="premium-ui.mjs"></script>
+  <script type="module" src="remaining.mjs"></script>
 </head>
 <body>
 <main class="shell">
@@ -226,6 +227,7 @@
       <span id="console-error" role="status"></span>
     </div>
   </section>
+  <aside id="allowance" class="freemium-card" hidden></aside>
   <div style="padding:12px;box-sizing:border-box;min-width:0" id="lab-license-footer" aria-live="polite">
     <div id="lab-license-purchase"><button type="button" id="lab-unlock-premium" class="setting-button" style="width:100%;background:#ffe294;color:#222;border:2px solid #222;font-weight:800">Unlock Premium</button><button type="button" id="lab-enter-key" class="setting-button" style="width:100%;margin-top:6px">Enter License Key</button></div>
     <div id="lab-license-active" hidden style="border:2px solid #222;border-radius:8px;padding:10px;background:#e1f2dc;color:#222"><strong>✓ You're Premium!</strong><p style="margin:5px 0">Unlimited cloud saves · Up to 3 installations</p><button type="button" id="lab-manage-license" class="setting-button" style="width:100%;color:#222;background:#fff">Manage License</button></div>
