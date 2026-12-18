@@ -1,0 +1,12 @@
+✔ packaged RPC, isolated profiles, signed checkout and fulfillment (2763.515778ms)
+✔ additive upgrade, restricted grants and legacy rollback (636.707593ms)
+✔ packaged UI with isolated service, ephemeral QA root and simulated payment (21929.537919ms)
+✔ Stripe checkout route and mode isolation (1.123649ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25471.151549
