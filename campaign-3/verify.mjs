@@ -34,7 +34,7 @@ export async function check(meta, root, certificate, pin = live) {
       meta.active === true &&
       meta.privatePurchases === false &&
       meta.currency === 'usd' &&
-      [100, 699].includes(meta.cents) &&
+      [100, 150, 699].includes(meta.cents) &&
       meta.type === 'one_time' &&
       /^[a-z0-9+_-]+@tinker\.services$/.test(meta.sender),
   );
