@@ -1,0 +1,10 @@
+begin;
+create table licensing.legacy_sessions(session text primary key);
+create table licensing.legacy_installations(fp text primary key);
+revoke all on licensing.legacy_sessions,licensing.legacy_installations from public;
+grant select on licensing.legacy_sessions,licensing.legacy_installations to redown_runtime;
+alter table licensing.legacy_sessions enable row level security;
+alter table licensing.legacy_installations enable row level security;
+create policy read_sessions on licensing.legacy_sessions for select to redown_runtime using(true);
+create policy read_installations on licensing.legacy_installations for select to redown_runtime using(true);
+commit;

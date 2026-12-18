@@ -128,7 +128,11 @@
   <section id="settings" class="page" role="tabpanel" aria-labelledby="t-settings" hidden>
     <h2>Settings<span class="heading-dot">.</span></h2>
     <div class="settings-stack">
-      <article class="setting-card" id="premium"><h3>ReDown Premium</h3><p id="premium-status">Checking installation…</p><details><summary>Private enrollment</summary><p style="overflow-wrap:anywhere" id="installation-id"></p><button id="premium-enroll">Verify QA assignment</button></details><button id="premium-quote">Check price</button> <button hidden id="premium-buy">Unlock</button><p><input type="password" autocomplete="off" placeholder="RDN-…" aria-label="License key" id="premium-code"> <button id="premium-redeem">Redeem</button></p></article>
+      <details class="advanced" id="premium"><summary>Private test enrollment</summary>
+        <p style="overflow-wrap:anywhere" id="installation-id"></p>
+        <button type="button" id="premium-enroll">Verify QA assignment</button>
+        <p id="premium-status" role="status"></p>
+      </details>
 
       <article class="setting-card destinations" id="menu-choices">
         <h2>Right Click +</h2>
@@ -219,6 +223,11 @@
       <span id="console-error" role="status"></span>
     </div>
   </section>
+  <div style="padding:12px;box-sizing:border-box;min-width:0" id="lab-license-footer" aria-live="polite">
+    <div id="lab-license-purchase"><button type="button" id="lab-unlock-premium" class="setting-button" style="width:100%;background:#ffe294;color:#222;border:2px solid #222;font-weight:800">Unlock Premium</button><button type="button" id="lab-enter-key" class="setting-button" style="width:100%;margin-top:6px">Enter License Key</button></div>
+    <div id="lab-license-active" hidden style="border:2px solid #222;border-radius:8px;padding:10px;background:#e1f2dc;color:#222"><strong>✓ You're Premium!</strong><p style="margin:5px 0">Unlimited cloud saves · Up to 3 installations</p><button type="button" id="lab-manage-license" class="setting-button" style="width:100%;color:#222;background:#fff">Manage License</button></div>
+    <p class="subtle" id="lab-checkout-status" hidden></p><p class="subtle" id="lab-license-check">Checking licensing status…</p>
+  </div>
   <footer class="foot"><span>Independent app for Local, Google Drive, Dropbox and OneDrive</span><span>Experimental <span id="version"></span></span></footer>
 </main>
 </body>

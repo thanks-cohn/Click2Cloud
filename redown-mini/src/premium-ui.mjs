@@ -1,32 +1,74 @@
 import { premium } from './premium.mjs';
-const el = (id) => document.getElementById('premium-' + id);
-let offer;
-async function update(action) {
-  const code = el('code').value.trim();
-  if (action === 'redeem') el('code').value = '';
-  el('buy').hidden = true;
+import { el, enter, message, observe } from './membership.mjs';
+const unlock = el('lab-unlock-premium'),
+  status = el('lab-license-check');
+let busy = false,
+  pending = false;
+const refresh = observe((state) => {
+  el('lab-license-purchase').hidden = state.verified;
+  el('lab-license-active').hidden = !state.verified;
+  pending = !!state.pending;
+  unlock.disabled = busy || pending;
+  if (!busy)
+    status.textContent =
+      state.error ||
+      (state.pending
+        ? 'Waiting for payment verification. Check your inbox.'
+        : state.offline
+          ? 'Verified offline.'
+          : state.unavailable
+            ? 'Verification unavailable.'
+            : state.mode === 'sandbox'
+              ? 'Private test mode'
+              : '');
+});
+unlock.onclick = async () => {
+  if (busy) return;
+  busy = true;
+  unlock.disabled = true;
+  status.textContent = 'Checking current price…';
   try {
-    const result = await premium(action, action === 'buy' ? offer : action === 'redeem' ? code : undefined);
-    if (action === 'quote') {
-      offer = result;
-      el('buy').textContent = 'Unlock — $' + (offer.amount / 100).toFixed(2) + ' USD once';
-      el('buy').hidden = false;
-    } else el('status').textContent = result;
+    const quote = await premium('quote');
+    const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
+      quote.amount / 100,
+    );
+    if (
+      confirm(
+        (quote.mode === 'sandbox' ? 'Test mode · ' : '') +
+          'Unlock ReDown Premium for ' +
+          amount +
+          ' USD once? Continue to Stripe.',
+      )
+    ) {
+      await premium('buy', quote);
+    }
+    busy = false;
+    await refresh();
   } catch (e) {
-    el('status').textContent =
-      {
-        ENROLL: 'Private enrollment required',
-        DENIED: 'Enrollment missing or expired',
-        INVALID: 'Check the key',
-        SLOTS: 'Installation unavailable or limit reached',
-        PENDING: 'Payment pending or key unrecognized',
-        REVOKED: 'Payment no longer eligible',
-        REVIEW: 'Check purchase status before retrying',
-        CLOSED: 'Checkout closed',
-        REQUOTE: 'Price changed. Check again.',
-      }[e.message] || 'Verification unavailable. Check again later.';
+    status.textContent = message(e);
+  } finally {
+    busy = false;
+    unlock.disabled = pending;
   }
-}
-for (const action of ['enroll', 'quote', 'buy', 'redeem']) el(action).onclick = () => update(action);
-document.getElementById('installation-id').textContent = await premium('ids');
-await update('status');
+};
+el('lab-enter-key').onclick = () =>
+  enter().catch(() => {
+    status.textContent = 'Could not open activation. Please try again.';
+  });
+el('lab-manage-license').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('license.html') });
+el('premium-enroll').onclick = async () => {
+  try {
+    await premium('enroll');
+    el('premium-status').textContent = 'Private assignment verified.';
+    await refresh();
+  } catch (e) {
+    el('premium-status').textContent = message(e);
+  }
+};
+premium('ids')
+  .then((ids) => {
+    el('installation-id').textContent = ids;
+  })
+  .catch(() => {
+    el('installation-id').textContent = 'Installation storage unavailable.';
+  });

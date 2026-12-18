@@ -1,4 +1,4 @@
-import { thumb, pair, b64, verifyLease } from './premium-crypto.mjs';
+import { thumb, pair, b64, verifyLease, hex, sha, utf8 } from './premium-crypto.mjs';
 import { sandbox, live } from './premium-registry.mjs';
 import { need, now, seal, response, authorized, checkout, audience } from './premium-contract.mjs';
 export function keyStore(p) {
@@ -57,6 +57,7 @@ export async function rpc(p, k, action, code, offer, transport = fetch) {
   if (action === 'enroll' || action === 'claim') k.admission = data;
   return { ...out, certificate: data.certificate };
 }
+const changed = () => chrome.storage.local.set({ premiumRevision: crypto.randomUUID() });
 async function run(p, action, arg) {
   const db = await keyStore(p);
   try {
@@ -98,7 +99,10 @@ async function run(p, action, arg) {
         if (v && v.policy_version === 1 && v.refresh_after - v.iat === 86400 && v.exp - v.iat === 259200) {
           k.pending = true;
           await db.write(k);
-          if (action === 'status' && v.refresh_after > now()) return 'Legacy Premium verified';
+          if (action === 'key') throw Error('NO_KEY');
+          if (action === 'status' && v.refresh_after > now())
+            return { verified: true, legacy: true, expires: v.exp };
+          if (['quote', 'buy'].includes(action)) throw Error('REVIEW');
         }
       }
     }
@@ -113,23 +117,50 @@ async function run(p, action, arg) {
       try {
         claims = await authorized(p, k.saved, k);
       } catch {}
+    if (action === 'key') {
+      need(
+        claims &&
+          claims.recovery_hash === hex(await sha(utf8(k.recoveryCode))) &&
+          /^RDN-[A-Za-z0-9_-]{43}$/.test(k.recoveryCode),
+        'NO_KEY',
+      );
+      return k.recoveryCode;
+    }
+    if (action === 'quote' || action === 'buy') {
+      need(!k.pending, 'PENDING');
+      need(!k.saved, 'REVIEW');
+    }
     if (action === 'status' || action === 'tick') {
       if (!k.pending && !k.saved) {
-        return 'No verified license';
+        return { verified: false };
       }
       if (claims && claims.refresh_after > now() && (p.mode === 'live' || k.assignment > now()))
-        return 'Premium verified';
-      if (action === 'tick' && k.next > now()) return;
+        return { verified: true, expires: claims.exp };
+      if (k.next > now())
+        return claims
+          ? { verified: true, expires: claims.exp, offline: true }
+          : { verified: false, pending: !!k.pending, unavailable: !!k.saved };
     }
     if (action === 'buy') {
       need(arg?.issuer === p.issuer, 'REQUOTE');
       need(!k.saved, 'REVIEW');
       k.pending = true;
       await db.write(k);
-      const result = await rpc(p, k, 'buy', k.recoveryCode, arg);
+      await changed();
+      let result;
+      try {
+        result = await rpc(p, k, 'buy', k.recoveryCode, arg);
+      } catch (e) {
+        if (['REQUOTE', 'DENIED', 'CLOSED'].includes(e.message)) {
+          k.pending = false;
+          await db.write(k);
+          await changed();
+        }
+        throw e;
+      }
       await db.write(k);
       await chrome.tabs.create({ url: checkout(result.url, p.mode) });
-      return 'Waiting for payment verification';
+      return { verified: false, pending: true };
     }
     if (action === 'quote') {
       const v = await rpc(p, k, 'quote');
@@ -138,10 +169,12 @@ async function run(p, action, arg) {
       return { issuer: p.issuer, amount: v.amount, price: v.price, currency: v.currency };
     }
     const code = action === 'redeem' ? arg : k.recoveryCode;
+    if (action === 'redeem' && k.saved) need(code === k.recoveryCode, 'REVIEW');
     need(/^RDN-[A-Za-z0-9_-]{43}$/.test(code), 'INVALID');
     try {
       const result = await rpc(p, k, 'claim', code);
-      await authorized(p, result, k);
+      const issued = await authorized(p, result, k);
+      need(issued.recovery_hash === hex(await sha(utf8(code))));
       if (k.saved) need(k.saved.license === result.license && k.saved.activation === result.activation);
       k.saved = result;
       k.assignment = result.until;
@@ -149,17 +182,19 @@ async function run(p, action, arg) {
       k.recoveryCode = code;
       k.next = 0;
       await db.write(k);
-      return 'Premium verified';
+      await changed();
+      return { verified: true, expires: issued.exp };
     } catch (e) {
       if (action !== 'redeem') {
-        k.next = now() + (k.pending ? 60 : 900);
+        k.next = now() + (k.pending ? 10 : 900);
         if (['DENIED', 'REVOKED', 'SLOTS'].includes(e.message)) {
           delete k.saved;
           k.assignment = 0;
         }
         await db.write(k);
-        if (k.saved && claims && p.mode === 'live')
-          return 'Premium verified offline until ' + new Date(claims.exp * 1000).toLocaleString();
+        if (k.saved && claims && (p.mode === 'live' || k.assignment > now()))
+          return { verified: true, expires: claims.exp, offline: true };
+        if (k.pending && e.message === 'PENDING') return { verified: false, pending: true };
       }
       throw e;
     }
@@ -181,17 +216,13 @@ export function premium(action, arg) {
     if (action === 'enroll') {
       await run(sandbox, 'enroll');
       await storage.set({ privateContext: true });
+      await changed();
       action = 'status';
     }
     const qa = (await storage.get('privateContext')).privateContext === true;
     const p = selectProfile(qa, { sandbox, live });
-    let result;
-    try {
-      result = await run(p, action, arg);
-    } catch (e) {
-      if (qa && e.message === 'DENIED') await storage.remove('privateContext');
-      throw e;
-    }
-    return typeof result === 'string' ? (qa ? 'Sandbox · ' : 'Production · ') + result : result;
+    // Stay in this context on denial. Never retry an expired QA action as live.
+    const result = await run(p, action, arg);
+    return typeof result === 'object' ? { ...result, mode: p.mode } : result;
   });
 }
