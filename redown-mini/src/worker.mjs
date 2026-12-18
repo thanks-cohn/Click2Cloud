@@ -313,3 +313,10 @@ export function start(api, options = {}) {
 }
 
 if (globalThis.chrome?.runtime?.id) start(globalThis.chrome);
+
+// Isolated licensing maintenance. Never participates in a save decision.
+import {premium} from './premium.mjs'
+globalThis.chrome?.alarms?.onAlarm.addListener(alarm=>{
+ if(alarm.name==='premium-maintenance')premium('tick').catch(()=>{})
+})
+globalThis.chrome?.alarms?.get('premium-maintenance').then(a=>{if(!a) chrome.alarms.create('premium-maintenance',{periodInMinutes:1})}).catch(()=>{})

@@ -7,6 +7,7 @@
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="shelf.css">
   <script type="module" src="shelf.mjs"></script>
+  <script type="module" src="premium-ui.mjs"></script>
 </head>
 <body>
 <main class="shell">
@@ -127,6 +128,7 @@
   <section id="settings" class="page" role="tabpanel" aria-labelledby="t-settings" hidden>
     <h2>Settings<span class="heading-dot">.</span></h2>
     <div class="settings-stack">
+      <article class="setting-card" id="premium"><h3>ReDown Premium</h3><p id="premium-status">Checking installation…</p><details><summary>Private enrollment</summary><p style="overflow-wrap:anywhere" id="installation-id"></p><button id="premium-enroll">Verify QA assignment</button></details><button id="premium-quote">Check price</button> <button hidden id="premium-buy">Unlock</button><p><input type="password" autocomplete="off" placeholder="RDN-…" aria-label="License key" id="premium-code"> <button id="premium-redeem">Redeem</button></p></article>
 
       <article class="setting-card destinations" id="menu-choices">
         <h2>Right Click +</h2>
