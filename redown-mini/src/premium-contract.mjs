@@ -60,7 +60,7 @@ export async function response(p, r, request, keys, min) {
       b.iss === p.issuer &&
       b.env === p.mode &&
       Number.isSafeInteger(b.until) &&
-      b.until > now(),
+      b.until > now() && b.until <= now() + 420,
   );
   return { ...b, seq: c.seq };
 }
@@ -99,7 +99,7 @@ export function checkout(url, mode) {
       !u.password &&
       (mode === 'sandbox'
         ? /^\/[cg]\/pay\/cs_test_[a-zA-Z0-9]+$/
-        : /^\/c\/pay\/cs_live_[a-zA-Z0-9]+$/).test(u.pathname),
+        : /^\/[cg]\/pay\/cs_live_[a-zA-Z0-9]+$/).test(u.pathname),
   );
   return u.href;
 }

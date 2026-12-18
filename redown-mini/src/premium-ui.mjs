@@ -1,3 +1,4 @@
+import { live } from './premium-registry.mjs';
 import { premium } from './premium.mjs';
 import { el, enter, message, observe } from './membership.mjs';
 const unlock = el('lab-unlock-premium'),
@@ -15,7 +16,7 @@ const refresh = observe((state) => {
       (state.pending
         ? state.mode === 'sandbox'
           ? 'Waiting for payment. Click Unlock Premium to resume test checkout. Already paid? Wait for activation.'
-          : 'Waiting for payment verification. Check your inbox.'
+          : 'Payment pending. Resume checkout only if unpaid. Check your inbox.'
         : state.offline
           ? 'Verified offline.'
           : state.unavailable
@@ -59,6 +60,16 @@ el('lab-enter-key').onclick = () =>
     status.textContent = 'Could not open activation. Please try again.';
   });
 el('lab-manage-license').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('license.html') });
+el('premium-leave').hidden = !live;
+el('premium-leave').onclick = async () => {
+  try {
+    await premium('leaveQA');
+    el('premium-status').textContent = 'Production selected on this installation.';
+    await refresh();
+  } catch (e) {
+    el('premium-status').textContent = message(e);
+  }
+};
 el('premium-enroll').onclick = async () => {
   try {
     await premium('enroll');

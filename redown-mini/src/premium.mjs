@@ -128,7 +128,7 @@ async function run(p, action, arg) {
     }
     if (action === 'quote' || action === 'buy') {
       // A stale second shelf must not silently turn a new buy into a retry.
-      need(!!k.pending === !!arg?.resume && (!k.pending || p.mode === 'sandbox'), 'PENDING');
+      need(!!k.pending === !!arg?.resume, 'PENDING');
       need(!k.saved, 'REVIEW');
     }
     if (action === 'status' || action === 'tick') {
@@ -164,7 +164,7 @@ async function run(p, action, arg) {
       return { verified: false, pending: true };
     }
     if (action === 'quote') {
-      const v = await rpc(p, k, 'quote');
+      const v = await rpc(p, k, 'quote', k.pending ? k.recoveryCode : undefined);
       need(v.currency === 'usd' && Number.isSafeInteger(v.amount) && v.amount > 0);
       await db.write(k);
       return { resume: !!k.pending, issuer: p.issuer, amount: v.amount, price: v.price, currency: v.currency };
@@ -174,6 +174,15 @@ async function run(p, action, arg) {
     need(/^RDN-[A-Za-z0-9_-]{43}$/.test(code), 'INVALID');
     try {
       const result = await rpc(p, k, 'claim', code);
+      // Only a signed, installation-bound terminal expiry can release an abandoned attempt.
+      if (result.expired && k.pending && !k.saved && action !== 'redeem') {
+        k.pending = false;
+        k.next = 0;
+        delete k.recoveryCode;
+        await db.write(k);
+        await changed();
+        return { verified: false, error: 'Unpaid checkout expired. Unlock Premium to start again.' };
+      }
       const issued = await authorized(p, result, k);
       need(issued.recovery_hash === hex(await sha(utf8(code))));
       if (k.saved) need(k.saved.license === result.license && k.saved.activation === result.activation);
@@ -186,9 +195,9 @@ async function run(p, action, arg) {
       await changed();
       return { verified: true, expires: issued.exp };
     } catch (e) {
-      if (action !== 'redeem') {
+      if (action !== 'redeem' || (k.saved && ['REVIEW','REVOKED','SLOTS','DENIED'].includes(e.message))) {
         k.next = now() + (k.pending ? 10 : 900);
-        if (['DENIED', 'REVOKED', 'SLOTS'].includes(e.message)) {
+        if (['DENIED', 'REVOKED', 'SLOTS', 'REVIEW'].includes(e.message)) {
           delete k.saved;
           k.assignment = 0;
         }
@@ -220,6 +229,12 @@ export function premium(action, arg) {
       await changed();
       action = 'status';
     }
+    if (action === 'leaveQA') {
+      need(live, 'ENROLL');
+      await storage.set({ privateContext: false });
+      await changed();
+      action = 'status';
+    }
     let qa = (await storage.get('privateContext')).privateContext === true;
     // Only this sandbox-only build may enroll on an explicit customer action.
     if (!qa && !live && (action === 'quote' || action === 'redeem')) {
@@ -227,6 +242,8 @@ export function premium(action, arg) {
       await storage.set({ privateContext: true });
       qa = true;
     }
+    // Background maintenance never submits a buy or transfers a QA code to live.
+    if (action === 'tick' && qa && live) await run(live, 'tick').catch(() => {});
     const p = selectProfile(qa, { sandbox, live });
     // Stay in this context on denial. Never retry an expired QA action as live.
     const result = await run(p, action, arg);

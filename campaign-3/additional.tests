@@ -1,0 +1,382 @@
+// Appended to the accepted suite by tests.sh. Provider simulators, never actual charge mutations.
+function delivery(app, event, hook, time = now()) {
+  const raw = JSON.stringify(event);
+  const mac = createHmac('sha256', hook)
+    .update(time + '.' + raw)
+    .digest('hex');
+  return app.webhook(utf8(raw), 't=' + time + ',v1=' + mac);
+}
+for (const mode of ['sandbox', 'live']) {
+  test(
+    mode + ' | 13 event types, late settlement, key overlap, refund, dispute, delivery ambiguity',
+    async () => {
+      const f = await setup(mode);
+      const { s, keys, conf, q, p, hook, recovery } = f;
+      const live = mode === 'live';
+      try {
+        await f.begin();
+        let status = 'none',
+          event,
+          requests = 0;
+        const unique = new Set();
+        const gateway = async (path, ...rest) => {
+          if (path.startsWith('events/')) return event;
+          if (path.startsWith('disputes?'))
+            return { has_more: false, data: [{ charge: 'ch_One', livemode: live, status }] };
+          if (path.startsWith('checkout/sessions?')) return { has_more: false, data: [s] };
+          if (path === 'prices/price_New')
+            return { ...(await f.stripe('prices/' + conf.price)), id: 'price_New', unit_amount: 699 };
+          const result = await f.stripe(path, ...rest);
+          if (path.startsWith('payment_intents/'))
+            Object.assign(result.latest_charge, {
+              id: 'ch_One',
+              refunded: status === 'full',
+              amount_refunded: status === 'full' ? 100 : status === 'partial' ? 50 : 0,
+              disputed: ['needs_response', 'lost', 'won'].includes(status),
+            });
+          return result;
+        };
+        const rotated = {
+          ...conf,
+          price: 'price_New',
+          amount: 699,
+          version: 'v2',
+          keks: { ...conf.keks, v2: bytes() },
+          hooks: ['whsec_' + bytes(), hook],
+          ...(await f.rotate(2)),
+        };
+        const provider = async (email, c, id) => {
+          assert.ok(c === recovery && email === s.customer_details.email);
+          unique.add(id);
+          if (++requests === 1) throw Error('accepted then disconnected');
+        };
+        const next = service(rotated, q, gateway, provider);
+        const paused = service({ ...rotated, enabled: false }, q, gateway, provider);
+        const call = (app, action, c) =>
+          rpc(p, keys, action, c, null, async (_, params) =>
+            Response.json(await app.call(JSON.parse(params.body))),
+          );
+        await assert.rejects(call(paused, 'quote'), /CLOSED/);
+        assert.equal((await call(next, 'quote', recovery)).amount, 100);
+        assert.equal((await call(next, 'quote')).amount, 699);
+        assert.equal(
+          (await call(service({ ...rotated, price: conf.price, amount: 100 }, q, gateway), 'quote')).amount,
+          100,
+        );
+        await assert.rejects(call(next, 'claim', code()), /PENDING/);
+        let n = 0;
+        async function deliver(type, outcome) {
+          const object = type.startsWith('checkout.')
+            ? s
+            : {
+                id: type.startsWith('refund.') ? 're_A' : type.includes('dispute') ? 'dp_A' : 'ch_One',
+                payment_intent: s.payment_intent,
+              };
+          event = { id: 'evt_C' + ++n, type, livemode: live, data: { object } };
+          await assert.rejects(delivery(next, event, hook, now() - 301));
+          await assert.rejects(delivery(next, event, 'whsec_wrong'));
+          await delivery(paused, event, hook);
+          await delivery(next, event, rotated.hooks[0]);
+          const [row] = await q('select outcome,done from licensing.events where id=$1', [event.id]);
+          assert.ok(row.done);
+          assert.equal(row.outcome, outcome);
+        }
+        // First delivery while new sales are paused, after a price and leaf change.
+        await deliver(events[0], 'eligible');
+        const lease = await call(paused, 'claim', recovery);
+        const proof = await authorized(p, lease, keys);
+        assert.equal(proof.refresh_after - proof.iat, 86400);
+        assert.equal(proof.exp - proof.iat, 259200);
+        const clock = Date.now;
+        try {
+          Date.now = () => 1000 * (proof.exp - 1);
+          assert.ok(await authorized(p, lease, keys));
+          Date.now = () => 1000 * proof.exp;
+          await assert.rejects(authorized(p, lease, keys));
+        } finally {
+          Date.now = clock;
+        }
+        await assert.rejects(next.drain(), /accepted then disconnected/);
+        await q('update licensing.mail set next_at=now()');
+        await next.drain();
+        await next.drain();
+        assert.equal(requests, 2);
+        assert.equal(unique.size, 1);
+        for (const type of events.slice(1)) {
+          status =
+            type.endsWith('created') && type.includes('dispute')
+              ? 'needs_response'
+              : type.endsWith('updated') && type.includes('dispute')
+                ? 'lost'
+                : type.endsWith('closed')
+                  ? 'won'
+                  : type === 'charge.refunded'
+                    ? 'full'
+                    : type === 'refund.updated'
+                      ? 'partial'
+                      : 'none';
+          const expected = ['lost', 'needs_response'].includes(status)
+            ? 'disputed'
+            : status === 'full'
+              ? 'refunded'
+              : status === 'partial'
+                ? 'review'
+                : 'eligible';
+          await deliver(type, expected);
+          if (expected === 'eligible')
+            assert.equal((await call(next, 'claim', recovery)).license, lease.license);
+          else
+            await assert.rejects(call(next, 'claim', recovery), expected === 'review' ? /REVIEW/ : /REVOKED/);
+        }
+        assert.equal(n, 13);
+        assert.equal((await q('select * from licensing.slots')).length, 1);
+        assert.equal((await q('select * from licensing.mail where sent')).length, 1);
+        await q('reset role');
+        await q('create role anonymous_reader');
+        await q('set role anonymous_reader');
+        await assert.rejects(q('select cipher from licensing.mail'));
+      } finally {
+        await f.db.close();
+      }
+    },
+  );
+}
+test('lost binding, unsigned cancellation ignored, terminal expiry and safe code rollover', async () => {
+  const f = await setup('sandbox');
+  try {
+    await f.begin();
+    const { s, q, event, keys, hook, app, recovery } = f;
+    Object.assign(s, {
+      status: 'open',
+      payment_status: 'unpaid',
+      payment_intent: null,
+      metadata: { purpose: 'redown-sandbox' },
+    });
+    event.type = 'checkout.session.async_payment_failed';
+    await delivery(app, event, hook);
+    assert.equal((await q('select state from licensing.orders'))[0].state, 'pending');
+    await assert.rejects(f.call(keys, 'claim', recovery), /PENDING/);
+    const offer = await f.call(keys, 'quote');
+    await f.call(keys, 'buy', recovery, { ...offer, resume: true });
+    assert.equal(f.attempts(), 1);
+    await q('update licensing.orders set session=null');
+    s.status = 'expired';
+    event.type = 'checkout.session.expired';
+    event.id = 'evt_Expired';
+    await delivery(app, event, hook);
+    assert.equal((await f.call(keys, 'claim', recovery)).expired, true);
+    assert.equal((await q('select state from licensing.orders'))[0].state, 'expired');
+    assert.equal((await q('select * from licensing.mail where ready')).length, 0);
+  } finally {
+    await f.db.close();
+  }
+});
+test('durable receipt on transient failure and authoritative repair of missing session link', async () => {
+  const f = await setup('sandbox');
+  try {
+    await f.begin();
+    const { s, q, event, hook, conf, stripe } = f;
+    s.metadata = { purpose: 'redown-sandbox' };
+    await q('update licensing.orders set session=null');
+    const broken = service(conf, q, async () => {
+      throw Error('provider unavailable');
+    });
+    await assert.rejects(delivery(broken, event, hook));
+    assert.equal((await q('select done from licensing.events'))[0].done, false);
+    await delivery(f.app, event, hook);
+    const [o] = await q('select session,state,license from licensing.orders');
+    assert.ok(o.license && o.state === 'paid' && o.session === s.id);
+    const bad = service({ ...conf, hooks: ['whsec_retired'] }, q, stripe);
+    await assert.rejects(delivery(bad, event, hook));
+    await q('reset role');
+    await q("update licensing.mail set first_try_at=now()-interval '24 hours'");
+    await f.app.drain();
+    assert.equal((await q('select tries from licensing.mail'))[0].tries, 0);
+  } finally {
+    await f.db.close();
+  }
+});
+test('offline pin, certificate, Stripe identity, webhook set and disabled sales validation', async () => {
+  const { check } = await import('./verify.mjs');
+  const { createHash } = await import('node:crypto');
+  const f = await setup('live');
+  try {
+    const { p, conf } = f;
+    const meta = {
+      project: 'l'.repeat(20),
+      rootSha256: createHash('sha256').update(JSON.stringify(p.root)).digest('hex'),
+      account: conf.account,
+      observedAccount: conf.account,
+      product: conf.product,
+      price: conf.price,
+      cents: 100,
+      currency: 'usd',
+      livemode: true,
+      active: true,
+      type: 'one_time',
+      issuer: p.issuer,
+      endpoint: p.issuer + '/stripe',
+      apiVersion: '2025-04-30.basil',
+      events,
+      privatePurchases: false,
+      sender: 'fixture@tinker.services',
+    };
+    await check(meta, p.root, conf.certificate, p);
+    for (const diff of [
+      { privatePurchases: true },
+      { events: events.slice(1) },
+      { livemode: false },
+      { observedAccount: 'acct_other' },
+      { endpoint: p.issuer },
+      { cents: 99 },
+      { secret: true },
+    ]) {
+      await assert.rejects(check({ ...meta, ...diff }, p.root, conf.certificate, p));
+    }
+    await assert.rejects(check(meta, p.root, conf.certificate, null));
+  } finally {
+    await f.db.close();
+  }
+});
+test('one browser bundle, independent QA and simulated production, stale assignment and offline lease', async () => {
+  const { chromium } = await import('playwright-core');
+  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  const qa = await setup('sandbox'),
+    prod = await setup('live');
+  let offline = false;
+  try {
+    await qa.begin();
+    await prod.begin();
+    const page = await browser.newPage();
+    const base = 'https://qualification.invalid/';
+    await page.route('**/*', async (route) => {
+      const req = route.request();
+      const f = [qa, prod].find((x) => x.p.issuer === req.url());
+      if (f) {
+        if (offline) return route.abort();
+        const headers = {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Headers': 'content-type',
+        };
+        if (req.method() === 'OPTIONS') return route.fulfill({ headers });
+        try {
+          return await route.fulfill({ headers, json: await f.app.call(req.postDataJSON()) });
+        } catch (e) {
+          return route.fulfill({ headers, status: 409, json: { code: e.message } });
+        }
+      }
+      if (req.url() === base) return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
+      const file = req.url().slice(base.length);
+      if (!req.url().startsWith(base) || !/^premium[-a-z]*\.mjs$/.test(file)) return route.abort();
+      const body =
+        file === 'premium-registry.mjs'
+          ? 'export const sandbox=' + JSON.stringify(qa.p) + ',live=' + JSON.stringify(prod.p)
+          : readFileSync(ext + '/' + file, 'utf8');
+      return route.fulfill({ contentType: 'text/javascript', body });
+    });
+    await page.goto(base);
+    const ids = await page.evaluate(async () => {
+      chrome.storage = {
+        local: {
+          get: async (k) => ({ [k]: JSON.parse(localStorage.getItem(k)) }),
+          set: async (o) => Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v))),
+        },
+      };
+      window.run = (await import('/premium.mjs')).premium;
+      return run('ids');
+    });
+    const [a, b] = ids.match(/[a-zA-Z0-9_-]{43}/g);
+    assert.notEqual(a, b);
+    for (const [f, fp] of [
+      [qa, a],
+      [prod, b],
+    ]) {
+      await f.q('reset role');
+      await f.q("insert into licensing.admission values($1,now()+interval '7 days')", [fp]);
+      await f.q('set role redown_runtime');
+    }
+    const run = (action, arg) =>
+      page.evaluate(
+        async ([action, arg]) => {
+          try {
+            return await window.run(action, arg);
+          } catch (e) {
+            return { error: e.message };
+          }
+        },
+        [action, arg],
+      );
+    assert.equal((await run('quote')).mode, 'live');
+    assert.equal((await run('enroll')).mode, 'sandbox');
+    await delivery(prod.app, prod.event, prod.hook);
+    await delivery(qa.app, qa.event, qa.hook);
+    assert.equal((await run('redeem', prod.recovery)).error, 'PENDING');
+    assert.ok((await run('redeem', qa.recovery)).verified);
+    assert.equal((await run('leaveQA')).verified, false);
+    const paid = await run('redeem', prod.recovery);
+    assert.ok(paid.verified);
+    assert.equal((await run('enroll')).mode, 'sandbox');
+    await qa.q('reset role');
+    await qa.q('delete from licensing.admission');
+    await qa.q('set role redown_runtime');
+    const clock = (t) =>
+      page.evaluate((t) => {
+        Date.now = () => t * 1000;
+      }, t);
+    const wall = Date.now;
+    const future = now() + 301;
+    await clock(future);
+    Date.now = () => future * 1000;
+    try {
+      assert.equal((await run('status')).error, 'DENIED');
+    } finally {
+      Date.now = wall;
+    }
+    assert.equal((await run('leaveQA')).mode, 'live');
+    offline = true;
+    await clock(paid.expires - 172800);
+    assert.equal((await run('status')).offline, true);
+    await clock(paid.expires);
+    assert.ok(!(await run('status')).verified);
+    offline = false;
+    await clock(now());
+    assert.equal((await run('redeem', prod.recovery)).verified, true);
+    assert.equal((await prod.q('select * from licensing.slots')).length, 1);
+  } finally {
+    await browser.close();
+    await qa.db.close();
+    await prod.db.close();
+  }
+});
+test('transaction rollback, additive upgrade, restricted access and old code rollback', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(sql('schema'));
+    await db.exec(sql('grants'));
+    await db.exec(sql('overlap'));
+    const upgrade = readFileSync('upgrade.sql', 'utf8');
+    await db.exec(upgrade.replace('commit;', 'rollback;'));
+    await assert.rejects(db.query('select outcome from licensing.events'));
+    await db.exec(upgrade);
+    await db.exec('set role redown_runtime');
+    await assert.rejects(db.query("update licensing.origin set mode='live'"));
+    await assert.rejects(db.query("update licensing.mail set cipher='wrong'"));
+  } finally {
+    await db.close();
+  }
+  const f = await setup('sandbox');
+  try {
+    await f.begin();
+    await delivery(f.app, f.event, f.hook);
+    const before = await f.call(f.keys, 'claim', f.recovery);
+    const old = (await import('../campaign-2.5/service.mjs')).service(f.conf, f.q, f.stripe);
+    const renewed = await rpc(f.p, f.keys, 'claim', f.recovery, null, async (_, params) =>
+      Response.json(await old.call(JSON.parse(params.body))),
+    );
+    assert.equal(renewed.license, before.license);
+    assert.equal(renewed.activation, before.activation);
+    assert.ok(await authorized(f.p, before, f.keys));
+  } finally {
+    await f.db.close();
+  }
+});

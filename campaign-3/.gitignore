@@ -1,0 +1,4 @@
+supabase/
+qualification.generated.mjs
+node_modules/
+paused.generated.mjs
