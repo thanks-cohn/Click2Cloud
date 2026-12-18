@@ -1,0 +1,33 @@
+{
+  "project": "dclyjjweytusnipwmpwe",
+  "issuer": "https://dclyjjweytusnipwmpwe.supabase.co/functions/v1/redown-v2",
+  "endpoint": "https://dclyjjweytusnipwmpwe.supabase.co/functions/v1/redown-v2/stripe",
+  "apiVersion": "2025-04-30.basil",
+  "events": [
+    "checkout.session.completed",
+    "checkout.session.expired",
+    "checkout.session.async_payment_succeeded",
+    "checkout.session.async_payment_failed",
+    "charge.refunded",
+    "refund.created",
+    "refund.updated",
+    "refund.failed",
+    "charge.dispute.created",
+    "charge.dispute.updated",
+    "charge.dispute.closed",
+    "charge.dispute.funds_withdrawn",
+    "charge.dispute.funds_reinstated"
+  ],
+  "rootSha256": "41382da20476abdfb6966ce83b55bab93c67f92759c9ffad57dd76f79893f489",
+  "account": "acct_1M8EzDEmcnQuiVpS",
+  "observedAccount": null,
+  "product": null,
+  "price": null,
+  "cents": null,
+  "currency": null,
+  "type": null,
+  "livemode": null,
+  "active": null,
+  "privatePurchases": null,
+  "sender": null
+}

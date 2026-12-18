@@ -14,21 +14,7 @@
 ## One-time separate live preparation
 
 1. Owner independently verifies the intended ReDown Stripe account in Dashboard and via Account ID, live Balance mode and card capability. Do not infer identity from the sandbox or another connected account. Record authoritative live product, one-time fixed USD 100 Price, verified sender and separate Supabase reference. Owner approves resources and any cost. No live values are bundled.
-2. Use the [offline generator](../campaign-2/provision.mjs) in empty encrypted owner storage outside Git with restrictive file permissions. Keep the root private key offline. Generate root once on an offline machine. Generate leaf and worker material on a trusted provisioning machine. Transfer only leaf.json to the root custodian and return root.json and certificate.json. In the commands below TOOL is the absolute path to provision.mjs and REF is the independently confirmed project reference. Run commands from the relevant private working directories. Never send key values in chat or put secret arguments on the command line.
-
-```sh
-umask 077
-node "$TOOL" root
-# Separate owner provisioning directory
-node "$TOOL" keys
-node "$TOOL" leaf 1
-# Offline root directory containing the public leaf request
-node "$TOOL" certify "$REF"
-# Clean private build checkout, with only root.json in the working directory
-node "$TOOL" registry "$REF"
-```
-
-The last command writes the public origin and root to that checkout once. Confirm its fingerprint over a separate channel. Verify the diff has no private material. Rebuild and qualify a distinct dual artifact once with that registry and stage the same registry for both backends. Never use the rehearsal root or example profiles. Routine authorized profile selection, same-product price rotation and credential rotation subsequently use that same installed artifact. A root compromise or issuer change requires a new trust release.
+2. Follow the [owner checklist](OWNER-CHECKS.md) to verify the existing public root, certify the public leaf request offline and check the signed certificate. Do not generate a replacement root. Use the [public rehearsal](trust/rehearse-public.sh) to test staging without modifying the release. Only in a separate approved release checkout, from the directory containing the independently confirmed public root.json, run `node "$TOOL" registry "$REF"` once with TOOL set to that checkout's absolute campaign-2/provision.mjs path and REF set to dclyjjweytusnipwmpwe. Verify the only source change is the public live profile. Build and qualify a distinct version before distribution. Routine price, profile and leaf changes do not require replacing the root.
 
 3. On a fresh separately approved project only, check namespace, roles, exposed schemas and jobs for collisions. Run [schema.sql](../campaign-2/schema.sql), insert exactly one licensing.origin row with issuer `https://REF.supabase.co/functions/v1/redown-v2`, mode live and verified Stripe account and product, then run [grants.sql](../campaign-2/grants.sql), [overlap.sql](../campaign-2.5/overlap.sql) for empty compatibility tables and [upgrade.sql](upgrade.sql). No donor import. Grant only redown_runtime to a dedicated INHERIT login without bypass RLS. Require verified pooler TLS, no owner connection, no Data API exposure. Prove denied writes to origin and ciphertext, authorized event and mail grants, and no access by anon or authenticated roles. Restrict outbound access and administrator logs.
 4. In Supabase Edge Functions → Secrets set the inventory below privately. Stage from campaign-3 in the pinned checkout. After authorization deploy redown-v2 only with explicit production ref and application authentication as above. Create a separate own-account Stripe snapshot destination at the exact issuer plus /stripe, API 2025-04-30.basil and all 13 listed events. Keep delivery disabled until its own signing secret and deployed receiver are verified. No Connect forwarding. Install pg_cron, pg_net and [scheduler.sql](../campaign-2/scheduler.sql) once with worker bearer stored in Vault as redown_v2_worker. Audit SQL and worker access. Check both minute jobs, outbound statuses and expiry. Authenticate POST /health privately from the matching project. Expect live, privatePurchases false and the correct sequence. Never repoint the pinned sandbox health utility.

@@ -89,6 +89,8 @@ for (const mode of ['sandbox', 'live']) {
         assert.equal(proof.exp - proof.iat, 259200);
         const clock = Date.now;
         try {
+          Date.now = () => 1000 * (proof.iat - 1);
+          await assert.rejects(authorized(p, lease, keys));
           Date.now = () => 1000 * (proof.exp - 1);
           assert.ok(await authorized(p, lease, keys));
           Date.now = () => 1000 * proof.exp;
@@ -325,6 +327,7 @@ test('one browser bundle, independent QA and simulated production, stale assignm
       }, t);
     const wall = Date.now;
     const future = now() + 301;
+    await page.evaluate(() => { window.wallNow = Date.now; });
     await clock(future);
     Date.now = () => future * 1000;
     try {
@@ -339,8 +342,11 @@ test('one browser bundle, independent QA and simulated production, stale assignm
     await clock(paid.expires);
     assert.ok(!(await run('status')).verified);
     offline = false;
-    await clock(now());
-    assert.equal((await run('redeem', prod.recovery)).verified, true);
+    // Restore a running browser clock. Freezing it at the start of the RPC can
+    // make a lease issued across a second boundary appear future-dated.
+    await page.evaluate(() => { Date.now = window.wallNow; });
+    const restored = await run('redeem', prod.recovery);
+    assert.equal(restored.verified, true, restored.error);
     assert.equal((await prod.q('select * from licensing.slots')).length, 1);
   } finally {
     await browser.close();
@@ -376,6 +382,127 @@ test('transaction rollback, additive upgrade, restricted access and old code rol
     assert.equal(renewed.license, before.license);
     assert.equal(renewed.activation, before.activation);
     assert.ok(await authorized(f.p, before, f.keys));
+  } finally {
+    await f.db.close();
+  }
+});
+
+test('offline recovery from a database archive after ambiguous mail acceptance', async () => {
+  const f = await setup('sandbox');
+  const { conf, p, keys, recovery, stripe, event, hook } = f;
+  const receipts = new Set();
+  let calls = 0;
+  const send = async (email, value, id) => {
+    assert.ok(value === recovery && email === f.s.customer_details.email);
+    receipts.add(id);
+    if (++calls === 1) throw Error('lost acknowledgement');
+  };
+  let archive, original;
+  try {
+    await f.begin();
+    f.s.metadata = { purpose: 'redown-sandbox' };
+    await delivery(f.app, event, hook);
+    original = await f.call(keys, 'claim', recovery);
+    await assert.rejects(service(conf, f.q, stripe, send).drain(), /lost acknowledgement/);
+    await f.q('reset role');
+    archive = await f.db.dumpDataDir();
+  } finally {
+    await f.db.close();
+  }
+  // Restore the same backup into independent timelines, never the source.
+  for (const timeline of ['retry', 'quarantine', 'purge']) {
+    const db = new PGlite({ loadDataDir: archive });
+    const q = async (s, args = []) => (await db.query(s, args)).rows;
+    const before = calls;
+    try {
+      const [row] = await q('select sent,tries,ready from licensing.mail');
+      assert.deepEqual(row, { sent: false, tries: 1, ready: true });
+      await q('update licensing.mail set next_at=now()');
+      if (timeline === 'purge') await q("update licensing.mail set expires=now()-interval '1 second'");
+      if (timeline === 'quarantine')
+        await q("update licensing.mail set first_try_at=now()-interval '23 hours'");
+      await q('delete from licensing.mail where expires<=clock_timestamp()');
+      await q('set role redown_runtime');
+      const app = service({ ...conf, enabled: false }, q, stripe, send);
+      await Promise.all([app.drain(), app.drain()]);
+      await app.drain();
+      assert.equal(calls - before, timeline === 'retry' ? 1 : 0);
+      assert.equal(receipts.size, 1);
+      const mail = await q('select sent,tries from licensing.mail');
+      assert.deepEqual(mail, timeline === 'purge' ? [] :
+        [{ sent: timeline === 'retry', tries: timeline === 'retry' ? 2 : 1 }]);
+      await delivery(app, event, hook);
+      const renewed = await rpc(p, keys, 'claim', recovery, null, async (_, params) =>
+        Response.json(await app.call(JSON.parse(params.body))));
+      assert.equal(renewed.license, original.license);
+      assert.equal(renewed.activation, original.activation);
+      assert.ok(await authorized(p, renewed, keys));
+      assert.ok(await authorized(p, original, keys));
+      for (const table of ['events','orders','slots'])
+        assert.equal((await q('select 1 from licensing.' + table)).length, 1);
+      await assert.rejects(q("update licensing.mail set cipher='invalid'"));
+      await assert.rejects(q("update licensing.origin set account='invalid'"));
+    } finally {
+      await db.close();
+    }
+  }
+});
+
+test('expired notification cannot release an uncertain payment or create a second checkout', async () => {
+  const f = await setup('sandbox');
+  try {
+    await f.begin();
+    const { s, q, conf, stripe, event, hook, keys, recovery } = f;
+    Object.assign(s, { status: 'expired', payment_status: 'unpaid' });
+    event.type = 'checkout.session.expired';
+    let status = 'processing', received = 0;
+    const app = service(conf, q, async path =>
+      path === 'payment_intents/pi_One'
+        ? { id: 'pi_One', livemode: false, status, amount_received: received }
+        : stripe(path));
+    await assert.rejects(delivery(app, event, hook));
+    status = 'canceled';
+    received = 100;
+    await assert.rejects(delivery(app, event, hook));
+    assert.deepEqual(await q('select state from licensing.orders'), [{ state: 'pending' }]);
+    assert.deepEqual(await q('select done from licensing.events'), [{ done: false }]);
+    await assert.rejects(f.call(keys, 'buy', code(), await f.call(keys, 'quote')), /REVIEW/);
+    received = 0;
+    await delivery(app, event, hook);
+    await delivery(app, event, hook);
+    assert.deepEqual(await q('select outcome from licensing.events'), [{ outcome: 'expired' }]);
+    assert.equal((await f.call(keys, 'claim', recovery)).expired, true);
+    assert.equal(f.attempts(), 1);
+    assert.equal((await q('select 1 from licensing.mail where ready')).length, 0);
+  } finally {
+    await f.db.close();
+  }
+});
+
+test('abandoned create after provider timeout never retried outside the safe window', async () => {
+  const f = await setup('sandbox');
+  try {
+    const { keys, p, conf, q, recovery, stripe } = f;
+    await q("insert into licensing.admission values($1,now()+interval '2 days')", [await thumb(keys.jwk)]);
+    await q('set role redown_runtime');
+    let requests = 0;
+    const app = service(conf, q, async (path, form) => {
+      if (!form) return stripe(path);
+      requests++;
+      throw Error('unknown checkout result');
+    });
+    const buy = offer => rpc(p, keys, 'buy', recovery, offer, async (_, params) =>
+      Response.json(await app.call(JSON.parse(params.body))));
+    const offer = await f.call(keys, 'quote');
+    await assert.rejects(buy(offer), /unknown checkout result/);
+    await q('reset role');
+    await q("update licensing.orders set created=now()-interval '23 hours 1 minute'");
+    await q('set role redown_runtime');
+    await assert.rejects(buy({ ...offer, resume: true }), /REVIEW/);
+    await assert.rejects(buy(offer), /REVIEW/);
+    assert.equal(requests, 1);
+    assert.deepEqual(await q('select session,state from licensing.orders'), [{ session: null, state: 'pending' }]);
+    assert.deepEqual(await q('select ready,tries from licensing.mail'), [{ ready: false, tries: 0 }]);
   } finally {
     await f.db.close();
   }

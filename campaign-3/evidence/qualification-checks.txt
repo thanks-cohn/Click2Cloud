@@ -1,0 +1,47 @@
+PASS untrusted fixture root rejected
+PASS matching fixture root, leaf request and signature
+PASS altered certificate rejected
+PASS 0.1.18.30 ajppphdiamdobknpamcheohmdbdbeoal unchanged permissions/OAuth/CSP, static script and import checks, 11 donor asset byte matches
+PASS registered/disconnected auth, Local and Google routing, PNG guard, mocked native and screenshot verified vs uncertain
+PASS temporary public registry package and staging only
+2026-12-18T19:49:53.524Z {
+  admissions: 0,
+  unresolved: 0,
+  pending: 0,
+  unsent: 0,
+  overdue: 0,
+  healthy_jobs: 3,
+  http_errors: 0,
+  recent_http_ok: 3
+}
+PASS sandbox deployment, subscriptions and idle queue checks
+2026-12-18T19:49:54.759Z {
+  orders: 1,
+  licenses: 1,
+  old_purchases: 10,
+  old_licenses: 10,
+  copied_license: 0,
+  copied_payment: 0,
+  devices: 2,
+  activations: 2,
+  accepted_mail: 1
+}
+PASS one matching Checkout Session, one captured USD 6.99 test charge, no refund or dispute
+Stripe pending webhook deliveries 0
+PASS matched completed Stripe event and no pending deliveries
+{
+  checked_at: '2026-12-18 19:49:55.997314+00',
+  admissions: 0,
+  orders: 1
+}
+{
+  settled: true,
+  completed: 1,
+  ready: true,
+  sent: true,
+  tries: 1,
+  slots: 2,
+  buyer: true
+}
+PASS paid Stripe test session linked to order
+PASS settlement, provider acceptance and two active slots. Verify inbox and installed UI separately.

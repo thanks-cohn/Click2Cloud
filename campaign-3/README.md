@@ -1,6 +1,8 @@
 # Campaign III · ReDown 0.1.18.30 production-readiness audit
 
-**Current checkpoint** · [Sandbox v2 delivery and production trust](evidence/v6-delivery.md). Revision 6 and all 13 sandbox subscriptions are in place. Production purchases remain disabled. Earlier staging and upgrade instructions below are historical for this sandbox. Do not repeat them.
+**Latest qualification** · [Results and remaining gates](QUALIFICATION.md) · [Owner commands](OWNER-CHECKS.md)
+
+**Deployment checkpoint** · [Sandbox v2 delivery and production trust](evidence/v6-delivery.md). Revision 6 and all 13 sandbox subscriptions are in place. Production purchases remain disabled. Earlier staging and upgrade instructions below are historical for this sandbox. Do not repeat them.
 
 **Decision — HOLD production.** The accepted 0.1.18.26 sandbox purchase remains reconciled. The candidate has passed local lifecycle tests and a limited deployed sandbox check. At the original audit the new event receiver and schema were staged only. The owner requested offline provisioning and no live trust. Private purchasing is paused. No live resources, live transactions, sales activation, store publication or RData work.
 
