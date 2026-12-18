@@ -1,0 +1,12 @@
+{
+  "environment": "live",
+  "project": "dclyjjweytusnipwmpwe",
+  "stripeAccount": "acct_1M8EzDEmcnQuiVpS",
+  "stripeProduct": "prod_VpmyGpbp62Boit",
+  "price": "price_1Uo8cwEmcnQuiVpSRlQjNxag",
+  "amountMinor": 699,
+  "currency": "usd",
+  "type": "one_time",
+  "previousPrice": "price_1Uo7OXEmcnQuiVpSSPyDMcJc",
+  "previousAmountMinor": 150
+}
