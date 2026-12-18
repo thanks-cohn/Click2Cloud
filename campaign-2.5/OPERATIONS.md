@@ -1,6 +1,6 @@
 # Sandbox operations
 
-**Cutover executed. Do not repeat bootstrap or import.** See [current deployment, rollback and acceptance](checkpoint/README.md). The following is the original e3317061 preflight and runbook. Health now validates the catalog even while closed.
+**Cutover executed. Do not repeat bootstrap or import.** See [final acceptance and closure](final/README.md). The following is the original e3317061 preflight and runbook. Health now validates the catalog even while closed.
 
 ## Observed blockers and owner actions
 

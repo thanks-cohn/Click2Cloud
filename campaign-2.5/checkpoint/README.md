@@ -1,5 +1,6 @@
 # Campaign 2.5 sandbox checkpoint after e3317061
 
+**Historical checkpoint.** See [final owner acceptance and closure](../final/README.md). Do not repeat checkout.
 [Owner approval, restore drill and paid-run evidence](owner-run.md) supersede the retention and restore status below.
 
 **PARTIAL · Deployed with private sales paused.** No paid test, buyer mail or new entitlement. Use the [0.1.18.25 ZIP](../releases/redown-mini-0.1.18.25-unpacked.zip) or [extracted build](../releases/unpacked) unchanged. [Build and checksum](../README.md) and [existing screenshots](../screens/) cover the package only. No production change.

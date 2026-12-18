@@ -1,8 +1,12 @@
-# ReDown 0.1.18.25 · Campaign 2.5 · partial handoff
+# ReDown 0.1.18.26 · Campaign 2.5 accepted
 
-**Current sandbox package** · [0.1.18.26 and in-place update instructions](resume/README.md). The .25 build and earlier receipts below are historical.
+**[Final acceptance handoff and evidence](final/README.md)** · [Accepted ZIP](resume/redown-mini-0.1.18.26-unpacked.zip) · [Extracted directory](final/unpacked)
 
-**Sandbox deployed, private purchases paused. Paid acceptance remains blocked.** See the [current checkpoint and owner steps](checkpoint/README.md). The original pre-deployment observations below describe e3317061.
+Owner testing passed. Private sandbox purchases are paused and temporary admissions are closed.
+
+## Historical 0.1.18.25 handoff
+
+The following records describe the earlier package. Use the final handoff above for current status.
 
 [ZIP](releases/redown-mini-0.1.18.25-unpacked.zip) · [Unpacked directory](releases/unpacked) · [Inventory](releases/build-receipt.json) · [Checksums](SHA256SUMS) · [Operator steps and rollback](OPERATIONS.md)
 

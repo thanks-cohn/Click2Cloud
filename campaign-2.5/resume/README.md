@@ -1,5 +1,6 @@
 # Resume sandbox checkout · 0.1.18.26
 
+**Historical checkpoint.** See [final owner acceptance and closure](../final/README.md). Do not repeat checkout.
 [Download ZIP](redown-mini-0.1.18.26-unpacked.zip) · [Checksums](SHA256SUMS) · [Build receipt](build-receipt.json) · [Focused tests](tests.txt)
 
 1. Close the ReDown shelf. Extract the ZIP into the **same unpacked folder**, replacing files so manifest.json stays at the original path. In chrome://extensions click Reload for ReDown in each QA profile. Verify 0.1.18.26. Keep the same profiles and installation. Never uninstall or clear storage.

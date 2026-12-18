@@ -1,5 +1,6 @@
 # Private sandbox acceptance following bd6ae09d
 
+**Historical checkpoint.** See [final owner acceptance and closure](../final/README.md). Do not repeat checkout.
 ## Retention and restore
 
 The owner approved 30 days for encrypted recovery material, normal backup aging, immediate removal of expired rows after any restore before reopening, and manual owner review for exceptional reissue. The sandbox has REDOWN_V2_RETENTION_APPROVED=30d. This approval alone does not open purchases.
