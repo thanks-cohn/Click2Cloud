@@ -1,6 +1,6 @@
 # ReDown 0.1.18.25 · Campaign 2.5 · partial handoff
 
-**Blocked before deployment. Do not accept this as a paid sandbox checkpoint.** The restored shelf and license pages are packaged. The actual private API is absent. Unlock cannot complete a purchase against legacy v5. No production configuration, distribution, quota, RData or Campaign III work.
+**Sandbox deployed, private purchases paused. Paid acceptance remains blocked.** See the [current checkpoint and owner steps](checkpoint/README.md). The original pre-deployment observations below describe e3317061.
 
 [ZIP](releases/redown-mini-0.1.18.25-unpacked.zip) · [Unpacked directory](releases/unpacked) · [Inventory](releases/build-receipt.json) · [Checksums](SHA256SUMS) · [Operator steps and rollback](OPERATIONS.md)
 

@@ -1,4 +1,6 @@
-# Sandbox operations · hold before cutover
+# Sandbox operations
+
+**Cutover executed. Do not repeat bootstrap or import.** See [current deployment, rollback and acceptance](checkpoint/README.md). The following is the original e3317061 preflight and runbook. Health now validates the catalog even while closed.
 
 ## Observed blockers and owner actions
 
@@ -22,4 +24,4 @@ Existing ref gkgckwnnecaeyugpyrnt, tinker-licensing-dev, account acct_1NDbyyCddX
 
 ## Rollback
 
-No new remote state to reverse today. If subsequently deployed, close purchases first. Leave both receivers and mail running until drained. Snapshot and reconcile all new sales, licenses, slot changes and pending deliveries. Preserve escrow expiry. Only after reconciliation and freezing v2 writes, remove the two new triggers prevent_new_legacy and prevent_split_slots on licensing_dev.checkout_attempts and licensing_dev.activations respectively to reopen old writes. Restore the saved legacy webhook after v2 events drain. Remove only the new destination and function when safe. Follow prior scheduler rollback and retain private records. For local reversal revert the handoff then source commit and reload the older unpacked build in place without uninstalling.
+Close purchases first. Leave both receivers and mail running until drained. Snapshot and reconcile all new sales, licenses, slot changes and pending deliveries. Preserve escrow expiry. Only after reconciliation and freezing v2 writes, remove the two new triggers prevent_new_legacy and prevent_split_slots on licensing_dev.checkout_attempts and licensing_dev.activations respectively to reopen old writes. Restore the saved legacy webhook after v2 events drain. Remove only the new destination and function when safe. Follow prior scheduler rollback and retain private records. For local reversal revert the handoff then source commit and reload the older unpacked build in place without uninstalling.

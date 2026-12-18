@@ -1,0 +1,5 @@
+sandbox enroll 200
+sandbox quote 409
+sandbox claim 409
+PASS real sandbox signed enrollment, paused Unlock, Enter License Key unknown key denied
+test admission removed

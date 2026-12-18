@@ -19,11 +19,15 @@ const sql = postgres(get('LICENSING_DB_URL'), {
   idle_timeout: 10,
   connect_timeout: 5,
 });
-const token = get('STRIPE_SECRET_KEY');
+// Reuse existing project-local test credentials only on the pinned sandbox.
+function providerKey(name: string) {
+  return (p === sandbox && !Deno.env.has('REDOWN_V2_' + name) && Deno.env.get(name)) || get(name);
+}
+const token = providerKey('STRIPE_SECRET_KEY');
 need(new RegExp('^(sk|rk)_' + (mode === 'sandbox' ? 'test' : 'live') + '_').test(token));
 const from = get('MAIL_FROM');
 need(/^[a-z0-9+_-]+@tinker\.services$/.test(from));
-const mailKey = get('RESEND_API_KEY');
+const mailKey = providerKey('RESEND_API_KEY');
 const worker = get('MAIL_WORKER_TOKEN');
 need(worker.length >= 32);
 const key = await crypto.subtle.importKey(

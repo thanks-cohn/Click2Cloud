@@ -9,7 +9,6 @@ import {
   unb64,
   utf8,
 } from '../redown-mini/src/premium-crypto.mjs';
-
 const uuid = () => crypto.randomUUID();
 export function service(
   { p, account, product, price, amount, enabled, certificate, key, hooks, keks, version },
@@ -36,8 +35,11 @@ export function service(
     need((await stripe('account')).id === account && (await stripe('balance')).livemode === live);
   }
   async function quote() {
+    need(enabled === true, 'CLOSED');
+    return catalog();
+  }
+  async function catalog() {
     need(
-      enabled === true &&
         Number.isSafeInteger(amount) &&
         amount >= 50 &&
         /^price_[A-Za-z0-9]+$/.test(price) &&
@@ -389,7 +391,7 @@ select o.*,j.cipher from job j join licensing.orders o using(id) where o.state='
         "select 1 from pg_roles where rolname=current_user and not rolsuper and not rolbypassrls and pg_has_role(current_user,'redown_runtime','member') and has_table_privilege('licensing.orders','INSERT') and not has_table_privilege('licensing.origin','UPDATE')",
       ),
     );
-    if (enabled) await quote();
+    await catalog();
     return { mode: p.mode, privatePurchases: enabled, sequence: c.seq };
   }
   return { call, webhook, drain, health };
