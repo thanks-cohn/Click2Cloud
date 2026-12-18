@@ -26,7 +26,9 @@ function providerKey(name: string) {
 const token = providerKey('STRIPE_SECRET_KEY');
 need(new RegExp('^(sk|rk)_' + (mode === 'sandbox' ? 'test' : 'live') + '_').test(token));
 const from = get('MAIL_FROM');
-need(/^[a-z0-9+_-]+@tinker\.services$/.test(from));
+const sender = /^(?:ReDown <([a-z0-9+_-]+@tinker\.services)>|([a-z0-9+_-]+@tinker\.services))$/.exec(from);
+need(sender);
+const senderAddress = sender![1] || sender![2];
 const mailKey = providerKey('RESEND_API_KEY');
 const worker = get('MAIL_WORKER_TOKEN');
 need(worker.length >= 32);
@@ -46,6 +48,7 @@ const conf = {
   price: get('STRIPE_PRICE_ID'),
   amount: Number(get('AMOUNT_MINOR')),
   enabled: get('PURCHASE_ENABLED') === 'true' && Deno.env.get('REDOWN_V2_RETENTION_APPROVED') === '30d',
+  publicAdmission: mode === 'live' && Deno.env.get('REDOWN_V2_PUBLIC_ADMISSION') === 'true',
   hooks: [get('STRIPE_WEBHOOK_SECRET'), Deno.env.get('REDOWN_V2_PREVIOUS_WEBHOOK_SECRET')].filter(Boolean),
   keks: JSON.parse(get('RECOVERY_KEK')),
   version: get('KEK_VERSION'),
@@ -90,11 +93,27 @@ async function send(to: string, code: string, id: string) {
   });
   need(r.ok && (await r.json()).id);
 }
+async function mailCheck() {
+  const r = await fetch('https://api.resend.com/emails', {
+    method:'POST', redirect:'error', signal:AbortSignal.timeout(10000),
+    headers:{Authorization:'Bearer '+mailKey,'Content-Type':'application/json',
+      'Idempotency-Key':'redown-production-mail-check-v1'},
+    body:JSON.stringify({from,to:[senderAddress],subject:'ReDown production delivery check',
+      text:'ReDown production email configuration check. No purchase or license was created.'}),
+  });
+  need(r.ok && (await r.json()).id);
+}
 const app = service(conf, (s: string, args: string[]) => sql.unsafe(s, args), stripe, send);
 Deno.serve(async (req) => {
   const path = new URL(req.url).pathname.split('/').pop();
   try {
     need(req.method === 'POST');
+    if (path === 'mail-check') {
+      need(mode === 'live' && req.headers.get('authorization') === 'Bearer ' + worker);
+      await app.health();
+      await mailCheck();
+      return Response.json({ok:true});
+    }
     if (path === 'health') {
       need(req.headers.get('authorization') === 'Bearer ' + worker);
       return Response.json(await app.health());

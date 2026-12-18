@@ -26,7 +26,7 @@ export const events = [
 ];
 const uuid = () => crypto.randomUUID();
 export function service(
-  { p, account, product, price, amount, enabled, certificate, key, hooks, keks, version },
+  { p, account, product, price, amount, enabled, certificate, key, hooks, keks, version, publicAdmission = false },
   query,
   stripe,
   send,
@@ -383,8 +383,11 @@ export function service(
     );
   }
   async function drain() {
-    await q('delete from licensing.mail where expires<=now()');
-    await q("delete from licensing.nonces where created<now()-interval '10 minutes'");
+    // Keep existing sandbox behavior. Production retention is a separately authorized operation.
+    if (!live) {
+      await q('delete from licensing.mail where expires<=now()');
+      await q("delete from licensing.nonces where created<now()-interval '10 minutes'");
+    }
     await identity();
     const a =
       await one(`with job as (update licensing.mail set first_try_at=coalesce(first_try_at,now()),tries=tries+1,next_at=now()+interval '5 minutes'
@@ -425,7 +428,31 @@ select o.*,j.cipher from job j join licensing.orders o using(id) where o.state='
       'select extract(epoch from until_at)::bigint as deadline from licensing.admission where fp=$1 and until_at>now()',
       fp,
     );
-    need(allowed, 'DENIED');
+    const publiclyAdmitted = live && publicAdmission === true;
+    need(allowed || publiclyAdmitted, 'DENIED');
+    if (publiclyAdmitted) {
+      need(['enroll', 'quote', 'buy', 'claim'].includes(b.action));
+      // Global budget first, then fingerprint budget; distinct action buckets protect recovery.
+      const group = b.action === 'claim' ? 'claim' : 'checkout';
+      const global = await one(
+        `insert into licensing.public_budget(scope, bucket, hits)
+         values ($1,date_trunc('minute',now()),1)
+         on conflict(scope) do update set bucket=excluded.bucket,
+           hits=case when public_budget.bucket=excluded.bucket then public_budget.hits+1 else 1 end
+         where public_budget.bucket<excluded.bucket or
+           (public_budget.bucket=excluded.bucket and public_budget.hits<120)
+         returning hits`, 'global:'+group);
+      need(global, 'DENIED');
+      const individual = await one(
+        `insert into licensing.public_budget(scope,bucket,hits)
+         values ($1,date_trunc('minute',now()),1)
+         on conflict(scope) do update set bucket=excluded.bucket,
+           hits=case when public_budget.bucket=excluded.bucket then public_budget.hits+1 else 1 end
+         where public_budget.bucket<excluded.bucket or
+           (public_budget.bucket=excluded.bucket and public_budget.hits<12)
+         returning hits`, 'fp:'+group+':'+fp);
+      need(individual, 'DENIED');
+    }
     need(
       await one('insert into licensing.nonces(id) values($1) on conflict do nothing returning id', b.request),
     );
@@ -503,7 +530,7 @@ select o.*,j.cipher from job j join licensing.orders o using(id) where o.state='
           env: p.mode,
           fp,
           request: b.request,
-          until: Math.min(Number(allowed.deadline), now() + 300),
+          until: Math.min(allowed ? Number(allowed.deadline) : now() + 300, now() + 300),
           ...data,
         },
         key,
@@ -521,7 +548,7 @@ select o.*,j.cipher from job j join licensing.orders o using(id) where o.state='
       ),
     );
     await catalog();
-    return { mode: p.mode, privatePurchases: enabled, sequence: c.seq };
+    return { mode: p.mode, privatePurchases: enabled, publicAdmission: live && publicAdmission === true, sequence: c.seq };
   }
   return { call, webhook, drain, health };
 }
