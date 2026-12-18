@@ -1,0 +1,25 @@
+Kit 0.1.20 pin 0.1.17 desktop {
+  session: 'linux',
+  input: false,
+  capture: false,
+  clipboard: false,
+  error: 'ModuleNotFoundError'
+} setup false calibration false
+python3 -B laboratory/agent-native/campaign13/research.py run --google --right-click --url https://commons.wikimedia.org/wiki/Commons:Featured_pictures --count 2 --max-attempts 2 --scroll-distance 500 --scroll-delay 1s --timeout 40s --max-retries 0 --preview preview_ms 183
+google right-click 1 SKIPPED preview only, no physical timing
+google right-click 2 SKIPPED preview only, no physical timing
+python3 -B laboratory/agent-native/campaign13/research.py run --google --viewport-screenshots --url https://commons.wikimedia.org/wiki/Commons:Featured_pictures --count 2 --max-attempts 2 --scroll-distance 500 --scroll-delay 1s --timeout 40s --max-retries 0 --preview preview_ms 191
+google viewport-screenshots 1 SKIPPED preview only, no physical timing
+google viewport-screenshots 2 SKIPPED preview only, no physical timing
+python3 -B laboratory/agent-native/campaign13/research.py run --dropbox --right-click --url https://commons.wikimedia.org/wiki/Commons:Featured_pictures --count 2 --max-attempts 2 --scroll-distance 500 --scroll-delay 1s --timeout 40s --max-retries 0 --preview preview_ms 201
+dropbox right-click 1 SKIPPED preview only, no physical timing
+dropbox right-click 2 SKIPPED preview only, no physical timing
+python3 -B laboratory/agent-native/campaign13/research.py run --dropbox --viewport-screenshots --url https://commons.wikimedia.org/wiki/Commons:Featured_pictures --count 2 --max-attempts 2 --scroll-distance 500 --scroll-delay 1s --timeout 40s --max-retries 0 --preview preview_ms 184
+dropbox viewport-screenshots 1 SKIPPED preview only, no physical timing
+dropbox viewport-screenshots 2 SKIPPED preview only, no physical timing
+python3 -B laboratory/agent-native/campaign13/research.py run --onedrive --right-click --url https://commons.wikimedia.org/wiki/Commons:Featured_pictures --count 2 --max-attempts 2 --scroll-distance 500 --scroll-delay 1s --timeout 40s --max-retries 0 --preview preview_ms 215
+onedrive right-click 1 SKIPPED preview only, no physical timing
+onedrive right-click 2 SKIPPED preview only, no physical timing
+python3 -B laboratory/agent-native/campaign13/research.py run --onedrive --viewport-screenshots --url https://commons.wikimedia.org/wiki/Commons:Featured_pictures --count 2 --max-attempts 2 --scroll-distance 500 --scroll-delay 1s --timeout 40s --max-retries 0 --preview preview_ms 185
+onedrive viewport-screenshots 1 SKIPPED preview only, no physical timing
+onedrive viewport-screenshots 2 SKIPPED preview only, no physical timing

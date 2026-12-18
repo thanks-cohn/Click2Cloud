@@ -1,0 +1,1 @@
+PASS offline public configuration only. No provider, private key, delivery or payment proof.

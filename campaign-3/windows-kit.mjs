@@ -27,6 +27,8 @@ cpSync(join(root, sub), lab, {
   recursive: true,
   filter: (path) => !/[\\/](private|node_modules|__pycache__|\.venv)$/.test(path),
 });
+const physical='laboratory/agent-native/campaign11/physical.py';
+cpSync(join(root, physical),join(dest,physical));
 const pin = join(lab, 'plan14.py');
 const text = readFileSync(pin, 'utf8');
 assert.equal(text.match(/^BUILD = "0\.1\.17"$/gm)?.length, 1);
