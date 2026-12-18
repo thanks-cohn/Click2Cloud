@@ -35,3 +35,11 @@ Before release verify actual provider metadata, Drive conditional support and On
 ## Rebuild and rollback
 
 Run `node redown-mini/build.mjs`, `python3 redown-mini/package.py`, `node CAMPAIGN-IV/inspect.mjs redown-mini/dist/unpacked`, `node CAMPAIGN-IV/browser.mjs`, `bash campaign-3/tests.sh` and `node --test redown-mini/tests/*.mjs campaign-3/*.test.mjs laboratory/agent-native/campaign13/*.test.mjs`. Run `python -B -m unittest discover` inside laboratory/agent-native/campaign13. Extract the ZIP to a new directory and load its manifest directory in an authorized disposable Chrome profile. For rollback rebuild the extension from 5c3cac62 in a separate worktree or use the previous accepted artifact. Preserve profile data, replicas and paid records. Never reset the shared branch or roll back billing data.
+
+## Packaged checkpoint
+
+[Installation ZIP](release/redown-mini-0.1.18.32-unpacked.zip) · [build receipt](release/build-receipt.json) · [SHA-256 inventory](release/SHA256SUMS)
+
+Runtime commit `6eaafaa63b8980aa0489ba4fc2d31aad8f320f97`, archive commit `2d782da8b0038635c0a363c343eea83267c4af86`. ZIP size 25,875,586 bytes. SHA-256 `cc3d5bd0d17e1d4abac764f22b5becca3a7f1928045feddaa620406d3d46b42a`. Repackaging produced identical bytes. Extension ID `ajppphdiamdobknpamcheohmdbdbeoal`. Manifest permissions, CSP and OAuth checked against the campaign base, with 11 matching donor artwork files.
+
+Final candidate checks included 131/131 Node tests (the command above plus campaign-1/verify.test.mjs), mocked native and screenshot smoke, and the Python result above. Chromium sampled 43, 45, 48 and 47 frames at 312×380, 390×840, 720×1040 and 330×420 respectively. Zero surrounding position changes, no clipped table or horizontal overflow. The last case used reduced motion. Outside dismissal, pop-out and activation at 300×260 and 900×740 passed with simulated APIs. Run the browser script from the repository root. This is offline candidate evidence only.
