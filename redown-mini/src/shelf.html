@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReDown</title>
-  <link rel="icon" href="icon.png">
+  <link rel="icon" href="icons/extension-32.png">
   <link rel="stylesheet" href="shelf.css">
   <script type="module" src="shelf-theme.mjs"></script>
   <script type="module" src="shelf.mjs"></script>
@@ -14,7 +14,7 @@
 <main class="shell">
   <header class="rail">
     <span class="brand-frame" aria-hidden="true"><img src="theme-icons/cluddy-day.png" class="brand-art brand-day" width="70" height="70" alt=""><img src="theme-icons/cluddy-night.png" class="brand-art brand-night" width="70" height="70" alt=""></span>
-    <div class="brand-copy"><h1>ReDown</h1><small>LOCAL + DRIVE + DROPBOX + ONEDRIVE</small></div>
+    <div class="brand-copy"><h1>ReDown</h1><small class="provider-subtitle"><span>DRIVE + DROPBOX + ONEDRIVE</span><span>+ LOCAL</span></small></div>
     <button id="visual-palette" type="button" aria-label="Switch to night"><img src="theme-icons/moon.png" alt=""></button>
   </header>
   <nav class="tabs" role="tablist" aria-label="ReDown sections">
@@ -69,10 +69,6 @@
       </div>
       <p class="subtle" id="local-note">Saves go to Downloads.</p>
     </article>
-    <aside class="coming" aria-label="Google Cloud coming soon">
-      <span class="coming-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M11 26a6 6 0 1 1 1-12 8 8 0 0 1 14 2 5 5 0 0 1 0 10Z"/><path class="cloud-accent" d="M12 14a8 8 0 0 1 7-3"/><path class="cloud-accent-alt" d="M19 11a8 8 0 0 1 7 5"/></svg></span>
-      <div class="coming-copy"><strong>Google Cloud</strong><small>Future concept</small></div><span class="soon">Coming soon</span>
-    </aside>
   </section>
   <section id="history" class="page" role="tabpanel" aria-labelledby="t-history" hidden>
     <div class="row"><h2>Recent activity</h2><button type="button" id="refresh">Refresh</button></div>
@@ -138,6 +134,7 @@
         <button type="button" id="premium-enroll">Verify QA assignment</button>
         <button type="button" id="premium-leave" hidden>Leave QA and return to production</button>
         <p id="premium-status" role="status"></p>
+        <p id="premium-diagnostic" class="subtle"></p>
       </details>
 
       <article class="setting-card destinations" id="menu-choices">
@@ -234,7 +231,7 @@
     <div id="lab-license-active" hidden style="border:2px solid #222;border-radius:8px;padding:10px;background:#e1f2dc;color:#222"><strong>✓ You're Premium!</strong><p style="margin:5px 0">Unlimited cloud saves · Up to 3 installations</p><button type="button" id="lab-manage-license" class="setting-button" style="width:100%;color:#222;background:#fff">Manage License</button></div>
     <p class="subtle" id="lab-checkout-status" hidden></p><p class="subtle" id="lab-license-check">Checking licensing status…</p>
   </div>
-  <footer class="foot"><span>Independent app for Local, Google Drive, Dropbox and OneDrive</span><span>Experimental <span id="version"></span></span></footer>
+  <footer class="foot"><span>Tinker &amp; Co.</span><span>Release <span id="version"></span></span></footer>
 </main>
 </body>
 </html>

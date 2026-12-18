@@ -10,6 +10,10 @@ const refresh = observe((state) => {
   el('lab-license-active').hidden = !state.verified;
   pending = !!state.pending;
   unlock.disabled = busy;
+  // Keep informational verification state in Settings, not underneath Manage License.
+  el('premium-diagnostic').textContent = state.offline
+    ? 'Verified offline.'
+    : state.mode === 'sandbox' ? 'Private test mode' : '';
   if (!busy)
     status.textContent =
       state.error ||
@@ -17,13 +21,9 @@ const refresh = observe((state) => {
         ? state.mode === 'sandbox'
           ? 'Waiting for payment. Click Unlock Premium to resume test checkout. Already paid? Wait for activation.'
           : 'Payment pending. Resume checkout only if unpaid. Check your inbox.'
-        : state.offline
-          ? 'Verified offline.'
-          : state.unavailable
-            ? 'Verification unavailable.'
-            : state.mode === 'sandbox'
-              ? 'Private test mode'
-              : '');
+        : state.unavailable
+          ? 'Verification unavailable.'
+          : '');
 });
 unlock.onclick = async () => {
   if (busy) return;

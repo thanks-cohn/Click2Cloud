@@ -1,5 +1,6 @@
 import postgres from 'npm:postgres@3.4.7';
 import { service } from './service.mjs';
+import { licenseMail } from './license-mail.mjs';
 import { need } from '../redown-mini/src/premium-contract.mjs';
 import { sandbox, live } from '../redown-mini/src/premium-registry.mjs';
 import { unb64 } from '../redown-mini/src/premium-crypto.mjs';
@@ -70,7 +71,7 @@ async function stripe(path: string, form?: Record<string, string>, idem?: string
   return r.json();
 }
 async function send(to: string, code: string, id: string) {
-  const subject = (mode === 'sandbox' ? '[Sandbox] ' : '') + 'Your ReDown Premium license';
+  const presentation = licenseMail({ mode, senderAddress, code });
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     redirect: 'error',
@@ -80,16 +81,7 @@ async function send(to: string, code: string, id: string) {
       'Content-Type': 'application/json',
       'Idempotency-Key': id,
     },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      subject,
-      text:
-        subject +
-        '\n\n' +
-        code +
-        '\n\nOpen the ReDown shelf → Enter License Key to activate. Choose Manage License once activated. Keep this key private. https://redown.online/how-to-activate.html',
-    }),
+    body: JSON.stringify({ ...presentation, to: [to] }),
   });
   need(r.ok && (await r.json()).id);
 }
