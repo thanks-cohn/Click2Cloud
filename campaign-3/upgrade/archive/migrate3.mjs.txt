@@ -1,0 +1,13 @@
+import {run} from './op3.mjs'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const read=f=>readFileSync(f+'.sql','utf8')
+const step=process.argv[2], compare=read('upgrade/compare'), upgrade=read('upgrade').replace('begin;','').replace('commit;','')
+if(step==='snapshot')console.log(await run(read('upgrade/snapshot').replace('commit;',()=>compare+'commit;')))
+else if(step==='rehearse'){
+const tables=['origin','orders','slots','events','mail','legacy_sessions','legacy_installations']
+const create=tables.map(t=>'create temp table '+t+' (like licensing.'+t+' including constraints including indexes) on commit drop; insert into pg_temp.'+t+' select * from redown_pre3.'+t+';').join('\n')
+console.log(await run('begin;'+create+upgrade.replaceAll('licensing.','pg_temp.')+compare.replaceAll('licensing.%','pg_temp.%')+'rollback;'))
+console.log(await run("select count(*) migration_columns_after_rollback from information_schema.columns where table_schema='licensing' and column_name in ('first_try_at','outcome')"))
+}else if(step==='apply')console.log(await run("begin; set local lock_timeout='3s'; lock table licensing.events,licensing.mail in access exclusive mode;"+compare+upgrade+compare+'commit;'))
+else console.log(await run(compare))

@@ -1,0 +1,7 @@
+[
+  {
+    checked_at: '2026-12-18 16:49:58.945082+00',
+    result: 'PASS seven v2 ledger tables equal in both directions, restricted snapshot'
+  }
+]
+[ { migration_columns_after_rollback: 0 } ]

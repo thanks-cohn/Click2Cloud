@@ -1,0 +1,6 @@
+[
+  {
+    checked_at: '2026-12-18 17:01:57.374162+00',
+    result: 'PASS seven v2 ledger tables equal in both directions, restricted snapshot'
+  }
+]

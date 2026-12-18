@@ -1,0 +1,46 @@
+// Read-only receipt for the first private paid run since bd6ae09d.
+// Never print raw provider responses, customer fields, fingerprints or IDs.
+import assert from 'node:assert/strict';
+const env = process.env;
+const project = 'gkgckwnnecaeyugpyrnt';
+const account = 'acct_1NDbyyCddXlFSjNG';
+assert.ok(
+  env.SUPABASE_PROJECT_ID === project &&
+    env.SUPABASE_ACCESS_TOKEN &&
+    env.STRIPE_SECRET_KEY &&
+    ['test', 'sandbox'].includes(env.LICENSING_ENVIRONMENT),
+);
+async function read(path, query) {
+  const url = query
+    ? 'https://api.supabase.com/v1/projects/' +
+      project +
+      '/database/query/read-only'
+    : 'https://api.stripe.com/v1/' + path;
+  const r = await fetch(url, {
+    method: query ? 'POST' : 'GET',
+    redirect: 'error',
+    headers: {
+      Authorization:
+        'Bearer ' + (query ? env.SUPABASE_ACCESS_TOKEN : env.STRIPE_SECRET_KEY),
+      ...(query
+        ? { 'Content-Type': 'application/json' }
+        : { 'Stripe-Version': '2025-04-30.basil' }),
+    },
+    body: query ? JSON.stringify({ query }) : undefined,
+  });
+  if (!r.ok) throw Error('provider HTTP ' + r.status);
+  return r.json();
+}
+const sql = (query) => read(null, query);
+export {read,sql}
+import {readFileSync,readdirSync} from 'node:fs'
+const [r]=await sql("select count(*) admitted from licensing.admission where until_at>now()")
+assert.ok(+r.admitted===0 && (await read('balance')).livemode===false && (await read('account')).id===account)
+const slug='redown-v2',dir='supabase/functions/'+slug+'/'
+const fd=new FormData()
+fd.append('metadata',new Blob([JSON.stringify({entrypoint_path:'index.ts',name:slug,verify_jwt:false})],{type:'application/json'}))
+for(const f of readdirSync(dir))fd.append('file',new Blob([readFileSync(dir+f)],{type:'application/typescript'}),f)
+const res=await fetch('https://api.supabase.com/v1/projects/'+project+'/functions/deploy?slug='+slug,{method:'POST',redirect:'error',headers:{authorization:'Bearer '+env.SUPABASE_ACCESS_TOKEN},body:fd})
+assert.ok(res.ok)
+const f=await res.json()
+console.log(f.slug,f.version,f.status,f.verify_jwt)

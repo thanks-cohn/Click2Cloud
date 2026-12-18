@@ -1,0 +1,9 @@
+import {run,read,api} from './op3.mjs'
+const b=await api('/database/backups')
+console.log('managed',b.backups.length,'pitr',b.pitr_enabled)
+console.log(await run(`select now(),to_regnamespace('redown_pre3') backup,(select count(*) from information_schema.columns where table_schema='licensing' and column_name in ('outcome','first_try_at')) collisions,(select count(*) from licensing.admission) admissions,(select count(*) from licensing.mail where not sent) unsent,(select count(*) from licensing.events where not done) unfinished`))
+const leg=await run("select stripe_session_id as id from licensing_dev.checkout_attempts where state='pending'")
+for(const {id} of leg){const s=await read('checkout/sessions/'+id);console.log('old pending',s.livemode,s.status,s.payment_status)}
+const orphan=await run("select a.stripe_session_id as id from licensing_dev.checkout_attempts a join licensing_dev.purchases p on p.checkout_attempt_id=a.id left join licensing_dev.guest_lab_installations g on g.attempt_id=a.id where g.attempt_id is null")
+for(const {id} of orphan){const s=await read('checkout/sessions/'+id);console.log('unmapped',s.livemode,s.status,s.payment_status)}
+for(const p of ['disputes','refunds','charges']){const r=await read(p+'?limit=1'); console.log(p,'read',r.object)}
