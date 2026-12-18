@@ -97,7 +97,9 @@ export function checkout(url, mode) {
     u.origin === 'https://checkout.stripe.com' &&
       !u.username &&
       !u.password &&
-      new RegExp('^/c/pay/cs_' + (mode === 'live' ? 'live' : 'test') + '_[a-zA-Z0-9]+$').test(u.pathname),
+      (mode === 'sandbox'
+        ? /^\/[cg]\/pay\/cs_test_[a-zA-Z0-9]+$/
+        : /^\/c\/pay\/cs_live_[a-zA-Z0-9]+$/).test(u.pathname),
   );
   return u.href;
 }

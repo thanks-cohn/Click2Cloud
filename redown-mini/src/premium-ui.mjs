@@ -8,12 +8,14 @@ const refresh = observe((state) => {
   el('lab-license-purchase').hidden = state.verified;
   el('lab-license-active').hidden = !state.verified;
   pending = !!state.pending;
-  unlock.disabled = busy || pending;
+  unlock.disabled = busy;
   if (!busy)
     status.textContent =
       state.error ||
       (state.pending
-        ? 'Waiting for payment verification. Check your inbox.'
+        ? state.mode === 'sandbox'
+          ? 'Waiting for payment. Click Unlock Premium to resume test checkout. Already paid? Wait for activation.'
+          : 'Waiting for payment verification. Check your inbox.'
         : state.offline
           ? 'Verified offline.'
           : state.unavailable
@@ -26,20 +28,21 @@ unlock.onclick = async () => {
   if (busy) return;
   busy = true;
   unlock.disabled = true;
-  status.textContent = 'Checking current price…';
+  status.textContent = pending ? 'Checking existing checkout…' : 'Checking current price…';
   try {
-    const quote = await premium('quote');
+    const quote = await premium('quote', { resume: pending });
     const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
       quote.amount / 100,
     );
     if (
       confirm(
         (quote.mode === 'sandbox' ? 'Test mode · ' : '') +
-          'Unlock ReDown Premium for ' +
+          (quote.resume ? 'Resume ReDown Premium checkout for ' : 'Unlock ReDown Premium for ') +
           amount +
           ' USD once? Continue to Stripe.',
       )
     ) {
+      status.textContent = 'Opening Stripe Checkout…';
       await premium('buy', quote);
     }
     busy = false;
@@ -48,7 +51,7 @@ unlock.onclick = async () => {
     status.textContent = message(e);
   } finally {
     busy = false;
-    unlock.disabled = pending;
+    unlock.disabled = false;
   }
 };
 el('lab-enter-key').onclick = () =>

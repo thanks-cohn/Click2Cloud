@@ -127,7 +127,8 @@ async function run(p, action, arg) {
       return k.recoveryCode;
     }
     if (action === 'quote' || action === 'buy') {
-      need(!k.pending, 'PENDING');
+      // A stale second shelf must not silently turn a new buy into a retry.
+      need(!!k.pending === !!arg?.resume && (!k.pending || p.mode === 'sandbox'), 'PENDING');
       need(!k.saved, 'REVIEW');
     }
     if (action === 'status' || action === 'tick') {
@@ -151,7 +152,7 @@ async function run(p, action, arg) {
       try {
         result = await rpc(p, k, 'buy', k.recoveryCode, arg);
       } catch (e) {
-        if (['REQUOTE', 'DENIED', 'CLOSED'].includes(e.message)) {
+        if (!arg.resume && ['REQUOTE', 'DENIED', 'CLOSED'].includes(e.message)) {
           k.pending = false;
           await db.write(k);
           await changed();
@@ -166,7 +167,7 @@ async function run(p, action, arg) {
       const v = await rpc(p, k, 'quote');
       need(v.currency === 'usd' && Number.isSafeInteger(v.amount) && v.amount > 0);
       await db.write(k);
-      return { issuer: p.issuer, amount: v.amount, price: v.price, currency: v.currency };
+      return { resume: !!k.pending, issuer: p.issuer, amount: v.amount, price: v.price, currency: v.currency };
     }
     const code = action === 'redeem' ? arg : k.recoveryCode;
     if (action === 'redeem' && k.saved) need(code === k.recoveryCode, 'REVIEW');
@@ -219,7 +220,13 @@ export function premium(action, arg) {
       await changed();
       action = 'status';
     }
-    const qa = (await storage.get('privateContext')).privateContext === true;
+    let qa = (await storage.get('privateContext')).privateContext === true;
+    // Only this sandbox-only build may enroll on an explicit customer action.
+    if (!qa && !live && (action === 'quote' || action === 'redeem')) {
+      await run(sandbox, 'enroll');
+      await storage.set({ privateContext: true });
+      qa = true;
+    }
     const p = selectProfile(qa, { sandbox, live });
     // Stay in this context on denial. Never retry an expired QA action as live.
     const result = await run(p, action, arg);

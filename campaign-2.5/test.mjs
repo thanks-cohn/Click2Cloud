@@ -73,7 +73,7 @@ async function setup(mode) {
       status: 'open',
       payment_status: 'unpaid',
       amount_total: 100,
-      url: 'https://checkout.stripe.com/c/pay/' + id + '#redirect',
+      url: 'https://checkout.stripe.com/' + (live ? 'c' : 'g') + '/pay/' + id + '#redirect',
       customer: 'cust',
       customer_details: { email: 'buyer@example.invalid' },
     };
@@ -351,7 +351,8 @@ test('packaged UI with isolated service, ephemeral QA root and simulated payment
   const { chromium } = await import('playwright-core');
   const { resolve } = await import('node:path');
   const { mkdirSync } = await import('node:fs');
-  mkdirSync('screens', { recursive: true });
+  const screens = process.env.SCREEN_DIR || 'screens';
+  mkdirSync(screens, { recursive: true });
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
   const fixture = await setup('sandbox');
   const { p, app, q, s, hook, event } = fixture;
@@ -471,9 +472,9 @@ test('packaged UI with isolated service, ephemeral QA root and simulated payment
     await page.evaluate(async () => {
       await Promise.all([...document.images].map((img) => img.decode()));
     });
-    await page.screenshot({ path: 'screens/' + name + '.png', fullPage: true });
+    await page.screenshot({ path: screens + '/' + name + '.png', fullPage: true });
   };
-  async function enroll(ctx) {
+  async function enroll(ctx, manual = true) {
     const page = await ctx.newPage();
     await page.goto(base + 'shelf.html');
     await page.locator('#t-settings').click();
@@ -483,14 +484,16 @@ test('packaged UI with isolated service, ephemeral QA root and simulated payment
     );
     const fp = (await page.locator('#installation-id').textContent()).slice(3);
     await q("insert into licensing.admission values($1,now()+interval '1 hour')", [fp]);
-    await page.locator('#premium-enroll').click();
-    await page.getByText('Private assignment verified.').waitFor();
+    if (manual) {
+      await page.locator('#premium-enroll').click();
+      await page.getByText('Private assignment verified.').waitFor();
+    }
     await page.locator('#t-providers').click();
     return page;
   }
   try {
     const ctx = await context();
-    const page = await enroll(ctx);
+    const page = await enroll(ctx, false);
     await shot(page, 'free');
     offline = true;
     await page.click('#lab-unlock-premium');
@@ -506,6 +509,13 @@ test('packaged UI with isolated service, ephemeral QA root and simulated payment
     );
     assert.equal(fixture.attempts(), 1);
     assert.equal(opens, 1);
+    assert.equal(await page.locator('#lab-unlock-premium').isEnabled(), true);
+    await page.reload();
+    await page.getByText(/resume test checkout/).waitFor();
+    await page.click('#lab-unlock-premium');
+    await page.getByText(/resume test checkout/).waitFor();
+    assert.equal(opens, 2);
+    assert.equal(fixture.attempts(), 1);
     Object.assign(s, { status: 'complete', payment_status: 'paid', payment_intent: 'pi_One' });
     const raw = JSON.stringify(event),
       ts = now();
@@ -568,5 +578,18 @@ test('packaged UI with isolated service, ephemeral QA root and simulated payment
   } finally {
     await browser.close();
     await fixture.db.close();
+  }
+});
+
+test('Stripe checkout route and mode isolation', () => {
+  const host = 'https://checkout.stripe.com';
+  for (const route of ['c', 'g']) {
+    const url = host + '/' + route + '/pay/cs_test_ABC#fragment';
+    assert.equal(checkout(url, 'sandbox'), url);
+    assert.throws(() => checkout(url, 'live'));
+  }
+  for (const url of [host + '/g/pay/cs_live_ABC', host + '/other/pay/cs_test_ABC',
+    host + '/g/pay/cs_test_ABC/extra', host + '.invalid/g/pay/cs_test_ABC']) {
+    assert.throws(() => checkout(url, 'sandbox'));
   }
 });

@@ -90,6 +90,7 @@ export function service(
     const current = await quote();
     need(offer?.price === price && offer.amount === amount && offer.currency === 'usd', 'REQUOTE');
     let a = await one("select * from licensing.orders where fp=$1 and state in ('pending','paid')", fp);
+    if (offer.resume) need(!live && a, 'REVIEW');
     if (!a) {
       const id = uuid(),
         cipher = await crypt(id, code);
@@ -149,7 +150,8 @@ export function service(
         s.currency === 'usd' &&
         s.status === 'open' &&
         s.payment_status === 'unpaid' &&
-        new URL(s.url).pathname === '/c/pay/' + s.id,
+        (!a.session || a.session === s.id) &&
+        new URL(s.url).pathname.endsWith('/pay/' + s.id),
       'REVIEW',
     );
     const url = checkout(s.url, p.mode);
