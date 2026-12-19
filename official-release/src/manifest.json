@@ -1,0 +1,84 @@
+{
+  "manifest_version": 3,
+  "name": "ReDown",
+  "description": "Save selected files and visible-tab screenshots to Local, Google Drive, Dropbox or OneDrive.",
+  "version": "0.1.18.37",
+  "minimum_chrome_version": "116",
+  "incognito": "not_allowed",
+  "icons": {
+    "16": "icons/extension-16.png",
+    "32": "icons/extension-32.png",
+    "48": "icons/extension-48.png",
+    "128": "icons/extension-128.png"
+  },
+  "action": {
+    "default_title": "Open ReDown",
+    "default_icon": {
+      "16": "icons/toolbar-16.png",
+      "32": "icons/toolbar-32.png",
+      "48": "icons/toolbar-48.png",
+      "128": "icons/toolbar-128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "shelf.html"
+  },
+  "background": {
+    "service_worker": "worker.mjs",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "webRequest",
+    "scripting",
+    "contextMenus",
+    "downloads",
+    "sidePanel",
+    "storage",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*",
+    "https://www.googleapis.com/*",
+    "https://api.dropboxapi.com/*",
+    "https://content.dropboxapi.com/*",
+    "https://login.microsoftonline.com/*",
+    "https://graph.microsoft.com/*",
+    "https://*.1drv.com/*",
+    "https://*.sharepoint.com/*",
+    "https://*.onedrive.com/*",
+    "https://*.sharepoint-df.com/*",
+    "https://*.my.microsoftpersonalcontent.com/*"
+  ],
+  "commands": {
+    "screenshot.capture.alt-q": {
+      "description": "Save screenshot using binding 1",
+      "suggested_key": {
+        "default": "Alt+Q"
+      }
+    },
+    "screenshot.capture.ctrl-shift-y": {
+      "description": "Save screenshot using binding 2",
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "MacCtrl+Shift+Y"
+      }
+    },
+    "open.settings": {
+      "description": "Toggle ReDown Settings",
+      "suggested_key": {
+        "default": "Ctrl+Shift+8",
+        "mac": "MacCtrl+Shift+8"
+      }
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu2FOFIYSlNnsFqHpF2AfbFseeW3kTQjN/swVY1iEOgCphfSmW1riR7heWs9zkPM912k+hnVtECOp0B2ppbqZP9PBHHAYdHf/VQ3CSndq561O0M3LeVc/S6OIU03g92TWTs5EncYbgCshNNhJlxkAcxxYXBPGraQt6Y6JxDoSQMW9oYxSC2+1ROSvnjuqD9B+UcIi91h0n4qzgzbmriaGMbaSOBxZrq6Q3PjdIIypNJHk9vjnRoZ1qFmv9M5B8gtQxXCwy1EO6MXsaCmboBh0NB5Wq8en1cIZyhTu8WmTU7HP60wWfNSwhvOQCT650orihJCZWTuyVRCLXhBB+L1kdQIDAQAB",
+  "oauth2": {
+    "client_id": "763628402500-nnvp04squ9dfpbsvp64egvgkhddlb0ff.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.file"
+    ]
+  }
+}

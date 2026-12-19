@@ -1,0 +1,4 @@
+# Preserve exact upstream runtime bytes across Windows and Unix checkouts.
+src/** -text
+extension/** -text
+*.zip binary
