@@ -82,6 +82,10 @@
   </section>
   <section id="screenshots" class="page" role="tabpanel" aria-labelledby="t-screenshots" hidden>
     <div class="settings-stack">
+      <div class="shortcut-hint">
+        <div id="assigned-keys" aria-live="polite">Checking shortcuts…</div>
+        <strong>Just a tap and a clack!</strong>
+      </div>
       <article class="setting-card destinations" id="screenshot-choices">
         <h2>Save screenshots</h2>
         <p class="subtle">Use a shortcut to send one capture to every checked location.</p>
@@ -174,6 +178,7 @@
         <p id="assignments" class="subtle"></p><p id="settings-key" class="subtle"></p>
       </article>
       <article class="setting-card" id="concurrency"><h3>Concurrency</h3><p>Fixed windows begin at first use and reset on worker restart. Pending work continues.</p></article>
+      <div id="support-tools" class="settings-stack" hidden>
       <article class="setting-card debug-card">
         <label class="debug-control"><span class="setting-icon" aria-hidden="true">›_</span><strong>Debug Mode</strong><input type="checkbox" id="debug-mode" aria-controls="advanced-tools"></label>
       </article>
@@ -217,6 +222,7 @@
       <button type="button" id="pop-console">Pop Out Console</button>
       <button type="button" id="console-window">Open Console</button>
       <span id="console-error" role="status"></span>
+      </div>
     </div>
   </section>
   <aside id="allowance" class="freemium-card" hidden></aside>

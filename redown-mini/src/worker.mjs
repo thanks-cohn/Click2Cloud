@@ -296,11 +296,11 @@ export function start(api, options = {}) {
         .then(value=>sendResponse({value}),()=>sendResponse({error:'CONSOLE_UNAVAILABLE'}));
       return true;
     }
-    if (sender.id === api.runtime.id && [shelfUrl,api.runtime.getURL('remaining.html')].includes(sender.url) && message?.channel === 'remaining') {
+    if (sender.id === api.runtime.id && [shelfUrl,shelfUrl+'?diagnostics',api.runtime.getURL('remaining.html')].includes(sender.url) && message?.channel === 'remaining') {
       allowance.snapshot().then(sendResponse,()=>sendResponse(null));
       return true;
     }
-    if (sender.id !== api.runtime.id || sender.url !== shelfUrl) return false;
+    if (sender.id !== api.runtime.id || ![shelfUrl,shelfUrl+'?diagnostics'].includes(sender.url)) return false;
     if (message?.channel === 'mini-settings-v1') {
       (async()=>{
         const {action,options={}}=message;

@@ -328,6 +328,16 @@ async function refresh() {
   $('assignments').textContent = state.assignments.map((row, index) =>
     'Binding ' + (index + 1) + ' · ' + (row.shortcut || 'Unassigned')).join('  |  ');
   $('capture-keys').textContent = $('assignments').textContent;
+  const shortcut = state.assignments.find(row => row.shortcut)?.shortcut;
+  const keys = $('assigned-keys');
+  keys.replaceChildren();
+  if (!shortcut) keys.textContent = 'Assign a Chrome shortcut';
+  else for (const part of shortcut.split('+')) {
+    const key = document.createElement('kbd');
+    key.textContent = part;
+    if (keys.childElementCount) keys.append(' + ');
+    keys.append(key);
+  }
   const rejected = state.capacity?.rejected ?? 0;
   $('capacity').textContent = rejected ? rejected + ' saves were declined during this worker session. Retry when space is available.' : '';
 }
@@ -505,6 +515,12 @@ tabs.forEach((tab, index) => {
   });
 });
 
+if (location.search === '?diagnostics') {
+  $('support-tools').hidden = false;
+  select($('t-settings'));
+  $('debug-mode').focus();
+}
+window.addEventListener('focus', () => refresh().catch(() => {}));
 const reports = mountReports($, () => { select($('t-settings')); $('t-settings').focus(); });
 let timer;
 chrome.runtime.onMessage?.addListener(message => {

@@ -318,3 +318,7 @@ dialog#allowance-panel::backdrop {background:transparent}
 .freemium-card summary {cursor:pointer}
 .freemium-card td.exhausted {font-weight:800}
 .freemium-card td.exhausted::after {content:'Exhausted';font-size:.68rem}
+
+.shortcut-hint { text-align:center }
+#assigned-keys { min-height:2.5rem; overflow-wrap:anywhere }
+#assigned-keys kbd { display:inline-block; padding:2px 8px; border:2px solid; border-radius:7px; box-shadow:0 3px currentColor; background:var(--paper); font:inherit; font-weight:800 }
