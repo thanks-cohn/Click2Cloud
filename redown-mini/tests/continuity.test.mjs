@@ -260,3 +260,38 @@ test('alternate story and plain clients, interrupt migration and preserve invali
     assert.equal(writes,before);
   }
 });
+
+test('activation during an already submitted migration fences readback until Free returns',async()=>{
+  const codec=createStoryRegistry();
+  const anchor=new Date(Date.now()-10000).toISOString();
+  const state={record:createEnrollment('upgrade',anchor),history:[]};
+  admit(state,[output('before')],'screenshot',anchor);
+  applyProof(state,{id:'before',state:'complete'});
+  let bytes=codec.encode(state.record),paid=false,reads=0,writes=0;
+  const started=Promise.withResolvers(), resume=Promise.withResolvers();
+  const provider={status:()=>({state:'connected'}),async replica(){
+    assert.equal(paid,false);
+    reads++;
+    return {id:'item',key:'google',time:new Date().toISOString(),bytes,async write(next){
+      assert.equal(paid,false);
+      writes++;
+      started.resolve();
+      await resume.promise;
+      bytes=next;
+      return 'item';
+    }};
+  }};
+  const f=fixture([provider],async()=>paid?'paid':'free');
+  const sync=f.allowance.schedule();
+  await started.promise;
+  paid=true;
+  assert.equal(await f.allowance.reservePlan([output('after')],'screenshot'),null);
+  resume.resolve();
+  await sync;
+  await f.allowance.schedule();
+  assert.deepEqual([reads,writes],[1,1]);
+  paid=false;
+  await f.allowance.schedule();
+  assert.deepEqual([reads,writes],[2,1]);
+  assert.deepEqual(codec.decode(bytes).record.pools[pool],state.record.pools[pool]);
+});
