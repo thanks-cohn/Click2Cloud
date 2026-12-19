@@ -22,7 +22,7 @@ panel.innerHTML = bar + `<table class="freemium-pools">
         </table>
         <p class="freemium-note">Local saves are unlimited.</p>
   <p class="balance" role="status"></p>
-  <details><summary>About these limits</summary><p>Each cloud and action renews monthly. Free usage is stored here and in redown/rdata.json on connected Google Drive and OneDrive accounts. Dropbox-only usage cannot be recovered after local data loss.</p></details>
+  <details><summary>About these limits</summary><p>Each cloud and action renews monthly.</p></details>
   <button class="unlimited">Unlock Unlimited</button>
   <p class="payment" role="status"></p>`;
 document.body.append(panel);
