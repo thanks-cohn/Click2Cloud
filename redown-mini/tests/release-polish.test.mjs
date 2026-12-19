@@ -98,3 +98,9 @@ test('diagnostics preserve QA identity, enrollment and production return with ex
   assert.deepEqual(actions,['ids','enroll','leaveQA']);
   assert.equal(refreshes,2);
 });
+
+test('Remaining Saves shows monthly limits without storage implementation details', async () => {
+  const remaining = await src('remaining.mjs');
+  assert.match(remaining, /About these limits<\/summary><p>Each cloud and action renews monthly\.<\/p>/);
+  assert.doesNotMatch(remaining, /Free usage is stored here|redown\/rdata\.json|Dropbox-only usage cannot be recovered/);
+});
