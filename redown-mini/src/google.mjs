@@ -295,6 +295,17 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     }
   }
 
+  async function managedFolders({token,signal},epoch) {
+    const markers = folderMarkers.map(({ name, key, value }) =>
+      `(name = '${name}' and appProperties has { key='${key}' and value='${value}' })`);
+    const query = new URLSearchParams({ spaces: 'drive', corpora: 'user', pageSize: '100',
+      q: `'root' in parents and trashed = false and mimeType = '${folderType}' and (${markers.join(' or ')})`,
+      fields: 'nextPageToken,incompleteSearch,files(' + folderFields + ')' });
+    const result = await json(files + '?' + query, token, epoch, signal);
+    if (!Array.isArray(result.files) || result.nextPageToken || result.incompleteSearch) stop('GOOGLE_FOLDER_AMBIGUOUS');
+    return result.files;
+  }
+
   async function resolveFolder(entry, grant, epoch) {
     const { token, signal } = grant;
     const prior = (await storage.get(foldersKey))[foldersKey] ?? {};
@@ -303,13 +314,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     if (direct && !direct.trashed && !writable(direct)) stop('GOOGLE_FOLDER_UNVERIFIED');
     if (writable(direct) && known.parent && direct.parents?.includes(known.parent)) return direct.id;
 
-    const markers = folderMarkers.map(({ name, key, value }) =>
-      `(name = '${name}' and appProperties has { key='${key}' and value='${value}' })`);
-    const query = new URLSearchParams({ spaces: 'drive', corpora: 'user', pageSize: '100',
-      q: `'root' in parents and trashed = false and mimeType = '${folderType}' and (${markers.join(' or ')})`,
-      fields: 'nextPageToken,incompleteSearch,files(' + folderFields + ')' });
-    const result = await json(files + '?' + query, token, epoch, signal);
-    if (!Array.isArray(result.files) || result.nextPageToken || result.incompleteSearch) stop('GOOGLE_FOLDER_AMBIGUOUS');
+    const result = {files:await managedFolders(grant,epoch)};
     const match = result.files.find(folder => folder.id === direct?.id);
     if (!match && result.files.length > 1) stop('GOOGLE_FOLDER_AMBIGUOUS');
     if (writable(direct) && !match && !known.pending) stop('GOOGLE_FOLDER_UNVERIFIED');
@@ -479,17 +484,49 @@ export function createGoogle({ registration, identity, storage, request = fetch,
   }
 
   async function replica(free) {
-    if (!current?.folder) await prepareFolder();
-    const target = readiness()['redown-folder'];
+    // Folder ambiguity belongs to the save destination resolver. For RData
+    // only, inspect already-authorized, app-marked root folders to recover a
+    // unique existing ledger; do not select a new save destination or create
+    // another ledger in an ambiguous folder set.
+    let ambiguous = false;
+    if (!current?.folder) {
+      try { await prepareFolder(); }
+      catch (error) {
+        if (error.code !== 'GOOGLE_FOLDER_AMBIGUOUS') throw error;
+        ambiguous = true;
+      }
+    }
+    const target = readiness()[ambiguous?'general-cloud':'redown-folder'];
     const grant = await context(target);
     const {token,epoch,signal} = grant;
-    const parent = target.parentId;
-    if (!writable(await lookup(parent,grant,epoch))) stop('GOOGLE_FOLDER_UNVERIFIED');
-    return driveReplica('google:'+target.accountId,parent,async (path,options) => {
-      await free();
-      if (current?.folder !== parent) stop('GOOGLE_FOLDER_UNVERIFIED');
-      return send(path,token,epoch,signal,options);
-    });
+    const key = 'google:'+target.accountId;
+    async function inspect(parent,listed) {
+      const folder = await lookup(parent,grant,epoch);
+      if (!writable(folder) || (listed &&
+          (listed.parents?.length!==1 || folder.parents?.length!==1 ||
+           listed.parents[0]!==folder.parents[0]))) stop('GOOGLE_FOLDER_UNVERIFIED');
+      return driveReplica(key,parent,async (path,options) => {
+        await free();
+        assertEpoch(epoch);
+        if (current?.accountId !== target.accountId ||
+            (!ambiguous && current.folder !== parent)) stop('GOOGLE_FOLDER_UNVERIFIED');
+        return send(path,token,epoch,signal,options);
+      });
+    }
+    if (!ambiguous) return inspect(target.parentId);
+    const folders = await managedFolders(grant,epoch);
+    // The original folder listing caps the search. A missing/invalid folder,
+    // incomplete listing or duplicate ledger is not evidence of absence.
+    if (folders.length < 2 || folders.length > 8 ||
+        new Set(folders.map(f=>f.id)).size !== folders.length ||
+        folders.some(f=>!writable(f))) stop('GOOGLE_FOLDER_AMBIGUOUS');
+    const copies = [];
+    for (const folder of folders) {
+      const copy = await inspect(folder.id,folder);
+      if (copy.bytes) copies.push(copy);
+    }
+    if (copies.length !== 1) stop('GOOGLE_FOLDER_AMBIGUOUS');
+    return copies[0];
   }
 
   return { replica, connect, restore, disconnect, invalidate, prepareFolder, publish, reconcile, readiness, status };

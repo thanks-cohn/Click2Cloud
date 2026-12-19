@@ -268,7 +268,7 @@ export function createOperations(storage, downloads, { allowance, extensionId, g
       if (!terminal.has(latest.state)) Object.assign(latest, fields);
     })).outputs[index];
     if (output.freeReservation && terminal.has(output.state))
-      void allowance?.finish(output).catch(() => {});
+      await allowance?.finish(output).catch(() => {});
     return output;
   }
 

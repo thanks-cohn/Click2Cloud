@@ -87,8 +87,13 @@ export function applyTransition(state, proof) {
   }
 }
 
-export function controller({providers,storage,access=cachedAccess,commit=transact,notify=signal,verifiedTime=()=>undefined}) {
+export function controller({providers,storage,access=cachedAccess,commit=transact,notify=signal,verifiedTime=()=>undefined,report=()=>{}}) {
   let active, again = false;
+  // Internal diagnostics only; no IDs, paths, payloads, or tokens.
+  function observed(stage,error) {
+    const code = error?.code ?? error?.message;
+    try { report({stage,code:/^[A-Z_]{1,64}$/.test(code??'')?code:'RDATA_SYNC_UNAVAILABLE'}); } catch {}
+  }
   async function free() {
     const status = await access();
     if (status !== 'free' && status?.kind !== 'zero') throw Error('FREE_INACTIVE');
@@ -117,9 +122,18 @@ export function controller({providers,storage,access=cachedAccess,commit=transac
     }
     return result.value;
   }
-  async function snapshot() {
+  function readSnapshot() {
     return transaction(s => ({provisional:s.provisional,pools:Object.fromEntries(POOLS.map(k =>
       [k,{available:available(s.record,k),pending:s.record.pools[k].pending.length}]))}));
+  }
+  async function snapshot() {
+    const first = await readSnapshot();
+    // Once a connected replica is being discovered, do not publish the fresh
+    // local balance as if recovery already completed. Offline/failure still
+    // permits a provisional allowance under the existing owner policy.
+    if (!first.provisional || !providers.some(p=>p.status().state==='connected')) return first;
+    await schedule();
+    return readSnapshot();
   }
   async function reservePlan(outputs,kind) {
     if (await access() === 'paid') return null;
@@ -151,7 +165,7 @@ export function controller({providers,storage,access=cachedAccess,commit=transac
     };
     let damaged = false;
     try { await transaction(replay); }
-    catch { damaged = true; }
+    catch (error) { damaged = true; observed("local-recovery",error); }
     const copies = [];
     let failed = false;
     for (const provider of providers) {
@@ -170,7 +184,7 @@ export function controller({providers,storage,access=cachedAccess,commit=transac
         },copy.time,remote);
         damaged = false;
         copies.push({copy,provider});
-      } catch { failed = true; }
+      } catch (error) { failed = true; observed("replica-read",error); }
     }
     if (!copies.length || damaged) return;
     const record = await transaction(s => {
@@ -188,7 +202,7 @@ export function controller({providers,storage,access=cachedAccess,commit=transac
         const verified = await provider.replica(free);
         if (verified.key!==copy.key || verified.id!==id || verified.bytes?.length!==bytes.length ||
             !verified.bytes.every((b,i)=>b===bytes[i])) throw Error('REPLICA_WRITE_UNCONFIRMED');
-      } catch { failed = true; }
+      } catch (error) { failed = true; observed("replica-write",error); }
     }
     await free();
     await commit(state => {
@@ -198,10 +212,16 @@ export function controller({providers,storage,access=cachedAccess,commit=transac
   }
   function schedule() {
     if (active) { again = true; return active; }
-    active = sync().catch(()=>{}).finally(() => {
+    // Join queued reruns as well as the current pass. A reconnect occurring
+    // during a disconnected pass cannot make a waiting snapshot return early.
+    active = (async()=>{
+      do {
+        again = false;
+        try { await sync(); }
+        catch (error) { if (error?.message!=='FREE_INACTIVE') observed("sync",error); }
+      } while (again);
       active = null;
-      if (again) { again = false; schedule(); }
-    });
+    })();
     return active;
   }
   return {reservePlan,finish,snapshot,schedule};

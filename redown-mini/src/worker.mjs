@@ -77,7 +77,8 @@ export function start(api, options = {}) {
     if (connections !== next) allowance?.schedule();
     connections = next;
   }
-  const allowance = api === globalThis.chrome ? controller({storage,verifiedTime,providers:[google,onedrive]}) : options.allowance;
+  const allowance = api === globalThis.chrome ? controller({storage,verifiedTime,providers:[google,onedrive],
+    report:({stage,code})=>console.warn('ReDown RData',stage,code)}) : options.allowance;
   if (allowance) {
     api.alarms.onAlarm.addListener(a => {
       if (a.name === 'rdata-sync') allowance.schedule();
