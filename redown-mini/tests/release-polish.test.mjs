@@ -104,3 +104,7 @@ test('Remaining Saves shows monthly limits without storage implementation detail
   assert.match(remaining, /About these limits<\/summary><p>Each cloud and action renews monthly\.<\/p>/);
   assert.doesNotMatch(remaining, /Free usage is stored here|redown\/rdata\.json|Dropbox-only usage cannot be recovered/);
 });
+
+test('provider heading uses the approved capitalization', async () => {
+  assert.match(await src('shelf.html'), /<p class="provider-tagline">All Your Providers<\/p>/);
+});
