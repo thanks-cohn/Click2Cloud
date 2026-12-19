@@ -2,7 +2,8 @@ import { POOLS, createEnrollment, validate, reserve, available, settle, renew, r
 import { transact } from './store.mjs';
 import { createStoryRegistry } from './story-codec.mjs';
 import { cachedAccess } from '../premium.mjs';
-import { journalKey } from '../operations.mjs';
+import { JSON_V1 } from './codec.mjs';
+import { journalKey, proofKey, updateProofs } from '../operations.mjs';
 
 const codec = createStoryRegistry();
 const iso = () => new Date().toISOString();
@@ -158,7 +159,9 @@ export function controller({providers,storage,access=cachedAccess,commit=transac
   async function sync() {
     await free();
     const rows = (await storage.get(journalKey))[journalKey] || [];
+    const proofs = (await storage.get(proofKey))[proofKey] ?? {};
     const replay = s => {
+      for (const [id,state] of Object.entries(proofs)) applyProof(s,{id,state});
       for (const row of rows) for (const o of row.outputs) {
         if (o.freeReservation && ['complete','failed'].includes(o.state)) applyProof(s,o);
       }
@@ -166,6 +169,16 @@ export function controller({providers,storage,access=cachedAccess,commit=transac
     let damaged = false;
     try { await transaction(replay); }
     catch (error) { damaged = true; observed("local-recovery",error); }
+    // Acknowledge only after durable replay. An interrupted acknowledgement
+    // is safe because settlement consumes the matching reservation once.
+    if (!damaged && Object.keys(proofs).length) {
+      await free();
+      await updateProofs(storage, current => {
+        for (const [id,state] of Object.entries(proofs)) {
+          if (current[id] === state) delete current[id];
+        }
+      });
+    }
     const copies = [];
     let failed = false;
     for (const provider of providers) {
@@ -191,7 +204,7 @@ export function controller({providers,storage,access=cachedAccess,commit=transac
       if (!failed) s.provisional = false;
       return s.record;
     });
-    const bytes = codec.encode(record);
+    const bytes = codec.encode(record, JSON_V1);
     for (const {copy,provider} of copies) {
       await free();
       try {

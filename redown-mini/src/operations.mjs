@@ -3,6 +3,21 @@ import { outputFilename } from './filename.mjs';
 import { localFilename, relativePath } from './destinations.mjs';
 
 export const journalKey = 'redown-mini.operations.v1';
+// Only terminal Free proofs awaiting local settlement. The worker is the
+// sole journal writer. Serialize acknowledgements with new proofs, never
+// with Premium or Local journal writes.
+export const proofKey = 'redown-mini.outstanding-free.v1';
+let proofTail = Promise.resolve();
+export function updateProofs(storage, change, journal = {}) {
+  const next = proofTail.then(async () => {
+    const proofs = (await storage.get(proofKey))[proofKey] ?? {};
+    change(proofs);
+    await storage.set({...journal, [proofKey]: proofs});
+  });
+  proofTail = next.catch(() => {});
+  return next;
+}
+
 const limit = 100;
 const terminal = new Set(['complete', 'failed', 'rejected']);
 const validStates = new Set(['preparing', 'prepared', 'submitted', 'uncertain', 'accepted', ...terminal]);
@@ -105,13 +120,19 @@ export function createOperations(storage, downloads, { allowance, extensionId, g
     return all;
   }
 
-  function mutate(update) {
+  function mutate(update, settlement) {
     const next = pending.then(async () => {
       const all = await read();
       const before = JSON.stringify(all);
       const result = update(all);
       if (JSON.stringify(all) === before) return structuredClone(result);
-      await storage.set({ [journalKey]: all });
+      const journal = { [journalKey]: all };
+      const output = result?.outputs?.[settlement];
+      if (output?.freeReservation && ['complete','failed'].includes(output.state)) {
+        // Persist in the same storage write as the terminal decision, before
+        // the row can be evicted. No payload, credentials or provider metadata.
+        await updateProofs(storage, proofs => { proofs[output.id] = output.state; }, journal);
+      } else await storage.set(journal);
       if (!equalData(await read(), all)) throw issue('JOURNAL_WRITE_UNCONFIRMED');
       return structuredClone(result);
     });
@@ -123,7 +144,7 @@ export function createOperations(storage, downloads, { allowance, extensionId, g
     return row.outputs.some(output => output.state === 'uncertain') ? 'uncertain' : summarize(row);
   }
 
-  async function update(id, change) {
+  async function update(id, change, settlement) {
     let previous, oldOutputs;
     const result = await mutate(all => {
       const row = all.find(entry => entry.id === id);
@@ -134,7 +155,7 @@ export function createOperations(storage, downloads, { allowance, extensionId, g
       change(row);
       if (JSON.stringify(row) !== before) row.updated = clock();
       return row;
-    });
+    }, settlement);
     const state = feedbackState(result);
     emit('operations','journal',{operationId:id,state,revision:result.revision,outputs:result.outputs.length});
     for (const o of result.outputs) {
@@ -266,7 +287,7 @@ export function createOperations(storage, downloads, { allowance, extensionId, g
     const output = (await update(id, current => {
       const latest = current.outputs[index];
       if (!terminal.has(latest.state)) Object.assign(latest, fields);
-    })).outputs[index];
+    }, index)).outputs[index];
     if (output.freeReservation && terminal.has(output.state))
       await allowance?.finish(output).catch(() => {});
     return output;
