@@ -1,0 +1,24 @@
+0.1.18.36
+FAIL: test_limits (test_campaigns.Lanes.test_limits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "laboratory/agent-native/campaign13/test_campaigns.py", line 256, in test_limits
+    self.assertEqual(row["slots"][1]["reason"], reason)
+AssertionError: None != 'RECONCILIATION_REQUIRED'
+
+----------------------------------------------------------------------
+Ran 93 tests in 32.561s
+
+FAILED (failures=1)
+0.1.18.37
+FAIL: test_limits (test_campaigns.Lanes.test_limits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "laboratory/agent-native/campaign13/test_campaigns.py", line 256, in test_limits
+    self.assertEqual(row["slots"][1]["reason"], reason)
+AssertionError: None != 'RECONCILIATION_REQUIRED'
+
+----------------------------------------------------------------------
+Ran 93 tests in 26.950s
+
+FAILED (failures=1)

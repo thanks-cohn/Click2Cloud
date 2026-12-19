@@ -1,0 +1,26 @@
+
+added 1 package in 453ms
+found 0 vulnerabilities
+ℹ Replaceable twelve-by-ten template with old template decoding
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1779.298789
+{
+  "artifact": "redown-mini-0.1.18.37-unpacked.zip",
+  "bytes": 25884249,
+  "sha256": "bf784fea5e1737a8e6f4cb4d70119430093c232397099846da9c78e57d1384ac",
+  "membersSha256": "af54452322029e993c852f70674706f25a3e09301cab268f7517677ba91fdc28"
+}
+89 members verified bf784fea5e1737a8e6f4cb4d70119430093c232397099846da9c78e57d1384ac
+{
+  "artifact": "redown-mini-0.1.18.37-unpacked.zip",
+  "bytes": 25884249,
+  "sha256": "bf784fea5e1737a8e6f4cb4d70119430093c232397099846da9c78e57d1384ac",
+  "membersSha256": "af54452322029e993c852f70674706f25a3e09301cab268f7517677ba91fdc28"
+}
+89 members verified bf784fea5e1737a8e6f4cb4d70119430093c232397099846da9c78e57d1384ac
