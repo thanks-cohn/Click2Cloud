@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ReDown QA diagnostics</title>
+  <link rel="stylesheet" href="shelf.css">
+  <script type="module" src="qa-diagnostics.mjs"></script>
+</head>
+<body>
+  <main class="shell page">
+    <h1>ReDown QA diagnostics</h1>
+    <section class="advanced">
+      <h2>Private test enrollment</h2>
+      <p id="installation-id" style="overflow-wrap:anywhere"></p>
+      <button type="button" id="premium-enroll">Verify QA assignment</button>
+      <button type="button" id="premium-leave" hidden>Leave QA and return to production</button>
+      <p id="premium-status" role="status"></p>
+      <p id="premium-diagnostic" class="subtle" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,6 +1,4 @@
 import { checkout } from './checkout.mjs';
-import { live } from './premium-registry.mjs';
-import { premium } from './premium.mjs';
 import { el, enter, message, observe } from './membership.mjs';
 const unlock = el('lab-unlock-premium'),
   status = el('lab-license-check');
@@ -11,10 +9,6 @@ const refresh = observe((state) => {
   el('lab-license-active').hidden = !state.verified;
   pending = !!state.pending;
   unlock.disabled = busy;
-  // Keep informational verification state in Settings, not underneath Manage License.
-  el('premium-diagnostic').textContent = state.offline
-    ? 'Verified offline.'
-    : state.mode === 'sandbox' ? 'Private test mode' : '';
   if (!busy)
     status.textContent =
       state.error ||
@@ -48,29 +42,3 @@ el('lab-enter-key').onclick = () =>
     status.textContent = 'Could not open activation. Please try again.';
   });
 el('lab-manage-license').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('license.html') });
-el('premium-leave').hidden = !live;
-el('premium-leave').onclick = async () => {
-  try {
-    await premium('leaveQA');
-    el('premium-status').textContent = 'Production selected on this installation.';
-    await refresh();
-  } catch (e) {
-    el('premium-status').textContent = message(e);
-  }
-};
-el('premium-enroll').onclick = async () => {
-  try {
-    await premium('enroll');
-    el('premium-status').textContent = 'Private assignment verified.';
-    await refresh();
-  } catch (e) {
-    el('premium-status').textContent = message(e);
-  }
-};
-premium('ids')
-  .then((ids) => {
-    el('installation-id').textContent = ids;
-  })
-  .catch(() => {
-    el('installation-id').textContent = 'Installation storage unavailable.';
-  });

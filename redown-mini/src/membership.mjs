@@ -3,8 +3,8 @@ export const el = (id) => document.getElementById(id);
 export function message(error) {
   return (
     {
-      ENROLL: 'Private enrollment required. Open Settings → Private test enrollment.',
-      DENIED: 'Assignment expired or not approved. Verify private enrollment in Settings.',
+      ENROLL: 'License verification requires an approved assignment. Contact Support.',
+      DENIED: 'Assignment expired or not approved. Contact Support.',
       INVALID: 'Check the license key and try again.',
       PENDING: 'Payment pending or key not recognized. Check your email before trying again.',
       REVIEW: 'Check your existing purchase or contact Support before trying again.',

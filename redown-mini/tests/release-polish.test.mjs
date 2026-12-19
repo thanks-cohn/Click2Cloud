@@ -40,9 +40,9 @@ test('manifest points to exact donor icon blobs, with original extension identit
     .replace(/[0-9a-f]/g,c=>String.fromCharCode(97+parseInt(c,16)));
   assert.equal(id,'ajppphdiamdobknpamcheohmdbdbeoal');
 });
-test('verified informational status moves to Settings, while actionable errors remain visible', async () => {
+test('shelf hides diagnostic status, while actionable errors remain visible', async () => {
   const nodes = new Map();
-  const el = id => { if(!nodes.has(id)) nodes.set(id,{}); return nodes.get(id); };
+  const el = id => { assert.match(id,/^lab-/); if(!nodes.has(id)) nodes.set(id,{}); return nodes.get(id); };
   let render;
   const script = (await src('premium-ui.mjs')).replace(/^import .*;\s*$/gm,'');
   vm.runInNewContext(script,{
@@ -53,14 +53,48 @@ test('verified informational status moves to Settings, while actionable errors r
   render({verified:true,offline:true});
   assert.equal(el('lab-license-active').hidden,false);
   assert.equal(el('lab-license-check').textContent,'');
-  assert.equal(el('premium-diagnostic').textContent,'Verified offline.');
   render({verified:true,mode:'sandbox'});
   assert.equal(el('lab-license-check').textContent,'');
-  assert.equal(el('premium-diagnostic').textContent,'Private test mode');
   render({verified:false,pending:true,mode:'live'});
   assert.match(el('lab-license-check').textContent,/Payment pending/);
   render({verified:false,unavailable:true});
   assert.equal(el('lab-license-check').textContent,'Verification unavailable.');
   render({verified:true,error:'Contact Support'});
   assert.equal(el('lab-license-check').textContent,'Contact Support');
+});
+
+test('Settings has no QA panel or heading dot; diagnostics are a separate extension page', async () => {
+  const html = await src('shelf.html');
+  assert.match(html, /<h2>Settings<\/h2>\s*<div class="settings-stack">\s*<article class="setting-card destinations" id="menu-choices">/);
+  assert.doesNotMatch(html, /Private test enrollment|qa-diagnostics|premium-enroll|premium-leave|installation-id|premium-status|premium-diagnostic/);
+  const diagnostics = await src('qa-diagnostics.html');
+  assert.match(diagnostics, /src="qa-diagnostics.mjs"/);
+  for (const id of ['installation-id','premium-enroll','premium-leave','premium-status','premium-diagnostic'])
+    assert.match(diagnostics, new RegExp('id="'+id+'"'));
+  const manifest = JSON.parse(await src('manifest.json'));
+  assert.equal(manifest.web_accessible_resources, undefined);
+});
+
+test('diagnostics preserve QA identity, enrollment and production return with existing authority', async () => {
+  const nodes = new Map(), actions = [];
+  const el = id => { if(!nodes.has(id)) nodes.set(id,{}); return nodes.get(id); };
+  let render, refreshes=0;
+  const script = (await src('qa-diagnostics.mjs')).replace(/^import .*;\s*$/gm,'');
+  vm.runInNewContext(script, {
+    el, live:true, premium:async action => { actions.push(action); return 'QA fingerprint · Production fingerprint'; },
+    message:()=> 'error', observe:callback => { render=callback; return async()=>{ refreshes++; }; }
+  });
+  await Promise.resolve();
+  assert.equal(el('installation-id').textContent,'QA fingerprint · Production fingerprint');
+  assert.equal(el('premium-leave').hidden,false);
+  await el('premium-enroll').onclick();
+  assert.equal(el('premium-status').textContent,'Private assignment verified.');
+  render({verified:true,mode:'sandbox'});
+  assert.equal(el('premium-diagnostic').textContent,'Private test mode');
+  await el('premium-leave').onclick();
+  assert.equal(el('premium-status').textContent,'Production selected on this installation.');
+  render({verified:true,offline:true});
+  assert.equal(el('premium-diagnostic').textContent,'Verified offline.');
+  assert.deepEqual(actions,['ids','enroll','leaveQA']);
+  assert.equal(refreshes,2);
 });
