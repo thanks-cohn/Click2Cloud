@@ -183,3 +183,80 @@ test('recovery after verified removal preserves the internal ledger and does not
   assert.equal(f.state().record.pools[pool].remaining,3);
   assert.equal(prior,writes);
 });
+
+test('Free completion after activation survives journal eviction and restart exactly once',async()=>{
+  let paid=false, state;
+  const values={};
+  const storage={
+    async get(key){return structuredClone({[key]:values[key]})},
+    async set(rows){Object.assign(values,structuredClone(rows))}
+  };
+  const options={providers:[],storage,access:async()=>paid?'paid':'free',notify(){},
+    async commit(fn){
+      assert.equal(paid,false);
+      const result=fn(structuredClone(state));
+      state=structuredClone(result.state);
+      return result;
+    }};
+  const allowance=controller(options);
+  const dropbox={async publish(o,bytes,checkpoint){
+    await checkpoint({providerStage:'submitted'});
+    await allowance.schedule();
+    paid=true;
+    return {objectId:'verified'};
+  }};
+  const ops=createOperations(storage,{}, {extensionId:'test',allowance,dropbox});
+  const run=()=>ops.run('screenshot',1,async()=>({data,name:'file.png',claims:[[]],targets:[target('dropbox')]}));
+  const first=(await run()).outputs[0];
+  assert.equal(first.state,'complete');
+  assert.deepEqual(state.record.pools[pool].pending,[first.id]);
+  for(let i=0;i<105;i++) assert.equal((await run()).outputs[0].state,'complete');
+  assert.deepEqual(values['redown-mini.outstanding-free.v1'],{[first.id]:'complete'});
+  assert.equal(values['redown-mini.operations.v1'].length,100);
+  assert.ok(!JSON.stringify(values['redown-mini.operations.v1']).includes(first.id));
+  paid=false;
+  await controller(options).schedule();
+  await controller(options).schedule();
+  assert.deepEqual(values['redown-mini.outstanding-free.v1'],{});
+  assert.deepEqual(state.record.pools[pool].confirmed,[first.id]);
+  assert.equal(state.record.pools[pool].remaining,9);
+  assert.deepEqual(state.record.pools[pool].pending,[]);
+});
+
+test('alternate story and plain clients, interrupt migration and preserve invalid records',async()=>{
+  const old=createStoryRegistry();
+  const anchor=new Date(Date.now()-10000).toISOString();
+  const state={record:createEnrollment('mixed',anchor)};
+  admit(state,[output('done'),output('held')],'screenshot',anchor);
+  state.history=[];
+  applyProof(state,{id:'done',state:'complete'});
+  let bytes=old.encode(state.record),writes=0;
+  const provider={status:()=>({state:'connected'}),async replica(){
+    return {key:'google',id:'file',bytes,time:new Date().toISOString(),async write(next){
+      if (++writes===1) throw Error('interrupted');
+      bytes=next;
+      return 'file';
+    }};
+  }};
+  const f=fixture([provider]);
+  await f.allowance.schedule();
+  assert.equal(writes,1);
+  for(let i=0;i<3;i++){
+    await f.allowance.schedule();
+    assert.equal(JSON.parse(new TextDecoder().decode(bytes)).format,'redown-rdata');
+    const record=old.decode(bytes).record;
+    assert.deepEqual(record.pools[pool],state.record.pools[pool]);
+    assert.equal(record.anchor,anchor);
+    assert.equal(record.enrollment,'mixed');
+    const before=writes;
+    await f.allowance.schedule();
+    assert.equal(writes,before);
+    bytes=old.encode(record);
+  }
+  for(const bad of ['{}','{"format":"redown-rdata","schema_version":42}','{']){
+    bytes=new TextEncoder().encode(bad);
+    const before=writes;
+    await f.allowance.schedule();
+    assert.equal(writes,before);
+  }
+});
