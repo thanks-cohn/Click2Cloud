@@ -1,0 +1,225 @@
+{
+  "tier": "controlled single-destination right-click storage and transport boundaries",
+  "results": [
+    {
+      "provider": "local",
+      "workload": "1/second",
+      "requests": 3,
+      "accepted": 3,
+      "settledOnReturn": 3,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 2015,
+      "p95SettlementMs": 14,
+      "peakProcessRssKiB": 39620,
+      "outputs": 3,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "local",
+      "workload": "5/second",
+      "requests": 15,
+      "accepted": 15,
+      "settledOnReturn": 15,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 2807,
+      "p95SettlementMs": 24,
+      "peakProcessRssKiB": 42180,
+      "outputs": 15,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "local",
+      "workload": "10/second",
+      "requests": 30,
+      "accepted": 30,
+      "settledOnReturn": 30,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 2908,
+      "p95SettlementMs": 11,
+      "peakProcessRssKiB": 47004,
+      "outputs": 30,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "local",
+      "workload": "100 simultaneous",
+      "requests": 100,
+      "accepted": 24,
+      "settledOnReturn": 24,
+      "rejected": 76,
+      "highWater": 24,
+      "peakDecodedBytes": 16386,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 98,
+      "p95SettlementMs": 97,
+      "peakProcessRssKiB": 49436,
+      "outputs": 24,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "local",
+      "workload": "500 simultaneous",
+      "requests": 500,
+      "accepted": 24,
+      "settledOnReturn": 24,
+      "rejected": 476,
+      "highWater": 24,
+      "peakDecodedBytes": 16386,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 104,
+      "p95SettlementMs": 103,
+      "peakProcessRssKiB": 50048,
+      "outputs": 24,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "1/second",
+      "requests": 3,
+      "accepted": 3,
+      "settledOnReturn": 3,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 2048,
+      "p95SettlementMs": 44,
+      "peakProcessRssKiB": 50048,
+      "outputs": 3,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "5/second",
+      "requests": 15,
+      "accepted": 15,
+      "settledOnReturn": 15,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 2838,
+      "p95SettlementMs": 42,
+      "peakProcessRssKiB": 56636,
+      "outputs": 15,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "10/second",
+      "requests": 30,
+      "accepted": 30,
+      "settledOnReturn": 30,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 2940,
+      "p95SettlementMs": 64,
+      "peakProcessRssKiB": 58204,
+      "outputs": 30,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "100 simultaneous",
+      "requests": 100,
+      "accepted": 12,
+      "settledOnReturn": 12,
+      "rejected": 88,
+      "highWater": 12,
+      "peakDecodedBytes": 16386,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 227,
+      "p95SettlementMs": 227,
+      "peakProcessRssKiB": 58588,
+      "outputs": 12,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "500 simultaneous",
+      "requests": 500,
+      "accepted": 12,
+      "settledOnReturn": 12,
+      "rejected": 488,
+      "highWater": 12,
+      "peakDecodedBytes": 16386,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0,
+        "screenshotDrive": 0
+      },
+      "elapsedMs": 246,
+      "p95SettlementMs": 246,
+      "peakProcessRssKiB": 58972,
+      "outputs": 12,
+      "duplicates": 0,
+      "missing": 0
+    }
+  ]
+}

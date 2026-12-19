@@ -13,36 +13,35 @@ import {mountVisualFeedbackSettings} from './visual-feedback-settings.mjs';
 import {mountUploadReceiptSettings} from './upload-receipt-settings.mjs';
 import {mountPythonLabSettings} from './python-lab-settings.mjs';
 import {createHistoryV2Preference} from './history-v2-preferences.mjs';
-import {createVisualFeedbackPreference,feedbackAccentKey} from '../src/aesthetic/visual-feedback.mjs';
+import {mountWelcome} from './welcome-notification.mjs';
+import {mountFirstCloudTutorial} from './first-cloud-notification.mjs';
+import {createVisualFeedbackPreference,feedbackAccentKey,notificationEligible} from '../src/aesthetic/visual-feedback.mjs';
 import {paintProviderUploadProgress} from './onyx-provider-progress.mjs';
 import {createBasicProviderCards} from './basic-provider-cards.mjs';
-import {replaceRemotesMarkup} from './replace-remotes.mjs';
+import {replaceRemotesMarkup,createOptionalRemotesPresentation} from './replace-remotes.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
-import {createScreenshotPage,screenshotFeedback,screenshotRequest} from './screenshot-page.mjs';
-import {AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,createAestheticHost} from '../src/aesthetic/host.mjs';
+import {createScreenshotPage,screenshotFeedback,screenshotFeedbackIsError,screenshotRequest} from './screenshot-page.mjs';
+import {AESTHETIC_PREFERENCE_KEY,createAestheticHost} from '../src/aesthetic/host.mjs';
 const shelfRoot=document.documentElement;
-const {aesthetic:initialAppearance='onyx',onyxFinish:initialFinish,nostalgiaStyle:initialStyle}=shelfRoot.dataset;
-const aesthetic=createAestheticHost({root:shelfRoot,storage:chrome.storage?.local});
-void aesthetic.apply({id:initialAppearance,finish:initialFinish,style:initialStyle,persist:false});
+const initialFinish=shelfRoot.dataset.onyxFinish;
+const aesthetic=createAestheticHost({root:shelfRoot,storage:chrome.storage?.local,onlyOnyxArcade:true});
+void aesthetic.apply({finish:initialFinish,persist:false});
 chrome.storage.onChanged?.addListener((changes,area)=>{
- if(area==='local'&&(changes[AESTHETIC_PREFERENCE_KEY]||changes[PALETTE_PREFERENCE_KEY]))
+ if(area==='local'&&changes[AESTHETIC_PREFERENCE_KEY])
   void aesthetic.restore().then(()=>{rememberFeedbackAccent();void rememberShelfPaint();});
 });
 const aestheticReady=aesthetic.restore().finally(()=>document.dispatchEvent(new Event('redown-aesthetic-ready')));
 // Keep a paint hint only when the current presentation agrees with durable preferences.
 async function rememberShelfPaint(){
  try{
-  const saved=await chrome.storage.local.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY]);
-  const appearance=saved[AESTHETIC_PREFERENCE_KEY],palette=saved[PALETTE_PREFERENCE_KEY];
-  const {aesthetic:id,onyxFinish:finish,nostalgiaStyle:style,theme}=shelfRoot.dataset;
-  const savedId=appearance?.id==='high-polish'?'minimal':appearance?.id??'onyx';
-  if(!state||aesthetic.getActive().error||state.product.theme!==theme||savedId!==id||
-   id==='onyx'&&finish!==(appearance?.onyxFinish??'onyx')||
-   id==='nostalgia'&&appearance?.nostalgiaStyle&&style!==appearance.nostalgiaStyle||
-   ['minimal','frames'].includes(id)&&palette&&palette.id!==aesthetic.getPalette())return;
-  const background=getComputedStyle(id==='onyx'?document.querySelector('.app-header'):shelfRoot).getPropertyValue('--bg').trim();
-  if(/^#[\da-f]{6}$/i.test(background))localStorage.setItem('redownShelfPaintV1',JSON.stringify({id,finish,style,theme,background}));
+  const saved=(await chrome.storage.local.get(AESTHETIC_PREFERENCE_KEY))[AESTHETIC_PREFERENCE_KEY];
+  const {onyxFinish:finish,theme}=shelfRoot.dataset;
+  const {id,error}=aesthetic.getActive();
+  if(!state||error||state.product.theme!==theme||id!=='onyx-arcade'||
+    (saved?.id??id)!==id||(saved?.onyxFinish??'onyx')!==finish)return;
+  const background=getComputedStyle(document.querySelector('.app-header')).getPropertyValue('--bg').trim();
+  if(/^#[\da-f]{6}$/i.test(background))localStorage.setItem('redownShelfPaintV1',JSON.stringify({id,finish,theme,background}));
  }catch{}
 }
 const visualFeedback=createVisualFeedbackPreference(chrome.storage);
@@ -69,7 +68,7 @@ import {mountPreparationReceiver} from './preparation-notice.mjs';
 const loadingPreferences=createLoadingPreferences(chrome.storage);
 import {loadingMedia,LOADING_MEDIA_MAX_BYTES} from '../src/explorer/loading-visual-config.mjs';
 import {levelHidden} from '../src/modes/nested/index.mjs';
-import {isImage,galleryStep,createImageReader} from '../src/explorer/image-preview.mjs';
+import {isImage,galleryStep,createImageReader,readPreviewBytes} from '../src/explorer/image-preview.mjs';
 import {installExplorerLayout} from './explorer-layout.mjs';
 import {wireExplorerUpload} from './explorer-upload.mjs';
 import {dividerCycleKey,normalizeDividerMode} from '../src/explorer/layout.mjs';
@@ -77,7 +76,7 @@ import {installShortcuts} from './shortcut-settings.mjs';
 import {createExplorerExports} from './explorer-exports.mjs';
 import {createSavedMediaPlayer} from './saved-media-player.mjs';
 import {explorerMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
-import {selectedSetupReady,selectedSetupLabel,selectedSetupCode} from './cloudflare-setup-view.mjs';
+import {selectedSetupReady,selectedSetupLabel,selectedSetupCode,setupRetryFeedback} from './cloudflare-setup-view.mjs';
 let fileClipboard=null;
 const fileClipboardKey='explorerClipboardV1';
 let clipboardChanged=false;
@@ -103,10 +102,13 @@ import {ancestors,scopeKey,targetKey} from '../src/core/menu-identity.mjs';
 import {createDebugPreference,uploadReceiptPreferenceKey} from '../src/chrome/debug-preference.mjs';
 import {createExplorerOperationFeedback} from './explorer-operation-feedback.mjs';
 import {createShelfNotifications,shelfNoticeText} from './shelf-notifications.mjs';
+import {returningTrueRemoteGreeting} from './welcome-home-notification.mjs';
 import {createExplorerImageClipboard} from './explorer-image-clipboard.mjs';
 import {installExplorerMarquee} from './explorer-marquee.mjs';
 import {installDetailsColumns} from './explorer-details-columns.mjs';
-const notifications=createShelfNotifications(document);
+const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login(),onOneDriveReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('onedrive');},onGoogleDriveReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('google');},onDropboxReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('dropbox');},onFailure:()=>shelfBreadcrumb('exception')});
+mountWelcome({storage:chrome.storage,preferences:visualFeedback});
+mountFirstCloudTutorial({preferences:visualFeedback});
 const operationFeedback=createExplorerOperationFeedback(document,notifications);
 const copyImageToClipboard=createExplorerImageClipboard(params=>api('readFileChunk',params,{quiet:true}));
 const readinessNames={CLOUDFLARE_READY:'Ready to save',READY:'Ready to save',NOT_ACTIVATED:'R2 is unavailable. Correct it manually with Cloudflare, then Check again.',RECONNECT_REQUIRED:'Log in to reconnect Cloudflare.',INSUFFICIENT_PERMISSION:'Cloudflare did not grant the required access. Reconnect with the necessary permissions.',NETWORK_UNAVAILABLE:'Cloudflare could not be reached. Try again when the connection is available.',ACCOUNT_AMBIGUOUS:'Choose the Cloudflare account to use.',UNKNOWN:'R2 readiness is not confirmed. Retry Check R2 or review account permissions.',REPAIR_REQUIRED:'This destination needs its private save connection prepared or repaired.',SETUP_RESUME_REQUIRED:'Setup approval is saved. Resume the existing initialization when ready.',SETUP_APPROVAL_REQUIRED:'Approve initial setup to make Cloudflare saving ready.',CHOOSE_DESTINATION:'Choose a folder in Explorer and make it your default.',DESTINATION_UNAVAILABLE:'The selected destination is unavailable. Reconnect or choose another.'};
@@ -120,8 +122,9 @@ function shelfBreadcrumb(event){
 for(const event of ['error','unhandledrejection'])window.addEventListener(event,()=>shelfBreadcrumb('exception'));
 shelfBreadcrumb('started');
 const connectionElement=$('#connection');
-const shelfWindow=chrome.windows?.getCurrent?Promise.resolve().then(()=>chrome.windows.getCurrent()).then(w=>w.id).catch(()=>null):Promise.resolve(null);
-mountPreparationReceiver({windowId:shelfWindow});
+let shelfWindowId;
+const shelfWindow=chrome.windows?.getCurrent?Promise.resolve().then(()=>chrome.windows.getCurrent()).then(w=>shelfWindowId=w.id).catch(()=>null):Promise.resolve(null);
+mountPreparationReceiver({windowId:shelfWindow,onFailure:()=>shelfBreadcrumb('exception')});
 const shelfView=async(method,next,sequence)=>{
  const windowId=await shelfWindow;
  if(!Number.isInteger(windowId))return null;
@@ -138,7 +141,7 @@ function applyDebugMode(enabled){
  if(receiptControl){receiptControl.disabled=!debugMode;if(!debugMode)receiptControl.checked=false;}
  for(const panel of $$('[data-debug-only]'))panel.hidden=!debugMode;
  if(debugControl)debugControl.checked=debugMode;
- $('#status').hidden=!debugMode||!$('#status').textContent;
+ syncDiagnosticNotice();
  if(debugMode)return;
  if($('#shell').dataset.view==='download-jobs')void show('settings').catch(error=>status(error.message));
  const diagnosticDialog=$('#dialog').open&&$('#dialog').hasAttribute('data-debug-only-dialog');
@@ -147,6 +150,10 @@ function applyDebugMode(enabled){
   const fallback=focusedPanel?.closest('#header-menu')?$('#header-menu [data-view="settings"]'):debugControl??$('#browse')??$('header [data-view="remotes"]');
   (fallback?.closest('[hidden]')?$('#header-more'):fallback)?.focus({preventScroll:true});
  }else if(diagnosticDialog)$('#header-more').focus({preventScroll:true});
+}
+function syncDiagnosticNotice(){
+ const el=$('#status');
+ el.hidden=!debugMode||!el.textContent;
 }
 debugPreference.subscribe(applyDebugMode);applyDebugMode(false);void debugPreference.ready.then(applyDebugMode);
 function saveNoticeKey(operationId,state){
@@ -171,10 +178,13 @@ const status=(s,{attention,noticeKey,authorization}={})=>{const el=$('#status');
  const value=shelfNoticeText(s);
  const saved=/^Saved · (?:Chrome menu acknowledged|Ready for right-click)(?: · External backup unavailable)?$/.test(value);
  if(saved||value===reconnectBrowseNotice){
-  if(saved)notifications.showFooter(value.replace(' · External backup unavailable',''),noticeKey);
-  else if(view==='explorer'&&!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showFooter(value);}
+  if(saved)notifications.showFooter(value.replace(' · External backup unavailable',''),noticeKey,{kind:'configuration-saved'});
+  else if(view==='explorer'){
+   const inline=$('#listing-state');if(inline)inline.textContent=value;
+   if(!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showReconnect(value);}
+  }
   return;
- }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;el.hidden=!debugMode||!value;quietFeedback(value,attention,noticeKey,authorization);};
+ }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;syncDiagnosticNotice();quietFeedback(value,attention,noticeKey,authorization);};
 const cloudflareContinuityMessages={
  CLOUDFLARE_PREPARING:'Cloudflare is preparing saves in the background.',
  STORAGE_FULL:'Storage is full. Free space or choose another destination. Check an uncertain save before retrying.',
@@ -232,10 +242,10 @@ const listingReader=createListingReader(async(t,cursor,signal,fresh)=>{
  if(r.state!=='completed')throw Error(names[r.code]??r.code??'Provider listing unavailable.');
  return r.data;
 },{ttlMs:0,maxPages:0});
-async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect=true}={}) {
+async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect=true,cancelRange=false}={}) {
   signal?.throwIfAborted();
   let result,timer,abort;
-  const readId=signal&&method==='readFile'&&params.textPreview?crypto.randomUUID():undefined;
+  const readId=signal&&(method==='readFile'&&params.textPreview||method==='readFileChunk'&&cancelRange)?crypto.randomUUID():undefined;
   try{
    const sent=chrome.runtime.sendMessage({channel:'engine',version:'3+1.1',method,params,...(method==='loginBegin'&&!params.verifyOnly?{windowId:await shelfWindow}:{}),...(readId?{readId}:{})});
    const pending=[sent];
@@ -258,7 +268,7 @@ const savedMediaPlayer=createSavedMediaPlayer({
  dialog:(title,content)=>dialog(title,content,'',false,true),
  closeDialog,api,report:message=>status(message,{attention:true})
 });
-window.addEventListener('pagehide',()=>savedMediaPlayer.reset());
+window.addEventListener('pagehide',()=>{dismissTrueRemoteWelcome?.();savedMediaPlayer.reset();previewAbort?.abort();});
 const shortcuts=installShortcuts({
  invoke:(method,params)=>api(method,params,{quiet:true}),
  context:()=>({view,activeDirectory:!!source&&connection?.state==='CONNECTED'}),
@@ -385,6 +395,7 @@ function dialog(title,body,footer='',debugOnly=false,filePreview=false) {
   marquee?.cancel();
   const wasOpen=$('#dialog').open,focusedId=$('#dialog').contains(document.activeElement)?document.activeElement.id:null;
   $('#dialog').toggleAttribute('data-debug-only-dialog',debugOnly);
+  if(!filePreview&&$('#preview-text,#preview-pdf')){previewAbort?.abort();previewEpoch++;}
   $('#dialog').toggleAttribute('data-file-preview',filePreview);
   hideContext();if(!body.includes('data-gallery')){$('#dialog').removeAttribute('data-immersive');immersiveView?.dispose();immersiveView=null;}if(gallery&&!body.includes('data-gallery')){stopGalleryVisual();gallery=null;galleryReturnKey=null;previewAbort?.abort();}$('#dialog-content').innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2><button id="close-dialog" aria-label="Close">×</button></div><div class="dialog-body">${body}</div>${footer}`;
   listen('#close-dialog','click',closeDialog);if(!$('#dialog').open)$('#dialog').showModal();else if(wasOpen){const previous=focusedId&&document.getElementById(focusedId);(previous&&!previous.disabled?previous:$('#close-dialog')).focus({preventScroll:true});}
@@ -404,7 +415,7 @@ async function connections() {
    historyUI.invalidatePreviewAccess('cloudflare',record=>
     priorAccounts.has(record.destination?.account)!==nextAccounts.has(record.destination?.account));
   const changed=before!==JSON.stringify([connection.state,connection.accounts]);
-  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;}
+  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;notifications.clearReconnect();maybeWelcomeHome(connection);}
   if(reconnectCodes.has(connection.diagnostic?.code)||connection.state==='DISCONNECTED'&&connection.identityVerified)reconnectNeeded=true;
   renderConnection();
   imageReader.clear();clearThumbnails();
@@ -455,11 +466,18 @@ function renderConnection(){
   listen('#cancel-login','click',async()=>{cloudflareLoginIntent++;await api('loginCancel');await connections();});listen('#browse','click',()=>show('explorer'));
   listen('#check-connection','click',connections);
 }
-// Dismissal can resume the same durable setup. Closing the Shelf leaves it to the background.
+let dismissTrueRemoteWelcome;
+// An explicit Start Saving gesture may wake the same already authorized setup.
 function showTrueRemoteWelcome(accountId,sessionId){
  const key='trueRemoteWelcome:'+accountId;
- if($('#true-remote-welcome'))return;
+ if($('#true-remote-welcome')||!visualFeedback.confirmed)return;
  try{if(localStorage.getItem(key))return;}catch{/* The popup is optional. */}
+ // A first-use notice may be dismissed before the connected reply arrives.
+ if(welcomeHomeIntent?.id===cloudflareLoginIntent)welcomeHomeIntent.firstWelcome=true;
+ if(!notificationEligible(visualFeedback,'true-remote-welcome')){
+  try{localStorage.setItem(key,'seen');}catch{}
+  return;
+ }
  const welcome=document.createElement('dialog');
  welcome.id='true-remote-welcome';
  welcome.setAttribute('aria-labelledby','true-remote-welcome-title');
@@ -467,22 +485,39 @@ function showTrueRemoteWelcome(accountId,sessionId){
   '<div class="dialog-body"><img class="true-remote-mascot" src="icons/true-remote-mascot.png" width="1536" height="1024" alt="" decoding="async"><p>Right-click a file on a webpage and choose Cloudflare to save it directly to your cloud.</p></div>'+
   '<div class="dialog-foot"><button type="button">Skip</button><button type="button" class="primary">Start Saving</button></div>';
  let dismissed=false;
- const dismiss=()=>{
+ const dismiss=(resume=false)=>{
   if(dismissed)return;
   dismissed=true;
-  void chrome.runtime.sendMessage({channel:'shelf-preparation',accountId,sessionId}).catch(()=>{});
+  dismissTrueRemoteWelcome=undefined;
+  unsubscribe();
+  if(resume)void chrome.runtime.sendMessage({channel:'shelf-preparation',accountId,sessionId}).catch(()=>{});
   try{localStorage.setItem(key,'seen');}catch{/* Only the presentation preference is affected. */}
   welcome.close();
   welcome.remove();
  };
- for(const button of welcome.querySelectorAll('button'))button.addEventListener('click',dismiss);
- welcome.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+ const unsubscribe=visualFeedback.subscribe(()=>{if(!notificationEligible(visualFeedback,'true-remote-welcome'))dismiss(false);});
+ for(const button of welcome.querySelectorAll('button'))
+  button.addEventListener('click',()=>dismiss(button.classList.contains('primary')));
+ welcome.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dismiss();}});
  document.body.append(welcome);
- welcome.showModal();
+ // Opening an optional notice must not move focus or make other controls inert.
+ welcome.querySelector('img').addEventListener('error',()=>{shelfBreadcrumb('exception');dismiss();},{once:true});
+ dismissTrueRemoteWelcome=dismiss;
+ welcome.setAttribute('open','');
 }
 let cloudflareLoginIntent=0;
+let welcomeHomeIntent=null;
+function maybeWelcomeHome(result){
+ if(welcomeHomeIntent?.id!==cloudflareLoginIntent||result?.state!=='CONNECTED')return;
+ const {firstWelcome}=welcomeHomeIntent;
+ welcomeHomeIntent=null;
+ notifications.clearReconnect();
+ if(returningTrueRemoteGreeting(result,accountId=>localStorage.getItem('trueRemoteWelcome:'+accountId),firstWelcome||!!$('#true-remote-welcome')))
+  notifications.showWelcomeHome();
+}
 async function login(selector='#login',params={}) {
   const intent=++cloudflareLoginIntent,viewAtClick=viewEpoch;
+  welcomeHomeIntent=connection?.state==='CONNECTED'?null:{id:intent,firstWelcome:false};
   const button=$(selector);
   if(button&&!params.verifyOnly)button.textContent='Connecting…';
   status('Complete the provider sign-in to connect Cloudflare.');
@@ -492,8 +527,9 @@ async function login(selector='#login',params={}) {
     const result=await pending;
     if(intent!==cloudflareLoginIntent)return;
     cloudflareState=result.initialization??null;
+    maybeWelcomeHome(result);
     status(result.state==='CONNECTED'?(cloudflareState?.state==='blocked'?'Cloudflare connected · '+(names[cloudflareState.code]??cloudflareState.code):'Cloudflare connected.'):result.state==='VERIFYING'?'Authorization received; account verification pending.':'Cloudflare sign-in is still in progress.');
-  }catch(error){if(intent===cloudflareLoginIntent)status(error.message,{authorization:cloudflareAuthorization(error.code,error.outcome)});}
+  }catch(error){if(intent===cloudflareLoginIntent){welcomeHomeIntent=null;status(error.message,{authorization:cloudflareAuthorization(error.code,error.outcome)});}}
   finally{
     clearTimeout(refresh);
     if(intent===cloudflareLoginIntent){
@@ -540,7 +576,7 @@ function workerUpdateMarkup(readiness){
  return readiness?.target&&['WORKER_UPGRADE_APPROVAL_REQUIRED','WORKER_BUILD_MISMATCH'].includes(code)?'<p>Update code in the existing Worker and verify readback. Keep this bucket, destination and saved setup approval. Cloudflare usage may be billed.</p><button id="update-worker">Update existing Worker</button>':'';
 }
 function setupStatusMarkup(){
- if(cloudflareState?.retrying&&cloudflareState.code!=='R2_CONFIRMED_INACTIVE')return '<p role="status">Cloudflare is waiting to retry setup.</p>';
+ if(!setupRetryFeedback(cloudflareState))return '';
  const code=cloudflareState?.code;
  if(!code||['CLOUDFLARE_READY','READY'].includes(code)||reconnectCodes.has(code))return '';
  const text=names[code]??readinessNames[code];
@@ -599,18 +635,24 @@ async function repairDestinations(){
  }finally{repairing=false;renderRepair();if(view==='remotes')renderRemotes();}
 }
 listen('#repair-me','click',repairDestinations);
-const basicCards=createBasicProviderCards({runtime:chrome.runtime,document,permissions:chrome.permissions,
- pulseEnabled:()=>visualFeedback.value.cardPulse,notifyDetails:(text,options)=>notifications.showFooter(text,null,options)});
-visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses();});
+// Optional decoration is loaded only after the core Shelf can render.
+const ambientEnabled=()=>view==='remotes'&&visualFeedback.confirmed&&visualFeedback.value.cardPulse&&visualFeedback.value.notificationMaster;
+const providerCluddy=createOptionalRemotesPresentation({enabled:ambientEnabled,
+ load:onFailure=>import('./provider-cluddy.mjs').then(({createProviderCluddy})=>createProviderCluddy({document,enabled:ambientEnabled,onFailure})),
+ onFailure:()=>shelfBreadcrumb('exception')});
+const basicCards=createBasicProviderCards({runtime:chrome.runtime,document,permissions:chrome.permissions,screenshotStorage:chrome.storage,
+ beginCluddyConfirmation:()=>{const epoch=viewEpoch;return ()=>{if(view==='remotes'&&epoch===viewEpoch)providerCluddy.confirm();};},
+ pulseEnabled:()=>visualFeedback.value.cardPulse,onConnected:provider=>notifications.showProviderHello(provider),notifyDetails:(text,options)=>notifications.showFooter(text,null,options)});
+visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses();if(ambientEnabled())providerCluddy.attach($('#main > .remotes-page'));else providerCluddy.detach();});
 const basicDiagnostics=createBasicDiagnosticsExport({runtime:chrome.runtime,confirm:message=>window.confirm(message)});
 let progressRevision=0;
 function refreshProviderUploadProgress(){
- if(view!=='remotes'||aesthetic.getActive().id!=='onyx')return;
+ if(view!=='remotes'||shelfRoot.dataset.aesthetic!=='onyx')return;
  const revision=++progressRevision;
  void (async()=>{
   const first=await queueService.store.jobs({limit:20});
   const rows=first.working>first.items.length?(await queueService.store.jobs({limit:first.working})).items:first.items;
-  if(revision===progressRevision&&view==='remotes'&&aesthetic.getActive().id==='onyx')
+  if(revision===progressRevision&&view==='remotes'&&shelfRoot.dataset.aesthetic==='onyx')
    paintProviderUploadProgress($('#main'),rows);
  })().catch(()=>{
   if(revision===progressRevision&&view==='remotes')paintProviderUploadProgress($('#main'),[]);
@@ -634,6 +676,7 @@ function renderRemotes(){
   listen('#open-explorer','click',async()=>{await show('explorer');});
   bindRecovery();
   renderRepair();
+  try{providerCluddy.attach($('#main > .remotes-page'));}catch{/* Presentation must never fail Remotes. */}
 }
 async function focusShelf({live=false}={}){
  const request=await api('inspectShelfAttention',{}, {quiet:true});shelfRequest=request;
@@ -808,9 +851,9 @@ function markCurrentSearchStale(){
  renderFiles();
 }
 let stopVisualFeedbackSettings,stopLoadingPreviewSettings;
-async function show(next){if(next==='download-jobs'&&!debugMode)return;if(view==='settings'&&next!=='settings'){stopVisualFeedbackSettings?.();stopVisualFeedbackSettings=undefined;stopLoadingPreviewSettings?.();stopLoadingPreviewSettings=undefined;}if(next!==view){savedMediaPlayer.close();notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
+async function show(next){if(next==='download-jobs'&&!debugMode)return;if(view==='settings'&&next!=='settings'){stopVisualFeedbackSettings?.();stopVisualFeedbackSettings=undefined;stopLoadingPreviewSettings?.();stopLoadingPreviewSettings=undefined;}if(next!==view){dismissTrueRemoteWelcome?.();savedMediaPlayer.close();notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
  explorerScroll=$('#files')?.scrollTop??0;
-}if(next!=='remotes')restoreConnection();if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerUpload?.invalidate();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery)closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header [data-view]').forEach(button=>{
+}if(next!=='remotes'){providerCluddy.detach();restoreConnection();}if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerUpload?.invalidate();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery||$('#dialog').open&&$('#preview-text'))closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header [data-view]').forEach(button=>{
  const active=button.dataset.view===next;
  button.classList.toggle('active',active);
  if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
@@ -843,7 +886,7 @@ function saveExplorerLayout(value){
 }
 function renderExplorer(){
  restoreConnection();
- if(!explorerShell){explorerShell=document.createElement('section');explorerShell.className='explorer-shell';explorerShell.innerHTML=`<div id="explorer-commands" class="toolbar" aria-label="Explorer toolbar"><div id="command-items"><button id="back" aria-label="Back">←</button><button id="forward" aria-label="Forward">→</button><button id="up" aria-label="Up">↑</button><button id="refresh" aria-label="Refresh">⟳</button><form id="filename-search-form" role="search" aria-label="Current folder filenames"><input type="text" id="filename-search" aria-label="Search filenames" placeholder="Search filenames…" spellcheck="false" autocomplete="off" maxlength="1024"><button type="button" id="hide-filename-search" aria-label="Hide search">×</button></form><button id="open-filename-search" type="button" aria-label="Search filenames">Search</button><select id="view-switch" aria-label="View"><option value="details">Details</option><option value="list">List</option><option value="grid">Grid</option></select><button id="add-location">+ Right Click</button></div><button id="toolbar-more" aria-label="More Explorer actions" aria-expanded="false" aria-controls="toolbar-overflow" hidden>More</button><div id="toolbar-overflow" role="group" aria-label="More Explorer actions" hidden></div><div id="explorer-more-actions" hidden><label id="go-to-path" for="location">Go to path<span class="address"><input id="location" aria-label="Address" spellcheck="false"><span id="location-display" aria-hidden="true"></span></span></label><button id="create-bucket">Create Bucket</button><div id="explorer-upload-control"><button type="button" id="explorer-upload" aria-describedby="explorer-upload-availability" aria-expanded="false" aria-controls="explorer-upload-choices" disabled>Upload</button><div id="explorer-upload-choices" role="group" aria-label="Upload options" hidden><button type="button" data-upload-kind="files" title="Existing files are kept; an uploaded copy may have a different name">Upload files</button><button type="button" data-upload-kind="folder" title="Empty folders are omitted and existing objects are skipped">Upload folder</button><button type="button" data-upload-kind="collect" title="Select multiple folders before starting">Upload multiple folders</button></div><span id="explorer-upload-availability" class="muted" role="status" hidden></span></div></div></div><div id="toolbar-splitter" role="separator" aria-label="Explorer toolbar height" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" tabindex="0"></div><div id="suggestion"></div><div id="files" class="file-scroll" tabindex="0"></div><div class="toolbar"><span id="item-count" class="muted"></span><button id="more" hidden>Load more</button><span class="muted" id="listing-state" role="status"></span><button id="clear-search" hidden>Clear search</button><span id="explorer-upload-status" role="status"></span><progress id="explorer-upload-progress" aria-label="Verified upload files" hidden></progress><button type="button" id="add-upload-folder" hidden>Add another folder</button><button type="button" id="start-upload-folders" hidden>Start upload</button><button type="button" id="reconcile-upload-batch" hidden>Check upload receipt</button><button type="button" id="resume-upload-batch" hidden>Reselect for upload</button><button type="button" id="upload-receipt-export" hidden>Download upload receipt</button><button type="button" id="cancel-explorer-upload" hidden>Cancel upload</button></div><input id="explorer-upload-picker" type="file" multiple hidden><input id="explorer-upload-folder" type="file" webkitdirectory multiple hidden>`;
+ if(!explorerShell){explorerShell=document.createElement('section');explorerShell.className='explorer-shell';explorerShell.innerHTML=`<div id="explorer-commands" class="toolbar" aria-label="Explorer toolbar"><div id="command-items"><button id="back" aria-label="Back">←</button><button id="forward" aria-label="Forward">→</button><button id="up" aria-label="Up">↑</button><button id="refresh" aria-label="Refresh">⟳</button><form id="filename-search-form" role="search" aria-label="Current folder filenames"><input type="text" id="filename-search" aria-label="Search filenames" placeholder="Search filenames…" spellcheck="false" autocomplete="off" maxlength="1024"><button type="button" id="hide-filename-search" aria-label="Hide search">×</button></form><button id="open-filename-search" type="button" aria-label="Search filenames" title="Search filenames"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><select id="view-switch" aria-label="View"><option value="details">Details</option><option value="list">List</option><option value="grid">Grid</option></select><button id="add-location">+ Right Click</button></div><button id="toolbar-more" aria-label="More Explorer actions" aria-expanded="false" aria-controls="toolbar-overflow" hidden>More</button><div id="toolbar-overflow" role="group" aria-label="More Explorer actions" hidden></div><div id="explorer-more-actions" hidden><label id="go-to-path" for="location">Go to path<span class="address"><input id="location" aria-label="Address" spellcheck="false"><span id="location-display" aria-hidden="true"></span></span></label><button id="create-bucket">Create Bucket</button><div id="explorer-upload-control"><button type="button" id="explorer-upload" aria-describedby="explorer-upload-availability" aria-expanded="false" aria-controls="explorer-upload-choices" disabled>Upload</button><div id="explorer-upload-choices" role="group" aria-label="Upload options" hidden><button type="button" data-upload-kind="files" title="Existing files are kept; an uploaded copy may have a different name">Upload files</button><button type="button" data-upload-kind="folder" title="Empty folders are omitted and existing objects are skipped">Upload folder</button><button type="button" data-upload-kind="collect" title="Select multiple folders before starting">Upload multiple folders</button></div><span id="explorer-upload-availability" class="muted" role="status" hidden></span></div></div></div><div id="toolbar-splitter" role="separator" aria-label="Explorer toolbar height" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" tabindex="0"></div><div id="suggestion"></div><div id="files" class="file-scroll" tabindex="0"></div><div class="toolbar"><span id="item-count" class="muted"></span><button id="more" hidden>Load more</button><span class="muted" id="listing-state" role="status"></span><button id="clear-search" hidden>Clear search</button><span id="explorer-operation-status" class="muted" role="status"></span><span id="explorer-upload-status" role="status"></span><progress id="explorer-upload-progress" aria-label="Verified upload files" hidden></progress><button type="button" id="add-upload-folder" hidden>Add another folder</button><button type="button" id="start-upload-folders" hidden>Start upload</button><button type="button" id="reconcile-upload-batch" hidden>Check upload receipt</button><button type="button" id="resume-upload-batch" hidden>Reselect for upload</button><button type="button" id="upload-receipt-export" hidden>Download upload receipt</button><button type="button" id="cancel-explorer-upload" hidden>Cancel upload</button></div><input id="explorer-upload-picker" type="file" multiple hidden><input id="explorer-upload-folder" type="file" webkitdirectory multiple hidden>`;
   $('#main').replaceChildren(explorerShell);
   listen('#back','click',async()=>{if(historyAt>0)await navigate(history[--historyAt],false);});listen('#forward','click',async()=>{if(historyAt<history.length-1)await navigate(history[++historyAt],false);});
   listen('#up','click',navigateParent);listen('#refresh','click',refreshExplorerFolder);
@@ -950,7 +993,7 @@ async function navigate(t,push=true,fromAPI=false){
   listingAbort?.abort();const started=performance.now(),same=source&&targetKey(source)===targetKey(t),ticket=++navigationEpoch;if(!same)resetFilenameSearch();listingEpoch++;previewEpoch++;if(!same){imageReader.clear();clearThumbnails();}hideContext();closeDialog();
   source=structuredClone(t);if(!same)explorerUpload?.invalidate();explorerAccountId=t.accountId;if(!same){selected.clear();focusIndex=0;anchor=0;}if(!same){entries=[];cursor='';}loading=true;listingError='';
   if(push&&(historyAt<0||targetKey(history[historyAt])!==targetKey(t))){history=history.slice(0,historyAt+1);history.push(source);historyAt=history.length-1;}
-  if(view!=='explorer'){view='explorer';renderConnection();$('#shell').dataset.view='explorer';$$('header [data-view]').forEach(button=>{const active=button.dataset.view===view;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});}renderExplorer();if(!same){$('#files').scrollTop=0;void explorerUpload.inspect();}paintTrace('navigation-feedback',started);
+  if(view!=='explorer'){providerCluddy.detach();view='explorer';renderConnection();$('#shell').dataset.view='explorer';$$('header [data-view]').forEach(button=>{const active=button.dataset.view===view;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});}renderExplorer();if(!same){$('#files').scrollTop=0;void explorerUpload.inspect();}paintTrace('navigation-feedback',started);
   try{if(!fromAPI)await api('navigateExplorer',{target:t},{quiet:true});if(ticket!==navigationEpoch)return;await loadListing();}catch(e){if(ticket===navigationEpoch){loading=false;listingError=e.message;status(e.message);renderFiles();}}
 }
 async function loadListing(more=false,fresh=false){
@@ -1231,6 +1274,67 @@ function bindGalleryArrows(){
 }
 function galleryControls(e){return `<div class="gallery-controls"><button id="gallery-previous" class="gallery-arrow" title="Previous file" aria-label="Previous file" aria-keyshortcuts="ArrowLeft" ${!explorerGalleryStep(e.key,-1)?'disabled':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.25 5.5 8.75 12l6.5 6.5"/></svg></button><span class="sr-only" role="status">${cursor?'More files may be loaded in Explorer.':''}</span><button id="gallery-next" class="gallery-arrow" title="Next file" aria-label="Next file" aria-keyshortcuts="ArrowRight" ${!explorerGalleryStep(e.key,1)?'disabled':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.75 5.5 15.25 12l-6.5 6.5"/></svg></button></div>`;}
 function moveGallery(direction){if(!gallery)return;const next=explorerGalleryStep(gallery.key,direction);if(next)void openEntry(next).catch(e=>status(imageMessage(e.code)));}
+const textDocumentLimit=2*1024*1024;
+const textDocumentMessage=code=>({
+ PREVIEW_SIZE_LIMIT:'Text preview supports UTF-8 documents up to 2 MiB. Use Download for the full file.',
+ TEXT_ENCODING_UNSUPPORTED:'This file could not be decoded as UTF-8. Use Download to open it in another encoding.'
+}[code]??names[code]??'This document could not be read. Check access or use Download.');
+async function previewText(captured,entry,controller,ticket,started){
+ const state=$('#preview-state'),preview=$('#preview-text');
+ const deadline=AbortSignal.timeout(120000),signal=AbortSignal.any([controller.signal,deadline]);
+ const current=()=>ticket===previewEpoch&&!controller.signal.aborted&&preview.isConnected&&targetKey(captured)===targetKey(source);
+ const decoder=new TextDecoder('utf-8',{fatal:true});
+ const append=(bytes,stream)=>{
+  let text;
+  try{text=decoder.decode(bytes,{stream});}
+  catch{throw Object.assign(Error(),{code:'TEXT_ENCODING_UNSUPPORTED'});}
+  if(text&&current()){preview.hidden=false;preview.append(document.createTextNode(text));}
+ };
+ try{
+  if(entry.size>textDocumentLimit)throw Object.assign(Error(),{code:'PREVIEW_SIZE_LIMIT'});
+  const result=await readPreviewBytes(params=>api('readFileChunk',params,{quiet:true,signal,cancelRange:true}),
+   {source:captured,key:entry.key,size:entry.size,etag:entry.etag||undefined},
+   {limit:textDocumentLimit,signal,concurrency:1,onChunk:bytes=>append(bytes,true)});
+  if(!current())return;
+  append(undefined,false);
+  if(result.total===0)state.textContent='This text file is empty.';
+  else state.hidden=true;
+  paintTrace('preview-ready',started);
+ }catch(error){
+  if(!current())return;
+  preview.replaceChildren();preview.hidden=true;
+  state.textContent=textDocumentMessage(deadline.aborted?'ENGINE_READ_TIMEOUT':error.code);
+  state.setAttribute('role','alert');
+ }
+}
+const pdfPreviewMarkup='<section id="preview-pdf" hidden><div class="pdf-controls"><button type="button" aria-label="Zoom out">−</button><output aria-label="PDF zoom">100%</output><button type="button" aria-label="Zoom in">+</button></div><div class="pdf-scroll" role="region" aria-label="PDF pages" tabindex="0"></div></section>';
+const pdfPreviewMessages={
+ PDF_SIZE_LIMIT:'PDF preview supports files up to 2 MiB. Use Download for this document.',
+ PDF_PAGE_LIMIT:'PDF preview supports up to 64 pages. Use Download for this document.',
+ PDF_PAGE_SIZE:'A page exceeds the supported preview dimensions. Use Download for this document.',
+ PDF_RANGE_LIMIT:'This PDF needs more reads than the preview supports. Use Download for this document.',
+ PDF_PREVIEW_TIMEOUT:'PDF preview timed out. Use Download or try again.',
+ PDF_WORKER_UNAVAILABLE:'The PDF renderer is unavailable. Use Download for this document.',
+ PDF_UNSUPPORTED_FORM:'PDF forms require a PDF reader. Use Download for this document.',
+ PasswordException:'This PDF is password protected. Use Download to open it in a PDF reader.'
+};
+async function previewPdf(captured,entry,controller,ticket,started){
+ const root=$('#preview-pdf'),state=$('#preview-state');
+ const showError=error=>{
+  if(controller.signal.aborted||ticket!==previewEpoch||!root.isConnected)return;
+  state.hidden=false;
+  state.textContent=pdfPreviewMessages[error.code]??pdfPreviewMessages[error.name]??
+   'This PDF could not be previewed. Check access or use Download to open the full document.';
+  state.setAttribute('role','alert');
+ };
+ try{
+  const {mountPdfPreview}=await import('./pdf-preview.mjs');
+  if(controller.signal.aborted||ticket!==previewEpoch)return;
+  await mountPdfPreview({root,state,source:captured,entry,signal:controller.signal,
+   read:(params,signal)=>api('readFileChunk',params,{quiet:true,signal,cancelRange:true,reconnect:false}),
+   onReady:()=>paintTrace('preview-ready',started),onError:showError});
+ }catch(error){showError(error);}
+}
 async function openEntry(e){
  if(e.folder)return navigate({...source,prefix:e.key});
  const target=structuredClone(source);
@@ -1249,10 +1353,11 @@ async function openEntry(e){
   });
  }
  const continuing=!!(isImage(e)&&immersiveView&&$('#dialog').open&&$('[data-gallery]'));
- stopGalleryVisual();previewAbort?.abort();const controller=new AbortController();previewAbort=controller;const ticket=++previewEpoch,captured=structuredClone(source),started=performance.now(),image=isImage(e),text=isTextPreview(e.key);
+ stopGalleryVisual();previewAbort?.abort();const controller=new AbortController();previewAbort=controller;const ticket=++previewEpoch,captured=structuredClone(source),started=performance.now(),image=isImage(e),text=isTextPreview(e.key),pdf=/\.pdf$/i.test(e.key);
  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
  if(image){selectGalleryEntry(e,captured);}else{gallery=null;galleryReturnKey=null;}
- const body=image?`<section data-gallery>${galleryControls(e)}<div class="image-frame"><p id="preview-state" role="status">Loading image…</p><img class="preview" alt="File preview" hidden><p id="preview-error" role="alert" hidden></p></div></section>`:'<p id="preview-state" role="status">Loading preview…</p>';
+ const body=image?`<section data-gallery>${galleryControls(e)}<div class="image-frame"><p id="preview-state" role="status">Loading image…</p><img class="preview" alt="File preview" hidden><p id="preview-error" role="alert" hidden></p></div></section>`:
+  '<p id="preview-state" role="status">Loading preview…</p>'+(text?'<pre id="preview-text" tabindex="0" aria-label="Text preview" hidden></pre>':pdf?pdfPreviewMarkup:'');
  const zoomControls='<div class="immersive-controls"><button type="button" disabled>Fit</button><label><span class="sr-only">Zoom relative to Fit</span><input type="range" min="100" max="400" step="1" value="100" disabled></label><output>100%</output></div>';
  const actions=(image?'<button id="immersive-view" disabled>Immersive View</button>':'')+'<button id="download-stream">Download</button>' +(image&&explorerExports.options.tags?'<button id="preview-tags">Add Tags</button>':'');
  if(continuing){
@@ -1274,28 +1379,18 @@ async function openEntry(e){
  $('#download-stream').onclick=()=>{void downloadEntry(e).catch(error=>status(error.message));};
  paintTrace('preview-feedback',started);
  if(image){bindInlineRename(e,captured,ticket);void startGalleryVisual($('.image-frame'),ticket,controller.signal);}
- if(!image&&!text){$('#preview-state').textContent='Inline preview unavailable for this type.';return;}
+ if(!image){
+  if(text)return previewText(captured,e,controller,ticket,started);
+  if(pdf)return previewPdf(captured,e,controller,ticket,started);
+  $('#preview-state').textContent='Inline preview unavailable for this type.';
+  return;
+ }
  try{
-  const result=image?await imageReader.load(captured,e,{limit:providerDefaults.previewMaxBytes,signal:controller.signal}):await api('readFile',{source:captured,entry:{key:e.key,folder:false},textPreview:{
-   ...(e.etag?{etag:e.etag}:{}),...(Number.isSafeInteger(e.size)?{size:e.size}:{})
-  }},{quiet:true,signal:controller.signal});
+  const result=await imageReader.load(captured,e,{limit:providerDefaults.previewMaxBytes,signal:controller.signal});
   if(ticket!==previewEpoch||targetKey(captured)!==targetKey(source)||controller.signal.aborted)return;
-  if(image){const url=URL.createObjectURL(result.blob);previewUrl=url;const img=$('img.preview');img.src=url;try{await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error();}catch{throw Object.assign(Error(),{code:'IMAGE_DECODE_FAILED'});}if(ticket!==previewEpoch||controller.signal.aborted)return;const disposeLoading=stopLoadingVisual;stopLoadingVisual=null;delete img.parentElement.dataset.loading;img.hidden=false;$('#preview-state').hidden=true;immersiveView?.ready();revealImage(img.parentElement,img,{...loadingPreferences.reveal(),signal:controller.signal,disposeLoading});}
-  else{
-   if(result.state!=='completed'||!Array.isArray(result.data?.bytes))throw Object.assign(Error(),{code:result.code});
-   const preview=document.createElement('pre');
-   preview.id='preview-text';preview.tabIndex=0;
-   preview.setAttribute('aria-label','Text preview');
-   preview.textContent=new TextDecoder().decode(Uint8Array.from(result.data.bytes));
-   $('#preview-state').replaceWith(preview);
-   if(result.data.truncated){
-    const note=document.createElement('p');
-    note.textContent='Showing the first 512 KiB. Download the full file for all contents.';
-    preview.after(note);
-   }
-  }
+  const url=URL.createObjectURL(result.blob);previewUrl=url;const img=$('img.preview');img.src=url;try{await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error();}catch{throw Object.assign(Error(),{code:'IMAGE_DECODE_FAILED'});}if(ticket!==previewEpoch||controller.signal.aborted)return;const disposeLoading=stopLoadingVisual;stopLoadingVisual=null;delete img.parentElement.dataset.loading;img.hidden=false;$('#preview-state').hidden=true;immersiveView?.ready();revealImage(img.parentElement,img,{...loadingPreferences.reveal(),signal:controller.signal,disposeLoading});
   paintTrace('preview-ready',started);
- }catch(error){if(ticket!==previewEpoch||controller.signal.aborted)return;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}stopGalleryVisual();const message=imageMessage(error.code);if(image){immersiveView.unavailable();$('#preview-state').hidden=true;const alert=$('#preview-error');alert.hidden=false;alert.textContent=message;alert.dataset.code=error.code??'FILE_READ_FAILED';$('img.preview').hidden=true;}else{$('#preview-state').textContent=message;$('#preview-state').setAttribute('role','alert');}}
+ }catch(error){if(ticket!==previewEpoch||controller.signal.aborted)return;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}stopGalleryVisual();immersiveView.unavailable();$('#preview-state').hidden=true;const alert=$('#preview-error');alert.hidden=false;alert.textContent=imageMessage(error.code);alert.dataset.code=error.code??'FILE_READ_FAILED';$('img.preview').hidden=true;}
 }
 const fileLeaf=entry=>entry.key.replace(/\/$/,'').split('/').at(-1);
 const renameExtension=name=>name.lastIndexOf('.')>0?name.slice(name.lastIndexOf('.')):'';
@@ -2076,7 +2171,7 @@ async function renderSettings(){
   ]);if(view!=='settings')return;stopVisualFeedbackSettings?.();stopLoadingPreviewSettings?.();const policy=state.product.recovery;
   const favoriteProviders=[['google-drive','Google Drive'],['onedrive','OneDrive'],['dropbox','Dropbox'],['cloudflare','Cloudflare R2']];
   const providerMenuOptions=[['google-drive','Google Drive'],['dropbox','Dropbox'],['onedrive','OneDrive'],['cloudflare','Cloudflare']];
-  $('#main').innerHTML=`<section class="page"><h1>Settings</h1><div class="card"><h2>Aesthetic</h2><div class="settings-row"><label for="appearance">Theme</label><select id="appearance">${aesthetic.list().map(theme=>'<option value="'+esc(theme.id)+'">'+esc(theme.name)+'</option>').join('')}</select></div><fieldset id="aesthetic-palette" class="palette-settings"><legend>Color and Typography</legend><div class="palette-options">${aesthetic.listPalettes().map(({id,name,preview})=>`<label class="palette-choice"><input type="radio" name="aesthetic-palette" value="${esc(id)}"><span class="palette-swatch" aria-hidden="true" style="--swatch-light:${preview.light};--swatch-dark:${preview.dark}"></span><span>${esc(name)}</span></label>`).join('')}</div><div data-palette-preview aria-label="Palette preview"><h3 id="palette-preview-name"></h3><p>Folder names and descriptions</p><button type="button" disabled>Example control</button></div></fieldset><div class="settings-row" id="nostalgia-style-row" hidden><label for="nostalgia-style">Nostalgia Style</label><select id="nostalgia-style">${aesthetic.listNostalgiaStyles().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><div class="settings-row" id="onyx-finish-row" hidden><label for="onyx-finish">Onyx Finish</label><select id="onyx-finish">${aesthetic.listOnyxFinishes().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><p id="aesthetic-status" role="status"></p><div class="settings-row"><label for="setting-theme">Color mode</label><select id="setting-theme"><option value="dark">Dark</option><option value="light">Light</option></select></div></div><div class="card" data-loading-settings><h2>Loading Visuals</h2><p class="muted">Up to 8 MiB per visual, stored locally. Reduced motion uses a still frame.</p>${loadingVisualControls('Gallery','loading-visual',visual)}${loadingVisualControls('History','history-loading-visual',historyVisual)}</div><div class="card" id="right-click-settings"><h2>Right-Click Menu</h2><p class="muted">Choose which cloud providers appear in Chrome's right-click menu. Turning one off keeps its account, files and saved destinations.</p>${providerMenuOptions.map(([provider,name])=>`<label class="settings-row"><span>${name}</span><input type="checkbox" data-provider-visible="${provider}" ${state.product.providerVisibility?.[provider]!==false?'checked':''} aria-label="Show ${name} in Chrome right-click menu"></label>`).join('')}</div>${manifestCard}${screenshotManifestCard}<div class="card"><h2>Favorite Cloud</h2><p class="muted">A personal marker for future use. It does not change saves or menus.</p>${favoriteProviders.map(([provider,name])=>`<label><input type="checkbox" data-favorite="${provider}" ${state.product.favorites.some(id=>id==='provider:'+provider||provider==='cloudflare'&&id.startsWith('cloudflare:'))?'checked':''}> ${name}</label>`).join('')}</div><div id="settings-recovery" class="card"><h2>Recovery Mode</h2><p class="muted">External storage: ${esc(recovery.state)}. Automatic Windows known-folder storage requires a native companion.</p><label>Cadence <select id="cadence"><option value="weekly">Weekly · Monday</option><option value="daily">Daily</option></select></label><label><input type="checkbox" id="simple-recovery" ${policy.simple?'checked':''}> Simple Recovery</label><label><input type="checkbox" id="narrow-recovery" ${policy.nested?'checked':''}> Narrow Recovery</label><details><summary>Bucket Recovery Crawl</summary><p class="muted">Recovery depth is independent of Chrome display depth. Expand accounts in File Explorer to discover buckets.</p>${bucketTargets.map((b,i)=>{const policy=state.product.recovery.buckets.find(p=>p.target.accountId===b.accountId&&p.target.bucketName===b.bucketName);return `<label><input data-recovery="${i}" type="checkbox" ${policy?.enabled?'checked':''}> ${esc(b.bucketName)} <input type="number" min="1" data-crawl-depth="${i}" aria-label="Recovery depth for ${esc(b.bucketName)}" value="${policy?.depth??10}"></label>`;}).join('')}</details><label>Windows Backup Location <select id="backup-location"><option value="automatic">Automatic · Local AppData</option><option value="documents">Documents</option></select></label><p class="muted">Windows locations are unavailable without a native companion. A user-authorized external folder can be attached separately.</p><button id="choose-backup">Choose external backup folder</button><button id="backup-now">Back up now</button><button id="restore">Restore My Right-Click Menu</button></div><div id="settings-whole-cloud" class="card"><h2>Save Whole Cloud</h2><p class="muted">Read-only bucket/key outline. Starts only when explicitly enabled and external storage is authorized. Lost authorization quietly pauses the job.</p>${(connection?.accounts??[]).map((a,i)=>`<label><input type="checkbox" data-whole="${i}"> Cloudflare · ${esc(a.name)}</label>`).join('')||'<p class="muted">No connected supported accounts.</p>'}<button id="enable-whole">Enable selected accounts</button><button id="stop-whole">Stop selected accounts</button><button id="whole-status">Inspect jobs</button><pre id="jobs"></pre></div><div id="settings-connection" class="card" data-debug-only hidden><h2>Connection</h2><p id="oauth-redirect-uri" class="muted wrap-text">${esc(connection?.redirectUri??'')}</p><button id="disconnect" ${!connection?.authenticated&&connection?.state!=='CONNECTED'?'disabled':''}>Disconnect Cloudflare</button></div><div class="card" id="programmatic-access"><h2>Programmatic Access</h2><p class="muted">The V3+1 API powers these controls. Agent execution requires a separate local grant scoped to methods, accounts, and expiry. No public endpoint or active MCP connection.</p><button id="capabilities">Inspect API capabilities</button><pre id="api-info"></pre></div><p class="muted product-version">ReDown ${esc(BUILD_INFO.productVersion)} · ${esc(BUILD_INFO.releaseStage)}</p></section>`;
+  $('#main').innerHTML=`<section class="page"><h1>Settings</h1><div class="card" id="aesthetic-settings"><h2>Onyx Arcade</h2><div class="settings-row" id="onyx-finish-row"><label for="onyx-finish">Onyx Finish</label><select id="onyx-finish">${aesthetic.listOnyxFinishes().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><p id="aesthetic-status" role="status"></p><div class="settings-row"><label for="setting-theme">Color mode</label><select id="setting-theme"><option value="dark">Dark</option><option value="light">Light</option></select></div></div><div class="card" data-loading-settings><h2>Loading Visuals</h2><p class="muted">Up to 8 MiB per visual, stored locally. Reduced motion uses a still frame.</p>${loadingVisualControls('Gallery','loading-visual',visual)}${loadingVisualControls('History','history-loading-visual',historyVisual)}</div><div class="card" id="right-click-settings"><h2>Right-Click Menu</h2><p class="muted">Choose which cloud providers appear in Chrome's right-click menu. Turning one off keeps its account, files and saved destinations.</p>${providerMenuOptions.map(([provider,name])=>`<label class="settings-row"><span>${name}</span><input type="checkbox" data-provider-visible="${provider}" ${state.product.providerVisibility?.[provider]!==false?'checked':''} aria-label="Show ${name} in Chrome right-click menu"></label>`).join('')}</div>${manifestCard}${screenshotManifestCard}<div class="card"><h2>Favorite Cloud</h2><p class="muted">A personal marker for future use. It does not change saves or menus.</p>${favoriteProviders.map(([provider,name])=>`<label><input type="checkbox" data-favorite="${provider}" ${state.product.favorites.some(id=>id==='provider:'+provider||provider==='cloudflare'&&id.startsWith('cloudflare:'))?'checked':''}> ${name}</label>`).join('')}</div><div id="settings-recovery" class="card"><h2>Recovery Mode</h2><p class="muted">External storage: ${esc(recovery.state)}. Automatic Windows known-folder storage requires a native companion.</p><label>Cadence <select id="cadence"><option value="weekly">Weekly · Monday</option><option value="daily">Daily</option></select></label><label><input type="checkbox" id="simple-recovery" ${policy.simple?'checked':''}> Simple Recovery</label><label><input type="checkbox" id="narrow-recovery" ${policy.nested?'checked':''}> Narrow Recovery</label><details><summary>Bucket Recovery Crawl</summary><p class="muted">Recovery depth is independent of Chrome display depth. Expand accounts in File Explorer to discover buckets.</p>${bucketTargets.map((b,i)=>{const policy=state.product.recovery.buckets.find(p=>p.target.accountId===b.accountId&&p.target.bucketName===b.bucketName);return `<label><input data-recovery="${i}" type="checkbox" ${policy?.enabled?'checked':''}> ${esc(b.bucketName)} <input type="number" min="1" data-crawl-depth="${i}" aria-label="Recovery depth for ${esc(b.bucketName)}" value="${policy?.depth??10}"></label>`;}).join('')}</details><label>Windows Backup Location <select id="backup-location"><option value="automatic">Automatic · Local AppData</option><option value="documents">Documents</option></select></label><p class="muted">Windows locations are unavailable without a native companion. A user-authorized external folder can be attached separately.</p><button id="choose-backup">Choose external backup folder</button><button id="backup-now">Back up now</button><button id="restore">Restore My Right-Click Menu</button></div><div id="settings-whole-cloud" class="card"><h2>Save Whole Cloud</h2><p class="muted">Read-only bucket/key outline. Starts only when explicitly enabled and external storage is authorized. Lost authorization quietly pauses the job.</p>${(connection?.accounts??[]).map((a,i)=>`<label><input type="checkbox" data-whole="${i}"> Cloudflare · ${esc(a.name)}</label>`).join('')||'<p class="muted">No connected supported accounts.</p>'}<button id="enable-whole">Enable selected accounts</button><button id="stop-whole">Stop selected accounts</button><button id="whole-status">Inspect jobs</button><pre id="jobs"></pre></div><div id="settings-connection" class="card" data-debug-only hidden><h2>Connection</h2><p id="oauth-redirect-uri" class="muted wrap-text">${esc(connection?.redirectUri??'')}</p><button id="disconnect" ${!connection?.authenticated&&connection?.state!=='CONNECTED'?'disabled':''}>Disconnect Cloudflare</button></div><div class="card" id="programmatic-access"><h2>Programmatic Access</h2><p class="muted">The V3+1 API powers these controls. Agent execution requires a separate local grant scoped to methods, accounts, and expiry. No public endpoint or active MCP connection.</p><button id="capabilities">Inspect API capabilities</button><pre id="api-info"></pre></div><p class="muted product-version">ReDown ${esc(BUILD_INFO.productVersion)} · ${esc(BUILD_INFO.releaseStage)}</p></section>`;
   navigationPlacement.mount($('#main .page'));
   basicCards.mountMenuSettings($('#right-click-settings'));
   mountQueueSettings($('#main .page'),queueService);
@@ -2126,12 +2221,12 @@ async function renderSettings(){
    catch(error){e.target.checked=confirmExplorerDelete;throw error;}
   });
 
-  const appearance=$('#appearance'),palettes=$('#aesthetic-palette'),appearanceStatus=$('#aesthetic-status');
+  const appearance=$('#aesthetic-settings'),appearanceStatus=$('#aesthetic-status'),onyxFinish=$('#onyx-finish');
   const cursorSetting=document.createElement('div');
   cursorSetting.className='settings-row';
   cursorSetting.innerHTML='<label for="busy-cursor-style">Busy Cursor Style</label><select id="busy-cursor-style">'+
    aesthetic.listBusyCursors().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')+'</select>';
-  appearance.closest('.settings-row').after(cursorSetting);
+  $('#onyx-finish-row').after(cursorSetting);
   const busyCursor=cursorSetting.querySelector('select');
   busyCursor.value=aesthetic.getBusyCursor();
   busyCursor.onchange=async()=>{
@@ -2139,37 +2234,23 @@ async function renderSettings(){
    busyCursor.value=result.id;
    appearanceStatus.textContent=result.error?'Busy cursor changed for this session. The preference could not be saved.':'';
   };
-  stopVisualFeedbackSettings=mountVisualFeedbackSettings(appearance.closest('.card'),visualFeedback,notifications);
-  const nostalgiaStyle=$('#nostalgia-style'),onyxFinish=$('#onyx-finish');
-  function syncAppearance(){
-   appearance.value=aesthetic.getActive().id;
-   palettes.hidden=!['minimal','frames'].includes(appearance.value);
-   $('#nostalgia-style-row').hidden=appearance.value!=='nostalgia';
-   nostalgiaStyle.value=aesthetic.getNostalgiaStyle()??'';
-   $('#onyx-finish-row').hidden=appearance.value!=='onyx';
-   onyxFinish.value=aesthetic.getOnyxFinish();
-   $('#palette-preview-name').textContent=aesthetic.listPalettes().find(palette=>palette.id===aesthetic.getPalette())?.name??'';
-   for(const option of palettes.querySelectorAll('input'))option.checked=option.value===aesthetic.getPalette();
-  }
+  stopVisualFeedbackSettings=mountVisualFeedbackSettings(appearance,visualFeedback,notifications);
+  onyxFinish.value=aesthetic.getOnyxFinish();
   let appearanceChange=0;
-  async function showAppearanceResult(pending){
-   const ticket=++appearanceChange,styleHadFocus=document.activeElement===nostalgiaStyle;
-   syncAppearance();
+  onyxFinish.onchange=async event=>{
+   const ticket=++appearanceChange,pending=aesthetic.applyOnyxFinish(event.target.value);
+   onyxFinish.value=aesthetic.getOnyxFinish();
    navigationPlacement.fit();
    rememberFeedbackAccent();
-   if(styleHadFocus&&$('#nostalgia-style-row').hidden)appearance.focus();
    const {error}=await pending;
    if(ticket!==appearanceChange)return;
    if(!error)void rememberShelfPaint();
-   appearanceStatus.textContent=error==='PREFERENCE_WRITE_FAILED'?'Appearance changed for this session. The preference could not be saved.':
-    error?'Appearance unavailable. Showing Minimal.':'';
-  }
-  appearance.onchange=event=>showAppearanceResult(aesthetic.apply({id:event.target.value}));
-  nostalgiaStyle.onchange=event=>showAppearanceResult(aesthetic.applyNostalgiaStyle(event.target.value));
-  onyxFinish.onchange=event=>showAppearanceResult(aesthetic.applyOnyxFinish(event.target.value));
-  palettes.onchange=event=>showAppearanceResult(aesthetic.applyPalette(event.target.value));
-  syncAppearance();
-  if(aesthetic.getActive().error)appearanceStatus.textContent='Saved appearance unavailable. Showing '+(appearance.selectedOptions[0]?.textContent??'the available theme')+'.';
+   appearanceStatus.textContent=error==='PREFERENCE_WRITE_FAILED'?'Onyx Finish changed for this session. The preference could not be saved.':
+    error?'Onyx Arcade is unavailable. Using basic Shelf styling.':'';
+  };
+  const aestheticError=aesthetic.getActive().error;
+  if(aestheticError)appearanceStatus.textContent=aestheticError==='PACKAGE_UNAVAILABLE'?
+   'Onyx Arcade is unavailable. Using basic Shelf styling.':'The saved appearance could not be loaded or updated.';
   $('#setting-theme').value=state.product.theme;$('#cadence').value=policy.cadence;$('#backup-location').value=policy.location;
   listen('#setting-theme','change',e=>change({type:'setTheme',theme:e.target.value}));
   $$('[data-provider-visible]').forEach(input=>input.onchange=async()=>{try{await change({type:'setProviderMenuVisibility',provider:input.dataset.providerVisible,visible:input.checked});}catch(e){input.checked=!input.checked;status(e.message);}});
@@ -2329,20 +2410,45 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  if(message?.channel==='screenshot-output-confirmed'){
   void shelfWindow.then(id=>{
    if(message.windowId!=null&&id!==message.windowId)return;
-   notifications.show('Screenshot saved to '+message.provider+' · '+message.destination,
-    {key:'screenshot-output:'+message.outputId});
+   const progress=$('#screenshot-capture-status');
+   if(progress)progress.textContent='Screenshot saved to '+message.provider+' · '+message.destination;
   }).catch(()=>{});
   return;
  }
  if(message?.channel==='screenshot-result'){
   void shelfWindow.then(id=>{
    if(message.windowId!=null&&id!==message.windowId)return;
+   const text=screenshotFeedback(message),progress=$('#screenshot-capture-status');
+   if(progress)progress.textContent=text;
+   // Local downloads own their Success notification on durable completion; do not flash an intermediate capture popup.
+   if(message.local===true&&['uploading','pending'].includes(message.state))return;
    if(message.recorded&&message.state==='confirmed'&&message.confirmed>0&&message.confirmed===message.total){
     notifications.clearMatching(`screenshot:${message.operationId}:uploading:undefined`);
     return;
    }
-   notifications.show(screenshotFeedback(message),{
-    error:message.state!=='uploading'&&(!message.confirmed||message.retryable>0||message.recorded===false),
+   if(message.storageFullDestinations?.length)return; // Dedicated Storage Full owns this popup.
+   // Replace only the selected Google Drive screenshot destination-unavailable popup.
+   if(text==='Google Drive is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
+    notifications.showGoogleDriveReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
+    return;
+   }
+   // Replace only the selected Dropbox screenshot destination-unavailable popup.
+   if(text==='Dropbox is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
+    notifications.showDropboxReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
+    return;
+   }
+   // The selected OneDrive destination is unavailable; keep the existing result/receipt and replace only its notification.
+   if(text==='OneDrive is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
+    notifications.showOneDriveReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
+    return;
+   }
+   // Only the exact Cloudflare screenshot destination-unavailable feedback gets the sad reconnect presentation.
+   if(text==='Cloudflare R2 is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
+    notifications.showUnavailableReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
+    return;
+   }
+   notifications.show(text,{
+    error:screenshotFeedbackIsError(message),
     authorization:screenshotAuthorization(message),
     key:message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:undefined
    });
@@ -2356,6 +2462,9 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  }
  if(message?.channel==='redown-basic-status'){
   basicCards.onStatus(message.status);
+  if(message.status?.provider==='google'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('google');
+  if(message.status?.provider==='onedrive'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('onedrive');
+  if(message.status?.provider==='dropbox'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('dropbox');
   if(['READY','AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_REVOKED','AUTH_SCOPE_REQUIRED','AUTH_ACCOUNT_CHANGED'].includes(message.status?.reason)){
    const provider=message.status.provider;
    const denied=message.status.ready!==true;
@@ -2378,16 +2487,15 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
   if(view==='remotes'&&result?.code){
    cloudflareState={...result,selectedReady:result.nativeSaveReady};
    renderRemotes();
-   status(result.retrying?'Cloudflare is waiting to retry setup.':result.state==='completed'?(result.nativeSaveReady?'Cloudflare is ready to save.':'Cloudflare storage is prepared.'):names[result.code]??result.code);
+   if(setupRetryFeedback(result))status(result.state==='completed'?(result.nativeSaveReady?'Cloudflare is ready to save.':'Cloudflare storage is prepared.'):names[result.code]??result.code);
+   else if($('#status').textContent==='Cloudflare is waiting to retry setup.')status('');
   }
   return;
  }
  if(['cloudflare-initial-destination','cloudflare-welcome'].includes(message?.channel)&&
     typeof message.accountId==='string'&&typeof message.sessionId==='string'){
-  void shelfWindow.then(windowId=>{
-   if(view==='remotes'&&(message.windowId===undefined||message.windowId===windowId))
-    showTrueRemoteWelcome(message.accountId,message.sessionId);
-  });
+  if(view==='remotes'&&(message.windowId===undefined||message.windowId===shelfWindowId))
+   showTrueRemoteWelcome(message.accountId,message.sessionId);
   return;
  }
  if(message?.channel==='shelf-opened'){const intent=viewEpoch;void shelfWindow.then(id=>{if(id!==null&&id===message.windowId&&intent===viewEpoch){closeDialog();return show('remotes');}}).catch(e=>status(e.message));return;}

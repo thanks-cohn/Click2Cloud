@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReDown controlled research evidence v1",
+  "type": "object",
+  "required": [
+    "schemaVersion", "scenarioVersion", "authority", "runId", "scenario", "runtime", "tree",
+    "package", "packageReason", "environment", "acquisitionHost", "acquisition", "evidenceTier",
+    "expected", "oracle", "status", "reason", "redaction", "observations", "artifacts", "restoration",
+    "provenance", "cost", "limits", "rerun", "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "scenarioVersion": {"const": 1},
+    "authority": {"$ref": "#/$defs/gitObject"},
+    "runtime": {"$ref": "#/$defs/gitObject"},
+    "tree": {"$ref": "#/$defs/gitObject"},
+    "scenario": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+    "runId": {"type": "string", "pattern": "^iv:[a-z0-9-]+:[a-f0-9]{20}$"},
+    "package": {"const": null},
+    "packageReason": {"type": "string"},
+    "environment": {"type": "string"},
+    "acquisitionHost": {"type": "string"},
+    "acquisition": {"const": "AGENT_CONTROLLED"},
+    "evidenceTier": {"enum": ["controlled", "unqualified"]},
+    "expected": {"type": ["array", "null"]},
+    "oracle": {"type": "string"},
+    "status": {"enum": ["PASS", "BLOCKED", "INCONCLUSIVE"]},
+    "reason": {"type": ["string", "null"]},
+    "observations": {"type": "array", "maxItems": 64},
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "raw.txt": {"$ref": "#/$defs/sha256"},
+        "receipt.json": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "provenance": {"type": ["object", "null"]},
+    "restoration": {"type": ["object", "null"]},
+    "cost": {"type": ["object", "null"]},
+    "limits": {"type": "object"},
+    "rerun": {"type": "array", "items": {"type": "string"}},
+    "redaction": {"type": "string"},
+    "limitations": {"type": "string"}
+  },
+  "$defs": {
+    "gitObject": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false
+}

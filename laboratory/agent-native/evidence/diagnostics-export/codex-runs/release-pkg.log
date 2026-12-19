@@ -1,0 +1,50 @@
+{
+  "source": "c248bcfdf293503ee12c820d8b8dc239d650cfde",
+  "kit": "0.1.15",
+  "extension": "0.1.12",
+  "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+  "site": "7badf56a06a3ae20d668373620411c7aadc0a2c6",
+  "website": "https://redown-research-lab.pages.dev/",
+  "buildHash": "7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb",
+  "artifacts": [
+    {
+      "file": "redown-mini-0.1.12-unpacked.zip",
+      "sha256": "18833466cce5f6424209e58f4232f6baa50df9c610fad85237d07a78e983ca3a",
+      "bytes": 266619
+    },
+    {
+      "file": "redown-mini-0.1.15-research-kit.zip",
+      "sha256": "0842fa4449be918c285f011680da6f02e8135ddaf0579a4a26c5a9ab486ddab7",
+      "bytes": 503121
+    }
+  ]
+}
+redown-mini-0.1.12-unpacked.zip: OK
+redown-mini-0.1.15-research-kit.zip: OK
+manifest.json: OK
+build-receipt.json: OK
+{
+  "kit": "0.1.15",
+  "build": "0.1.12",
+  "buildHash": "7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb",
+  "site": {
+    "id": "photo-v2",
+    "url": "https://redown-research-lab.pages.dev/",
+    "contract": "photo-v2",
+    "fragments": [
+      "library"
+    ],
+    "revision": null
+  }
+}
+{
+  "version": "0.1.15",
+  "extension": "0.1.12",
+  "buildHash": "7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb",
+  "source": "c248bcfdf293503ee12c820d8b8dc239d650cfde",
+  "website": "https://redown-research-lab.pages.dev/",
+  "expectedRelease": "cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a",
+  "count": 164
+}
+aa48839526ebdb306a9896ed484fa632a02a85e0531804abd27d2d137dfa6045  kit.json
+{'phase': 'package', 'utc': '2026-12-14T08:39:06Z', 'seconds': 0.802, 'aggregate': 590.82, 'code': 0}

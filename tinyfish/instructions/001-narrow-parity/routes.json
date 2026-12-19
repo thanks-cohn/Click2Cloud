@@ -1,0 +1,126 @@
+{
+  "status": "NOT_RUN",
+  "runtimeSha": "e4e780fe75459e76b57df8896e38a87fbc642e92",
+  "routes": [
+    {
+      "id": "qa-4b-narrow-1-0",
+      "bucket": "redown-qa-public-a",
+      "prefix": "QA/Inbox/",
+      "asset": "qa-4b-narrow-1-0.png"
+    },
+    {
+      "id": "qa-4b-narrow-1-1",
+      "bucket": "redown-qa-public-a",
+      "prefix": "QA/Images/Shared/",
+      "asset": "qa-4b-narrow-1-1.png"
+    },
+    {
+      "id": "qa-4b-narrow-1-2",
+      "bucket": "redown-qa-public-a",
+      "prefix": "QA/Documents/Shared/",
+      "asset": "qa-4b-narrow-1-2.png"
+    },
+    {
+      "id": "qa-4b-narrow-1-3",
+      "bucket": "redown-qa-public-a",
+      "prefix": "QA/Archive/2026/November/Final/",
+      "asset": "qa-4b-narrow-1-3.png"
+    },
+    {
+      "id": "qa-4b-narrow-1-4",
+      "bucket": "redown-qa-public-a",
+      "prefix": "QA/Mixed Case/Ready to Save/",
+      "asset": "qa-4b-narrow-1-4.png"
+    },
+    {
+      "id": "qa-4b-narrow-2-0",
+      "bucket": "redown-qa-private-a",
+      "prefix": "QA/Inbox/",
+      "asset": "qa-4b-narrow-2-0.png"
+    },
+    {
+      "id": "qa-4b-narrow-2-1",
+      "bucket": "redown-qa-private-a",
+      "prefix": "QA/Images/Shared/",
+      "asset": "qa-4b-narrow-2-1.png"
+    },
+    {
+      "id": "qa-4b-narrow-2-2",
+      "bucket": "redown-qa-private-a",
+      "prefix": "QA/Documents/Shared/",
+      "asset": "qa-4b-narrow-2-2.png"
+    },
+    {
+      "id": "qa-4b-narrow-2-3",
+      "bucket": "redown-qa-private-a",
+      "prefix": "QA/Archive/2026/November/Final/",
+      "asset": "qa-4b-narrow-2-3.png"
+    },
+    {
+      "id": "qa-4b-narrow-2-4",
+      "bucket": "redown-qa-private-a",
+      "prefix": "QA/Mixed Case/Ready to Save/",
+      "asset": "qa-4b-narrow-2-4.png"
+    },
+    {
+      "id": "qa-4b-narrow-3-0",
+      "bucket": "redown-qa-public-b",
+      "prefix": "QA/Inbox/",
+      "asset": "qa-4b-narrow-3-0.png"
+    },
+    {
+      "id": "qa-4b-narrow-3-1",
+      "bucket": "redown-qa-public-b",
+      "prefix": "QA/Images/Shared/",
+      "asset": "qa-4b-narrow-3-1.png"
+    },
+    {
+      "id": "qa-4b-narrow-3-2",
+      "bucket": "redown-qa-public-b",
+      "prefix": "QA/Documents/Shared/",
+      "asset": "qa-4b-narrow-3-2.png"
+    },
+    {
+      "id": "qa-4b-narrow-3-3",
+      "bucket": "redown-qa-public-b",
+      "prefix": "QA/Archive/2026/November/Final/",
+      "asset": "qa-4b-narrow-3-3.png"
+    },
+    {
+      "id": "qa-4b-narrow-3-4",
+      "bucket": "redown-qa-public-b",
+      "prefix": "QA/Mixed Case/Ready to Save/",
+      "asset": "qa-4b-narrow-3-4.png"
+    },
+    {
+      "id": "qa-4b-narrow-4-0",
+      "bucket": "redown-qa-private-b",
+      "prefix": "QA/Inbox/",
+      "asset": "qa-4b-narrow-4-0.png"
+    },
+    {
+      "id": "qa-4b-narrow-4-1",
+      "bucket": "redown-qa-private-b",
+      "prefix": "QA/Images/Shared/",
+      "asset": "qa-4b-narrow-4-1.png"
+    },
+    {
+      "id": "qa-4b-narrow-4-2",
+      "bucket": "redown-qa-private-b",
+      "prefix": "QA/Documents/Shared/",
+      "asset": "qa-4b-narrow-4-2.png"
+    },
+    {
+      "id": "qa-4b-narrow-4-3",
+      "bucket": "redown-qa-private-b",
+      "prefix": "QA/Archive/2026/November/Final/",
+      "asset": "qa-4b-narrow-4-3.png"
+    },
+    {
+      "id": "qa-4b-narrow-4-4",
+      "bucket": "redown-qa-private-b",
+      "prefix": "QA/Mixed Case/Ready to Save/",
+      "asset": "qa-4b-narrow-4-4.png"
+    }
+  ]
+}

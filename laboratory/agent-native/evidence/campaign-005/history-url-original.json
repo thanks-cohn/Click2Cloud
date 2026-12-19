@@ -1,0 +1,9 @@
+{
+  "checks": [],
+  "chromium": "156.0.8078.79",
+  "errors": [],
+  "failure": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#theme:enabled') to be visible\u001b[22m\n\n    at openShelf (<graft-3-checkout>/scripts/test-screenshot-history-url-browser.mjs:73:40)\n    at async file://<graft-3-checkout>/scripts/test-screenshot-history-url-browser.mjs:90:3",
+  "matrix": [],
+  "result": "FAIL",
+  "scope": "Chromium and disposable persistent IndexedDB with provider fixtures"
+}

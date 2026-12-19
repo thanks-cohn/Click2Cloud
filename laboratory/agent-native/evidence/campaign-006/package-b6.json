@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "historicalCheckpoint": "12cc4b7ab2d4d13dc65374a104fdb5752cd5ad7a",
+  "baseline": {
+    "build": {
+      "extensionVersion": "3.35.10",
+      "productVersion": "1.0.10",
+      "releaseStage": "Alpha 1",
+      "revision": "497b6669ea1571702d39ef8dcb5ad0019719233b",
+      "sourceDigest": "3c15094754e28c8113acf8ca807cbfed51c19a6f5477b7383198a54dc9e11289",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "members": 316,
+    "bytes": 26646416,
+    "packageTreeSha256": "c698e38a89b92fa22b150626355853b7e451943893acaa76937c1095f53eed42"
+  },
+  "candidate": {
+    "build": {
+      "extensionVersion": "3.35.10",
+      "productVersion": "1.0.10",
+      "releaseStage": "Alpha 1",
+      "revision": "b6e0a5ef702a581c338623716ac8c23191881ac0",
+      "sourceDigest": "4426540ea649f0aad9106a6c9f2679f3288c16bc86ae0cfa72d37f384ae37c0c",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "members": 316,
+    "bytes": 26653400,
+    "packageTreeSha256": "1e86b04a7b86b9a23fef9118bb65c0f011002a5fb2ca52914ce9e1dfa49aadf3"
+  },
+  "changedFiles": [
+    "AGENTS.md",
+    "docs/evidence/reliability-ratchet/system-map.json",
+    "extension/app.css",
+    "extension/app.mjs",
+    "extension/background.mjs",
+    "extension/console-save-notice.js",
+    "extension/first-cloud-notification.mjs",
+    "extension/manifest.json",
+    "extension/notification-previews.mjs",
+    "extension/oh-cloud-notification.mjs",
+    "extension/preparation-notice.mjs",
+    "extension/screenshot-background.mjs",
+    "extension/shelf-notifications.mjs",
+    "extension/storage-full-notification.mjs",
+    "extension/welcome-home-notification.mjs",
+    "extension/welcome-notification.mjs",
+    "laboratory/LEDGER.md",
+    "laboratory/P0-NOTIFICATION-BOUNDARY-AUDIT.md",
+    "laboratory/P0-NOTIFICATION-BOUNDARY-HANDOFF.md",
+    "laboratory/P0-NOTIFICATION-BOUNDARY-REFERENCE.md",
+    "laboratory/P0-NOTIFICATION-BOUNDARY-REGISTER.json",
+    "laboratory/P0-NOTIFICATION-RESOURCE.md",
+    "laboratory/agent-native/REFERENCE.md",
+    "laboratory/agent-native/campaign-006-snapshot.py",
+    "laboratory/agent-native/evidence/campaign-006/1038-chromium-console.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/1038-chromium-smoke.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/1038-held-result.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/1038-idle.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/1038-local-debug-off.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/1038-local-off.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/1038-local-on.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/1038-rejected-result.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/additional-after.txt",
+    "laboratory/agent-native/evidence/campaign-006/additional-before.txt",
+    "laboratory/agent-native/evidence/campaign-006/attention-auth-after.txt",
+    "laboratory/agent-native/evidence/campaign-006/baseline-full-summary.txt",
+    "laboratory/agent-native/evidence/campaign-006/baseline-isolation.json",
+    "laboratory/agent-native/evidence/campaign-006/bounded-offer-first-candidate.txt",
+    "laboratory/agent-native/evidence/campaign-006/campaign-005-index-rerun.txt",
+    "laboratory/agent-native/evidence/campaign-006/candidate-focused-summary.txt",
+    "laboratory/agent-native/evidence/campaign-006/candidate-full-summary.txt",
+    "laboratory/agent-native/evidence/campaign-006/census-1038.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/console-1038.txt",
+    "laboratory/agent-native/evidence/campaign-006/console-browser-first-candidate.txt",
+    "laboratory/agent-native/evidence/campaign-006/installed-shelf-1038-blocked.json",
+    "laboratory/agent-native/evidence/campaign-006/oauth-negative.txt",
+    "laboratory/agent-native/evidence/campaign-006/package-1038.json",
+    "laboratory/agent-native/evidence/campaign-006/resource-index.json",
+    "laboratory/agent-native/evidence/campaign-006/screenshot-isolation-1038.json",
+    "laboratory/agent-native/evidence/campaign-006/screenshot-repair-isolation.json",
+    "laboratory/agent-native/evidence/campaign-006/shelf-artwork-1038.json",
+    "laboratory/agent-native/evidence/campaign-006/shelf-attention-negative.txt",
+    "laboratory/agent-native/evidence/campaign-006/source-1038.json.gz",
+    "laboratory/agent-native/evidence/campaign-006/version-ratchet.txt",
+    "laboratory/agent-native/evidence/campaign-006/welcome-baseline-first-fixture-failure.json",
+    "laboratory/agent-native/evidence/campaign-006/welcome-baseline-modal.json",
+    "laboratory/agent-native/evidence/campaign-006/welcome-candidate-1038.json",
+    "laboratory/agent-native/evidence/campaign-006/welcome-candidate-first-fixture-failure.json",
+    "laboratory/agent-native/notification-browser-sample.mjs",
+    "laboratory/agent-native/notification-isolation-006.mjs",
+    "laboratory/agent-native/notification-resource.mjs",
+    "package-lock.json",
+    "package.json",
+    "reasons/thissucks.md",
+    "scripts/test-console-save-notice-browser.mjs",
+    "scripts/test-graft-2-browser.mjs",
+    "src/aesthetic/visual-feedback.mjs",
+    "src/auth/cloudflare-oauth.mjs",
+    "src/basic/lib/coordinator.js",
+    "src/build-info.mjs",
+    "src/chrome/local-upload-batch.mjs",
+    "src/chrome/local-upload-files.mjs",
+    "src/chrome/preparation-notice.mjs",
+    "src/chrome/provider-panel.mjs",
+    "src/chrome/save-notice.mjs",
+    "src/explorer/loading-visuals/cloudy.mjs",
+    "src/glaciaring/catalog.mjs",
+    "src/screenshot/capture.mjs",
+    "tests/alpha1-build.test.mjs",
+    "tests/basic-core.test.mjs",
+    "tests/cloudflare-setup-ui.test.mjs",
+    "tests/explorer-upload.test.mjs",
+    "tests/graft-2-notification-settings.test.mjs",
+    "tests/nov07-auth-shelf.test.mjs",
+    "tests/release-0327.test.mjs",
+    "tests/screenshot.test.mjs",
+    "tests/where-did-you-go-notification.test.mjs"
+  ],
+  "changedPackageMembers": [
+    "extension/app.css",
+    "extension/app.mjs",
+    "extension/background.mjs",
+    "extension/console-save-notice.js",
+    "extension/first-cloud-notification.mjs",
+    "extension/notification-previews.mjs",
+    "extension/oh-cloud-notification.mjs",
+    "extension/preparation-notice.mjs",
+    "extension/screenshot-background.mjs",
+    "extension/shelf-notifications.mjs",
+    "extension/storage-full-notification.mjs",
+    "extension/welcome-home-notification.mjs",
+    "extension/welcome-notification.mjs",
+    "src/aesthetic/visual-feedback.mjs",
+    "src/auth/cloudflare-oauth.mjs",
+    "src/basic/lib/coordinator.js",
+    "src/build-info.mjs",
+    "src/chrome/local-upload-batch.mjs",
+    "src/chrome/local-upload-files.mjs",
+    "src/chrome/preparation-notice.mjs",
+    "src/chrome/provider-panel.mjs",
+    "src/chrome/save-notice.mjs",
+    "src/explorer/loading-visuals/cloudy.mjs",
+    "src/glaciaring/catalog.mjs",
+    "src/screenshot/capture.mjs"
+  ],
+  "packageMemberEvidence": {
+    "extension/app.css": {
+      "baseline": "23d0798c7f3bdc9437aa123b11f40843e7ea48459df04002083959ca40511b09",
+      "candidate": "923891ab0742980df61a7d448016aaf5f0665088a4fffce6ebd2fa991e44495a"
+    },
+    "extension/app.mjs": {
+      "baseline": "1de262b097d4fa29848d8ad374cfcc0ad45810b19757551b8646932a39964223",
+      "candidate": "614779629c2a5fa774d4cf926d4321c2bcdaaf45374d0e79a44475a49a16f412"
+    },
+    "extension/background.mjs": {
+      "baseline": "197f1ed5c72c38fbde7ec829183c04763ff178d55a599d9cb84c4430a396f818",
+      "candidate": "7971d03c105876e511fd4b1c9a3480e5205db4ebd36e3ce3e0066547919e9c3f"
+    },
+    "extension/console-save-notice.js": {
+      "baseline": "be2b404b81c9bbfe9f4449fa39a471085e993c96ab6d4e275f1792a46abe321b",
+      "candidate": "369e6ab4c53f783f86ca160aca42eebc909016eafc95275e1df0381c3fb45521"
+    },
+    "extension/first-cloud-notification.mjs": {
+      "baseline": "3715fdb1ad23da08fe51b3da1e550a07124a716c17e947b16c992cb14cd8d55c",
+      "candidate": "5a37a2bbefa350fffefed9dfac689f82b30913aa88eacb591e2473129c4500a3"
+    },
+    "extension/notification-previews.mjs": {
+      "baseline": "c70bad88869c2e0044e7b630f7e2f9e22b6bcadca820186230c167412a017466",
+      "candidate": "ca9b656994425d356be7c7933f3df868a603bb2c0e1849739a6cb8bf11a6dfae"
+    },
+    "extension/oh-cloud-notification.mjs": {
+      "baseline": "26a3af1498c20708ea3571de32266963ded26b1b9f9000a5239b3ef6e9f05d5d",
+      "candidate": "5d0a7e7b4771c5ab588b7507b4109f03a4f360a1438f6b1b8588215a106f2de9"
+    },
+    "extension/preparation-notice.mjs": {
+      "baseline": "1303102e7e5e30a37f1514d03656642f2f3a05b56a3845c6e94819b6e2475b10",
+      "candidate": "cb5c63e90192cdcc24c215320a639c091209882406787d9935953f66ede9c9bd"
+    },
+    "extension/screenshot-background.mjs": {
+      "baseline": "92d0656cc2039874e48ba7fe8ee1e145ce695bbc838d7bbd378d7b9afbc97606",
+      "candidate": "55e80aac49ab79b4a32075e892331ca47100c50a6662dcbe3dcd2b9ec3208214"
+    },
+    "extension/shelf-notifications.mjs": {
+      "baseline": "24c8bf7b6eb8b6d6bcea871fa1a6d2e728de0a5e41ca8a80d97795b8570d79fc",
+      "candidate": "37ea0cd2a01b367fd18a013b0119c79986be9120b2b4ac57571c280ed52b5422"
+    },
+    "extension/storage-full-notification.mjs": {
+      "baseline": "d3f688d8785f8892982e7b9d87aace4480b54be7532d56bb1569716bce251724",
+      "candidate": "9c928b1176ec5001491a7a35cd8409878a54edd0da8196bffcfc544d6fdd0e4f"
+    },
+    "extension/welcome-home-notification.mjs": {
+      "baseline": "a259d0d8c41ed2d8ab839fe21a06ff4b87097693a4b7df03deae2aa342fdf931",
+      "candidate": "06900977766ccfd1ac11490c7512371904da3e94e2aee1f9735c3ff168e60e9b"
+    },
+    "extension/welcome-notification.mjs": {
+      "baseline": "0e70b84e8ac4e799e8560263017ca10db339ae3301306873256c39009248bbd6",
+      "candidate": "4fe58af0013dccaf81c6eb40ab820806de84a62cff00cd6b39f67a217d27d9dc"
+    },
+    "src/aesthetic/visual-feedback.mjs": {
+      "baseline": "f9c8cd8637f9c305ca493247b8ef325b2960ed47c88aa624d672a1e79fc787c1",
+      "candidate": "1948c30c696cfc98948c2fdfaf2267622341fd6513c27f3a67bf35bf3dbedc6c"
+    },
+    "src/auth/cloudflare-oauth.mjs": {
+      "baseline": "15eecc63730d19234978a73e317b17b96576202255a9647b5496bbe045df878b",
+      "candidate": "27b000e52c87c714689a044f43d4a5881e663459c39d3070dd4cf061a7ab059b"
+    },
+    "src/basic/lib/coordinator.js": {
+      "baseline": "1056966caa3428605826c86e1b3a628698ac5519a6f148aeff12060d7970e1ca",
+      "candidate": "ee784aa0fefd9a471d683a70fc3735e8d4ce3cde22d28973fb1d43c9e3a1de04"
+    },
+    "src/build-info.mjs": {
+      "baseline": "e9c0683fd5333fcf044d08374416470e5444f0f56bf271f5f1ed68fca5e7abb2",
+      "candidate": "2456ccb58d2088e39d8ec6a2040c9c627ccb25999c2e46bd114e31cefa9f8dea"
+    },
+    "src/chrome/local-upload-batch.mjs": {
+      "baseline": "6624b79c22deac7570ef84464707e42650fb38d1abdbd0e4b33d2112c1c7f6e9",
+      "candidate": "9e34e18a3cd59b64053ea0052ed2ab0ae53b44f0d0c4dab7b1bdb0ffa41e043b"
+    },
+    "src/chrome/local-upload-files.mjs": {
+      "baseline": "6e26b561647812eaf1a6ce506d1f7fcf5723b2c8feef4029288946b604844a5a",
+      "candidate": "909a501dc34e1e4d63adcc1c60d7933faf70426edb1dc1fd2601c1fb254adb34"
+    },
+    "src/chrome/preparation-notice.mjs": {
+      "baseline": "7d9cfb187a54fca28ad8faac20f7a89404a722328902fcc4118afe5e2599503c",
+      "candidate": "89c8151ad45733f33052b818322059844455c7c6c068b6efb8b169e6c6983970"
+    },
+    "src/chrome/provider-panel.mjs": {
+      "baseline": "a4913f9f472ca8331f564968d5c517ea8bc882c1be171591e5c7e11588c7d32c",
+      "candidate": "5ab1968dba4693eda7322089d4b5048fe20978600191745b1e51eee8529ff742"
+    },
+    "src/chrome/save-notice.mjs": {
+      "baseline": "ad6ca8dd0617b62791c15d1d565566426d946f49f5f258525ccabeafdf0e04e2",
+      "candidate": "f55de7cbd29ae434f6959ad3105f57e986fb48b628bde47543dd3b88202c11a4"
+    },
+    "src/explorer/loading-visuals/cloudy.mjs": {
+      "baseline": "f0ee3b6d56bcffa001020a753fbcfc5348b479d80b07a1e320796c9f6989c3d0",
+      "candidate": "8e29d66c7853cbab3555102d21a08d220783e23c5820ad376903c7e0427e32cb"
+    },
+    "src/glaciaring/catalog.mjs": {
+      "baseline": "0b0cb1ad4ab33487323bcad73f3e98400351e7bd58ef326039955587d7e4a9ee",
+      "candidate": "9ed709f900db46001d589d2f18f689bb7f5c563677970183fa882f0a2a50604f"
+    },
+    "src/screenshot/capture.mjs": {
+      "baseline": "8cd4dd17804b1bf4a2d442faac05a4debb9fa512e35c397a6627fac89580154f",
+      "candidate": "a9961023a28d917525679cf8cc62673729bcba214793ca419101af99c12accc6"
+    }
+  },
+  "census": {
+    "baseline": {
+      "parsedFiles": 240,
+      "textInputs": 22,
+      "facts": 51459,
+      "apiMethods": 82,
+      "extractorSha256": "76b15ffea66fd1d09f236d3e670a5fc0fa0387614101a58bd5e4586bd841bc8c",
+      "syntaxCandidateCount": 231,
+      "literalCandidateCount": 571,
+      "unresolvedSyntaxCount": 62
+    },
+    "candidate": {
+      "parsedFiles": 240,
+      "textInputs": 22,
+      "facts": 51651,
+      "apiMethods": 82,
+      "extractorSha256": "76b15ffea66fd1d09f236d3e670a5fc0fa0387614101a58bd5e4586bd841bc8c",
+      "syntaxCandidateCount": 246,
+      "literalCandidateCount": 598,
+      "unresolvedSyntaxCount": 64
+    }
+  }
+}

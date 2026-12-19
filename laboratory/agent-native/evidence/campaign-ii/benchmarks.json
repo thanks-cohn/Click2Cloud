@@ -1,0 +1,417 @@
+{
+  "cacheBytes": 726709,
+  "environment": "Cloud Linux, Python 3.12.14, Node 24.22.1, 2 CPU cgroup",
+  "maxChildRssKiB": 387736,
+  "method": "Separate processes, first and repeated lookups; OS cache not flushed. Wall clock and actual response sizes.",
+  "observations": {
+    "base-v4-integrity": {
+      "args": [
+        "base-v4",
+        "validate"
+      ],
+      "samples": [
+        {
+          "bytes": 2252,
+          "exit": 0,
+          "records": 0,
+          "seconds": 0.3659,
+          "sha256": "82734cb4264873b4c5e067ccd1529d99b2658b63a67128c5c2da8b0171d0b737",
+          "status": "ok"
+        }
+      ]
+    },
+    "campaign-i-integrity": {
+      "args": [
+        "campaign-i",
+        "validate"
+      ],
+      "samples": [
+        {
+          "bytes": 2257,
+          "exit": 0,
+          "records": 0,
+          "seconds": 0.3752,
+          "sha256": "7375cbbd6356c16a5e7fd26cb1d7f5732af1c9e7bb7e39229b3d7793f329adde",
+          "status": "ok"
+        }
+      ]
+    },
+    "campaign-i2-integrity": {
+      "args": [
+        "campaign-i2",
+        "validate"
+      ],
+      "samples": [
+        {
+          "bytes": 2258,
+          "exit": 0,
+          "records": 0,
+          "seconds": 0.4771,
+          "sha256": "002d92700f69d61f8419ab6f66e2990c0b3ad7445fb82ba30851c566ae621c7e",
+          "status": "ok"
+        }
+      ]
+    },
+    "capability-by-state": {
+      "args": [
+        "campaign2",
+        "capabilities",
+        "state:menuManifestState.undo",
+        "--domain",
+        "manifest"
+      ],
+      "samples": [
+        {
+          "bytes": 5175,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.104,
+          "sha256": "c16efea629e81d1ab6221659a6dd8d90eb67ee73fab31b4ec88ec3367ce22df2",
+          "status": "ok"
+        },
+        {
+          "bytes": 5175,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.1172,
+          "sha256": "c16efea629e81d1ab6221659a6dd8d90eb67ee73fab31b4ec88ec3367ce22df2",
+          "status": "ok"
+        },
+        {
+          "bytes": 5175,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.1679,
+          "sha256": "c16efea629e81d1ab6221659a6dd8d90eb67ee73fab31b4ec88ec3367ce22df2",
+          "status": "ok"
+        }
+      ]
+    },
+    "combined-independent-check": {
+      "args": [
+        "campaign2",
+        "check",
+        "--legacy",
+        "--full"
+      ],
+      "samples": [
+        {
+          "bytes": 6927,
+          "cache": {
+            "newInputBytes": 4183084,
+            "parsedBlobs": 356,
+            "reusedBlobs": 0
+          },
+          "changed": [],
+          "exit": 0,
+          "records": 0,
+          "seconds": 7.9313,
+          "semanticSha256": "1542dcba44a20d34aa24b4d99166a21a3a6165ee14785a413853693aa736c29e",
+          "sha256": "f8afdf7356dc2a8105d0c1ce92d1283357f70cf5b829e6b0796b636bfc32c2d7",
+          "status": "ok"
+        }
+      ]
+    },
+    "full-extraction": {
+      "args": [
+        "campaign2",
+        "refresh",
+        "--full",
+        "--cache",
+        "<external-cache>"
+      ],
+      "samples": [
+        {
+          "bytes": 3050,
+          "cache": {
+            "newInputBytes": 4183084,
+            "parsedBlobs": 356,
+            "reusedBlobs": 0
+          },
+          "changed": [],
+          "exit": 0,
+          "records": 0,
+          "seconds": 5.355,
+          "semanticSha256": "1542dcba44a20d34aa24b4d99166a21a3a6165ee14785a413853693aa736c29e",
+          "sha256": "66e3f3905c1645b2d2d192b0b0e13a9423949876c874046c2b061e5ba370e483",
+          "status": "ok"
+        }
+      ]
+    },
+    "historical-api-diff": {
+      "args": [
+        "campaign2",
+        "diff",
+        "base-v4",
+        "--level",
+        "api"
+      ],
+      "samples": [
+        {
+          "bytes": 2158,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.4629,
+          "sha256": "ee3d5a844c036e5a358ba1a1226aa5e4e839c004ea09de3573e9c0c400925d03",
+          "status": "ok"
+        },
+        {
+          "bytes": 2158,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.5298,
+          "sha256": "ee3d5a844c036e5a358ba1a1226aa5e4e839c004ea09de3573e9c0c400925d03",
+          "status": "ok"
+        },
+        {
+          "bytes": 2158,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.4381,
+          "sha256": "ee3d5a844c036e5a358ba1a1226aa5e4e839c004ea09de3573e9c0c400925d03",
+          "status": "ok"
+        }
+      ]
+    },
+    "incremental-unchanged": {
+      "args": [
+        "campaign2",
+        "refresh",
+        "--cache",
+        "<external-cache>"
+      ],
+      "samples": [
+        {
+          "bytes": 3044,
+          "cache": {
+            "newInputBytes": 0,
+            "parsedBlobs": 0,
+            "reusedBlobs": 356
+          },
+          "changed": [],
+          "exit": 0,
+          "records": 0,
+          "seconds": 3.8502,
+          "semanticSha256": "1542dcba44a20d34aa24b4d99166a21a3a6165ee14785a413853693aa736c29e",
+          "sha256": "29b840b90d8c3ccba92e51efd6d9ec51e3a862955b04fb4ab9680d1d63e6dfc3",
+          "status": "ok"
+        },
+        {
+          "bytes": 3044,
+          "cache": {
+            "newInputBytes": 0,
+            "parsedBlobs": 0,
+            "reusedBlobs": 356
+          },
+          "changed": [],
+          "exit": 0,
+          "records": 0,
+          "seconds": 3.9653,
+          "semanticSha256": "1542dcba44a20d34aa24b4d99166a21a3a6165ee14785a413853693aa736c29e",
+          "sha256": "04fc033e844be23720533c0aeba566701b09fab7c8fe4c9fb0ec0b64cf14f34c",
+          "status": "ok"
+        }
+      ]
+    },
+    "instrument-reverse": {
+      "args": [
+        "campaign2",
+        "instrument",
+        "screenshot",
+        "--exact"
+      ],
+      "samples": [
+        {
+          "bytes": 4764,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.1116,
+          "sha256": "b191990a31a851bdf7fbf181e4788a942d53cce7e9ff358b869fb1ad9221a9a7",
+          "status": "ok"
+        },
+        {
+          "bytes": 4764,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.1206,
+          "sha256": "b191990a31a851bdf7fbf181e4788a942d53cce7e9ff358b869fb1ad9221a9a7",
+          "status": "ok"
+        },
+        {
+          "bytes": 4764,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.1085,
+          "sha256": "b191990a31a851bdf7fbf181e4788a942d53cce7e9ff358b869fb1ad9221a9a7",
+          "status": "ok"
+        }
+      ]
+    },
+    "literal-exact-existing": {
+      "args": [
+        "current",
+        "get",
+        "previewMenuManifest",
+        "--type",
+        "api"
+      ],
+      "samples": [
+        {
+          "bytes": 1995,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.7981,
+          "sha256": "e85d124a6c630e3ecd3c505f1392d049c9f17aba9c0c3f479dc6898a89eeb615",
+          "status": "ok"
+        },
+        {
+          "bytes": 1995,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.8514,
+          "sha256": "e85d124a6c630e3ecd3c505f1392d049c9f17aba9c0c3f479dc6898a89eeb615",
+          "status": "ok"
+        },
+        {
+          "bytes": 1995,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.9023,
+          "sha256": "e85d124a6c630e3ecd3c505f1392d049c9f17aba9c0c3f479dc6898a89eeb615",
+          "status": "ok"
+        }
+      ]
+    },
+    "typed-bounded-graph-existing": {
+      "args": [
+        "current",
+        "related",
+        "operation:MENU-MANIFEST",
+        "--depth",
+        "2",
+        "--limit",
+        "10"
+      ],
+      "samples": [
+        {
+          "bytes": 3466,
+          "exit": 0,
+          "records": 45,
+          "seconds": 0.9658,
+          "sha256": "8eaa3ae9095447d23269c1031e6b57361c83eee9ea3278f47b7beb51a230aebf",
+          "status": "ok"
+        },
+        {
+          "bytes": 3466,
+          "exit": 0,
+          "records": 45,
+          "seconds": 0.8408,
+          "sha256": "8eaa3ae9095447d23269c1031e6b57361c83eee9ea3278f47b7beb51a230aebf",
+          "status": "ok"
+        },
+        {
+          "bytes": 3466,
+          "exit": 0,
+          "records": 45,
+          "seconds": 0.8352,
+          "sha256": "8eaa3ae9095447d23269c1031e6b57361c83eee9ea3278f47b7beb51a230aebf",
+          "status": "ok"
+        }
+      ]
+    },
+    "typed-errors": {
+      "args": [
+        "campaign2",
+        "errors",
+        "NO_PENDING_SETUP",
+        "--exact"
+      ],
+      "samples": [
+        {
+          "bytes": 1083,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.1132,
+          "sha256": "001046430bf66858249fe6d15fdb5aaf92201b06bd7bc79a38410571eed8e82c",
+          "status": "ok"
+        },
+        {
+          "bytes": 1083,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.1478,
+          "sha256": "001046430bf66858249fe6d15fdb5aaf92201b06bd7bc79a38410571eed8e82c",
+          "status": "ok"
+        },
+        {
+          "bytes": 1083,
+          "exit": 0,
+          "records": 1,
+          "seconds": 0.1152,
+          "sha256": "001046430bf66858249fe6d15fdb5aaf92201b06bd7bc79a38410571eed8e82c",
+          "status": "ok"
+        }
+      ]
+    },
+    "undo-reverse-existing": {
+      "args": [
+        "current",
+        "related",
+        "state:menuManifestState.undo",
+        "--direction",
+        "dependents"
+      ],
+      "samples": [
+        {
+          "bytes": 2216,
+          "exit": 0,
+          "records": 3,
+          "seconds": 0.856,
+          "sha256": "cd47c51b0e3c7eaaeae6a6f262e2cbdacb25f80efc3be59eb86752ca5cdb9e32",
+          "status": "ok"
+        },
+        {
+          "bytes": 2216,
+          "exit": 0,
+          "records": 3,
+          "seconds": 0.9247,
+          "sha256": "cd47c51b0e3c7eaaeae6a6f262e2cbdacb25f80efc3be59eb86752ca5cdb9e32",
+          "status": "ok"
+        },
+        {
+          "bytes": 2216,
+          "exit": 0,
+          "records": 3,
+          "seconds": 0.821,
+          "sha256": "cd47c51b0e3c7eaaeae6a6f262e2cbdacb25f80efc3be59eb86752ca5cdb9e32",
+          "status": "ok"
+        }
+      ]
+    }
+  },
+  "outputSizes": {
+    "attempts.json": 309,
+    "baseline-missing-object.json": 4556,
+    "baseline.json": 24398,
+    "branches.tsv": 13642,
+    "candidate-aesthetic.log": 151,
+    "candidate-api.log": 129,
+    "candidate-build.log": 278,
+    "comparisons.json": 221949,
+    "documentation.json.gz": 163553,
+    "focused-candidate.log.gz": 31728,
+    "full-baseline.log.gz": 40412,
+    "full-candidate.log.gz": 40363,
+    "inventory.json.gz": 996248,
+    "issue-intake.json.gz": 17520,
+    "output-manifest.json": 1120,
+    "package-members.sha256": 36346,
+    "package.json": 3339,
+    "protected-parity.json": 1550,
+    "qualification.json": 3243,
+    "source-index.json.gz": 1652910,
+    "tags.tsv": 4864
+  },
+  "schemaVersion": 1,
+  "sqlite": "No SQLite side index. Existing Git-backed materialized JSON was used for measured workloads."
+}

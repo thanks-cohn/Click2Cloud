@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "product": "ReDown",
+  "version": "0.1.15",
+  "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+  "oauth": {
+    "clientId": "763628402500-nnvp04squ9dfpbsvp64egvgkhddlb0ff.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.file"
+    ],
+    "keySha256": "09fff7380c3e1adf0c274e7c31314e0baba1cedd67f37b30fc64d5515b422943"
+  },
+  "git": {
+    "revision": "c8deecd0d7e3daa0b6c13407012b473a39e98737",
+    "tree": "8b4137b933bf18883a856684530135f33b72af1b",
+    "dirty": false
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "downloads",
+    "sidePanel",
+    "storage",
+    "identity"
+  ],
+  "hostPermissions": [
+    "https://www.googleapis.com/*",
+    "https://api.dropboxapi.com/*",
+    "https://content.dropboxapi.com/*",
+    "https://login.microsoftonline.com/*",
+    "https://graph.microsoft.com/*",
+    "https://*.1drv.com/*",
+    "https://*.sharepoint.com/*",
+    "https://*.onedrive.com/*",
+    "https://*.sharepoint-df.com/*",
+    "https://*.my.microsoftpersonalcontent.com/*"
+  ],
+  "membersSha256": "fb7a8c0bc34f7990c34288128b401c066ad02bc9c8692ae679d280c8d78a9a29",
+  "members": [
+    {
+      "path": "api.mjs",
+      "mode": "0644",
+      "bytes": 22678,
+      "sha256": "2479278685c572722a17bf44822c7f774047c0691ea86404aca3f29abe23659b"
+    },
+    {
+      "path": "browser.mjs",
+      "mode": "0644",
+      "bytes": 10553,
+      "sha256": "3d2b4d1b32d0aeecd1797e880eca48781f6c01366ab094954ebc41dfc7261348"
+    },
+    {
+      "path": "config.mjs",
+      "mode": "0644",
+      "bytes": 12808,
+      "sha256": "cc1510fecc9533d769fac89e4debb41c0233ceedc0ef4bb93aacc4766816670b"
+    },
+    {
+      "path": "contract.mjs",
+      "mode": "0644",
+      "bytes": 10201,
+      "sha256": "108dc4eec9eb8508e561188253f6e4083402921450d03cbbcdbdce5f93d078df"
+    },
+    {
+      "path": "destinations.mjs",
+      "mode": "0644",
+      "bytes": 11567,
+      "sha256": "e0b0dff3f5f676fed7f42998db09c49857ce37aaf27d90224a0c4db9dcb65e85"
+    },
+    {
+      "path": "disclosures.mjs",
+      "mode": "0644",
+      "bytes": 1464,
+      "sha256": "75ad8680eb1cda85033a9ae7d449789674b0c0c0bd94593f36cbd1730e8cc140"
+    },
+    {
+      "path": "dropbox-upload.mjs",
+      "mode": "0644",
+      "bytes": 14914,
+      "sha256": "97556bf45dab17b16491e7887768e801ad55c159c2d295811696816be7ae9aa1"
+    },
+    {
+      "path": "dropbox.mjs",
+      "mode": "0644",
+      "bytes": 13032,
+      "sha256": "e9d1e5c59134855116e4c038efdf669ff07a4a2922294d580bb63cc6af71021d"
+    },
+    {
+      "path": "filename.mjs",
+      "mode": "0644",
+      "bytes": 4759,
+      "sha256": "995d841312e4b6b9db5b901eb7c05d39fc0b5c0e2091c9679351cc7b249d6868"
+    },
+    {
+      "path": "google.mjs",
+      "mode": "0644",
+      "bytes": 22785,
+      "sha256": "017409348ce03cc6b7ff4e1e314bfffd095ff4d21426485abf0cc21010b7c35d"
+    },
+    {
+      "path": "icon.png",
+      "mode": "0644",
+      "bytes": 1877,
+      "sha256": "15406f3688932da0e0a32b3fa3f0ef9238a0ba14ded0c6b7bacd45b21c49d078"
+    },
+    {
+      "path": "manifest.json",
+      "mode": "0644",
+      "bytes": 2217,
+      "sha256": "d02b02562e3c3ebb433f2db6743e68008ccdfb7c3a36e979b24e13255bc0da89"
+    },
+    {
+      "path": "menu-preferences.mjs",
+      "mode": "0644",
+      "bytes": 8803,
+      "sha256": "95d7c94da6a1bd8e33ca2da6409de881d85f8727d03506baa8cbd5f7b80273d1"
+    },
+    {
+      "path": "navigation.mjs",
+      "mode": "0644",
+      "bytes": 3154,
+      "sha256": "8a6ef396a11d86c84eebec4e9aa98d301340a38791b59f9742b61e86236198fb"
+    },
+    {
+      "path": "notifications.mjs",
+      "mode": "0644",
+      "bytes": 6540,
+      "sha256": "3650d4feb01c9b611bce6ff33bbc53c7a33765a30e7a6a0a13df97a87037d2b5"
+    },
+    {
+      "path": "observation-ui.mjs",
+      "mode": "0644",
+      "bytes": 3217,
+      "sha256": "a03809d737447b1ab170e026374f72eec7349dfec0429eecb15fa68b560f5142"
+    },
+    {
+      "path": "observation.html",
+      "mode": "0644",
+      "bytes": 906,
+      "sha256": "518f10e17441c30578a723484f8ae371e3e38f2daf780255b9fb374367cd4816"
+    },
+    {
+      "path": "observation.mjs",
+      "mode": "0644",
+      "bytes": 4028,
+      "sha256": "d66fa8374ca2d02ca587adb9ea3a29ee417fb5c194197b144035030347584213"
+    },
+    {
+      "path": "onedrive-upload.mjs",
+      "mode": "0644",
+      "bytes": 9691,
+      "sha256": "2c8d2cf369fbb424a5f9784b09de9c441b8b5d5dbd12a6851ae3bfcf7a087df1"
+    },
+    {
+      "path": "onedrive.mjs",
+      "mode": "0644",
+      "bytes": 12744,
+      "sha256": "0833e6970f4ea6ef72977ddc569ef4eb98403c2fa7c18fdfd0634b9d9b91f836"
+    },
+    {
+      "path": "operations.mjs",
+      "mode": "0644",
+      "bytes": 29389,
+      "sha256": "7d34efb6908e60a31f2073cdfe38f44b1195f7a0d480d317ca80d2a6b4afc931"
+    },
+    {
+      "path": "policy.mjs",
+      "mode": "0644",
+      "bytes": 2389,
+      "sha256": "32efc6182efed412261fcb432b3f746eafd80a1106e535913a22484647f25004"
+    },
+    {
+      "path": "portable.mjs",
+      "mode": "0644",
+      "bytes": 25632,
+      "sha256": "ba6bfb6172e2306364106026a3f0518f3acfe3e8e517de04021bbcb5c77270c1"
+    },
+    {
+      "path": "rate-ui.mjs",
+      "mode": "0644",
+      "bytes": 3219,
+      "sha256": "a6776e5f64c58073c2997accca3ee22fbb99c241061a36e43e8bca103c36d000"
+    },
+    {
+      "path": "recorder.mjs",
+      "mode": "0644",
+      "bytes": 24311,
+      "sha256": "c522da2eb871e304dc12d4558ec1f9ecde9f74f97e38f9bbd63c40bf4e6a8f86"
+    },
+    {
+      "path": "reports.mjs",
+      "mode": "0644",
+      "bytes": 8502,
+      "sha256": "48ab3095e1500d1e86362d3858997aac9ffb2016a2e3c51a3c474f5f1297361a"
+    },
+    {
+      "path": "shelf.css",
+      "mode": "0644",
+      "bytes": 10572,
+      "sha256": "e8fe24f5f964a05fe0a100f027dc72fb40720ac76c31dde491cbf8fdd1e5fa69"
+    },
+    {
+      "path": "shelf.html",
+      "mode": "0644",
+      "bytes": 17580,
+      "sha256": "0a5df135bcf2558a1d4443ede84dae7adbacfd440d74c4e0e0d261abac4e9fa6"
+    },
+    {
+      "path": "shelf.mjs",
+      "mode": "0644",
+      "bytes": 29004,
+      "sha256": "96deb758b4b2b1e00de1e39680fee5597235ff5498f1e8983c5e83a098487c8b"
+    },
+    {
+      "path": "worker.mjs",
+      "mode": "0644",
+      "bytes": 15275,
+      "sha256": "2c3610f90b573df062772ce8ca311bff8530b6cb8b28fbb529d4396d82e6a442"
+    }
+  ]
+}
+

@@ -1,0 +1,96 @@
+{
+  "baseline": false,
+  "browser": "156.0.8078.79",
+  "build": {
+    "apiVersion": "3+1.1",
+    "extensionVersion": "3.35.9",
+    "productVersion": "1.0.9",
+    "releaseStage": "Alpha 1",
+    "remoteProtocol": "click2cloud-remote-2",
+    "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+    "sourceDigest": "df5dd1ebc8ea4870aa56e76de8fc7599a9b37a86fff48e29a226a058ed11ce61",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+  },
+  "checks": {
+    "artwork": {
+      "afterActivity": {
+        "JSHeapUsedSize": 12668372,
+        "LayoutDuration": 0.055793,
+        "Nodes": 18387,
+        "TaskDuration": 0.918169
+      },
+      "beforeActivity": {
+        "JSHeapUsedSize": 8103448,
+        "LayoutDuration": 0,
+        "Nodes": 14065,
+        "TaskDuration": 7.1e-05
+      },
+      "during": {
+        "added": 0,
+        "peak": 1
+      },
+      "fonts": [
+        "\"ReDown Rubik Broken Fax\", monospace",
+        "\"ReDown Geist Pixel\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      ],
+      "scrollCounts": {
+        "added": 1,
+        "contained": true,
+        "mounted": 1,
+        "peak": 1
+      }
+    },
+    "bottomCollapse": {
+      "after": {
+        "header": 165.1875,
+        "height": 217.0625,
+        "max": 10003,
+        "scroll": 10003,
+        "summary": 250.1875
+      },
+      "before": {
+        "header": 165.1875,
+        "height": 404.0625,
+        "max": 10003,
+        "scroll": 10003,
+        "summary": 250.1875
+      }
+    },
+    "coldPreferences": "Failed cold read left One-shot state untouched and mounted no popup; Settings retry confirmed saved OFF and retired both occurrences",
+    "disclosures": "First and middle Media, bottom keyboard, first touch, Basic wrong-account guidance and folder representative",
+    "filenameMatches": "28 results",
+    "gallery": {
+      "additionalReads": 0,
+      "cycles": 3,
+      "initialReads": 1
+    },
+    "motionLoadFailure": "Black after failed image request, visible motion recovered on later viewport entry",
+    "notificationMasterCount": 1,
+    "pager": {
+      "dock": "manage-slot",
+      "page": 1,
+      "pointer": "auto",
+      "printedTotal": "\"OF 4\"",
+      "total": "/ 4",
+      "visible": true
+    },
+    "pagerThemes": [],
+    "paginationSizes": [
+      25,
+      25,
+      25,
+      8
+    ],
+    "shelfNotifications": "Saved inheritance and explicit ON/OFF; active dismissal, deduplication, provider authorization, screenshot opt-out, one-shots and isolated sample",
+    "stillRequests": []
+  },
+  "errors": [],
+  "fixtureTransport": [
+    {
+      "error": "net::ERR_FAILED",
+      "path": "/extension/artwork/places-between-cloudflare-motion.svg"
+    }
+  ],
+  "installed": false,
+  "result": "PASS"
+}

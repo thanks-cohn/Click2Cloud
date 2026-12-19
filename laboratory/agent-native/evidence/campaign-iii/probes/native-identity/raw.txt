@@ -1,0 +1,1 @@
+{"stage":"identity","generationAcknowledged":true,"stale":"STALE_GENERATION","dispatches":1,"remoteRow":true,"engineRow":false,"operation":"fixture-remote"}

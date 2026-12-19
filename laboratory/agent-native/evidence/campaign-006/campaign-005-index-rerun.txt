@@ -1,0 +1,10 @@
+test_bounded_dependents_and_historical_boundary (__main__.SourceIndexTests.test_bounded_dependents_and_historical_boundary) ... ok
+test_dangling_or_duplicate_fact_rejected (__main__.SourceIndexTests.test_dangling_or_duplicate_fact_rejected) ... ok
+test_exact_ambiguity_and_pagination (__main__.SourceIndexTests.test_exact_ambiguity_and_pagination) ... ok
+test_independent_source_sample (__main__.SourceIndexTests.test_independent_source_sample) ... ok
+test_negative_controls_and_stale_change_delete_rename (__main__.SourceIndexTests.test_negative_controls_and_stale_change_delete_rename) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 10.201s
+
+OK

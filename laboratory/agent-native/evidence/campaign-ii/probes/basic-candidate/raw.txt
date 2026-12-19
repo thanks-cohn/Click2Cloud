@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: Dropbox sessions append successful empty HTTP body then finish exact remaining bytes
+ok 1 - Dropbox sessions append successful empty HTTP body then finish exact remaining bytes
+  ---
+  duration_ms: 71.550834
+  type: 'test'
+  ...
+# Subtest: OneDrive uses exact known total, aligned nonfinal ranges and no Authorization on opaque upload URL
+ok 2 - OneDrive uses exact known total, aligned nonfinal ranges and no Authorization on opaque upload URL
+  ---
+  duration_ms: 12.479893
+  type: 'test'
+  ...
+# Subtest: Google refuses untrusted session endpoint without forwarding credentials
+ok 3 - Google refuses untrusted session endpoint without forwarding credentials
+  ---
+  duration_ms: 2.498885
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146.862439

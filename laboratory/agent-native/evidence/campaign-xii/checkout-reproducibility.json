@@ -1,0 +1,38 @@
+{
+  "revision": "7c390d8ac9c2415aca570832aaa94caee86dd98a",
+  "autocrlfFalse": {
+    "sha256": "13ec63b466cbad8cb7dbe6cde6594b2974f068f07987bdc11508f7f49440be43",
+    "membersSha256": "54d2cc51e0bdaba7463815eac642807a4e1ecfacdd060f7f6c1977232d3f35a7",
+    "bytes": 169843,
+    "noncanonical": []
+  },
+  "autocrlfTrue": {
+    "sha256": "13ec63b466cbad8cb7dbe6cde6594b2974f068f07987bdc11508f7f49440be43",
+    "membersSha256": "54d2cc51e0bdaba7463815eac642807a4e1ecfacdd060f7f6c1977232d3f35a7",
+    "bytes": 169843,
+    "noncanonical": []
+  },
+  "negativeWithoutAttributes": {
+    "sha256": "65f3ff0dafa4cd9958822d6d6ec240adf21bd60c92eae2f548f7ad24058b5d06",
+    "membersSha256": "759c2ede4b474874c72bc95eca6b6fa9a9db0b9c9711f01aacd2248dd2420647",
+    "bytes": 172948,
+    "noncanonical": [
+      "api.mjs",
+      "browser.mjs",
+      "config.mjs",
+      "contract.mjs",
+      "destinations.mjs",
+      "filename.mjs",
+      "google.mjs",
+      "manifest.json",
+      "menu-preferences.mjs",
+      "operations.mjs",
+      "portable.mjs",
+      "shelf.css",
+      "shelf.html",
+      "shelf.mjs",
+      "worker.mjs"
+    ]
+  },
+  "platform": "linux"
+}

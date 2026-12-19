@@ -25,3 +25,24 @@ export function replaceRemotesMarkup(main, markup) {
   page.append(after);
   return false;
 }
+
+// Lazy presentation boundary. Never await decoration from a core action.
+export function createOptionalRemotesPresentation({load,enabled=()=>true,onFailure=()=>{}}){
+ let page=null,controller=null,loading=false,failed=false;
+ function fail(){if(failed)return;failed=true;page=null;try{controller?.detach();}catch{}controller=null;try{onFailure();}catch{}}
+ function guard(fn){if(failed)return false;try{return fn();}catch{fail();return false;}}
+ function detach(){page=null;return guard(()=>controller?.detach());}
+ function attach(next){return guard(()=>{
+  if(!next?.isConnected||!enabled())return detach();page=next;
+  if(controller)return controller.attach(page);
+  if(loading)return;loading=true;
+  void Promise.resolve().then(()=>load(fail)).then(instance=>{
+   if(failed){try{instance?.detach();}catch{}return;}
+   if(!instance||typeof instance.attach!=='function'||typeof instance.detach!=='function'||typeof instance.confirm!=='function')return fail();
+   controller=instance;
+   guard(()=>{if(page?.isConnected&&enabled())controller.attach(page);else controller.detach();});
+  }).catch(fail);
+ });}
+ function confirm(){return guard(()=>page?.isConnected&&enabled()&&controller?controller.confirm():false);}
+ return Object.freeze({attach,detach,confirm});
+}

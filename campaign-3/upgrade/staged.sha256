@@ -1,0 +1,5 @@
+583ac69b49438a7e098ca647b25f74358e0c3e3976b01c08ce7c5f9cacbca1bf  supabase/functions/redown-v2/index.ts
+68e1a1b63702c4587a0d3f6ff20304817f778f11a866e76ea745d92c142436f2  supabase/functions/redown-v2/premium-contract.mjs
+d8e419ebdb7d4389822fe65fe340b4d8467bed05cc2af5ad08a15b075c4b258f  supabase/functions/redown-v2/premium-crypto.mjs
+82fb4b55fe7618e8a379aea1c7b6319008a340b2588db6b658d177bc83015c63  supabase/functions/redown-v2/premium-registry.mjs
+a4241b6070850497963de2f6af2cad0f6c62e22b23e39ca096acb602fdf5df73  supabase/functions/redown-v2/service.mjs

@@ -1,0 +1,15 @@
+Drive NOT CONNECTED
+version 0.1.13 Settings · Ctrl+Shift+H Ready · Chrome acknowledged · Native redown · revision 8
+Drive NOT CONNECTED
+version 0.1.13 Settings · Ctrl+Shift+H Ready · Chrome acknowledged · Native redown · revision 8
+Minimize Console
+count 1
+Restore Console
+Minimize Console
+Python minimized verified console on X11
+Restore Console
+Minimize Console
+same interval true error
+Open Console
+Minimize Console
+new interval true

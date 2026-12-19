@@ -1,0 +1,147 @@
+{
+  "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+  "sourceRevision": "60ff319f78acb7a254275881d0c601f6acd35ad3",
+  "extensionVersion": "3.35.9",
+  "remoteCloudflareWrites": 0,
+  "checks": [
+    {
+      "name": "native invocation and extension sender fences",
+      "state": "PASS"
+    },
+    {
+      "name": "Owner campaign uses native framing, production Worker/R2, independent location audit and durable queue",
+      "state": "PASS",
+      "files": 3,
+      "bytes": 1008,
+      "elapsedMs": 2706,
+      "receiptSummary": {
+        "metric": "production-confirmed uploads",
+        "mode": "upload",
+        "windowSeconds": 2400,
+        "measuredMs": 2109,
+        "result": "PASS",
+        "cutoffReached": false,
+        "plannedFiles": 3,
+        "filesWithinWindow": 3,
+        "bytesWithinWindow": 1008,
+        "independentSha256WithinWindow": 0,
+        "distinctCompletionsAfterWindow": 0,
+        "activeTransferMs": 1478,
+        "filesPerMinute": 85.3485,
+        "bytesPerSecond": 477.9516,
+        "latencyMsP50": 521,
+        "latencyMsP95": 601
+      },
+      "publicationWrites": 3,
+      "stagingPuts": 3,
+      "independentContentGets": 0,
+      "audit": {
+        "state": "PASS",
+        "completeScopedListing": true,
+        "matchedCount": 3,
+        "observedUniqueCount": 3,
+        "stagingBytes": 0,
+        "independentContentHashPerformedByAudit": false
+      },
+      "usage": {
+        "transfer": {
+          "files": 3,
+          "trafficBytes": 4032,
+          "providerRequests": 33,
+          "operations": 3
+        },
+        "audit": {
+          "trafficBytes": 984,
+          "providerRequests": 1,
+          "operations": 1
+        },
+        "session": {
+          "files": 3,
+          "trafficBytes": 5016,
+          "providerRequests": 34,
+          "operations": 4
+        },
+        "modeledCostMicros": 307
+      }
+    },
+    {
+      "name": "Download-only under a read-write grant verifies original keys with zero new PUT or publication calls",
+      "state": "PASS",
+      "files": 3,
+      "bytes": 1008,
+      "reads": 3,
+      "verified": 3
+    },
+    {
+      "name": "Timed cutoff preserves pending work; read-write continuation keeps exact keys and does not replay publications",
+      "state": "PASS",
+      "before": 2,
+      "final": 12,
+      "additionalPublicationWrites": 10
+    },
+    {
+      "name": "A lost production acknowledgement is reconciled with zero replay reserve",
+      "state": "PASS",
+      "confirmed": 1,
+      "replayReserve": 0,
+      "publicationWrites": 1
+    },
+    {
+      "name": "Two lost status responses leave a durable fence until read-only recovery in the same campaign",
+      "state": "PASS",
+      "initialUncertain": 1,
+      "recovered": 1,
+      "writeContinuationRejected": true,
+      "additionalPublicationWrites": 0
+    },
+    {
+      "name": "Expected inventory mismatch blocks writes until explicitly admitted for diagnostics",
+      "state": "PASS",
+      "expected": 2,
+      "eligible": 1,
+      "writesBeforeDiagnostic": 0,
+      "transfer": "PASS",
+      "location": "PASS",
+      "combined": "FAIL",
+      "workload": "FAIL"
+    },
+    {
+      "name": "Round-trip campaign preserves the exact owned path and independently reopens the saved file",
+      "state": "PASS",
+      "independentSha256": 1,
+      "retainedDisk": "PASS"
+    },
+    {
+      "name": "A freshly authorized read-only grant can independently audit the exact original campaign",
+      "state": "PASS",
+      "matched": 3,
+      "additionalPublicationWrites": 0
+    },
+    {
+      "name": "A separate read-only selection freezes existing remote keys and verifies reopened local files",
+      "state": "PASS",
+      "matched": 3,
+      "independentFixtureFiles": [
+        {
+          "path": "empty.bin",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "nested/two.txt",
+          "size": 3,
+          "sha256": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3"
+        },
+        {
+          "path": "one.txt",
+          "size": 3,
+          "sha256": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
+        }
+      ],
+      "reopenedDiskHashes": 3,
+      "additionalPublicationWrites": 0
+    }
+  ],
+  "state": "PASS",
+  "reviewedRuntimeRevision": "be70f58ff281bd06b69f342f80fae965db506c0d"
+}

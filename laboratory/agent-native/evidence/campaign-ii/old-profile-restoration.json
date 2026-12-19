@@ -1,0 +1,28 @@
+{
+  "before": {
+    "fixtureDependencyLinkPresent": false,
+    "generatedArtifactPresent": false,
+    "revision": "e4e780fe75459e76b57df8896e38a87fbc642e92",
+    "status": "",
+    "trackedBytesSha256": "e81a68f4b08e02e05b120263a47fcece12088cbbb72a4c30cec00b059f64c5b7",
+    "trackedPaths": 2858,
+    "tree": "89347db155e04d8bf0149dc6e5f8227f53ff92a9",
+    "treeListingSha256": "bd3fdb651696cecdf880c35483970ec733e57d9e6ed404cbff3e4cfc4ed5d42f"
+  },
+  "after": {
+    "revision": "e4e780fe75459e76b57df8896e38a87fbc642e92",
+    "tree": "89347db155e04d8bf0149dc6e5f8227f53ff92a9",
+    "treeListingSha256": "bd3fdb651696cecdf880c35483970ec733e57d9e6ed404cbff3e4cfc4ed5d42f",
+    "trackedBytesSha256": "e81a68f4b08e02e05b120263a47fcece12088cbbb72a4c30cec00b059f64c5b7",
+    "trackedPaths": 2858,
+    "status": "",
+    "generatedArtifactPresent": false,
+    "fixtureDependencyLinkPresent": false
+  },
+  "removedGenerated": [
+    "claims.cpython-312.pyc",
+    "topology.cpython-312.pyc"
+  ],
+  "restored": true,
+  "qualifiedTests": 19
+}

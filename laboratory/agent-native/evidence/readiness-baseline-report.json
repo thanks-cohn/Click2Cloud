@@ -1,0 +1,275 @@
+{
+  "artifactSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392",
+  "cells": [
+    {
+      "attemptIds": [
+        "001-artifact-identity-1"
+      ],
+      "environmentId": "linux-controlled",
+      "status": "pass",
+      "testId": "artifact-identity"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-a",
+      "status": "no-evidence",
+      "testId": "live-cloudflare-upload-preexisting-download"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-16",
+      "status": "no-evidence",
+      "testId": "live-cloudflare-upload-preexisting-download"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-a",
+      "status": "no-evidence",
+      "testId": "live-dropbox-upload-preexisting-download"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-16",
+      "status": "no-evidence",
+      "testId": "live-dropbox-upload-preexisting-download"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-a",
+      "status": "no-evidence",
+      "testId": "live-google-upload-preexisting-download"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-16",
+      "status": "no-evidence",
+      "testId": "live-google-upload-preexisting-download"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-a",
+      "status": "no-evidence",
+      "testId": "live-onedrive-upload-preexisting-download"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-16",
+      "status": "no-evidence",
+      "testId": "live-onedrive-upload-preexisting-download"
+    },
+    {
+      "attemptIds": [
+        "001-maintained-suites-1"
+      ],
+      "environmentId": "linux-controlled",
+      "status": "pass",
+      "testId": "maintained-suites"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-a",
+      "status": "no-evidence",
+      "testId": "physical-core-clean-and-upgrade"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-b",
+      "status": "no-evidence",
+      "testId": "physical-core-clean-and-upgrade"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-16",
+      "status": "no-evidence",
+      "testId": "physical-core-clean-and-upgrade"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-4",
+      "status": "no-evidence",
+      "testId": "physical-core-clean-and-upgrade"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-8a",
+      "status": "no-evidence",
+      "testId": "physical-core-clean-and-upgrade"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-8b",
+      "status": "no-evidence",
+      "testId": "physical-core-clean-and-upgrade"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-a",
+      "status": "no-evidence",
+      "testId": "physical-recovery"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-b",
+      "status": "no-evidence",
+      "testId": "physical-recovery"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-16",
+      "status": "no-evidence",
+      "testId": "physical-recovery"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-4",
+      "status": "no-evidence",
+      "testId": "physical-recovery"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-8a",
+      "status": "no-evidence",
+      "testId": "physical-recovery"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-8b",
+      "status": "no-evidence",
+      "testId": "physical-recovery"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-a",
+      "status": "no-evidence",
+      "testId": "physical-resource-pressure"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-b",
+      "status": "no-evidence",
+      "testId": "physical-resource-pressure"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-16",
+      "status": "no-evidence",
+      "testId": "physical-resource-pressure"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-4",
+      "status": "no-evidence",
+      "testId": "physical-resource-pressure"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-8a",
+      "status": "no-evidence",
+      "testId": "physical-resource-pressure"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-8b",
+      "status": "no-evidence",
+      "testId": "physical-resource-pressure"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-a",
+      "status": "no-evidence",
+      "testId": "physical-visual"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-b",
+      "status": "no-evidence",
+      "testId": "physical-visual"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-16",
+      "status": "no-evidence",
+      "testId": "physical-visual"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-4",
+      "status": "no-evidence",
+      "testId": "physical-visual"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-8a",
+      "status": "no-evidence",
+      "testId": "physical-visual"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "win-8b",
+      "status": "no-evidence",
+      "testId": "physical-visual"
+    },
+    {
+      "attemptIds": [],
+      "environmentId": "linux-controlled",
+      "status": "no-evidence",
+      "testId": "pre-release-security-review"
+    },
+    {
+      "attemptIds": [
+        "001-script-oracles-1"
+      ],
+      "environmentId": "linux-controlled",
+      "status": "blocked",
+      "testId": "script-oracles"
+    }
+  ],
+  "coverage": {
+    "compatibility": {
+      "no-evidence": 6
+    },
+    "functional": {
+      "blocked": 1,
+      "no-evidence": 8
+    },
+    "integrity": {
+      "no-evidence": 1,
+      "pass": 1
+    },
+    "performance": {
+      "no-evidence": 6
+    },
+    "regressions": {
+      "pass": 1
+    },
+    "reliability": {
+      "no-evidence": 6
+    },
+    "usability": {
+      "no-evidence": 6
+    }
+  },
+  "evaluatedAt": "2026-12-06T10:09:00Z",
+  "gates": {
+    "automatic": false,
+    "build": true,
+    "live": false,
+    "physical": false
+  },
+  "grade": "U",
+  "policyId": "redown-rri-0.1-provisional",
+  "policySha256": "c65b0a8489b01e3f1ed139af61bba35b827a96de61911f2ebcffa62927fee810",
+  "provisionalScore": null,
+  "readiness": {
+    "accepted": false,
+    "automatedTestingReady": true,
+    "buildVerified": true,
+    "humanTestReady": false,
+    "ownerAuthorized": false,
+    "published": "outside-evaluator",
+    "releaseQualified": false
+  },
+  "schemaVersion": 1,
+  "sourceRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+  "status": "open"
+}

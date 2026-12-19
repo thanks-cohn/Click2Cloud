@@ -1,9 +1,11 @@
 // Render real package files with disposable IndexedDB and explicit browser/provider fixtures.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {extname, join, resolve, sep} from 'node:path';
 import {chromium} from 'playwright-core';
+import {pdfFixture} from '../tests/fixtures/campaign-007-pdf.mjs';
 
 const packageRoot=resolve(process.env.C2C_ALPHA_BUILD??'dist/click2cloud');
 const output=resolve(process.env.C2C_ALPHA_EVIDENCE??'work/alpha1-onyx');
@@ -17,11 +19,12 @@ const assets=Object.fromEntries(await Promise.all(Object.entries({
  'fixture-audio.wav':'tests/fixtures/saved-media/tone.wav',
  'fixture-video.webm':'tests/fixtures/saved-media/pattern.webm',
  'fixture-video-2.mp4':'tests/fixtures/saved-media/pattern.mp4',
+ 'fixture-portrait.mp4':'tests/fixtures/saved-media/pattern-portrait.mp4',
  'fixture-basic.mp3':'tests/fixtures/saved-media/tone.mp3',
 }).map(async([name,path])=>[name,Array.from(await readFile(path))])));
 const checks=[];
 const errors=[];
-const mime={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
+const mime={'.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.html':'text/html','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
 const screenshotBytes=Array.from(await readFile('tests/fixtures/images/picture.png'));
 await mkdir(output,{recursive:true});
 const server=createServer(async(request,response)=>{
@@ -32,6 +35,8 @@ const server=createServer(async(request,response)=>{
   if(!file.startsWith(base+sep))return response.writeHead(404).end();
   const content=await readFile(file);
   response.setHeader('Content-Type',mime[extname(file)]??'application/octet-stream');
+  if(journey==='campaign-007-pdf')
+   response.setHeader('Content-Security-Policy',manifest.content_security_policy.extension_pages);
   response.end(content);
  }catch{response.writeHead(404).end();}
 });
@@ -94,6 +99,13 @@ try{
      if(message.channel==='screenshot'&&message.method==='read')return {state:'completed',data:{rules:[],revision:0}};
      if(message.channel==='screenshot'&&message.method==='destinations')return {state:'completed',data:[]};
      if(message.channel!=='engine')return null;
+     if(window.c007Reads&&message.cancelReadId){window.c007Cancelled.push(message.cancelReadId);return null;}
+     if(window.c007Reads&&message.method==='readFileChunk'){
+      const {key,offset}=message.params;
+      window.c007Reads.push({key,offset,id:message.readId});
+      if(key===window.c007Hold?.key&&offset===65536)await window.c007Hold.promise;
+      if(key===window.c007Failure?.key&&offset===65536)return {state:'failed',code:window.c007Failure.code};
+     }
      const {invoke}=await import('/tests/product-browser-host.mjs');
      if(message.method==='getConfiguration'&&window.alphaHoldColor)await window.alphaHoldColor;
      return invoke({version:message.version,method:message.method,params:message.params});
@@ -137,7 +149,7 @@ try{
  const load=async({hold=false}={})=>{
   await page.goto(origin+'/extension/app.html?fixturePerformance=1'+(hold?'&holdTheme=1':''),{waitUntil:hold?'commit':'load'});
  };
- if(!reference&&journey!=='first-paint'){
+ if(!reference&&!['first-paint','campaign-007-documents','campaign-007-setup','campaign-007-pdf'].includes(journey)){
   // Freeze the bounded fail-open timer while the two delayed reads are exercised.
   const time=Date.now();
   await page.clock.install({time:new Date(time)});
@@ -167,7 +179,240 @@ try{
   await target.waitForFunction(id=>document.querySelector('#shell').dataset.view===id,id);
  }
 
- if(journey==='1'){
+ if(journey==='campaign-007-setup'){
+  const expectedSuppression=process.env.C2C_CAMPAIGN_GENERIC_RETRY==='before'?false:true;
+  const generic='Cloudflare is waiting to retry setup.';
+  await navigate('remotes');
+  const settle=async result=>{
+   await page.evaluate(result=>fixtureNotify({channel:'cloudflare-initialization-result',result}),result);
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  };
+  for(const debug of [false,true]){
+   await page.evaluate(debug=>chrome.storage.local.set({uiDebugMode:debug}),debug);
+   await settle({state:'pending',code:'TRANSIENT_API_FAILURE',retrying:true,nativeSaveReady:false});
+   assert.equal((await page.locator('#main').textContent()).includes(generic),!expectedSuppression);
+   assert.equal((await page.locator('#status').textContent()).includes(generic),!expectedSuppression);
+   assert.equal((await page.locator('#main').textContent()).includes('Ready for right-click'),false);
+   await settle({state:'blocked',code:'R2_CONFIRMED_INACTIVE',retrying:true,nativeSaveReady:false});
+   await page.getByText(/Enable R2 for the selected account/).first().waitFor();
+   await settle({state:'blocked',code:'TRANSIENT_API_FAILURE',retrying:false,nativeSaveReady:false});
+   await page.getByText(/Cloudflare could not be reached/).first().waitFor();
+   await settle({state:'completed',code:'CLOUDFLARE_READY',retrying:false,nativeSaveReady:true});
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Cloudflare is ready to save.'));
+   assert.equal((await page.evaluate(()=>productFixture.oauth.status())).state,'CONNECTED');
+  }
+  checks.push({gate:'Providers retry text, actionable guidance, terminal readiness and Debug settings',
+   expectedSuppression,state:'PASS'});
+ }else if(journey==='campaign-007-pdf'){
+  const sample=pdfFixture(18),tiny=pdfFixture(1,{padding:0});
+  const pdfs={
+   'pages.pdf':sample,'large-page.pdf':pdfFixture(1,{pageWidth:5000,padding:0}),
+   'too-many.pdf':pdfFixture(65,{padding:0}),'oversized.pdf':Buffer.alloc(0),
+   'invalid.pdf':Buffer.from('%PDF-1.7\nbroken'),'password.pdf':await readFile('tests/fixtures/campaign-007-encrypted.pdf'),
+   'changed.pdf':sample,'offline.pdf':sample,'protected.pdf':sample,'slow.pdf':sample,'tiny.pdf':tiny,
+  };
+  const external=[],dialogs=[],workers=new Set();
+  context.on('request',request=>{if(!request.url().startsWith(origin+'/'))external.push(request.url());});
+  page.on('dialog',async item=>{dialogs.push(item.message());await item.dismiss();});
+  page.on('worker',worker=>{
+   workers.add(worker);worker.on('close',()=>workers.delete(worker));
+  });
+  await page.evaluate(files=>{
+   window.c007Reads=[];window.c007Cancelled=[];window.c007Violations=[];
+   addEventListener('securitypolicyviolation',event=>c007Violations.push({directive:event.violatedDirective,url:event.blockedURI}));
+   window.fixtureImageData=Object.fromEntries(Object.entries(files)
+    .map(([key,value])=>[key,Uint8Array.from(atob(value),char=>char.charCodeAt(0))]));
+   const {r2Objects,target,setReady}=productFixture;
+   for(const [key,bytes] of Object.entries(fixtureImageData))
+    r2Objects.set(target.bucketName+':'+key,{bucketName:target.bucketName,key,displayName:key,folder:false,
+     etag:'fixture-preview',size:key==='oversized.pdf'?2*1024*1024+1:bytes.length});
+   setReady(target.bucketName);
+  },Object.fromEntries(Object.entries(pdfs).map(([key,buffer])=>[key,buffer.toString('base64')])));
+  await navigate('explorer');
+  const open=key=>page.locator('#files').getByText(key,{exact:true}).dblclick();
+  const close=()=>page.getByRole('button',{name:'Close',exact:true}).click();
+  const scroll=page.getByRole('region',{name:'PDF pages'});
+  const canvas=number=>page.locator(`[data-page="${number}"] canvas`);
+  const countReads=key=>page.evaluate(key=>c007Reads.filter(row=>row.key===key).length,key);
+  const session=await context.newCDPSession(page);
+  await session.send('Performance.enable');
+  const heap=async()=> (await session.send('Performance.getMetrics')).metrics.find(({name})=>name==='JSHeapUsedSize').value;
+  const before=await heap(),start=Date.now();
+  await page.setViewportSize({width:320,height:760});
+  await open('pages.pdf');
+  await canvas(1).waitFor();
+  const firstRenderMs=Date.now()-start,firstRenderRanges=await countReads('pages.pdf'),after=await heap();
+  assert.equal(workers.size,1);
+  assert([...workers].every(worker=>worker.url()===origin+'/src/explorer/vendor/pdfjs/pdf.worker.min.mjs'));
+  const pageNumbers=[...Array.from({length:18},(_,i)=>i+1),1];
+  let peakCanvases=0,peakCanvasPixels=0;
+  for(const number of pageNumbers){
+   await scroll.evaluate((node,n)=>{node.scrollTop+=node.querySelector(`[data-page="${n}"]`).getBoundingClientRect().top-node.getBoundingClientRect().top;},number);
+   await canvas(number).waitFor();
+   const stats=await canvas(number).evaluate(el=>{
+    const bytes=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+    let ink=0;for(let i=0;i<bytes.length;i+=4)if(bytes[i]<60&&bytes[i+3]>200)ink++;
+    const canvases=[...document.querySelectorAll('#preview-pdf canvas')];
+    return {ink,count:canvases.length,pixels:canvases.reduce((sum,c)=>sum+c.width*c.height,0)};
+   });
+   assert(stats.ink>20&&stats.count<=4&&stats.pixels<=8*1024*1024);
+   peakCanvases=Math.max(peakCanvases,stats.count);peakCanvasPixels=Math.max(peakCanvasPixels,stats.pixels);
+  }
+  const narrow=await canvas(1).evaluate(el=>el.width);
+  assert(narrow<320);
+  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+  assert.equal(await page.getByLabel('PDF zoom').textContent(),'150%');
+  assert(await canvas(1).evaluate(el=>el.width)>narrow);
+  assert(await scroll.evaluate(node=>node.scrollWidth>node.clientWidth));
+  await page.screenshot({path:join(output,'pdf-narrow-zoom.png')});
+  await page.setViewportSize({width:920,height:880});
+  await page.waitForFunction(narrow=>document.querySelector('[data-page="1"] canvas')?.width>narrow*2,narrow);
+  assert.equal(await page.locator('#preview-pdf a, iframe, embed, object').count(),0);
+  assert(await page.getByRole('button',{name:'Download',exact:true}).isVisible());
+  await close();assert.equal(await page.locator('#preview-pdf canvas').count(),0);
+  await expectWorkersClosed();
+  checks.push({gate:'Every PDF page, backward scroll, true pixel rendering, narrow and wide zoom',state:'PASS',
+   pages:18,firstRenderMs,firstRenderRanges,fixtureBytes:sample.length,fixtureSha256:createHash('sha256').update(sample).digest('hex'),
+   peakCanvases,peakCanvasPixels,heapBeforeBytes:before,heapFirstRenderBytes:after,heapAfterCloseBytes:await heap()});
+  for(const [key,notice,code] of [
+   ['oversized.pdf','up to 2 MiB'],['too-many.pdf','up to 64 pages'],['large-page.pdf','supported preview dimensions'],
+   ['invalid.pdf','could not be previewed'],['password.pdf','password protected'],
+   ['changed.pdf','could not be previewed','OBJECT_CHANGED'],['offline.pdf','could not be previewed','NETWORK_UNAVAILABLE'],
+   ['protected.pdf','could not be previewed','AUTH_REQUIRED'],
+  ]){
+   await page.evaluate(([key,code])=>window.c007Failure={key,code},[key,code]);
+   await open(key);await page.getByRole('alert').filter({hasText:notice}).waitFor();
+   assert.equal(await page.locator('#preview-pdf canvas').count(),0);
+   assert(await page.getByRole('button',{name:'Download',exact:true}).isVisible());
+   await close();await expectWorkersClosed();
+  }
+  assert.equal(await countReads('oversized.pdf'),0);
+  await page.evaluate(()=>{window.c007Hold={key:'slow.pdf',promise:new Promise(resolve=>window.c007Release=resolve)};});
+  await open('slow.pdf');
+  await page.waitForFunction(()=>c007Reads.some(row=>row.key==='slow.pdf'&&row.offset===65536));
+  await close();
+  await page.waitForFunction(()=>c007Reads.some(row=>row.key==='slow.pdf'&&row.id&&c007Cancelled.includes(row.id)));
+  await open('tiny.pdf');await page.evaluate(()=>window.c007Release());
+  await canvas(1).waitFor();assert.equal(await page.locator('#preview-pdf .pdf-page').count(),1);
+  await close();await expectWorkersClosed();
+  assert.deepEqual(external,[]);assert.deepEqual(dialogs,[]);
+  assert.deepEqual(await page.evaluate(()=>window.c007Violations),[]);
+  checks.push({gate:'PDF failure, source binding, cancellation, switch, worker cleanup, CSP and inert actions',state:'PASS',
+   external,dialogs});
+  async function expectWorkersClosed(){
+   for(let attempt=0;attempt<25&&workers.size;attempt++)await new Promise(resolve=>setTimeout(resolve,40));
+   assert.equal(workers.size,0);
+  }
+ }else if(journey==='campaign-007-documents'){
+  await page.evaluate(async media=>{
+   window.c007Reads=[];window.c007Cancelled=[];
+   const encoder=new TextEncoder(),first='<img src=x onerror="window.inertPreviewFailed=true">\n';
+   const body=first+'a'.repeat(65535-first.length)+'旅\n'+('x'.repeat(510)+'\n').repeat(3940)+'LAST-LINE';
+   window.fixtureImageData={...media,'read.txt':encoder.encode(body),'empty.txt':new Uint8Array(),
+    'oversized.txt':new Uint8Array(0),'bad.txt':Uint8Array.of(255),'changed.txt':encoder.encode(body),
+    'protected.txt':encoder.encode(body),'slow.txt':encoder.encode(body)};
+   const {r2Objects,target,current,setReady}=productFixture;
+   for(const [key,bytes] of Object.entries(window.fixtureImageData))
+    r2Objects.set(target.bucketName+':'+key,{bucketName:target.bucketName,key,displayName:key,folder:false,
+     etag:'fixture-preview',size:key==='oversized.txt'?2*1024*1024+1:bytes.length});
+   const key='fixture-portrait.mp4',size=media[key].length,operationId='fixture-c007-video',now=Date.now();
+   const destination={...target,provider:'cloudflare-r2'};
+   setReady(target.bucketName);
+   await current.recordRemoteResult({kind:'save',operationId,state:'verified',proofKind:'independent-head-version-size',
+    destination,receipt:{key,size,etag:'fixture-preview',destination}});
+   const {createHistoryStore}=await import('/src/queue/store.mjs');
+   const store=createHistoryStore();
+   await store.reconcile([{schemaVersion:1,recordId:'c007-history-video',sourceRecordId:operationId,kind:'save',
+    provider:'cloudflare',status:'verified',terminal:true,sortAt:now,updatedAt:now,requestedAt:now,terminalAt:now,
+    filename:key,etag:'fixture-preview',bytes:size,destination:{account:target.accountId,connection:target.connectionId,
+     bucket:target.bucketName,key}}]);
+   await store.close();
+  },Object.fromEntries(Object.entries(assets).filter(([name])=>/\.(webm|mp4)$/.test(name))));
+  await navigate('explorer');
+  const open=key=>page.locator('#files').getByText(key,{exact:true}).dblclick();
+  const close=()=>page.locator('#dialog .dialog-head button').click();
+  const text=page.locator('#preview-text');
+  const session=await context.newCDPSession(page);
+  await session.send('Performance.enable');
+  const heap=async()=> (await session.send('Performance.getMetrics')).metrics.find(({name})=>name==='JSHeapUsedSize').value;
+  const before=await heap(),start=Date.now();
+  await open('read.txt');
+  await page.waitForFunction(()=>document.querySelector('#preview-text')?.lastChild?.textContent.endsWith('LAST-LINE'));
+  const textResult=await text.evaluate(el=>{
+   const value=el.textContent;
+   el.scrollTop=el.scrollHeight;const bottom=el.scrollTop;el.scrollTop=0;
+   return {prefix:value.slice(0,4),split:value.slice(65535,65537),suffix:value.slice(-9),length:value.length,
+    nodes:el.childNodes.length,bottom,top:el.scrollTop,wide:el.scrollWidth>el.clientWidth,images:el.querySelectorAll('img').length};
+  });
+  assert.equal(textResult.prefix,'<img');assert.equal(textResult.split,'旅\n');assert.equal(textResult.suffix,'LAST-LINE');
+  assert(textResult.nodes<=32&&textResult.bottom>0&&textResult.top===0&&textResult.wide&&textResult.images===0);
+  assert.equal(await page.evaluate(()=>window.inertPreviewFailed),undefined);
+  assert.equal(await page.evaluate(()=>window.c007Reads.filter(row=>row.key==='read.txt').length),32);
+  checks.push({gate:'Full incremental inert UTF-8 with split code point, long line and backward scroll',state:'PASS',
+   ...textResult,elapsedMs:Date.now()-start,heapBeforeBytes:before,heapAfterBytes:await heap()});
+  await close();
+  for(const [key,notice] of [['empty.txt','This text file is empty.'],['oversized.txt','up to 2 MiB'],['bad.txt','could not be decoded as UTF-8']]){
+   await open(key);await page.getByText(notice,{exact:key==='empty.txt'}).waitFor();
+   assert(await page.getByRole('button',{name:'Download',exact:true}).isVisible());await close();
+  }
+  assert.equal(await page.evaluate(()=>window.c007Reads.some(row=>row.key==='oversized.txt')),false);
+  for(const [key,code,notice] of [['changed.txt','OBJECT_CHANGED','object changed'],['protected.txt','AUTH_REQUIRED','Log in to browse']]){
+   await page.evaluate(([key,code])=>window.c007Failure={key,code},[key,code]);
+   await open(key);await page.getByRole('alert').filter({hasText:notice}).waitFor();
+   assert(await text.isHidden());assert.equal(await text.textContent(),'');await close();
+  }
+  await page.evaluate(()=>{
+   window.c007Hold={key:'slow.txt',promise:new Promise(resolve=>window.c007Release=resolve)};
+  });
+  await open('slow.txt');
+  await page.waitForFunction(()=>c007Reads.some(row=>row.key==='slow.txt'&&row.offset===65536));
+  await close();
+  await page.waitForFunction(()=>c007Reads.some(row=>row.key==='slow.txt'&&row.id&&c007Cancelled.includes(row.id)));
+  await open('empty.txt');await page.evaluate(()=>window.c007Release());
+  await page.getByText('This text file is empty.').waitFor();assert(await text.isHidden());await close();
+  checks.push({gate:'Text limits, invalid UTF-8, changed identity, access loss and cancellation',state:'PASS'});
+  for(const [name,width,height,history] of [['fixture-video.webm',800,600,false],['fixture-portrait.mp4',320,800,false],['fixture-portrait.mp4',320,800,true]]){
+   await page.setViewportSize({width,height});
+   if(history){
+    await navigate('history');
+    await page.locator('[data-record-id=c007-history-video]').getByRole('button',{name:'Play '+name}).click();
+   }else await open(name);
+   const video=page.locator('video');
+   await page.waitForFunction(()=>document.querySelector('video')?.readyState>=1);
+   const beforeExpand=await page.evaluate(key=>c007Reads.filter(row=>row.key===key).length,name);
+   const original=await video.evaluate(el=>{
+    window.c007Video=el;el.currentTime=el.duration/3;el.volume=.27;el.muted=true;el.playbackRate=.8;
+    return {src:el.src,time:el.currentTime,portrait:el.videoHeight>el.videoWidth};
+   });
+   assert.equal(original.portrait,name==='fixture-portrait.mp4');
+   for(let cycle=0;cycle<2;cycle++){
+    const expand=page.getByRole('button',{name:'Expand video',exact:true});
+    await expand.click();
+    const restore=page.getByRole('button',{name:'Restore video view'});
+    assert(await restore.isVisible());assert.equal(await restore.evaluate(el=>el===document.activeElement),true);
+    assert(await page.locator('#dialog-title').isHidden());assert(await page.locator('[data-media-download]').isHidden());
+    const shown=await video.evaluate(el=>({rect:el.getBoundingClientRect().toJSON(),same:el===c007Video,
+     time:el.currentTime,src:el.src,controls:el.controls,paused:el.paused,volume:el.volume,mute:el.muted,rate:el.playbackRate,
+     fit:getComputedStyle(el).objectFit,fullscreen:!!document.fullscreenElement}));
+    assert(shown.same&&shown.controls&&shown.paused&&shown.mute&&!shown.fullscreen&&shown.fit==='contain');
+    assert.equal(shown.src,original.src);assert.equal(shown.time,original.time);assert.equal(shown.volume,.27);assert.equal(shown.rate,.8);
+    assert(shown.rect.height>height*.8&&shown.rect.width>=width-2);
+    if(cycle===0)await page.keyboard.press('Escape');else await restore.click();
+    assert(await expand.isVisible());assert.equal(await expand.evaluate(el=>el===document.activeElement),true);
+   }
+   await video.evaluate(async el=>{el.loop=true;await el.play();});
+   await page.getByRole('button',{name:'Expand video',exact:true}).click();
+   await page.setViewportSize({width:width+30,height:height-100});
+   assert(await video.evaluate(el=>el===c007Video&&!el.paused&&el.controls&&el.volume===.27&&el.playbackRate===.8));
+   await page.keyboard.press('Escape');
+   assert(await video.evaluate(el=>el===c007Video&&!el.paused));
+   assert.equal(await page.evaluate(key=>c007Reads.filter(row=>row.key===key).length,name),beforeExpand);
+   await page.keyboard.press('Escape');await video.waitFor({state:'detached'});
+   assert(await page.evaluate(()=>!c007Video.hasAttribute('src')&&c007Video.paused));
+   checks.push({gate:'Shelf video expansion, restoration, same node and no extra provider reads',name,width,height,history,state:'PASS'});
+  }
+ }else if(journey==='1'){
   const result=await page.evaluate(async bytes=>(await import('/tests/fixtures/screenshot-ui-journey.mjs')).firstScreenshotJourney(bytes),screenshotBytes);
   assert.equal(result.saved.length,2);
   assert(result.saved.every(row=>row.matches));
@@ -212,6 +457,45 @@ try{
   checks.push({gate:'Existing selector, committed default and independent PNG delivery',state:'PASS',
    requested:'local',actual:candidate?'local':'cloudflare',automatic:compared.automatic,discovery:compared.discovery,
    operation:compared.result.results[0],localOutputs:compared.result.saved,remoteOutputs:compared.result.remote});
+ }else if(journey==='bare-header-icons'){
+  const checkBare=async selector=>{
+   const result=await page.locator(selector).evaluate(element=>{
+    const style=getComputedStyle(element),r=element.getBoundingClientRect();
+    return {background:style.backgroundColor,image:style.backgroundImage,shadow:style.boxShadow,width:r.width,height:r.height};
+   });
+   assert.deepEqual([result.background,result.image,result.shadow],['rgba(0, 0, 0, 0)','none','none'],selector);
+   assert(result.width>=24&&result.height>=24,selector+' hit area');
+  };
+  for(const width of [320,800]){
+   await page.setViewportSize({width,height:800});
+   for(const finish of ['onyx','midnight-violet']){
+    await navigate('settings');
+    await page.locator('#onyx-finish').selectOption(finish);
+    await page.waitForFunction(f=>document.documentElement.dataset.onyxFinish===f,finish);
+    for(const selector of ['#header-more','#theme']){
+     await page.mouse.move(0,0);
+     await checkBare(selector);
+     await page.locator(selector).hover();
+     await checkBare(selector);
+     await page.mouse.down();
+     await checkBare(selector);
+     await page.mouse.up();
+     if(selector==='#header-more'){
+      await page.locator('#header-menu').waitFor({state:'visible'});
+      await checkBare(selector);
+      await page.keyboard.press('Escape');
+     }else{
+      await page.locator('#theme:enabled').waitFor();
+      await checkBare(selector);
+      if(await page.locator('html').getAttribute('data-theme')==='light'){
+       await page.locator('#theme').click();
+       await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
+      }
+     }
+    }
+   }
+  }
+  checks.push({gate:'Bare header utility icons at rest, hover, press and open menu',state:'PASS'});
  }else if(journey==='graft-surfaces'){
   const inspect=element=>{
    const style=getComputedStyle(element),rect=element.getBoundingClientRect();
@@ -234,7 +518,7 @@ try{
     window.welcomeClose=root.querySelector('button');
     window.welcomeDismissed=false;
     const {createShelfNotifications}=await import('/extension/shelf-notifications.mjs');
-    createShelfNotifications(document).showFooter('Provider detail fixture');
+    createShelfNotifications(document,{preferences:{confirmed:true,value:{},subscribe(){}}}).showFooter('Provider detail fixture');
    });
    const welcome=(await page.evaluateHandle(()=>window.welcomeClose)).asElement();
    bare(await welcome.evaluate(inspect));
@@ -281,7 +565,8 @@ try{
  }else if(journey==='first-paint'){
   evidence.firstPaint=[];
   const cdp=await context.newCDPSession(page);
-  for(const [theme,finishes] of Object.entries({dark:{onyx:'13171e',platinum:'e8edf3',gunmetal:'30363e',obsidian:'101113',azure:'101d2d'},light:{onyx:'e8edf3',platinum:'e8edf3',gunmetal:'e8edf3',obsidian:'e8edf3',azure:'e8edf3'}})){
+  const defaultDark=await page.locator('html').getAttribute('data-aesthetic-variant')==='onyx-arcade'?'191b22':'13171e';
+  for(const [theme,finishes] of Object.entries({dark:{onyx:defaultDark,platinum:'e8edf3',gunmetal:'30363e',obsidian:'101113',azure:'101d2d','midnight-violet':'09090b'},light:{onyx:'e8edf3',platinum:'e8edf3',gunmetal:'e8edf3',obsidian:'e8edf3',azure:'e8edf3','midnight-violet':'e8edf3'}})){
    if(await page.locator('html').getAttribute('data-theme')!==theme){
     await page.locator('#theme').click();
     await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
@@ -630,16 +915,12 @@ try{
   assert.deepEqual((await page.evaluate(()=>window.fixtureGoTo)).slice(-2),['google','google']);
   checks.push({gate:'Basic GO TO fallback, original two-action animation, and exact completed download bytes',state:'PASS'});
 
-  const dock=page.locator('#history-pagination-dock');
+  const dock=page.locator('#manage-slot .queue-pager');
   await page.locator('#main').evaluate(node=>node.scrollTop=0);
-  const box=await dock.boundingBox();
-  assert(box?.height>0);
-  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
-  await page.waitForTimeout(450);
-  assert.equal(await dock.getAttribute('data-revealed'),null);
-  await page.waitForFunction(()=>document.querySelector('#history-pagination-dock').hasAttribute('data-revealed'));
+  assert(await dock.isVisible());
+  assert.equal(await dock.evaluate(node=>getComputedStyle(node).pointerEvents),'auto');
   await dock.getByRole('button',{name:'Next page'}).click();
-  await page.waitForFunction(()=>document.querySelector('#history-pagination-dock input').value==='02');
+  await page.waitForFunction(()=>document.querySelector('#manage-slot .queue-pager input').value==='02');
   assert.equal(await dock.getByRole('spinbutton').inputValue(),'02');
   await dock.getByRole('spinbutton').fill('1');
   await dock.getByRole('spinbutton').press('Enter');
@@ -647,7 +928,7 @@ try{
   await page.locator('[data-history-find]').fill('fixture-35');
   await page.locator('[data-record-id=alpha-35]').waitFor();
   assert.equal(await page.locator('[data-record-id]').count(),1);
-  checks.push({gate:'History dwell, editable counter, pagination and current search',state:'PASS'});
+  checks.push({gate:'History footer hit target, editable counter, pagination and current search',state:'PASS'});
 
   await navigate('explorer');
   const files=page.locator('#files');
@@ -655,7 +936,7 @@ try{
   await videoRow.waitFor();
   await videoRow.dblclick();
   await page.locator('[data-saved-media] video').waitFor();
-  await page.getByRole('button',{name:'Immersive View',exact:true}).click();
+  await page.getByRole('button',{name:'Expand video',exact:true}).click();
   const moved=[];
   for(const expected of ['fixture-video-2.mp4','fixture-image.png','fixture-audio.wav']){
    const title=await page.locator('#dialog-title').textContent();

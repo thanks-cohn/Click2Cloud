@@ -281,6 +281,7 @@ test('Closed-Shelf notices coalesce verified outcomes and clear only the stale R
   const chrome = {runtime:{getURL:path=>path,sendMessage:async()=>false},
     tabs:{query:async()=>[{id:9,windowId:1}],sendMessage:async(_,message)=>{delivered.push(message);return true;}},
     notifications:{create:async()=>assert.fail('native success notice'),clear:async id=>cleared.push(id)}};
+  await preferences.ready;
   const notice = createClosedShelfSaveNotice({chrome,preferences,isClosed:async()=>true});
   notice.saved('google');
   notice.saved('google','first');notice.saved('onedrive','last');
@@ -303,6 +304,7 @@ test('Verified save notices select one surface and report an unavailable custom 
     tabs:{query:async()=>[{id:17,windowId:18}],sendMessage:async (tab,message)=>{
       assert.equal(tab,17);deliveries.push(message);return pageAvailable;
     }},notifications:{create:async (_,notification)=>native.push(notification.message),clear:async()=>{}}};
+  await preferences.ready;
   const notice=createClosedShelfSaveNotice({chrome,preferences,isClosed:async()=>closed,observe:code=>observations.push(code)});
   notice.saved('cloudflare','r2:1');
   await delay(165);
@@ -366,6 +368,7 @@ test('A claimed renderer with a lost acknowledgement never duplicates delivery a
       shown.push({id:message.id,window:message.windowId});
       return new Promise(resolve=>{late=resolve;});
     }},notifications:{create:async()=>fallback.push(true)}};
+  await preferences.ready;
   const notice=createClosedShelfSaveNotice({chrome,preferences,isClosed:async id=>id===7?closed:true});
   notice.saved('dropbox','late');
   await delay(850);
@@ -400,6 +403,7 @@ test('The delivery engine follows a Shelf opening to the custom Shelf surface',a
     return message.surface==='shelf';
   }},tabs:{query:async()=>[{id:1,windowId:2}]},
   notifications:{create:async()=>surfaces.push('native')}};
+  await preferences.ready;
   const notice=createClosedShelfSaveNotice({chrome,preferences,isClosed:async()=>closed});
   notice.saved('dropbox','surface-change');
   await delay(185);
@@ -422,6 +426,7 @@ test('each window claims its own custom notice, and an unrelated window cannot c
       rendered.push([message.windowId,message.id]);
       return true;
     }},notifications:{create:async()=>assert.fail('native success notice')}};
+  await preferences.ready;
   const notice=createClosedShelfSaveNotice({chrome,preferences,isClosed:async()=>true});
   notice.saved('google','window-one');
   focusedWindow=2;
@@ -429,4 +434,59 @@ test('each window claims its own custom notice, and an unrelated window cannot c
   await delay(200);
   assert.deepEqual(rendered.sort(),[[1,'window-one'],[2,'window-two']]);
   await preferences.update(value=>({...value,notifications:false}));
+});
+
+test('REDOWN-NOTICE-ISOLATION: saved preferences fail closed without waiting or replaying a cold offer',async()=>{
+  const storage=memoryStorage();
+  const get=storage.local.get;
+  let allowRead;
+  storage.local.get=async (...args)=>{await new Promise(resolve=>{allowRead=resolve;});return get(...args);};
+  const preferences=createVisualFeedbackPreference(storage);
+  const delivered=[];
+  const presenter=createClosedShelfSaveNotice({chrome:{runtime:{sendMessage:async m=>{delivered.push(m);return true;}},
+    tabs:{query:async()=>[{id:8,windowId:4}]}},preferences,isClosed:async()=>false});
+  assert.deepEqual(presenter.offer({type:'verified-save',provider:'local',id:'cold'}),{state:'suppressed'});
+  await tick();
+  assert.deepEqual(delivered,[]);
+  allowRead();
+  await preferences.ready;
+  assert.deepEqual(presenter.offer({type:'verified-save',provider:'local',id:'cold'}),{state:'duplicate'});
+  const ready=presenter.offer({type:'verified-save',provider:'local',id:'ready',distinct:true});
+  assert.equal(ready.state,'admitted');
+  assert.equal((await ready.completion).state,'rendered');
+  await storage.local.set({[visualFeedbackKey]:{notificationMaster:false}});
+  assert.deepEqual(delivered.map(message=>[message.id,Boolean(message.stop)]),[['ready',false],['ready',true]]);
+});
+
+test('REDOWN-NOTICE-ISOLATION: stalled renderer offers are bounded, never replayed and recover when browser work settles',{timeout:4000},async()=>{
+  const preferences=createVisualFeedbackPreference(memoryStorage());
+  await preferences.ready;
+  const renderer=[],query=[],observed=[];
+  let stalled=true;
+  const presenter=createClosedShelfSaveNotice({chrome:{runtime:{sendMessage(message){
+    if(message.stop)return Promise.resolve();
+    if(!stalled){renderer.push({message});return Promise.resolve(true);}
+    return new Promise(resolve=>renderer.push({message,resolve}));
+  }},tabs:{async query({windowId}){query.push(windowId);return [{id:windowId+100,windowId}];}}},
+  preferences,isClosed:async()=>false,observe:code=>observed.push(code)});
+  const offer=i=>presenter.offer({type:'verified-save',provider:'google',id:'burst-'+i,distinct:true,origin:{windowId:i+1}});
+  const admitted=Array.from({length:8},(_,index)=>offer(index));
+  assert(admitted.every(event=>event.state==='admitted'));
+  for(let i=8;i<40;i++)assert.deepEqual(offer(i),{state:'suppressed-overload'});
+  assert.deepEqual((await Promise.all(admitted.map(event=>event.completion))).map(event=>event.state),Array(8).fill('failed'));
+  assert.equal(renderer.length,8);
+  const whileChromeIsStalled=offer(40);
+  assert.equal((await whileChromeIsStalled.completion).state,'suppressed-overload');
+  assert.equal(renderer.length,8);
+  assert.equal(observed.filter(code=>code==='CUSTOM_NOTICE_OVERLOAD').length,1);
+  stalled=false;
+  renderer[0].resolve(true);
+  await tick();
+  assert.equal((await offer(41).completion).state,'rendered');
+  assert.equal(renderer.length,9);
+  assert.equal(renderer.at(-1).message.id,'burst-41');
+  assert.deepEqual(offer(12),{state:'duplicate'});
+  for(const item of renderer)item.resolve?.(true);
+  await preferences.update(value=>({...value,notificationMaster:false}));
+  assert.equal(query.length,10);
 });

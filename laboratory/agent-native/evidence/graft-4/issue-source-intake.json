@@ -1,0 +1,2734 @@
+{
+  "schemaVersion": 1,
+  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+  "markdownDenominator": 638,
+  "coverage": "All pinned Markdown screened for issue-root, risk/bug/issue filenames and headings. Signals are leads. No guessing status, deduplication or cause from words. Does not screen binary documents, comments, work orders without matching headings, or narrative issue claims without matching anchors.",
+  "items": [
+    {
+      "path": "1.0.4/BASELINE.md",
+      "blob": "60f28b48db2153f1a6527959ebf0e256038748ea",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "1.0.7/PERSISTENCE_PROPOSAL.md",
+      "blob": "adef7e65ee35fd082d996da023846e55397ba7e3",
+      "signals": [
+        "closed",
+        "duplicate",
+        "reopened",
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "1.0.7/scouting/RECONNAISSANCE.md",
+      "blob": "43e1fff7e8682a36a08259edbd3ff7a76320be01",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "1.0.7/scouting/phase-2/REPAIR-RISK-ASSESSMENT.md",
+      "blob": "4b65e101173094a0983d0211a371177b715cffe1",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "1.0.7/scouting/phase-2/TEST-COVERAGE-AUDIT.md",
+      "blob": "0c7bd95cc05930f23d07b81302f0a0245e9aa1ce",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "1.0.8/NEXT-CODEX-RELIABILITY.md",
+      "blob": "6a0ef3745f965be363d5ff92c6f4a32766f84ef5",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "1.0.8/SCREENSHOT-CAPTURE-GRAFT.md",
+      "blob": "db950cc95b10badf205e6aaf6e781130dfe6bbe0",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "1.0.9/RULE-CONFLICTS.md",
+      "blob": "7db9c6ab30cdc815b51abb3229fc95e64fc6b1ad",
+      "signals": [
+        "deferred"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "1.0.9/TRANSFERS.md",
+      "blob": "994d763ad825dc03a3944c708891bc68cb5c145d",
+      "signals": [
+        "deferred",
+        "reopened"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.23.2026/CHANGE_REQUEST_0326_HEADER_REMOTES_EXPLORER_PARITY.md",
+      "blob": "2b6aafdda3e8a1c2434603c7c5d2c330da2beccb",
+      "signals": [],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.23.2026/CODEX_REQUEST_QUEUE_AND_UX.md",
+      "blob": "e703027036a3f388a55be73c8ae4d01692b27e98",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.23.2026/FINAL_CONSISTENCY_AUDIT.md",
+      "blob": "95dc3c06994eebb7033b73e30b7f156676464a3e",
+      "signals": [
+        "deferred",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.23.2026/queue-final.md",
+      "blob": "87540432cb46a403714a8017f38c420940cd67b8",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.24.2026/next-codex-reqeust-11.24.2026.md",
+      "blob": "43a6c3ef11d05df918ed1fea5c557275c0cd4151",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/ALPHA_MASTER_EXECUTION_ROADMAP.md",
+      "blob": "92f934d35910ab77422d837d87528a1fe95179ab",
+      "signals": [
+        "closed",
+        "deferred",
+        "reopened",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/ALPHA_SKILLS_AND_ACCEPTANCE_CHECKLIST.md",
+      "blob": "698da939c3ddbab33b035ade8c0461702ec7fa16",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "reopened",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/REDOWN_0331_CODEX_REQUEST.md",
+      "blob": "d0ee16d3b7d669e38372388976dd3757b68b2f87",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/alpha-three-runs/01-reliability-foundation/CODEX_REQUEST.md",
+      "blob": "c2cea2c8bacc5e9628d62c62b7bff537db262793",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "reopened"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/CODEX_REQUEST.md",
+      "blob": "2f0e8459e9338523e07bfe862f1cf5b56d55de01",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "reopened",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 18,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/HANDOFF.md",
+      "blob": "2504a3b4e73086b9379acdaacf67cc924dc79d51",
+      "signals": [
+        "closed",
+        "reopened"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/PART_2B_P0_ALWAYS_READY_WORKER_DIRECTIVE.md",
+      "blob": "fd0c01dcf184814b9118a15fcfc3710e5bd3ec79",
+      "signals": [
+        "closed",
+        "duplicate",
+        "reopened"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/alpha-three-runs/03-commercial-alpha-release/CODEX_REQUEST.md",
+      "blob": "aaee959031399303caa55965334968421781266d",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "reopened",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/live-python-lab/CODEX_REQUEST.md",
+      "blob": "729dff3fffe9af282a8c7964b048c6f1589da07d",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/python-lab-live-repair/CODEX_REQUEST.md",
+      "blob": "1e8f46accb87beecdd303077bf125d8ae6835452",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/python-lab-live-repair/ROOT_CAUSE_AND_BASELINE.md",
+      "blob": "d1f872dbc3f3c50b81042a721ab4064c9a1f604d",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/upload-recovery/CODEX_REQUEST.md",
+      "blob": "8d48292827a532e12c0a8d8b3c831f4d312710ec",
+      "signals": [],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.25.2026/upload-recovery/legacy-lab/tools/lab/README.md",
+      "blob": "5d504fbaa364fd866139abf34ae2b8be7e70ec9e",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "11.26.2026/fixture-library/CODEX_REQUEST.md",
+      "blob": "1a512b25ce147c0aba0e932e4f67ea5b23cd5f05",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 8,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "IMPORTANT/UNIVERSAL_AGENTIC_TEST_CORPUS_AND_PIPELINE.md",
+      "blob": "22eb05c78a86d67c6f32bf6f41945b66ade2d34d",
+      "signals": [
+        "closed",
+        "deferred"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_CONNECTED_BUT_EXPLORER_SETTINGS_CONFIG_RECORD_MISSING_2026-11-08.md",
+      "blob": "586f746277e317b71c8ef026358d3673cd37a051",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-9D062C963C"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_CRITICAL_NARROW_BUCKET_ROOT_MISSING_FROM_NESTED_RIGHT_CLICK_MENU_2026-11-14.md",
+      "blob": "8e04995621b7d712f8cd1549dc0b51b16bce6a87",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-807B341584"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_DEPTH_NATIVE_MENU_CLICK_NO_SAVE_NO_VISIBLE_RESPONSE_2026-11-13.md",
+      "blob": "ad8f5be96798c74901c6f173c527b8737dc7b77a",
+      "signals": [],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-0F280D767F"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_DEPTH_SINGLE_BUCKET_BRANCH_AND_NESTING_MISSING_2026-11-09.md",
+      "blob": "ba48520aec83260a780c01a278dd19e5aaa8cb9e",
+      "signals": [
+        "reopened"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [
+        "C2C-LEGACY-9A60176065"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_EXPLORER_CONTEXT_MENU_LATENCY_AND_RESPONSIVENESS_2026-11-07.md",
+      "blob": "8880a2d18e2023694b5cb439ab3e4ba158ce045a",
+      "signals": [
+        "closed",
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-BE8BA1F150"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_FLAT_CLOUDFLARE_WRONG_BUCKET_IMAGES_2026-11-19.md",
+      "blob": "f3f3abb4988ba7df708a3d7d78ff4d9483acfad0",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-ABA14BB46A"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_POTENTIAL_FALSE_VERIFIED_SAVE_WRONG_DESTINATION_STATUS_CONFLICT_2026-11-17.md",
+      "blob": "608172d8be79bf22f712e1019d9c68f87de560ec",
+      "signals": [],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-3B6968C69B"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_RIGHT_CLICK_SAVE_ACTION_GENERIC_OPERATION_FAILED_2026-11-12.md",
+      "blob": "6b18b690f0aabdc2765afd9ee04d0b04ab7e0506",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-B5A8FFAE1D"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_SHELF_BOOT_LOGIN_FAILURE_REMOTES_FIRST_2026-11-08.md",
+      "blob": "5904446a590bf041f47164ba5a55503458547521",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-75997FD5F6"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P0_WHOLE_SHELF_EXPLORER_LATENCY_STUTTER_REDOWN_PARITY_PLUS_2026-11-08.md",
+      "blob": "a5b3b23947500ddb8846d2ebe9a586481e4def9f",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-DE8C778349"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P1_DEPTH_DESTINATION_WORKER_SETUP_REQUIRED_2026-11-13.md",
+      "blob": "eef1276d952d7452ddc6f66e0ab97e88310048db",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-58665088BE"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P1_EXPLORER_CONDENSED_TOOLBAR_NAVIGATION_ONLY_2026-11-09.md",
+      "blob": "b90e68643a0f46364f93e48e7c24e845cb05ebf1",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-0A2EFC3865"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P1_EXPLORER_FILENAME_SEARCH_HIDDEN_DESPITE_EXPANDED_TOOLBAR_SPACE_2026-11-18.md",
+      "blob": "450aeddf67089d3506aa53107ae97943bee9517a",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-DF3DCF852D"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P1_EXPLORER_GRID_VIEW_HAS_NO_IMAGE_THUMBNAILS_2026-11-08.md",
+      "blob": "30eaeeac9d7024059133400c8831b7865e46010c",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-A906245646"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P1_EXPLORER_IMAGE_PREVIEW_DISPLAYS_OK_INSTEAD_OF_IMAGE_2026-11-08.md",
+      "blob": "ede4e910323b4daf275bc08265e4daf110d934aa",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-059D8E1A6D"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P1_FULL_SUITE_INTERMITTENT_DEPTH_GENERATION_AUTHORIZATION_2026-11-14.md",
+      "blob": "1a277d61d26bbfe8103112c3296bf36d4ff43c20",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-D35CC100E2"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P1_NARROW_2D_DUPLICATE_ACCUMULATION_TRASH_UNRESPONSIVE_2026-11-13.md",
+      "blob": "4354c367d18267bf9ae62cd34db5bf7c47fdd2c1",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-C54C1A695D"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P1_SIMPLE_DESTINATION_WORKER_SETUP_REQUIRED_AFTER_DEFAULT_2026-11-16.md",
+      "blob": "9cf9a66b9cad327d58de1a44d8a31287ce9e4556",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-AE8E2C2228"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P1_WHOLE_CLOUD_CRAWLER_STALLED_CHECKPOINT_DISAGREEMENT_2026-11-15.md",
+      "blob": "0dea046f631f2353b4bbccb43c3d6739ee505d81",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-03EBE63147"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P2_DEPTH_SHOW_IN_CHROME_SWITCH_ALIGNMENT_2026-11-13.md",
+      "blob": "da44876e948f4805d2e1e5a6de8a6039facb193c",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-2F51DDEDA1"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Bugs/P2_DEPTH_VISIBILITY_DELETE_BUTTONS_OVERSIZED_2026-11-13.md",
+      "blob": "053efd0fd3ecf9c751c5546a4cc968f49b64efd3",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-00F7C96B71"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P0_RIGHT_CLICK_INDEPENDENT_MODE_DISPLAY_AND_ROW_VISIBILITY_2026-11-09.md",
+      "blob": "bfdc2a79d390d685d7ca2d1fce33147ee701f288",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-7D49D46709"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_CLOUDFLARE_NARROW_BUCKET_LABEL_VISIBILITY_REDOWN_EXCEPTION_2026-11-13.md",
+      "blob": "a3bc5845cc8eecd1baea2df175378326b1559d03",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-B0C8975776"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_DAILY_CHROME_EXTENSION_ICON_BADGE_2026-11-19.md",
+      "blob": "2ec9c5598aa490cf1c201fb7f93cfef426205714",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-0C85ED0C56"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_DEBUG_DOWNLOADS_MORE_SECTION_2026-11-19.md",
+      "blob": "481ee7c6ea34222eeebca447923c1fdf6bd8da82",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-DA0DAD2D52"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_DEPTH_DESTINATIONS_MANAGER_NO_MAKE_DEFAULT_2026-11-09.md",
+      "blob": "5a627c121c1da85ee4fed802aa77ee9d40e8d372",
+      "signals": [],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-4B74F790C8"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_DESTINATIONS_MANAGER_COMPACT_DIVIDED_ROWS_NO_DIAGNOSTIC_BANNER_2026-11-09.md",
+      "blob": "c4dccacc3f6f279b7141d662d27f41d578a45bff",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-4F2CCC9978"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_DESTINATIONS_SHOW_IN_CHROME_CHECKBOX_ROW_2026-11-18.md",
+      "blob": "e1c6dddfe67d02c9f766a7ef2294e629c628800c",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-E8F6F7BDD2"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_EXPLORER_FILENAME_SEARCH_POPOUT_SHORTCUT_2026-11-18.md",
+      "blob": "f59edff7588631b356176b1fe9893dbf1af809fb",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-E276E45F4D"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_EXPLORER_SINGLE_MANAGER_ADDRESS_FIELD_AND_GRID_VIEW_2026-11-07.md",
+      "blob": "418363bc9bc659f6ae13169480d9f02d921e6738",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-695EAD15A6"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_GALLERY_PREVIEW_REMOVE_CAPTION_AND_DOUBLE_CLICK_RENAME_2026-11-18.md",
+      "blob": "e7c6fc1d8943307eb4dc4a706bf0ca83ed161a50",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-D0FBF4B8F3"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_MANAGE_DESTINATIONS_EXPLICIT_SAVE_BUTTON_2026-11-12.md",
+      "blob": "2da3f7d0cd0dbb82c5299c013fa10904b0e8ab53",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-6D18DD2B1A"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_MINIMAL_REMOTES_HIDE_SETUP_AND_DUPLICATE_CLOUDFLARE_TITLE_2026-11-19.md",
+      "blob": "4c615a0f31070772be78c0b70bd2b11ff1f650b6",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-710165B6C2"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_REMOTES_TAB_MUST_NOT_SHOW_EXPLORER_LEFT_NAVIGATION_PANEL_2026-11-08.md",
+      "blob": "4923e08d28d54290b190dc78e26f3ab431891d0c",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-D4B8034251"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/Issues/P1_USER_EDITABLE_KEYBOARD_SHORTCUTS_IN_SETTINGS_2026-11-19.md",
+      "blob": "149fc03244778b3c141db61ac6986c50aa2953da",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-E60C4314E8"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/README.md",
+      "blob": "9240675977425fe55fe834fd33184a6ad9412e33",
+      "signals": [
+        "deferred",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "Issues_and_Bugs/fixes-11202026.md",
+      "blob": "cc408f340e1bd3c1a7857ca0a479ae2d62e5b78e",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-7AA65AB640"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Issues_and_Bugs/provider-connected-but-right-click-save-unauthorized.md",
+      "blob": "e06c35800080244c0f712c1e8a4504be96523de5",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-EB3E83E1FD"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "NEED_TO_DO/2026-11-05_EXPLORER_ADD_TO_RIGHT_CLICK_TWO_TAB_POPUP.md",
+      "blob": "a2824e333d194ea893345175d5b11925287dabe9",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "P0-safety-risk-register.md",
+      "blob": "952f9e623c289d368a34aae4a506b828a0c01c4f",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-523EC70DFE",
+        "C2C-RISK-0324-01",
+        "C2C-RISK-0324-02",
+        "C2C-RISK-0324-03",
+        "C2C-RISK-0324-04",
+        "C2C-RISK-0324-05",
+        "C2C-RISK-0324-06",
+        "C2C-RISK-0324-07",
+        "C2C-RISK-0324-08",
+        "C2C-RISK-0324-09",
+        "C2C-RISK-0324-10"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "Project_direction/CRITICAL_OAUTH_READINESS_SEPARATE_GO_TO_RECONNECT_2026-11-12.md",
+      "blob": "e16c5c5918ca428f3822f723a29c799b53b91a8b",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "Project_direction/FLIGHT_RECORDER_INDEPENDENT_RIGHT_CLICK_GRACEFUL_RECOVERY_2026-11-12.md",
+      "blob": "23c50f6cfbb083d7dffa4c473864e62edb38798e",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "aesthetic-ideas/ADVANCED_THEME_SWITCH_ANIMATION_MODULE_2026-11-21.md",
+      "blob": "38576826a562651fbcb313225bc8f103736df663",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "architecture/go-to-login-refresh.md",
+      "blob": "a456a9676d4e428fcea7e00a27fd8cb161ca69b0",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "bugs-and-issues/README.md",
+      "blob": "77f36719c164c525eba5739e51ea68464af5c282",
+      "signals": [
+        "closed",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "bugs/CRITICAL/P0_DESTINATION_PERSISTENCE_REAUTH_EXPLORER_STARTUP_2026-11-07.md",
+      "blob": "fc236e7d2452af35f09b692effb1231c2baf2796",
+      "signals": [],
+      "matchingHeadings": 2,
+      "mappedRecords": [
+        "C2C-LEGACY-FC8DC37FE0"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "bugs/CRITICAL/P0_EXPLORER_FILE_LEFT_CLICK_RIGHT_CLICK_FREEZES_UI_2026-11-06.md",
+      "blob": "4daf1312147178850f85f5c32331e7f64bbf2244",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-LEGACY-F00CAB5127"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "codex-next-1248-11212026.md",
+      "blob": "bc00140d8adc643b9d082bd149e0af5a8819783e",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex-request-2026-11-21.md",
+      "blob": "e83f9915b21713aafbcbf9130beea23205016daf",
+      "signals": [],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex-request-redown-alpha-cloudflare-first-graceful-degradation-2026-11-21.md",
+      "blob": "b69014d809fa2dcdfc41bd1d4628e8e3758e8fd2",
+      "signals": [
+        "closed",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 7,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex-request-redown-basic-95pct-click-once-save-2026-11-22.md",
+      "blob": "9fd76fd4ce10948c00beef81833282e52e6a15d3",
+      "signals": [
+        "closed",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex-request-redown-provider-reliability-safe-transplant-2026-11-22.md",
+      "blob": "0bb58735340ef1327cc042f58997adc110c2f95f",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex-timestamp-latets.md",
+      "blob": "7229f19f0d4cc9124a3877d3b63407faf4874744",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_IMPLEMENT_NOW_REPAIR_MANDATE.md",
+      "blob": "cff177f0b508c7a2bb81ea1e98707c979b3b0d47",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_LIVE_PLAN_MISSING_FIX_CODEX_REQUEST.md",
+      "blob": "a2a7b614ed698856a3a5d9a2137eb2805e4eb9b1",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_CLICK_SAVE_REPAIR_REQUEST.md",
+      "blob": "8f5026fa7d099df09aa06b0a806bd7a1454d7f40",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_REPAIR/AUDIT.md",
+      "blob": "75cbff04e1992b004d93735ed366092c5b723db4",
+      "signals": [
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_REPAIR/FIXES.md",
+      "blob": "fee39a5a1b80a4fae5a09c69001ee1baab02a2f2",
+      "signals": [],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_REPAIR/OPERATOR_VERIFICATION.md",
+      "blob": "8d8390ea0e5028989879bb5f75eeed27433db8c9",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_REPAIR/REMAINING_GAPS.md",
+      "blob": "8baecf4a863fc9103ded1de4405abf83b94db4c4",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_REPAIR/REPRODUCERS.md",
+      "blob": "e9c857324c54f1025b541288c72fe4063ac15f8d",
+      "signals": [],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_REPAIR/SCORECARD.md",
+      "blob": "8f2f34d8ee3452a67a58cda414938f41a924c46f",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_REPAIR/TEST_RESULTS.md",
+      "blob": "9d2ae048ca8d7900fe1c79c9810633f48831b105",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_SHIPPED_VERIFICATION.md",
+      "blob": "e7ad3ff7e1bc7beaf35b37823e9d4357db56b235",
+      "signals": [],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_P0_SHIP_WORKING_RIGHT_CLICK_NOT_A_PLAN.md",
+      "blob": "09eb0421cc00daebbd67f394e4e7ededdf7cdeab",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_WORKING_FIRST_IMPLEMENTATION/FIXES_AND_VERIFICATION.md",
+      "blob": "914e6f9c0740f3cbb881311fef0b85559219a7e3",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_WORKING_FIRST_REVIEW/EVIDENCE_AND_VERIFICATION.md",
+      "blob": "698811fe08119e9ee23dcb7490ab77b3e2470abe",
+      "signals": [],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/DEPTH_WORKING_FIRST_REVIEW/INITIAL_PROPOSAL_DEFICITS.md",
+      "blob": "d5cc7c839af12097e082a7c19d4472c0ed5e42ed",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/P0_ALL_MODES_TRASH_BUTTON_REPAIR_REQUEST.md",
+      "blob": "0f0eedc3f1d74fcd92e55b4771f29544054086ab",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/P0_APP_WIDE_RESPONSIVENESS_SILENT_DEBUG_LOGIC2REAL_AUDIT.md",
+      "blob": "99860e597d558d438fc2f7d0d46833271c76c732",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/P1_INDEPENDENT_RIGHT_CLICK_RECORDER_100K_RAW_SECURE_REDOWN_LESSONS_CODEX_REQUEST.md",
+      "blob": "24593f8e308bbc78f29f022a6f84ff4a87d674e9",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.13.2026-0355/REQUEST.md",
+      "blob": "72139e7b6836e77edd11e7b6a626a09946440f24",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.14.2026/P1_IMPLEMENT_PORTABLE_MENU_MANIFEST_SETTINGS_EXPORT_IMPORT_AND_CLOUD_LOCATION_BINDING.md",
+      "blob": "b4fe8b5387c4f5e7f59ad8431cc1a3bfc56b2af7",
+      "signals": [
+        "closed",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.14.2026/P1_IT_WORKS_NOW_MAKE_IT_FLY_NARROW_BUCKET_HIERARCHY_SAVE_HERE_SPEED_DEPTH_RELIABILITY.md",
+      "blob": "70851131c508fcded943b9e6b4011259ae72d91a",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.14.2026/P1_RECORDER_FIRST_BEST_EFFORT_SEQUENTIAL_REPAIRS.md",
+      "blob": "41c01c3995e4fa0e8418ec0c1e10000ed07ab67e",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.14.2026/P1_SEQUENTIAL_DEPTH_THEN_RECORDER_ONE_CLICK_EXPORT_AND_TRUTHFUL_TRACE.md",
+      "blob": "1cef03109e5a7a30cdc0244df77f9f69e63fc870",
+      "signals": [
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.14.2026/P1_TWO_PHASE_CHROME_MV3_RECORDER_AND_FULL_SUITE_RELIABILITY_CODEX_REQUEST.md",
+      "blob": "fb1603dbc5201677a56840c952d1f36c6a35f5a6",
+      "signals": [
+        "closed",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.14.2026/P1_V2_TWO_TIER_NONBLOCKING_RIGHT_CLICK_DIAGNOSTICS_CODEX_REQUEST.md",
+      "blob": "163ebc2711c804b7088ff3c1debde7e3e90ea19b",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.14.2026/P1_WINDOWS_DEPTH_CAPABILITIES_TYPEERROR_MINIMAL_FIX.md",
+      "blob": "38293fd55269f7fb5a610093145c58ef18c4335f",
+      "signals": [
+        "superseded"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.15.2026/CLICK2CLOUD_CUSTOMER_UX_HISTORY_PROVENANCE_PERFORMANCE_CODEX_REQUEST.md",
+      "blob": "4b126ef89474f9d3e8196ca1a940ebb9a7dc1e31",
+      "signals": [
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.15.2026/CLICK2CLOUD_NEXT_CODEX_RUN_URLS_AESTHETIC_HISTORY_AND_EXPLORER_FIX.md",
+      "blob": "064262d1b15f906459f0c7b67718c3131222df0e",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.15.2026/P1_EXPLORER_GET_URL_DOMAIN_AND_IMMEDIATE_DIRECTORY_TXT_EXPORT_CODEX_REQUEST.md",
+      "blob": "dcb675a5bb785f3d2340e84febef5eb935226ebc",
+      "signals": [
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.16.2026/CODEX_P1_SIMPLE_DESTINATION_REDOWN_CROSS_REPO_PHASE1.md",
+      "blob": "e647b19d4e8d53680ef5f844dc1941a690f77a3f",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.16.2026/P1_PORTABLE_HISTORY_MANIFEST_AND_RESTORE.md",
+      "blob": "346d1ada0666a451aeb4e89d1d31d53ff305f6ae",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.17.2026/CODEX_P0_MISSING_FILE_FALSE_SUCCESS_TARGET_RECEIPT_CORRELATION.md",
+      "blob": "7be7ba4754fed8bfaca7367b560f1fb7813e3985",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/11.18.2026/REDOWN_TO_CLICK2CLOUD_RELIABILITY_CONSOLIDATION_CLICK_AND_DONE.md",
+      "blob": "6712c87f3bbdf9b126d9aa64691579516d4fa4d0",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/CODEX_NEXT_RIGHT_CLICK_COMPOSITION_AND_VISIBILITY_2026-11-09.md",
+      "blob": "dfe7bff5a646f619a16f94f88b8991f3ca06641c",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/alpha-base-.7+1/CODEX_REQUEST.md",
+      "blob": "9e19cfccbc688c9ae37a16f966ceef251fdc6f4f",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/alpha-base-.7+2/CODEX_REQUEST.md",
+      "blob": "53b8e73ff815d436cb29c2e7eac9696a41bdcb9d",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/alpha-base-.7+3-readiness-previews/CODEX_REQUEST.md",
+      "blob": "964e1b54ceb752c5c405808fb95baf5aba60959e",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/alpha-base-.7+3-readiness-previews/FAULT_SEGMENTATION_AND_GRACEFUL_DEGRADATION.md",
+      "blob": "e36c5a0012b3b6586548d02fcc2c9f99a420997d",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/redown-0.3.34-functionality-first/CODEX_REQUEST.md",
+      "blob": "01e5ea3d1a283c9eb098dab344742f8058ca3c35",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/redown-3.34.2b/CHANGE_LEDGER.md",
+      "blob": "a52cbe2adfa3f5a44fc9754c90f0192b1f5c77ba",
+      "signals": [
+        "closed",
+        "deferred"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/redown-3.34.2b/CODEX_REQUEST.md",
+      "blob": "4e546f941418f8dd2eaf1a622bae9b26abd61cb3",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/redown-3.34.4/CODEX_REQUEST.md",
+      "blob": "2b1897cfbaca0b87815f33433ec1be977d14180e",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/redown-3.34.7-part-1-cloud-destinations/AUDIT.md",
+      "blob": "ea20fe79576c409d2696e6d15383d9a09e78fdd0",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/redown-3.34.7/HANDOFF.md",
+      "blob": "4d968332177083772966bc88dea7043162812ce6",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/redown-3.35.1/BASELINE.md",
+      "blob": "dd4178432125696bac25c3c157f8d8e3d33157ff",
+      "signals": [
+        "closed",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "codex/redown-3.35/CODEX_REQUEST.md",
+      "blob": "00ecc1f6ccf128daa4d98ca276198d411568d16d",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "delta-ledger.md",
+      "blob": "63d36eb9645142eea0bb6db4d456e313fe21bba9",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 5,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "delta.md",
+      "blob": "16bab786d69e41472c52169e6d8ed2cd92dd0ce0",
+      "signals": [
+        "closed",
+        "deferred"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_AUTONOMOUS_V3P1_RUNBOOK.md",
+      "blob": "6ca33dd36e9efadbb398c3e3edcde1750bc276fa",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_BUILD_REAL_V3_PLUS_ONE_NOW.md",
+      "blob": "28e7a0fc6ead7ea58131b5cf04adfe5fe0e90fb9",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 5,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_EXPAND_GOLDEN_500_TO_1000_AND_VALIDATE_V3P1.md",
+      "blob": "ed29c17fe91980ecb23290d4fefa46625fea8a19",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_GLACIARING_IMPLEMENTATION_REQUEST.md",
+      "blob": "e48432c004662a092c655ac2f9e454bf8f9b7290",
+      "signals": [
+        "deferred",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_MASTER_2026-11-07_SINGLE_ENGINE_REDOWN_PARITY_AND_WORKINGS.md",
+      "blob": "6d716e92fe8826abebaf7cfff9ed7b767a870183",
+      "signals": [
+        "duplicate",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_NOV06_RULE_CONFLICT_AUDIT_AND_HANDOFF.md",
+      "blob": "578951c07e510b3386f2b384b92836f97d4c6fb4",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_NOV06_STRICT_NATIVE_MENU_AND_EXPLORER_PARITY_30MIN.md",
+      "blob": "5ab6f5c6289f512935653d8bf84091230f46cbd7",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 5,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_P0_BUILD_SCAFFOLD_V3P1_AGENT_READY.md",
+      "blob": "c9fa76ce5c89b50128bed7fa5551a9b2418b2302",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_P0_EXPLORER_CONTEXT_MENU_PROGRAMMATIC_PARITY.md",
+      "blob": "09ba233f8031ad3179c4cd2fe95bdc1566ae4869",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 5,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_P0_IMPLEMENT_REAL_RIGHT_CLICK_NO_PROTOTYPE_LIMITS_2026-11-06.md",
+      "blob": "1e7dc55a4547d4bf952b91723adfcc8ef61b43cd",
+      "signals": [
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_P0_REDOWN_RIGHT_CLICK_LOGIN_FALLBACK_SETTINGS_2026-11-07.md",
+      "blob": "fb0a6cf56ad9f44b2a2387c9ebdabc37515e8496",
+      "signals": [
+        "deferred",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_P0_RIGHT_CLICK_FORENSIC_AUDIT_NO_ARTIFICIAL_LIMITS_2026-11-06.md",
+      "blob": "5054562b96677bca8a84e96426652f14efa3df7d",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_P0_SCAFFOLD_FIRST_DEBUG_API_SURROUNDS_PRODUCT.md",
+      "blob": "da5e73a67c5e2e886c9bdb8b288ba003d9fcc629",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_P0_SIMPLE_RIGHT_CLICK_LOGIN_OR_SAVE_POPUP_2026-11-07.md",
+      "blob": "7189d1b614395263e99acb30edbea60587158583",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/CODEX_SMALL_MILESTONES_TO_SURPASS_REDOWN_2026-11-06.md",
+      "blob": "25cad6ccf08824422208204fc19e622a5c7e829b",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/audits/CLICK2CLOUD_P0_RIGHT_CLICK_FORENSIC_REPORT.md",
+      "blob": "f76b46a95b4e30821cbf0dc23e096ef2dd434ae7",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/engineering-vision/AGENT_NATIVE_ENGINEERING_VISION.md",
+      "blob": "bb1500077652e0311479e5d07aaa4d8cdb545e0f",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/engineering-vision/PERMANENT_ENGINEERING_VISION.md",
+      "blob": "e96b0ad4c18abdd01859ca5b31b31455dcb02a1d",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/engineering-vision/README.md",
+      "blob": "e95e43941b80fc91428d20681a7f44dfd2fb83eb",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/engineering-vision/SPEED_OF_TRACING_TO_ISSUE.md",
+      "blob": "8e375464340567e0a7f8ee073854c0af1137325d",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/engineering-vision/VERIFIED_BEHAVIORAL_TABLES.md",
+      "blob": "90fb5284c5468facf4048076346182c650781653",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/engineering/graft-4-integration-risk-audit-2026-12-08.md",
+      "blob": "08927ba83009d2bf17fa1f398b20a0f348121b99",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 6,
+      "mappedRecords": [
+        "C2C-CF-PREPARING",
+        "C2C-SAVE-NOTICES",
+        "C2C-CLUDDY-BOUNDARY",
+        "C2C-CLUDDY-BOUNDARY",
+        "C2C-CAMERA-GEOMETRY",
+        "C2C-CLUDDY-PERFORMANCE",
+        "C2C-CLUDDY-BOUNDARY",
+        "C2C-CLUDDY-PACKAGE",
+        "C2C-MANIFEST-PLAN",
+        "C2C-MIDNIGHT-RAILS",
+        "C2C-AUTHORITY-DRIFT"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "docs/engineering/p0-cloudflare-root-save-readiness-audit-2026-12-08.md",
+      "blob": "5d930e2ce75ca2326e2b5084e1396a537f0aa051",
+      "signals": [
+        "duplicate",
+        "reopened",
+        "resolved"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [
+        "C2C-CF-PREPARING",
+        "C2C-SAVE-NOTICES"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "docs/evidence/CLICK2CLOUD_P0_LIVE_ACCEPTANCE.md",
+      "blob": "b985843962a0cf2e8d11bee480ecef0bcb9fb9a2",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/CLICK2CLOUD_P0_REAL_RIGHT_CLICK_REPAIR.md",
+      "blob": "9ccbc3a68d2c606d2971c95ae9ae14db834ff4c2",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/ENGINE_API_IMPLEMENTATION.md",
+      "blob": "aab33d6abc444e30e389c426d9e8cadb0f14f4f6",
+      "signals": [
+        "closed",
+        "duplicate",
+        "reopened"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/NOV06_NATIVE_MENU_EXPLORER_PARITY_HANDOFF.md",
+      "blob": "e6a548e216d2cf4f6b2538320ded2a408dd58821",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/composition-remaining/HANDOFF.md",
+      "blob": "48a6730a728cc09b7bd304ec89e212fd87211a77",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/explorer-aesthetic-foundation/INHERITED_HISTORY_NOTES.md",
+      "blob": "6f44570306acf93196ab0737a93382064361953d",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/image-read-download/HANDOFF.md",
+      "blob": "05c4746d49cef4bc19e9ac943f672690e9c00de3",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/issue4/HANDOFF.md",
+      "blob": "903a84e658e6358c6b793262c601d5385da51867",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/logic2real-depth-save/AUDIT.md",
+      "blob": "1aaf818b7d7ceee514120cc1a54099bf808a6dab",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/nov13-trash-silent/CHANGES_AND_TESTS.md",
+      "blob": "0d60de049b25c7fa0a7d0e3661b8042daa8a9c04",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/nov13-trash-silent/LOGIC2REAL_MATRIX.md",
+      "blob": "f13a587e2adb38c3f24cae201f79a1f34a625ad2",
+      "signals": [
+        "duplicate",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/nov13-trash-silent/TIMING_BEFORE_AFTER.md",
+      "blob": "a3e3793518b3527690329b24204d5480d9635374",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/permanent-destinations/HANDOFF.md",
+      "blob": "6faacf77a9f22b7abfd69240b35ebbac529c8539",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/permanent-destinations/ROOT-CAUSES.md",
+      "blob": "471c6e08738c5e68ca19cdad125f7c2a071bd83c",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/redown-0323/P1-VERIFICATION.md",
+      "blob": "08ec3562c0c3f5e9064eb6ccc2ddfd9a9a7a04d7",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/redown-restoration/FUNCTIONAL-PARITY.md",
+      "blob": "115ae47b62c8872cc68c2be6f111c20f353037c6",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/redown-restoration/HANDOFF.md",
+      "blob": "da7ea80282180327be9580d54997b59a966e5336",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/rename-p0/EXPLORER.md",
+      "blob": "8f5b45cf6abb2d0939e85cf26d4fa128761af3a2",
+      "signals": [],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/rename-p0/README.md",
+      "blob": "d96c4b97d3332ac7391b59090bf571b1eebbcb0a",
+      "signals": [],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/save-receipt-repair/HANDOFF.md",
+      "blob": "c0642e68a6e960a63f9ab5a1c54302ee80318c78",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/sequential-depth-recorder-2026-11-14/REPORT.md",
+      "blob": "772bcf4bfbabd2d259587cbbdf639e675b48ecd4",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/shelf-engine/README.md",
+      "blob": "318e03401791b0eeb704ddc0aac4bf640ddc89ed",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/two-tier-diagnostics/IMPLEMENTATION.md",
+      "blob": "19d7bcea119c10bcd9adb3a94778da2f0c851f0a",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/evidence/zero-stutter/HANDOFF.md",
+      "blob": "c3c84e6cb6907c37b12ccff215f8521c358244b0",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/integration/NEXT_CODEX_PREMIUM_VISUAL_DIRECTION_2026-11-21.md",
+      "blob": "c384005b4efe61cc76bec793c56e3216fc225737",
+      "signals": [
+        "closed",
+        "duplicate",
+        "reopened"
+      ],
+      "matchingHeadings": 12,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/integration/REDOWN_0324_P0_VERIFICATION.md",
+      "blob": "1991522d0b21c7a2ea6e12d6bd0dcda5bb34912f",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/references/CANONICAL_MENU_CONVERGENCE_OWNER_INTENT.md",
+      "blob": "ba185cf88dfabe5dd7d27efed9a97a937d16c27c",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/2026-11-09-phased-narrow-gallery-r2-provenance.md",
+      "blob": "761cba2930286bd255304ee88f094fe6b0bc3b79",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/CODEX_03326_VIRGIN_ONBOARDING_AND_MEDIA.md",
+      "blob": "e1f191313da5149791ea0d710fcbd712a87d607c",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/CODEX_NEXT_ONE_CLICK_DEFAULT_TOGGLE_MANAGE_DESTINATIONS_2026-11-08.md",
+      "blob": "356558a0fdadacd0764c9ec9951218225706c874",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/CODEX_P0_BOOT_LOGIN_REMOTES_FIRST_2026-11-08.md",
+      "blob": "d97128b51ac101933f44f8415111b408a104860a",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/CODEX_P0_CLOUDFLARE_VIRGIN_INHERITANCE_2026-11-30.md",
+      "blob": "931fc9254930ef8b6b16be63aaca801eb285e17d",
+      "signals": [
+        "closed",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/CODEX_P0_CRITICAL_NARROW_BUCKET_ROOT_ISOLATE_TRACE_FIX_2026-11-14.md",
+      "blob": "53fed65ac0c0a9cbef6f024b3df84534959fd4b0",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/CODEX_P0_CURRENT_LOSS_AGENT_NATIVE_RELIABILITY_RATCHET_2026-11-08.md",
+      "blob": "b8b8092053ca71c31a62ec6a995a064c22e33146",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/CODEX_P0_CURRENT_STATE_LOSS_FORENSIC_RECOVERY_HARDENING_2026-11-08.md",
+      "blob": "ef41d73135086610b05859354162a135054d1d34",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/CODEX_P0_ZERO_STUTTER_EXPLORER_PERFORMANCE_REDOWN_REFERENCE_2026-11-08.md",
+      "blob": "f6e70cb8c492ce9167750a1f26f0c4b28cd23be9",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/P0-CLICK2CLOUD-V3PLUS1-REDOWN-PARITY.md",
+      "blob": "f414343b97d190cdacfe64faa26c4b44236321b4",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/P0-R2-OPERATIONS-NARROW-SPEED-MATRIX.md",
+      "blob": "63bd370170f020d1abd4df4afc1a397200a075bb",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/P0-REDOWN-BASELINE-CLICK2CLOUD-RIGHT-CLICK-RESTORATION-2026-11-07.md",
+      "blob": "701e3473f5f26af12a72e23624fab25dd93d0c07",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "docs/requests/P0_FIX_PERMANENT_DESTINATIONS_SETUP_AND_EXPLORER_2026-11-07.md",
+      "blob": "8b1a8b760c0a91fc9dc34607817411fc0cdd5f0a",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 7,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "final-review/V3_VS_V3PLUS1_SOURCE_AUDIT_2026-11-03.md",
+      "blob": "a22be3131b3aaa61f219507ce5f6279d9d9017c2",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "first-use-report.md",
+      "blob": "46ea7a8fc814ac51d69516daf345503904440c60",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "foundations/cloudflare/MILESTONE_01_IMPLEMENTATION.md",
+      "blob": "3e03381d5dbc9f6e37884a553ee25a0e0f4dfb8d",
+      "signals": [
+        "closed"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/CAMPAIGN-005-HANDOFF.md",
+      "blob": "9bc09ed780e7ceb07d6aed5cf6d37d662aea1afa",
+      "signals": [
+        "reopened"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/CAMPAIGN_007_BEHAVIOR.md",
+      "blob": "005151963fd593a36a7bbf4e5826f2ec8fd0a3fb",
+      "signals": [
+        "closed",
+        "reopened"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_004.md",
+      "blob": "a8971556f7a88fca70f3ce5bb9d469d6193f5772",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/CODEX_CAMPAIGN_007.md",
+      "blob": "fbac4f612dcbd5a7fc66c55ab31777e96a34d73d",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/CODEX_GRAFT_2_RELEASE.md",
+      "blob": "e90028c2ff5321b9df09b2b13af8b2fb8bcbd73d",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/CODEX_GRAFT_4_HIGH_RISK.md",
+      "blob": "2016da65ee19fc8d880a1014c4491d33a01f0e32",
+      "signals": [
+        "deferred",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-CF-PREPARING",
+        "C2C-MANIFEST-UNDO",
+        "C2C-MANIFEST-PLAN",
+        "C2C-MANIFEST-AUTH",
+        "C2C-NATIVE-PARITY",
+        "C2C-SAVE-NOTICES",
+        "C2C-CLUDDY-BOUNDARY",
+        "C2C-CLUDDY-PACKAGE",
+        "C2C-QUALIFICATION"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md",
+      "blob": "4be0b768e724dd9283e6da1123aeb7eb44f6355f",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "reopened",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/CODEX_GRAFT_4_LOW_RISK.md",
+      "blob": "3e0e3923912dfdd5f9c4943c4ba0632aafec084a",
+      "signals": [
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [
+        "C2C-AUTHORITY-DRIFT",
+        "C2C-MIDNIGHT-RAILS",
+        "C2C-HISTORY-REAUTH",
+        "C2C-CAMERA-GEOMETRY",
+        "C2C-STALE-BROWSER",
+        "C2C-REFERENCE-DRIFT",
+        "C2C-SAVE-NOTICES",
+        "C2C-CLUDDY-PERFORMANCE"
+      ],
+      "intake": "has case mapping; may contain further issues"
+    },
+    {
+      "path": "laboratory/GRAFT-2-AESTHETIC.md",
+      "blob": "d752079e81603542d86aef7eb4d4d8930b3b52df",
+      "signals": [
+        "closed",
+        "reopened",
+        "superseded"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/GRAFT_1.0.12.md",
+      "blob": "d2c4f9df0d61df03cba1afaf37b4089216370746",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/GRAFT_4_CHATGPT_PATCH_HANDOFF.md",
+      "blob": "9b268bad00e5716b7dabcd9b731b216bcc71fc2c",
+      "signals": [
+        "closed",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/LEDGER.md",
+      "blob": "7ff3be10194d49aa8ecbe18107fbef9bcd524bfb",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "reopened",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/P0-NOTIFICATION-BOUNDARY-AUDIT.md",
+      "blob": "223d172a262c2e48a3e8d725293795888716e421",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "reopened"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/P0-NOTIFICATION-BOUNDARY-HANDOFF.md",
+      "blob": "10905c6dfd6c88f8208e5ce1e43fe8dcb632ef4d",
+      "signals": [
+        "reopened"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/P0-NOTIFICATION-BOUNDARY-REFERENCE.md",
+      "blob": "c24fdcf0f1f2c24fb72023f192446034327dc1c8",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/P0-NOTIFICATION-RESOURCE.md",
+      "blob": "e73f826e160d0baef823341799170d9263545c5c",
+      "signals": [
+        "reopened"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/agent-native/ACCESS.md",
+      "blob": "b4bab2b08fe8a73ff89bec47bb32b4053505fbba",
+      "signals": [
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "laboratory/agent-native/STI-001.md",
+      "blob": "2c333f7d648f3772855020a66096655cb2487edd",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "latest-11.21.2026/bugs-and-issues-2026-11-21-0532-CST.md",
+      "blob": "ee8df5daa0e9824658a98a78cdf447ec69fa8d49",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "latest/right-click-rules/ENGINE-AND-API-DOCUMENTATION.md",
+      "blob": "e2ec5247649a39b793e95568c2d11845889ef411",
+      "signals": [
+        "closed",
+        "duplicate",
+        "reopened"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "latest/right-click-rules/README.md",
+      "blob": "26f152f7710971572d263ab2ed9aaa87658d68f5",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "longetivity-and-robustness.md",
+      "blob": "aeaeb0c9c68c1946ba9926344e9c5e4066ac193e",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "milestones-roadmap/11.16.2026.md",
+      "blob": "521e1894aa10210ab4a095f5d93f8f331ef1fd77",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "milestones-roadmap/experimental/history-manifest.md",
+      "blob": "62fe3b71db0cddcf01a925735aa781bf72c6d8a6",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "next-codex/CODEX_EXISTING_API_COMMAND_SHORTCUT_METADATA_2026-11-19.md",
+      "blob": "f5861e7328f5e082b9a832f230f40f298f070981",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "next-codex/CODEX_QUIET_SCREENSHOTS_MINIMAL_BASELINE_COLORS_FONTS_2026-11-20.md",
+      "blob": "fb61211fc46032c22da541dac4b936fc16f36442",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "next-codex/DESTINATIONS_MANAGER_POLISHED_STRUCTURED_DIALOG_2026-11-19.md",
+      "blob": "15cddf4db2dfa75b7c18870f259c70a40771016b",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "next-codex/GET_URL_DIRECTORY_SIMPLE_TEXT_PRODUCTION_DOMAIN_PREFERENCE_2026-11-19.md",
+      "blob": "6b83a2cb210bfa3a90e7e1f6ac57efcc6294c47d",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "next-codex/NEXT_CODEX_REQUEST_2026-11-21_P0_RIGHT_CLICK_ALWAYS_AND_LONGEVITY.md",
+      "blob": "41b343f778fdf3b547d88d7ee06306415bf303fc",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "reopened"
+      ],
+      "matchingHeadings": 22,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "next-codex/NEXT_CODEX_REQUEST_2026-11-21_P1_COMPLETE_REDOWN_0323_VISUAL_UX.md",
+      "blob": "9112ee6dafc800a85cbf0b18800ee7696ddbc4b3",
+      "signals": [
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "next-codex/SCREENSHOT_AND_AUTOREROUTE_ARCHITECTURE_AUDIT_2026-11-20.md",
+      "blob": "adb4cabc4a8eeb9ee91e17bbb6ca1dc3780fc416",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "next_codex_request-11.21.2026.md",
+      "blob": "e8aa7ef564254d45fdc572b5913dd107000838e3",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "previous-codex-issues/AGENTS-rejected-13.md",
+      "blob": "f2b84d8ea299e8760996658759c070b881be7a68",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "previous-codex-issues/AGENTS-superseded-new-13.md",
+      "blob": "b9a4fe7ae4b0355b55408dc53c7b6cbedb035529",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "previous-codex-issues/BUGS.md",
+      "blob": "1a366fa8c22d887c92cf33e4d364dd1c15cd4e5f",
+      "signals": [
+        "closed",
+        "deferred",
+        "superseded"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "previous-codex-issues/CODEX_1.0.12_STABILIZATION.md",
+      "blob": "5fdfcb924b6375981aa5fc42828951b3859402b4",
+      "signals": [
+        "closed",
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 5,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "previous-codex-issues/CODEX_1.0.13_REPAIRS.md",
+      "blob": "d33408d550ccac3f1c24d06b2ce50d042e64bba7",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 8,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "previous-codex-issues/README.md",
+      "blob": "88411bda29aabde67bb5f07acd55e3ca0cfde07a",
+      "signals": [
+        "deferred",
+        "superseded"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "previous-codex-issues/SELECTIVE_EXTRACTION_AUDIT.md",
+      "blob": "ce07d622a62755ba2cb54cbd8cb8bcbfad5c72d9",
+      "signals": [
+        "closed",
+        "deferred",
+        "superseded"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "previous-codex-issues/STABILIZATION_1.0.12_BEHAVIOR.md",
+      "blob": "f396a7dd4ce460e01d8727d1072cf035d856c4a5",
+      "signals": [
+        "reopened"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "previous-codex-issues/delta-rejected-12.md",
+      "blob": "50d55781b60c9abf4a75b8da232e6a2b44822c8f",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved"
+      ],
+      "matchingHeadings": 0,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "proposals/CLICK2CLOUD_FIRST_REDOWN_BASIC_MODULAR_ALPHA_2026-11-21.md",
+      "blob": "c0e7866dacf631db7379c038aba857ec7c4b49d5",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "reasons/CODEX-deterministic-screenshot-default.md",
+      "blob": "3cb18128a9ac0eeb5b474c0c35109a3d0df9bd95",
+      "signals": [
+        "duplicate",
+        "superseded"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "reasons/graft-experiment-ledger.md",
+      "blob": "fd016475bc2cd0614a02db4200a457332308ec4f",
+      "signals": [
+        "closed",
+        "duplicate",
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 2,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "reasons/ledger-codex-changed.md",
+      "blob": "074a3293f8ca996263e18e07b1aa132dc2675947",
+      "signals": [
+        "resolved",
+        "superseded"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "reasons/thissucks.md",
+      "blob": "59368e6a9b1ccc4c292534881088f2af5269afc7",
+      "signals": [
+        "closed",
+        "deferred",
+        "duplicate",
+        "reopened",
+        "superseded"
+      ],
+      "matchingHeadings": 3,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "reliability-lab/REPORTING.md",
+      "blob": "835c6d568bdecf40150fcf901c8be4c86976ad45",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "reliability-lab/TEST-MATRIX.md",
+      "blob": "b472b0a4b91b5f33ad2c2258b689033dfe70c3af",
+      "signals": [
+        "closed",
+        "duplicate"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "reliability-lab/VISUAL-AND-HISTORY-FOLLOWUP.md",
+      "blob": "fc9da8bf5a1e52b8c6c4e523e32d867076a4fe18",
+      "signals": [
+        "duplicate"
+      ],
+      "matchingHeadings": 4,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "right2cloud-module/KEEP_ADAPT_REJECT.md",
+      "blob": "cdd2eaa3968296a909bf4b853fd11864c12c575a",
+      "signals": [],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    },
+    {
+      "path": "scaffold/gui/README.md",
+      "blob": "2fe1bd7db0dbed9e5a38450e828ad471d601c064",
+      "signals": [
+        "resolved"
+      ],
+      "matchingHeadings": 1,
+      "mappedRecords": [],
+      "intake": "needs claim-level review"
+    }
+  ]
+}

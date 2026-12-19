@@ -97,3 +97,6 @@ import './basic-core.test.mjs';
 import './basic-diagnostics-export.test.mjs';
 
 import './basic-intent.test.mjs';
+
+await import('./graft-4-cluddy.test.mjs');
+await import('./history-unavailable-scenes.test.mjs');

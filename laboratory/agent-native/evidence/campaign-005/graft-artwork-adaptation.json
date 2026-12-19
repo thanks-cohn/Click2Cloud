@@ -1,0 +1,16 @@
+{
+  "adjustments": [
+    "record bounded fixture HTTP/module failures",
+    "serve JSON module assets with application/json in the fixture HTTP server",
+    "qualify the preview against the pinned quote library instead of a retired literal",
+    "open the real More menu before visiting a hidden header entry"
+  ],
+  "error": null,
+  "evidenceClass": "HTTP fixture with synthetic Chrome/provider boundaries",
+  "exitCode": 0,
+  "originalScript": "scripts/test-graft-2-browser.mjs",
+  "originalSha256": "deb17085c6d35a45ce4481c2c9fd6a81a163095d5d4a160d39c58e6233e9b455",
+  "replaySha256": "9d8d339bbbce150b72c16163be62cd823857365afd3e1ca0155714e16c0d04cf",
+  "runtimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+  "scenario": "artwork"
+}

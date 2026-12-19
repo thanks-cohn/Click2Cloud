@@ -1,0 +1,22 @@
+✔ automatic admission requires confirmation, master and category before applying the debug fallback switch (5.586007ms)
+✔ a late startup read cannot undo a confirmed storage change, and read failure preserves known OFF (0.993306ms)
+✔ failed cold read is unknown; unrelated writes retain inherited debug and explicit choices survive a reload (3.315647ms)
+✔ every unified notice type uses the real preference owner for master, category, debug and rehydration (25.16869ms)
+✔ native initialization admits once and clears a late create across saved Debug OFF and ON (9.178289ms)
+✔ malformed optional notice input fails closed without a submission or a greeting error (2.96162ms)
+✔ the redundant review sentence is removed while the outcome is retained (1.487673ms)
+✔ Shelf notices expire, suppress polling repeats, and ignore a dismissal from a prior notice (1.684465ms)
+✔ footer notices use an absolute ten-second lifetime and dedupe after dismissal (0.787696ms)
+✔ a newly presented Success retires capture only; newer captures and unrelated errors stay eligible (1.256672ms)
+✔ capture holds for three seconds on early confirmation or Success, but not on errors or explicit dismissal (0.768199ms)
+✔ reconnect notice persists without a timer and clears without affecting later notices (0.385512ms)
+✔ sad reconnect is scoped to the exact screenshot failure and reuses the footer login action (3.29348ms)
+✔ approved artwork and distinct CSS-only animations are packaged (16.461657ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.699374

@@ -2,13 +2,12 @@ import {normalizeTarget} from '../core/menu-identity.mjs';
 import {key,objectETag} from '../explorer/file-api.mjs';
 import {canEmbedTags,downloadJob,preflightZip32,prepareTaggedPng,streamDownloadArchive} from '../explorer/download-archive.mjs';
 import {assertExportIdentity,exportError,exportModes,listExportInventory,objectTags,safeObjectMetadata} from '../explorer/object-exports.mjs';
-import {uploadCode,uploadReadScopes} from './local-upload-service.mjs';
+import {uploadCode,r2ReadScopes} from './local-upload-service.mjs';
 import {retryableTransferCode,transferOutcomeClass,transferRetryDelay} from './transfer-outcome.mjs';
 import {uploadId} from './local-upload-plan.mjs';
 
 export const localDownloadChannel='redown-local-download';
 export const downloadReceiptPreferenceKey='redownAutomaticDownloadReceiptsV1';
-const scopes=Object.freeze(uploadReadScopes.filter(scope=>scope.endsWith('.read')));
 const lifetime=60*60_000;
 const activeStates=['queued','scanning','writing'];
 const status={
@@ -42,7 +41,7 @@ export function createLocalDownloads({current,authority,makeFileApi,allowExport=
   const auth=await authority();
   if(expected!==undefined&&auth.sessionId!==expected)throw exportError('AUTH_SESSION_CHANGED');
   if(!auth.accounts.some(account=>account.id===source.accountId))throw exportError('SCOPE_UNAUTHORIZED');
-  if(!scopes.every(scope=>auth.scopes?.includes(scope)))throw exportError('INSUFFICIENT_SCOPE');
+  if(!r2ReadScopes.every(scope=>auth.scopes?.includes(scope)))throw exportError('INSUFFICIENT_SCOPE');
   return auth.sessionId;
  }
  function changed(job){
@@ -83,6 +82,7 @@ export function createLocalDownloads({current,authority,makeFileApi,allowExport=
   const job={schema:'redown.local-download/1',...downloadJob(clock(),jobId),source,entries,
    mode,layout:single&&mode==='original'?'file':single&&mode==='tags'&&!forceCompanion&&canEmbedTags(entries[0])?'tagged-png':'archive',
    recursive:!entries,forceCompanion,name:initialFile.name,state:'queued',initialFile:{...fileIdentity(initialFile)},authorityId,
+   ...(typeof input.requestedName==='string'&&input.requestedName.length<=1024&&!/[\\/\x00-\x1f\x7f]/.test(input.requestedName)?{requestedName:input.requestedName}:{}),
    expiresAt:clock()+lifetime,updatedAt:clock(),attempts:0,nextRetryAt:null,
    automaticReceipt:(await receiptEnabled().catch(()=>false))===true};
   return changed(await current.admitDownload(job));

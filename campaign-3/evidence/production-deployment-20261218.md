@@ -1,0 +1,9 @@
+# Live deployment readiness — 2026-12-18
+Production-only redown-v2 revision 1 ACTIVE, verify_jwt=false (endpoint implements signed installations, Stripe raw-body signature verification and authenticated mail/health routes). Deployment SHA 5bf29f2c8f0652b94c2d8d35d0d1b5755f1ac126ca7aed0be104be18c64128db.
+Owner-local authenticated health PASS: live account/catalog, DB privileges and leaf signing. No orders. Existing sandbox unchanged.
+Public budget schema added only to production; RLS on, runtime SELECT/INSERT/UPDATE allowed, anon/authenticated access denied. Independent live/sandbox mock tests passed (signed enroll, flag off, paused quote, unpaid rejection, replay/tamper/stale signature, rate limit). Full physical/browser/provider lifecycle not requalified.
+Owner explicitly approved only expired 30-day mail escrow and nonces older than 24 hours. Scheduled job redown_v2_retention at minute 17 hourly; no orders, licenses, activations removed. Production drain no longer deletes rows itself; sandbox behavior unchanged.
+Mail worker and public enrollment setup requires owner-local management token and existing worker recovery file. Run prepare-mail-worker.mjs with management token stdin; it creates Vault binding and cron only after health, sends one diagnostic to configured sender, then independently enables public enrollment and checks signed enrollment/closed quote/unpaid claim. No purchase switch set. Confirm actual inbox receipt.
+The webhook and sales stay paused until remaining owner and provider checks pass. No artificial live charges.
+
+Live Stripe endpoint we_1Uo7wGEmcnQuiVpSbwh3MtxR independently read back enabled with all 13 events after health passed. Actual signed live delivery still unobserved. Sales switch helper requires confirmed inbox, enabled webhook, both jobs and public enrollment before setting purchase flag; quote must return USD 150 or rollback is requested.

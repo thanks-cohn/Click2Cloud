@@ -1,0 +1,228 @@
+{
+  "tier": "Controlled Python fixtures with real Mini operations and recorder, simulated browser and providers",
+  "runs": [
+    {
+      "action": "right-click",
+      "images": 1,
+      "passes": 1,
+      "review": "external required",
+      "cases": {
+        "REVIEW_PENDING": 1
+      },
+      "actions": {
+        "intended": 4,
+        "attempted": 4,
+        "receiptComplete": 4,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 4,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "restoration": "VERIFIED",
+      "recorder": "MATCHED",
+      "replay": "same steps",
+      "kinds": {
+        "original": 2,
+        "thumbnail": 2
+      },
+      "destinations": {
+        "onedrive-root": 2,
+        "onedrive-folder": 2
+      }
+    },
+    {
+      "action": "original",
+      "images": 1,
+      "passes": 1,
+      "review": "external required",
+      "cases": {
+        "REVIEW_PENDING": 1
+      },
+      "actions": {
+        "intended": 2,
+        "attempted": 2,
+        "receiptComplete": 2,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 2,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "restoration": "VERIFIED",
+      "recorder": "MATCHED",
+      "replay": "same steps",
+      "kinds": {
+        "original": 2
+      },
+      "destinations": {
+        "onedrive-root": 1,
+        "onedrive-folder": 1
+      }
+    },
+    {
+      "action": "thumbnail",
+      "images": 1,
+      "passes": 1,
+      "review": "external required",
+      "cases": {
+        "REVIEW_PENDING": 1
+      },
+      "actions": {
+        "intended": 2,
+        "attempted": 2,
+        "receiptComplete": 2,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 2,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "restoration": "VERIFIED",
+      "recorder": "MATCHED",
+      "replay": "same steps",
+      "kinds": {
+        "thumbnail": 2
+      },
+      "destinations": {
+        "onedrive-root": 1,
+        "onedrive-folder": 1
+      }
+    },
+    {
+      "action": "screenshot",
+      "images": 1,
+      "passes": 1,
+      "review": "external required",
+      "cases": {
+        "REVIEW_PENDING": 1
+      },
+      "actions": {
+        "intended": 2,
+        "attempted": 2,
+        "receiptComplete": 2,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 2,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "restoration": "VERIFIED",
+      "recorder": "MATCHED",
+      "replay": "same steps",
+      "kinds": {
+        "screenshot": 2
+      },
+      "destinations": {
+        "onedrive-root": 1,
+        "onedrive-folder": 1
+      }
+    },
+    {
+      "action": "all",
+      "images": 1,
+      "passes": 1,
+      "review": "external required",
+      "cases": {
+        "REVIEW_PENDING": 1
+      },
+      "actions": {
+        "intended": 6,
+        "attempted": 6,
+        "receiptComplete": 6,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 6,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "restoration": "VERIFIED",
+      "recorder": "MATCHED",
+      "replay": "same steps",
+      "kinds": {
+        "original": 2,
+        "thumbnail": 2,
+        "screenshot": 2
+      },
+      "destinations": {
+        "onedrive-root": 3,
+        "onedrive-folder": 3
+      }
+    },
+    {
+      "action": "all",
+      "images": 3,
+      "passes": 2,
+      "review": "external required",
+      "cases": {
+        "REVIEW_PENDING": 2
+      },
+      "actions": {
+        "intended": 36,
+        "attempted": 36,
+        "receiptComplete": 36,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 36,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "restoration": "VERIFIED",
+      "recorder": "MATCHED",
+      "replay": "same steps",
+      "kinds": {
+        "original": 12,
+        "thumbnail": 12,
+        "screenshot": 12
+      },
+      "destinations": {
+        "onedrive-root": 18,
+        "onedrive-folder": 18
+      }
+    },
+    {
+      "action": "right-click",
+      "images": 2,
+      "passes": 2,
+      "review": "external required",
+      "cases": {
+        "REVIEW_PENDING": 2
+      },
+      "actions": {
+        "intended": 16,
+        "attempted": 16,
+        "receiptComplete": 16,
+        "failed": 0,
+        "pending": 0,
+        "independentlyVerified": 0,
+        "reviewPending": 16,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "restoration": "VERIFIED",
+      "recorder": "MATCHED",
+      "replay": "same steps",
+      "kinds": {
+        "original": 8,
+        "thumbnail": 8
+      },
+      "destinations": {
+        "onedrive-root": 8,
+        "onedrive-folder": 8
+      }
+    }
+  ]
+}

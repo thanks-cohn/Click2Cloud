@@ -1,0 +1,19 @@
+{
+  "II-API": [["AGENT_CONTROLLED", "Current trusted API and bridge fixtures", "python-bridge"], ["AGENT_BLOCKED", "The archived Python test expects untracked agent/files/cli.mjs and local-entry.mjs. Replay the independent timeout cell or obtain an exact donor for adapter parity.", "archived-python-client"]],
+  "II-AUTH": [["AGENT_CONTROLLED", "Synthetic recorded identity, refresh and grant retirement", "provider-restart"], ["OWNER_AUTHORIZATION", "Real OAuth and owner account effects need provider-specific consent.", null]],
+  "II-B01": [["AGENT_CONTROLLED", "Exact root versus sibling and separate readiness/restart cohorts", "cloudflare-readback"], ["OWNER_AUTHORIZATION", "Matched live root and sibling operation needs one approved isolated account and redacted consent.", null]],
+  "II-B02": [["AGENT_CONTROLLED", "Durable receipt, private preimage, altered retry and Undo guards", "manifest-undo"], ["NOT_COLLECTABLE/DEFERRED", "Machinery repair and prior-successful displacement qualification remain in the B02 queue.", null]],
+  "II-B03-B04": [["AGENT_CONTROLLED", "Restart, lost acknowledgement and release fence in staged Manifest fixtures", "manifest-cohort"], ["OWNER_AUTHORIZATION", "Release policy decision and real provisioning require separate scope.", null]],
+  "II-B05": [["AGENT_CONTROLLED", "Synthetic durable CURRENT and registrar acknowledgement", "native-registrar"], ["OWNER_RUN", "Physical native acknowledgement and prior compatible writer fixtures require isolated installed Chrome.", null]],
+  "II-B06-B07": [["AGENT_CONTROLLED", "Offline notification arbitration, output scope and quarantine", "notices"], ["OWNER_RUN", "Window geometry, first cue and renderer timing require an isolated installed session.", null]],
+  "II-B08-B09": [["AGENT_STATIC", "Complete package member receipt and package build identity", "package-preflight"], ["OWNER_RUN", "Windows/installed Chrome package and camera/gallery/native observations require isolated local desktop.", "package-preflight"]],
+  "II-BASIC": [["AGENT_CONTROLLED", "Google Drive, Dropbox and OneDrive mock protocol, exact bytes and independent proof", "provider-proof"], ["OWNER_AUTHORIZATION", "Real provider operations require separately approved accounts.", null]],
+  "II-DOC-INTAKE": [["AGENT_STATIC", "Claim-level review of pending source intake against exact historical/current anchors", null]],
+  "II-EXPLORER": [["AGENT_CONTROLLED", "Search paging, abort and stale authority fixtures", "explorer"], ["OWNER_RUN", "Physical Explorer and gallery rendering requires isolated installed Chrome.", null]],
+  "II-HISTORY": [["AGENT_STATIC", "Preserve historical applicability and trace per-version API/state edges", null], ["AGENT_CONTROLLED", "History/tombstone projection and cursor equivalence", "history-reconcile"]],
+  "II-NATIVE": [["AGENT_CONTROLLED", "Native operation identity and independently read Local/remote receipts in synthetic Chrome", "native-delivery"], ["OWNER_RUN", "Physical gesture correlated with Chrome acknowledgement and independent local bytes remains pending.", null]],
+  "II-RELATIONSHIPS": [["AGENT_STATIC", "Join computed literals, sender/receiver candidates, storage and callbacks. Dynamic receivers remain open.", null]],
+  "II-RESTORE": [["AGENT_CONTROLLED", "Verify containment and replay the inherited intentional abort for exact cleanup", "containment"]],
+  "II-SCREENSHOT": [["AGENT_CONTROLLED", "Exact Local readback and offline manifest/screenshot logic", "screenshot-routing"], ["OWNER_RUN", "Physical capture and browser shortcut require isolated installed Chrome and fresh profile.", null]],
+  "II-SETTINGS": [["AGENT_CONTROLLED", "Fixture settings/shortcut migration and delay handling", "theme-migration"], ["OWNER_RUN", "Physical shortcut conflicts, real browser preference migration and DevTools diagnostics remain pending.", null]]
+}

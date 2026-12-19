@@ -23,6 +23,8 @@ export function createExplorerOperationFeedback(document,notifications){
   point=true;
  }
  function paint(message,error=false){
+  const status=document.getElementById('explorer-operation-status');
+  if(status)status.textContent=message??'';
   clearNotice?.();
   clearNotice=notifications.show(message,{error,explorer:true,key:null});
  }
@@ -49,7 +51,7 @@ export function createExplorerOperationFeedback(document,notifications){
     cursor.remove();
    }
    if(id===sequence){
-    if(message===null)clearNotice?.();
+    if(message===null)paint(null);
     else paint(message??messages[ok?1:2],!ok);
    }
   };

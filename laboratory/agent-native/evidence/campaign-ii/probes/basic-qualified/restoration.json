@@ -1,0 +1,57 @@
+{
+  "after": {
+    "fixtureDependencyLinkPresent": false,
+    "generatedArtifactPresent": false,
+    "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+    "status": "",
+    "trackedBytesSha256": "4c6e694df52736a610299ef717a94c0a0f9c541fab8cf30eba21d6219cf29f16",
+    "trackedPaths": 3170,
+    "tree": "31436d15b58ffebc926b86bbed78f13c46f37458",
+    "treeListingSha256": "0519f9b12edfdc3efc45e0f742cf45f131630ba2da4d64ab0b295fc9cd4f1d20"
+  },
+  "before": {
+    "fixtureDependencyLinkPresent": false,
+    "generatedArtifactPresent": false,
+    "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+    "status": "",
+    "trackedBytesSha256": "4c6e694df52736a610299ef717a94c0a0f9c541fab8cf30eba21d6219cf29f16",
+    "trackedPaths": 3170,
+    "tree": "31436d15b58ffebc926b86bbed78f13c46f37458",
+    "treeListingSha256": "0519f9b12edfdc3efc45e0f742cf45f131630ba2da4d64ab0b295fc9cd4f1d20"
+  },
+  "differences": [],
+  "disposableResourcesRemoved": true,
+  "environment": {
+    "clock": "test-specific",
+    "locale": "C.UTF-8",
+    "machine": "x86_64",
+    "network": "Linux seccomp socket denial",
+    "node": "v24.22.1",
+    "profile": "synthetic, no browser",
+    "system": "Linux",
+    "timezone": "UTC"
+  },
+  "exit": 0,
+  "experimentalStatus": "",
+  "fixture": "fixture-3ngszs62",
+  "instrument": "basic",
+  "invocation": [
+    "--test",
+    "--test-isolation=none",
+    "--test-reporter=tap",
+    "--test-name-pattern",
+    "^(Dropbox sessions append|OneDrive uses exact known total|Google refuses untrusted session)",
+    "tests/basic-providers.test.mjs"
+  ],
+  "limits": {
+    "cpuSeconds": 25,
+    "outputBytes": 1048576,
+    "seconds": 30,
+    "v8OldSpaceMiB": 384
+  },
+  "outcome": "pass",
+  "rawSha256": "390ed0a618aa3b8fd2e33a83de5da695628721d3a8c42fbef1da41f2e6fad099",
+  "restored": true,
+  "seconds": 0.3509,
+  "tier": "controlled"
+}

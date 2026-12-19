@@ -1,0 +1,97 @@
+{
+  "sourceRevision": "797135bc0839c999b739824169ab50241477a406",
+  "baseV4": [
+    {
+      "apply": "completed",
+      "nextApply": "STORAGE_UNAVAILABLE",
+      "undoAfterRestart": "REVISION_CONFLICT",
+      "originalReceiptRetained": true,
+      "priorCheckpointDisplaced": true,
+      "configurationUnchangedByFailedApply": true,
+      "commitCount": 1
+    }
+  ],
+  "campaignI": [
+    {
+      "apply": "completed",
+      "nextApply": "STORAGE_UNAVAILABLE",
+      "undoAfterRestart": "REVISION_CONFLICT",
+      "originalReceiptRetained": true,
+      "priorCheckpointDisplaced": true,
+      "configurationUnchangedByFailedApply": true,
+      "commitCount": 1
+    },
+    {
+      "case": "named-replacement-race",
+      "deniedOldGrant": "PERMISSION_DENIED",
+      "concurrentStates": [
+        "MANIFEST_DRAFT_CHANGED",
+        "OK"
+      ],
+      "currentWrites": 0
+    },
+    {
+      "case": "mid-plan-revocation",
+      "attemptedActions": 1,
+      "secondAction": "AUTHORIZATION_REVOKED",
+      "unsettled": true,
+      "currentWrites": 0
+    }
+  ],
+  "baseline": [
+    {
+      "loseResponse": false,
+      "secondApply": "STORAGE_UNAVAILABLE",
+      "checkpointPreserved": false,
+      "priorReceiptRetained": true,
+      "draftRelease": "MANIFEST_DRAFT_RECONCILIATION_REQUIRED",
+      "undoAfterRestart": "REVISION_CONFLICT",
+      "state": "failed",
+      "writes": 1
+    },
+    {
+      "loseResponse": true,
+      "secondApply": "COMMIT_RESPONSE_LOST",
+      "checkpointPreserved": false,
+      "priorReceiptRetained": true,
+      "draftRelease": "OK",
+      "undoAfterRestart": "OK",
+      "state": "completed",
+      "writes": 3
+    }
+  ],
+  "tentativeExperiment": [
+    {
+      "loseResponse": false,
+      "secondApply": "STORAGE_UNAVAILABLE",
+      "checkpointPreserved": true,
+      "priorReceiptRetained": true,
+      "draftRelease": "MANIFEST_DRAFT_RECONCILIATION_REQUIRED",
+      "undoAfterRestart": "OK",
+      "state": "completed",
+      "writes": 2
+    },
+    {
+      "loseResponse": true,
+      "secondApply": "COMMIT_RESPONSE_LOST",
+      "checkpointPreserved": true,
+      "priorReceiptRetained": true,
+      "draftRelease": "OK",
+      "undoAfterRestart": "OK",
+      "state": "completed",
+      "writes": 3
+    }
+  ],
+  "existingExperimentSuite": {
+    "tests": 23,
+    "pass": 23,
+    "fail": 0,
+    "skipped": 0
+  },
+  "experimentLimitations": [
+    "In-memory private store with service recreation",
+    "No real acknowledgement or production migration",
+    "Lost-first-Apply Undo discoverability and preference replay remain unresolved"
+  ],
+  "restored": "797135bc0839c999b739824169ab50241477a406"
+}

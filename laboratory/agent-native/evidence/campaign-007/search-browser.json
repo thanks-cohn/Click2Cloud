@@ -1,0 +1,43 @@
+{
+  "browser": "155.0.8059.79",
+  "results": [
+    {
+      "name": "responsive search, header and keyboard shortcuts in Onyx Arcade Light and Dark at 320, 360 and 1280px",
+      "state": "PASS"
+    },
+    {
+      "name": "Enter-only search, complete provider paging, result continuation, Unicode and warm IndexedDB reuse",
+      "state": "PASS"
+    },
+    {
+      "name": "persisted cache after reload, simultaneous Shelf tabs, account isolation and programmatic File API",
+      "state": "PASS"
+    },
+    {
+      "name": "search result folder navigation, exact scope, mkdir invalidation and Go to path",
+      "state": "PASS"
+    },
+    {
+      "name": "external change refresh and honest stale offline results",
+      "state": "PASS"
+    },
+    {
+      "name": "partial inventory and obsolete results after navigation during paging",
+      "state": "PASS"
+    },
+    {
+      "name": "blocked filename IndexedDB leaves ordinary listing and cloud search working",
+      "state": "PASS"
+    }
+  ],
+  "errors": [],
+  "measurements": {
+    "warmPath": {
+      "coldUiMs": 166.0228989999996,
+      "warmUiMs": 29.08230900000126,
+      "providerReadsBeforeSearch": 1,
+      "providerReadsAfterCold": 3,
+      "providerReadsAfterWarm": 3
+    }
+  }
+}

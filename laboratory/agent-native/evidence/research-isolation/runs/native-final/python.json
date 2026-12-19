@@ -1,0 +1,6050 @@
+{
+  "version": 2,
+  "series": "08745714af7d5777bfa53a3bf3cea10db7952a881db306f5aa38843c326558b2",
+  "package": "46d8aa61403318d9f9c652f795713b3edcfb729b898546bcd6f15d28b8eefb94",
+  "workload": {
+    "routes": [
+      "general",
+      "redown"
+    ],
+    "count": 1,
+    "format": "all",
+    "clean": false,
+    "provider": "local",
+    "action": "right-click",
+    "kind": "all"
+  },
+  "pending": 0,
+  "interrupted": false,
+  "physical": true,
+  "kit": "0.1.16",
+  "extension": "0.1.13",
+  "machine": "d536f03066cc4bf9bd32a1fbf1f6c5e6",
+  "run": "20261214-181858-d148dc26",
+  "day": "2026-12-14",
+  "start": "2026-12-14T18:18:58.655556+00:00",
+  "profile": "rotation",
+  "site": "7badf56a06a3ae20d668373620411c7aadc0a2c6",
+  "hash": "82695406b623e7bb56e1d5771ae3125b8b8aab74244c195794ea7f0814e77d5a",
+  "restoration": "VERIFIED",
+  "ramMiB": 9968,
+  "peakMiB": 63,
+  "elapsedMs": 84644,
+  "verified": 4,
+  "timing": {
+    "retry": "1s",
+    "readiness_timeout": "120s",
+    "menu_settle": "550ms",
+    "menu_timeout": "5s",
+    "submenu_settle": "420ms",
+    "shelf_timeout": "4s",
+    "view_timeout": "16s",
+    "settings_settle": "180ms",
+    "screenshot_settle": "500ms",
+    "history_timeout": "9s",
+    "output_timeout": "3s",
+    "poll_interval": "120ms",
+    "action_delay": "0s",
+    "ui_settle": "120ms",
+    "max_retries": 1,
+    "sources": {
+      "retry": "setup",
+      "readiness_timeout": "default",
+      "menu_settle": "setup",
+      "menu_timeout": "default",
+      "submenu_settle": "setup",
+      "shelf_timeout": "setup",
+      "view_timeout": "setup",
+      "settings_settle": "setup",
+      "screenshot_settle": "default",
+      "history_timeout": "setup",
+      "output_timeout": "default",
+      "poll_interval": "setup",
+      "action_delay": "default",
+      "ui_settle": "setup",
+      "max_retries": "setup"
+    }
+  },
+  "cases": [
+    {
+      "id": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "start": {
+        "utc": "2026-12-14T18:19:14.151379+00:00",
+        "epochMs": 1797272354151.3787,
+        "monotonicNs": 12084005409858,
+        "uncertaintyNs": 248,
+        "precisionNs": 1.0
+      },
+      "end": {
+        "utc": "2026-12-14T18:20:19.470081+00:00",
+        "epochMs": 1797272419470.0813,
+        "monotonicNs": 12149324112339,
+        "uncertaintyNs": 567,
+        "precisionNs": 1.0
+      },
+      "attempted": true,
+      "status": "PASS",
+      "reason": "OBSERVED",
+      "missing": [],
+      "menu": [
+        "general",
+        "redown"
+      ],
+      "screens": [],
+      "topology": [
+        "general",
+        "redown"
+      ],
+      "authorized": [
+        "general",
+        "redown"
+      ],
+      "intended": [
+        "general",
+        "redown"
+      ],
+      "unavailable": [],
+      "unselected": [
+        "general-cloud",
+        "redown-folder"
+      ],
+      "formats": {
+        "IMG-03077178A0": "jpeg"
+      },
+      "completedPhotos": 1,
+      "images": [
+        "IMG-03077178A0"
+      ],
+      "cursor": 4
+    }
+  ],
+  "events": [
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 1,
+      "run": "20261214-181858-d148dc26",
+      "phase": "site-byte",
+      "utc": "2026-12-14T18:18:58.846604+00:00",
+      "epochMs": 1797272338846.6038,
+      "monotonicNs": 12068700634140,
+      "size": 2157,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "observedSha256": "cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 2,
+      "run": "20261214-181858-d148dc26",
+      "phase": "site-byte",
+      "utc": "2026-12-14T18:18:59.134149+00:00",
+      "epochMs": 1797272339134.1492,
+      "monotonicNs": 12068988180050,
+      "size": 3365872,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "observedSha256": "3aa77394bd48450668c0b1467219328fc6bbcb74018908762ce9ee687ed6d01a"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 3,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:01.104403+00:00",
+      "epochMs": 1797272341104.4036,
+      "monotonicNs": 12070958434201,
+      "kind": "address-focus",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 4,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:01.141532+00:00",
+      "epochMs": 1797272341141.5325,
+      "monotonicNs": 12070995563289,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 3
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 5,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:01.171705+00:00",
+      "epochMs": 1797272341171.7046,
+      "monotonicNs": 12071025735386,
+      "kind": "address-copy",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 6,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:01.212245+00:00",
+      "epochMs": 1797272341212.2454,
+      "monotonicNs": 12071066275693,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 5
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 7,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:01.379909+00:00",
+      "epochMs": 1797272341379.9094,
+      "monotonicNs": 12071233939760,
+      "kind": "address-restore",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 8,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:01.416096+00:00",
+      "epochMs": 1797272341416.0964,
+      "monotonicNs": 12071270126768,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 7
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 9,
+      "run": "20261214-181858-d148dc26",
+      "phase": "address-verified",
+      "utc": "2026-12-14T18:19:01.423109+00:00",
+      "epochMs": 1797272341423.1091,
+      "monotonicNs": 12071277139895,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 10,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:03.765755+00:00",
+      "epochMs": 1797272343765.7546,
+      "monotonicNs": 12073619785222,
+      "kind": "address-focus",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 11,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:03.802518+00:00",
+      "epochMs": 1797272343802.5178,
+      "monotonicNs": 12073656548188,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 10
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 12,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:03.817677+00:00",
+      "epochMs": 1797272343817.6765,
+      "monotonicNs": 12073671707163,
+      "kind": "address-copy",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 13,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:03.854030+00:00",
+      "epochMs": 1797272343854.0298,
+      "monotonicNs": 12073708060199,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 12
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 14,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:03.997738+00:00",
+      "epochMs": 1797272343997.7378,
+      "monotonicNs": 12073851768504,
+      "kind": "address-restore",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 15,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:04.033517+00:00",
+      "epochMs": 1797272344033.517,
+      "monotonicNs": 12073887547639,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 14
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 16,
+      "run": "20261214-181858-d148dc26",
+      "phase": "address-verified",
+      "utc": "2026-12-14T18:19:04.038522+00:00",
+      "epochMs": 1797272344038.5215,
+      "monotonicNs": 12073892552144,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 17,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-observed",
+      "utc": "2026-12-14T18:19:04.043707+00:00",
+      "epochMs": 1797272344043.7065,
+      "monotonicNs": 12073897737279,
+      "stage": "start",
+      "mode": "CAPPED",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "samples": [
+        [
+          [
+            "2026-12-14T18:18:56.586Z",
+            "1",
+            "recorder",
+            "start"
+          ]
+        ],
+        [
+          [
+            "2026-12-14T18:18:56.586Z",
+            "1",
+            "recorder",
+            "start"
+          ]
+        ],
+        [
+          [
+            "2026-12-14T18:18:56.586Z",
+            "1",
+            "recorder",
+            "start"
+          ]
+        ]
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 18,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:04.510287+00:00",
+      "epochMs": 1797272344510.2869,
+      "monotonicNs": 12074364317585,
+      "kind": "click",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 19,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:04.727494+00:00",
+      "epochMs": 1797272344727.4941,
+      "monotonicNs": 12074581524391,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 18
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 20,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:05.442625+00:00",
+      "epochMs": 1797272345442.6245,
+      "monotonicNs": 12075296655081,
+      "kind": "click",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "stage": "Settings"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 21,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:05.726126+00:00",
+      "epochMs": 1797272345726.126,
+      "monotonicNs": 12075580156052,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 20
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 22,
+      "run": "20261214-181858-d148dc26",
+      "phase": "settings",
+      "utc": "2026-12-14T18:19:06.484749+00:00",
+      "epochMs": 1797272346484.7485,
+      "monotonicNs": 12076338779043,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 23,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:19:07.901552+00:00",
+      "epochMs": 1797272347901.5522,
+      "monotonicNs": 12077755582779,
+      "revision": 6,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 24,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:08.398367+00:00",
+      "epochMs": 1797272348398.3674,
+      "monotonicNs": 12078252398037,
+      "kind": "tab-navigation",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 25,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:08.434336+00:00",
+      "epochMs": 1797272348434.3357,
+      "monotonicNs": 12078288366501,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 24
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 26,
+      "run": "20261214-181858-d148dc26",
+      "phase": "selection",
+      "utc": "2026-12-14T18:19:09.320426+00:00",
+      "epochMs": 1797272349320.4263,
+      "monotonicNs": 12079174456977,
+      "mode": "saved",
+      "revision": 0,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [],
+      "choices": 4,
+      "observed": [
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 27,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:09.322386+00:00",
+      "epochMs": 1797272349322.386,
+      "monotonicNs": 12079176416626,
+      "transition": "observed",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 28,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:09.656456+00:00",
+      "epochMs": 1797272349656.4556,
+      "monotonicNs": 12079510486558,
+      "kind": "click",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "stage": "Providers"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 29,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:09.931545+00:00",
+      "epochMs": 1797272349931.5447,
+      "monotonicNs": 12079785575175,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 28
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 30,
+      "run": "20261214-181858-d148dc26",
+      "phase": "provider",
+      "utc": "2026-12-14T18:19:10.307840+00:00",
+      "epochMs": 1797272350307.8403,
+      "monotonicNs": 12080161871127,
+      "status": "verified",
+      "count": 1,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 31,
+      "run": "20261214-181858-d148dc26",
+      "phase": "readiness",
+      "utc": "2026-12-14T18:19:10.307950+00:00",
+      "epochMs": 1797272350307.9504,
+      "monotonicNs": 12080161981462,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 32,
+      "run": "20261214-181858-d148dc26",
+      "phase": "provider",
+      "utc": "2026-12-14T18:19:10.538243+00:00",
+      "epochMs": 1797272350538.2432,
+      "monotonicNs": 12080392273529,
+      "status": "ambiguous",
+      "count": 2,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 33,
+      "run": "20261214-181858-d148dc26",
+      "phase": "readiness",
+      "utc": "2026-12-14T18:19:10.538544+00:00",
+      "epochMs": 1797272350538.5437,
+      "monotonicNs": 12080392574774,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 34,
+      "run": "20261214-181858-d148dc26",
+      "phase": "route-unavailable",
+      "utc": "2026-12-14T18:19:10.538584+00:00",
+      "epochMs": 1797272350538.5835,
+      "monotonicNs": 12080392614823,
+      "reason": "NOT_AUTHORIZED",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 35,
+      "run": "20261214-181858-d148dc26",
+      "phase": "route-unavailable",
+      "utc": "2026-12-14T18:19:10.538610+00:00",
+      "epochMs": 1797272350538.6096,
+      "monotonicNs": 12080392640935,
+      "reason": "NOT_AUTHORIZED",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 36,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:10.779607+00:00",
+      "epochMs": 1797272350779.6072,
+      "monotonicNs": 12080633638036,
+      "kind": "click",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "stage": "Settings"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 37,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:11.040697+00:00",
+      "epochMs": 1797272351040.697,
+      "monotonicNs": 12080894727951,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 36
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 38,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:12.175163+00:00",
+      "epochMs": 1797272352175.1628,
+      "monotonicNs": 12082029193586,
+      "kind": "tab-navigation",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 39,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:12.211160+00:00",
+      "epochMs": 1797272352211.1604,
+      "monotonicNs": 12082065190840,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 38
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 40,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:12.595455+00:00",
+      "epochMs": 1797272352595.4553,
+      "monotonicNs": 12082449485867,
+      "kind": "tab-navigation",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 41,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:12.631898+00:00",
+      "epochMs": 1797272352631.8982,
+      "monotonicNs": 12082485928930,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 40
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 42,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:13.637712+00:00",
+      "epochMs": 1797272353637.7122,
+      "monotonicNs": 12083491742965,
+      "kind": "close-shelf",
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 43,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:13.678127+00:00",
+      "epochMs": 1797272353678.1272,
+      "monotonicNs": 12083532157598,
+      "success": true,
+      "journey": "handoff",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 42
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 44,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:14.150881+00:00",
+      "epochMs": 1797272354150.8813,
+      "monotonicNs": 12084004912085,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 45,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:14.332651+00:00",
+      "epochMs": 1797272354332.6514,
+      "monotonicNs": 12084186682174,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 46,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:14.370615+00:00",
+      "epochMs": 1797272354370.6145,
+      "monotonicNs": 12084224644548,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 45
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 47,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:14.930466+00:00",
+      "epochMs": 1797272354930.466,
+      "monotonicNs": 12084784496727,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 48,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:15.439292+00:00",
+      "epochMs": 1797272355439.292,
+      "monotonicNs": 12085293322448,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 49,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:15.475222+00:00",
+      "epochMs": 1797272355475.222,
+      "monotonicNs": 12085329252657,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 48
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 50,
+      "run": "20261214-181858-d148dc26",
+      "phase": "provider",
+      "utc": "2026-12-14T18:19:16.109945+00:00",
+      "epochMs": 1797272356109.9453,
+      "monotonicNs": 12085963976206,
+      "status": "verified",
+      "count": 1,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 51,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:16.361701+00:00",
+      "epochMs": 1797272356361.7012,
+      "monotonicNs": 12086215731749,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "stage": "Settings"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 52,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:16.666920+00:00",
+      "epochMs": 1797272356666.92,
+      "monotonicNs": 12086520950439,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 51
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 53,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:19:17.706284+00:00",
+      "epochMs": 1797272357706.2834,
+      "monotonicNs": 12087560314329,
+      "revision": 6,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 54,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:17.713522+00:00",
+      "epochMs": 1797272357713.5222,
+      "monotonicNs": 12087567552841,
+      "transition": "checkbox",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 55,
+      "run": "20261214-181858-d148dc26",
+      "phase": "setting-write",
+      "utc": "2026-12-14T18:19:17.713599+00:00",
+      "epochMs": 1797272357713.5996,
+      "monotonicNs": 12087567630756,
+      "attempt": 1,
+      "reason": "difference",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 56,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:18.249528+00:00",
+      "epochMs": 1797272358249.5283,
+      "monotonicNs": 12088103559201,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 57,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:18.661425+00:00",
+      "epochMs": 1797272358661.4253,
+      "monotonicNs": 12088515455686,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 56
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 58,
+      "run": "20261214-181858-d148dc26",
+      "phase": "setting-status",
+      "utc": "2026-12-14T18:19:19.070822+00:00",
+      "epochMs": 1797272359070.8225,
+      "monotonicNs": 12088924852964,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 59,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:19.173675+00:00",
+      "epochMs": 1797272359173.675,
+      "monotonicNs": 12089027705662,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 60,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:19.212553+00:00",
+      "epochMs": 1797272359212.5532,
+      "monotonicNs": 12089066583533,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 59
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 61,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:19.656503+00:00",
+      "epochMs": 1797272359656.503,
+      "monotonicNs": 12089510533303,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 62,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:19.838086+00:00",
+      "epochMs": 1797272359838.0862,
+      "monotonicNs": 12089692116781,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 63,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:19.876706+00:00",
+      "epochMs": 1797272359876.7063,
+      "monotonicNs": 12089730736639,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 62
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 64,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:20.453486+00:00",
+      "epochMs": 1797272360453.486,
+      "monotonicNs": 12090307516836,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 65,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:19:21.592720+00:00",
+      "epochMs": 1797272361592.7202,
+      "monotonicNs": 12091446750871,
+      "revision": 7,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "general",
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "general",
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 66,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:21.601433+00:00",
+      "epochMs": 1797272361601.4326,
+      "monotonicNs": 12091455463120,
+      "transition": "readback",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 67,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:19:22.594935+00:00",
+      "epochMs": 1797272362594.935,
+      "monotonicNs": 12092448965539,
+      "revision": 7,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "general",
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "general",
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 68,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:22.698395+00:00",
+      "epochMs": 1797272362698.395,
+      "monotonicNs": 12092552425997,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 69,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:22.735192+00:00",
+      "epochMs": 1797272362735.1924,
+      "monotonicNs": 12092589222753,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 68
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 70,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:23.211304+00:00",
+      "epochMs": 1797272363211.304,
+      "monotonicNs": 12093065334751,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 71,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:23.363337+00:00",
+      "epochMs": 1797272363363.3364,
+      "monotonicNs": 12093217367053,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 72,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:23.650445+00:00",
+      "epochMs": 1797272363650.4456,
+      "monotonicNs": 12093504476248,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 71
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 73,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:23.797332+00:00",
+      "epochMs": 1797272363797.3318,
+      "monotonicNs": 12093651361977,
+      "kind": "select-query",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 74,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:23.834039+00:00",
+      "epochMs": 1797272363834.039,
+      "monotonicNs": 12093688069634,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 73
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 75,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:23.849406+00:00",
+      "epochMs": 1797272363849.4055,
+      "monotonicNs": 12093703435995,
+      "kind": "search",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 76,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:23.919945+00:00",
+      "epochMs": 1797272363919.9456,
+      "monotonicNs": 12093773976155,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 75
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 77,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:23.928550+00:00",
+      "epochMs": 1797272363928.55,
+      "monotonicNs": 12093782580639,
+      "kind": "submit-query",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 78,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:23.964593+00:00",
+      "epochMs": 1797272363964.593,
+      "monotonicNs": 12093818623564,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 77
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 79,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:24.347320+00:00",
+      "epochMs": 1797272364347.3203,
+      "monotonicNs": 12094201351084,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 80,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:24.388548+00:00",
+      "epochMs": 1797272364388.5483,
+      "monotonicNs": 12094242578280,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 79
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 81,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:24.934577+00:00",
+      "epochMs": 1797272364934.5767,
+      "monotonicNs": 12094788607310,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 82,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:19:26.082494+00:00",
+      "epochMs": 1797272366082.4937,
+      "monotonicNs": 12095936524176,
+      "revision": 7,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "general",
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "general",
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 83,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:26.223975+00:00",
+      "epochMs": 1797272366223.975,
+      "monotonicNs": 12096078005793,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 84,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:26.262398+00:00",
+      "epochMs": 1797272366262.3982,
+      "monotonicNs": 12096116428756,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 83
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 85,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:26.839950+00:00",
+      "epochMs": 1797272366839.9502,
+      "monotonicNs": 12096693980462,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 86,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:26.960121+00:00",
+      "epochMs": 1797272366960.121,
+      "monotonicNs": 12096814151705,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 87,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:27.141719+00:00",
+      "epochMs": 1797272367141.7188,
+      "monotonicNs": 12096995749186,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 86
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 88,
+      "run": "20261214-181858-d148dc26",
+      "phase": "render",
+      "utc": "2026-12-14T18:19:28.010416+00:00",
+      "epochMs": 1797272368010.416,
+      "monotonicNs": 12097864446861,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 89,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-path",
+      "utc": "2026-12-14T18:19:28.544739+00:00",
+      "epochMs": 1797272368544.7393,
+      "monotonicNs": 12098398770005,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 90,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:28.572197+00:00",
+      "epochMs": 1797272368572.197,
+      "monotonicNs": 12098426227760,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 91,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:28.874312+00:00",
+      "epochMs": 1797272368874.312,
+      "monotonicNs": 12098728342597,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 90
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 92,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:19:29.540426+00:00",
+      "epochMs": 1797272369540.4265,
+      "monotonicNs": 12099394456938,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 93,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:29.585473+00:00",
+      "epochMs": 1797272369585.4734,
+      "monotonicNs": 12099439504092,
+      "kind": "hover",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 94,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:29.674578+00:00",
+      "epochMs": 1797272369674.5776,
+      "monotonicNs": 12099528608257,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 93
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 95,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:19:30.293201+00:00",
+      "epochMs": 1797272370293.2012,
+      "monotonicNs": 12100147231981,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 96,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:30.354343+00:00",
+      "epochMs": 1797272370354.3428,
+      "monotonicNs": 12100208373330,
+      "kind": "hover",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 97,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:30.420813+00:00",
+      "epochMs": 1797272370420.8132,
+      "monotonicNs": 12100274843992,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 96
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 98,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:19:30.975965+00:00",
+      "epochMs": 1797272370975.965,
+      "monotonicNs": 12100829995392,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 99,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:30.982446+00:00",
+      "epochMs": 1797272370982.4458,
+      "monotonicNs": 12100836476373,
+      "kind": "native",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 100,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:31.016001+00:00",
+      "epochMs": 1797272371016.0015,
+      "monotonicNs": 12100870031813,
+      "transition": "capture",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 101,
+      "run": "20261214-181858-d148dc26",
+      "phase": "intent",
+      "utc": "2026-12-14T18:19:31.016087+00:00",
+      "epochMs": 1797272371016.0874,
+      "monotonicNs": 12100870118546,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS",
+      "actionId": "49f5e99366d84d0fb99b0489fc363f43",
+      "id": "IMG-03077178A0",
+      "kind": "original",
+      "verdict": "PENDING",
+      "routes": [
+        "general"
+      ],
+      "outputIds": []
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 102,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:31.053552+00:00",
+      "epochMs": 1797272371053.5525,
+      "monotonicNs": 12100907582673,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 99
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 103,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:32.209010+00:00",
+      "epochMs": 1797272372209.0105,
+      "monotonicNs": 12102063041243,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 104,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:32.247203+00:00",
+      "epochMs": 1797272372247.2034,
+      "monotonicNs": 12102101233546,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 103
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 105,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:32.868343+00:00",
+      "epochMs": 1797272372868.3428,
+      "monotonicNs": 12102722373657,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 106,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:33.494980+00:00",
+      "epochMs": 1797272373494.9805,
+      "monotonicNs": 12103349011259,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 107,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:33.530712+00:00",
+      "epochMs": 1797272373530.712,
+      "monotonicNs": 12103384742506,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 106
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 108,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:34.004291+00:00",
+      "epochMs": 1797272374004.2905,
+      "monotonicNs": 12103858321076,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 109,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:34.040522+00:00",
+      "epochMs": 1797272374040.522,
+      "monotonicNs": 12103894552030,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 108
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 110,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:35.251957+00:00",
+      "epochMs": 1797272375251.957,
+      "monotonicNs": 12105105987833,
+      "transition": "history",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 111,
+      "run": "20261214-181858-d148dc26",
+      "phase": "verified",
+      "utc": "2026-12-14T18:19:35.503813+00:00",
+      "epochMs": 1797272375503.8125,
+      "monotonicNs": 12105357843909,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS",
+      "actionId": "49f5e99366d84d0fb99b0489fc363f43",
+      "id": "IMG-03077178A0",
+      "operationId": "d4fd0995-e333-4902-822e-a360943f0900",
+      "kind": "original",
+      "verdict": "PASS",
+      "routes": [
+        "general"
+      ],
+      "outputIds": [
+        "d4fd0995-e333-4902-822e-a360943f0900-1"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 112,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:35.507175+00:00",
+      "epochMs": 1797272375507.1748,
+      "monotonicNs": 12105361205461,
+      "transition": "settled",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 113,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:35.616088+00:00",
+      "epochMs": 1797272375616.0884,
+      "monotonicNs": 12105470118951,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 114,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:35.653225+00:00",
+      "epochMs": 1797272375653.2249,
+      "monotonicNs": 12105507255630,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 113
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 115,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:36.233677+00:00",
+      "epochMs": 1797272376233.6768,
+      "monotonicNs": 12106087707456,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 116,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:36.527192+00:00",
+      "epochMs": 1797272376527.1917,
+      "monotonicNs": 12106381222212,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 117,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:36.578174+00:00",
+      "epochMs": 1797272376578.1736,
+      "monotonicNs": 12106432204002,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 116
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 118,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:37.425765+00:00",
+      "epochMs": 1797272377425.7646,
+      "monotonicNs": 12107279795398,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 119,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:19:38.669415+00:00",
+      "epochMs": 1797272378669.4146,
+      "monotonicNs": 12108523445339,
+      "revision": 7,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "general",
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "general",
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 120,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:38.760530+00:00",
+      "epochMs": 1797272378760.5305,
+      "monotonicNs": 12108614561099,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 121,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:38.798705+00:00",
+      "epochMs": 1797272378798.705,
+      "monotonicNs": 12108652735408,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 120
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 122,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:39.307477+00:00",
+      "epochMs": 1797272379307.4773,
+      "monotonicNs": 12109161508051,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 123,
+      "run": "20261214-181858-d148dc26",
+      "phase": "render",
+      "utc": "2026-12-14T18:19:39.890655+00:00",
+      "epochMs": 1797272379890.6545,
+      "monotonicNs": 12109744685330,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 124,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-path",
+      "utc": "2026-12-14T18:19:40.387303+00:00",
+      "epochMs": 1797272380387.3032,
+      "monotonicNs": 12110241333805,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 125,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:40.414635+00:00",
+      "epochMs": 1797272380414.6353,
+      "monotonicNs": 12110268666047,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 126,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:40.704295+00:00",
+      "epochMs": 1797272380704.2947,
+      "monotonicNs": 12110558324842,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 125
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 127,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:19:41.363393+00:00",
+      "epochMs": 1797272381363.3933,
+      "monotonicNs": 12111217421814,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 128,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:41.432000+00:00",
+      "epochMs": 1797272381432.0002,
+      "monotonicNs": 12111286031085,
+      "kind": "hover",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 129,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:41.493831+00:00",
+      "epochMs": 1797272381493.8306,
+      "monotonicNs": 12111347861347,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 128
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 130,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:19:42.036058+00:00",
+      "epochMs": 1797272382036.0583,
+      "monotonicNs": 12111890089192,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 131,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:42.065576+00:00",
+      "epochMs": 1797272382065.576,
+      "monotonicNs": 12111919606268,
+      "kind": "hover",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 132,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:42.124565+00:00",
+      "epochMs": 1797272382124.565,
+      "monotonicNs": 12111978595657,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 131
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 133,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:19:42.629420+00:00",
+      "epochMs": 1797272382629.4194,
+      "monotonicNs": 12112483450232,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 134,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:42.634340+00:00",
+      "epochMs": 1797272382634.34,
+      "monotonicNs": 12112488370877,
+      "kind": "native",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 135,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:42.656300+00:00",
+      "epochMs": 1797272382656.3,
+      "monotonicNs": 12112510330840,
+      "transition": "capture",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 136,
+      "run": "20261214-181858-d148dc26",
+      "phase": "intent",
+      "utc": "2026-12-14T18:19:42.656367+00:00",
+      "epochMs": 1797272382656.367,
+      "monotonicNs": 12112510398050,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS",
+      "actionId": "3ed7e9516aaa41cf83bf94539e45e107",
+      "id": "IMG-03077178A0",
+      "kind": "original",
+      "verdict": "PENDING",
+      "routes": [
+        "redown"
+      ],
+      "outputIds": []
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 137,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:42.695941+00:00",
+      "epochMs": 1797272382695.9414,
+      "monotonicNs": 12112549972195,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 134
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 138,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:43.298538+00:00",
+      "epochMs": 1797272383298.5383,
+      "monotonicNs": 12113152568827,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 139,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:43.337085+00:00",
+      "epochMs": 1797272383337.085,
+      "monotonicNs": 12113191115572,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 138
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 140,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:44.040763+00:00",
+      "epochMs": 1797272384040.7634,
+      "monotonicNs": 12113894793787,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 141,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:44.679550+00:00",
+      "epochMs": 1797272384679.55,
+      "monotonicNs": 12114533580154,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 142,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:44.720742+00:00",
+      "epochMs": 1797272384720.742,
+      "monotonicNs": 12114574772125,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 141
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 143,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:45.126742+00:00",
+      "epochMs": 1797272385126.742,
+      "monotonicNs": 12114980772483,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 144,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:45.162418+00:00",
+      "epochMs": 1797272385162.4182,
+      "monotonicNs": 12115016448723,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 143
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 145,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:46.215007+00:00",
+      "epochMs": 1797272386215.0073,
+      "monotonicNs": 12116069038050,
+      "transition": "history",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 146,
+      "run": "20261214-181858-d148dc26",
+      "phase": "verified",
+      "utc": "2026-12-14T18:19:46.505371+00:00",
+      "epochMs": 1797272386505.3713,
+      "monotonicNs": 12116359402758,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS",
+      "actionId": "3ed7e9516aaa41cf83bf94539e45e107",
+      "id": "IMG-03077178A0",
+      "operationId": "b26b5dde-9d44-4303-a92d-1f46bb414c1e",
+      "kind": "original",
+      "verdict": "PASS",
+      "routes": [
+        "redown"
+      ],
+      "outputIds": [
+        "b26b5dde-9d44-4303-a92d-1f46bb414c1e-1"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 147,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:46.521767+00:00",
+      "epochMs": 1797272386521.7666,
+      "monotonicNs": 12116375797096,
+      "transition": "settled",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 148,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:46.658575+00:00",
+      "epochMs": 1797272386658.5747,
+      "monotonicNs": 12116512605464,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 149,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:46.696127+00:00",
+      "epochMs": 1797272386696.1272,
+      "monotonicNs": 12116550157677,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 148
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 150,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:47.153933+00:00",
+      "epochMs": 1797272387153.9333,
+      "monotonicNs": 12117007963706,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 151,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:47.318005+00:00",
+      "epochMs": 1797272387318.005,
+      "monotonicNs": 12117172035842,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 152,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:47.357096+00:00",
+      "epochMs": 1797272387357.0964,
+      "monotonicNs": 12117211126954,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 151
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 153,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:48.336341+00:00",
+      "epochMs": 1797272388336.341,
+      "monotonicNs": 12118190370994,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 154,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:19:49.437122+00:00",
+      "epochMs": 1797272389437.1223,
+      "monotonicNs": 12119291153217,
+      "revision": 7,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "general",
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "general",
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 155,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:49.501618+00:00",
+      "epochMs": 1797272389501.618,
+      "monotonicNs": 12119355648608,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 156,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:49.539469+00:00",
+      "epochMs": 1797272389539.4688,
+      "monotonicNs": 12119393498634,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 155
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 157,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:49.983611+00:00",
+      "epochMs": 1797272389983.6108,
+      "monotonicNs": 12119837641651,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 158,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:50.251840+00:00",
+      "epochMs": 1797272390251.84,
+      "monotonicNs": 12120105870468,
+      "kind": "catalog",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 159,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:50.288150+00:00",
+      "epochMs": 1797272390288.1504,
+      "monotonicNs": 12120142180868,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 158
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 160,
+      "run": "20261214-181858-d148dc26",
+      "phase": "render",
+      "utc": "2026-12-14T18:19:50.995968+00:00",
+      "epochMs": 1797272390995.9678,
+      "monotonicNs": 12120849998600,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 161,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-path",
+      "utc": "2026-12-14T18:19:51.497849+00:00",
+      "epochMs": 1797272391497.8489,
+      "monotonicNs": 12121351879754,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 162,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:51.523135+00:00",
+      "epochMs": 1797272391523.1348,
+      "monotonicNs": 12121377165572,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 163,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:51.719248+00:00",
+      "epochMs": 1797272391719.2483,
+      "monotonicNs": 12121573278990,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 162
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 164,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:19:52.330413+00:00",
+      "epochMs": 1797272392330.413,
+      "monotonicNs": 12122184443637,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 165,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:52.396205+00:00",
+      "epochMs": 1797272392396.2053,
+      "monotonicNs": 12122250236051,
+      "kind": "hover",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 166,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:52.448662+00:00",
+      "epochMs": 1797272392448.6624,
+      "monotonicNs": 12122302692850,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 165
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 167,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:19:52.955916+00:00",
+      "epochMs": 1797272392955.9163,
+      "monotonicNs": 12122809947210,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 168,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:52.998569+00:00",
+      "epochMs": 1797272392998.5696,
+      "monotonicNs": 12122852600323,
+      "kind": "hover",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 169,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:53.056937+00:00",
+      "epochMs": 1797272393056.937,
+      "monotonicNs": 12122910967739,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 168
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 170,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:19:53.549890+00:00",
+      "epochMs": 1797272393549.8904,
+      "monotonicNs": 12123403920806,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 171,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:53.553482+00:00",
+      "epochMs": 1797272393553.4814,
+      "monotonicNs": 12123407512362,
+      "kind": "native",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 172,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:53.591786+00:00",
+      "epochMs": 1797272393591.7861,
+      "monotonicNs": 12123445817081,
+      "transition": "capture",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 173,
+      "run": "20261214-181858-d148dc26",
+      "phase": "intent",
+      "utc": "2026-12-14T18:19:53.591866+00:00",
+      "epochMs": 1797272393591.866,
+      "monotonicNs": 12123445897069,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS",
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "id": "IMG-03077178A0",
+      "kind": "thumbnail",
+      "verdict": "PENDING",
+      "routes": [
+        "general"
+      ],
+      "outputIds": []
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 174,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:53.629099+00:00",
+      "epochMs": 1797272393629.0994,
+      "monotonicNs": 12123483129868,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 171
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 175,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:54.466117+00:00",
+      "epochMs": 1797272394466.117,
+      "monotonicNs": 12124320147569,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 176,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:54.504666+00:00",
+      "epochMs": 1797272394504.6655,
+      "monotonicNs": 12124358696305,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 175
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 177,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:55.153190+00:00",
+      "epochMs": 1797272395153.19,
+      "monotonicNs": 12125007220709,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 178,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:55.898304+00:00",
+      "epochMs": 1797272395898.3042,
+      "monotonicNs": 12125752334986,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 179,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:55.934322+00:00",
+      "epochMs": 1797272395934.322,
+      "monotonicNs": 12125788352676,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 178
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 180,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:56.336514+00:00",
+      "epochMs": 1797272396336.5137,
+      "monotonicNs": 12126190544258,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 181,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:56.372959+00:00",
+      "epochMs": 1797272396372.9592,
+      "monotonicNs": 12126226989831,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 180
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 182,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:57.452988+00:00",
+      "epochMs": 1797272397452.9878,
+      "monotonicNs": 12127307018525,
+      "transition": "history",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 183,
+      "run": "20261214-181858-d148dc26",
+      "phase": "verified",
+      "utc": "2026-12-14T18:19:57.713745+00:00",
+      "epochMs": 1797272397713.7454,
+      "monotonicNs": 12127567776729,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS",
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "id": "IMG-03077178A0",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "kind": "thumbnail",
+      "verdict": "PASS",
+      "routes": [
+        "general"
+      ],
+      "outputIds": [
+        "9cb1ec3f-994e-46eb-bf98-24fe0e07c877-1"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 184,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:19:57.717116+00:00",
+      "epochMs": 1797272397717.1162,
+      "monotonicNs": 12127571147111,
+      "transition": "settled",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 185,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:57.829268+00:00",
+      "epochMs": 1797272397829.268,
+      "monotonicNs": 12127683297942,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 186,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:57.869120+00:00",
+      "epochMs": 1797272397869.1204,
+      "monotonicNs": 12127723150528,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 185
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 187,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:58.424804+00:00",
+      "epochMs": 1797272398424.8042,
+      "monotonicNs": 12128278834692,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 188,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:19:58.720786+00:00",
+      "epochMs": 1797272398720.786,
+      "monotonicNs": 12128574816524,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 189,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:19:58.759598+00:00",
+      "epochMs": 1797272398759.5977,
+      "monotonicNs": 12128613627564,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 188
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 190,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:19:59.388088+00:00",
+      "epochMs": 1797272399388.0876,
+      "monotonicNs": 12129242118044,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 191,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:20:00.463404+00:00",
+      "epochMs": 1797272400463.4038,
+      "monotonicNs": 12130317434228,
+      "revision": 7,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "general",
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "general",
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 192,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:00.577404+00:00",
+      "epochMs": 1797272400577.4038,
+      "monotonicNs": 12130431434192,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 193,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:00.614832+00:00",
+      "epochMs": 1797272400614.8315,
+      "monotonicNs": 12130468862242,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 192
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 194,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:20:01.262473+00:00",
+      "epochMs": 1797272401262.4731,
+      "monotonicNs": 12131116503979,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 195,
+      "run": "20261214-181858-d148dc26",
+      "phase": "render",
+      "utc": "2026-12-14T18:20:01.838878+00:00",
+      "epochMs": 1797272401838.8784,
+      "monotonicNs": 12131692909296,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 196,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-path",
+      "utc": "2026-12-14T18:20:02.498200+00:00",
+      "epochMs": 1797272402498.2,
+      "monotonicNs": 12132352230885,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 197,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:02.520131+00:00",
+      "epochMs": 1797272402520.1309,
+      "monotonicNs": 12132374161445,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 198,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:02.825086+00:00",
+      "epochMs": 1797272402825.0864,
+      "monotonicNs": 12132679116956,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 197
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 199,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:20:03.459097+00:00",
+      "epochMs": 1797272403459.0967,
+      "monotonicNs": 12133313127267,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 200,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:03.488135+00:00",
+      "epochMs": 1797272403488.1355,
+      "monotonicNs": 12133342165794,
+      "kind": "hover",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 201,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:03.544217+00:00",
+      "epochMs": 1797272403544.217,
+      "monotonicNs": 12133398247397,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 200
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 202,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:20:04.067420+00:00",
+      "epochMs": 1797272404067.4204,
+      "monotonicNs": 12133921450989,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 203,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:04.116716+00:00",
+      "epochMs": 1797272404116.716,
+      "monotonicNs": 12133970746395,
+      "kind": "hover",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 204,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:04.185580+00:00",
+      "epochMs": 1797272404185.58,
+      "monotonicNs": 12134039610811,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 203
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 205,
+      "run": "20261214-181858-d148dc26",
+      "phase": "menu-observed",
+      "utc": "2026-12-14T18:20:04.717325+00:00",
+      "epochMs": 1797272404717.3257,
+      "monotonicNs": 12134571355982,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 206,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:04.724118+00:00",
+      "epochMs": 1797272404724.1184,
+      "monotonicNs": 12134578148805,
+      "kind": "native",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 207,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:20:04.767979+00:00",
+      "epochMs": 1797272404767.9788,
+      "monotonicNs": 12134622009413,
+      "transition": "capture",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 208,
+      "run": "20261214-181858-d148dc26",
+      "phase": "intent",
+      "utc": "2026-12-14T18:20:04.768064+00:00",
+      "epochMs": 1797272404768.0635,
+      "monotonicNs": 12134622094773,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS",
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "id": "IMG-03077178A0",
+      "kind": "thumbnail",
+      "verdict": "PENDING",
+      "routes": [
+        "redown"
+      ],
+      "outputIds": []
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 209,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:04.806324+00:00",
+      "epochMs": 1797272404806.3242,
+      "monotonicNs": 12134660354893,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 206
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 210,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:05.458384+00:00",
+      "epochMs": 1797272405458.384,
+      "monotonicNs": 12135312414837,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 211,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:05.498098+00:00",
+      "epochMs": 1797272405498.0981,
+      "monotonicNs": 12135352128215,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 210
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 212,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:20:06.104973+00:00",
+      "epochMs": 1797272406104.973,
+      "monotonicNs": 12135959003550,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 213,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:06.674882+00:00",
+      "epochMs": 1797272406674.882,
+      "monotonicNs": 12136528912446,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 214,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:06.711240+00:00",
+      "epochMs": 1797272406711.2402,
+      "monotonicNs": 12136565270535,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 213
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 215,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:07.144974+00:00",
+      "epochMs": 1797272407144.9739,
+      "monotonicNs": 12136999004541,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 216,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:07.180864+00:00",
+      "epochMs": 1797272407180.8638,
+      "monotonicNs": 12137034894464,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 215
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 217,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:20:08.335711+00:00",
+      "epochMs": 1797272408335.7114,
+      "monotonicNs": 12138189741878,
+      "transition": "history",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 218,
+      "run": "20261214-181858-d148dc26",
+      "phase": "verified",
+      "utc": "2026-12-14T18:20:08.582998+00:00",
+      "epochMs": 1797272408582.9978,
+      "monotonicNs": 12138437029177,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS",
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "id": "IMG-03077178A0",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "kind": "thumbnail",
+      "verdict": "PASS",
+      "routes": [
+        "redown"
+      ],
+      "outputIds": [
+        "dd2341d8-4630-4b1a-a191-3ace357b2d2d-1"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 219,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:20:08.619736+00:00",
+      "epochMs": 1797272408619.736,
+      "monotonicNs": 12138473766820,
+      "transition": "settled",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 220,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:08.725217+00:00",
+      "epochMs": 1797272408725.2168,
+      "monotonicNs": 12138579247292,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 221,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:08.762184+00:00",
+      "epochMs": 1797272408762.184,
+      "monotonicNs": 12138616214733,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 220
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 222,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:20:09.406296+00:00",
+      "epochMs": 1797272409406.2957,
+      "monotonicNs": 12139260326270,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 223,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:09.621481+00:00",
+      "epochMs": 1797272409621.4814,
+      "monotonicNs": 12139475512331,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 224,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:09.866304+00:00",
+      "epochMs": 1797272409866.304,
+      "monotonicNs": 12139720334874,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 223
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 225,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:10.575299+00:00",
+      "epochMs": 1797272410575.2986,
+      "monotonicNs": 12140429329301,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 226,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:10.613011+00:00",
+      "epochMs": 1797272410613.011,
+      "monotonicNs": 12140467041372,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 225
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 227,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:20:11.663303+00:00",
+      "epochMs": 1797272411663.303,
+      "monotonicNs": 12141517333511,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 228,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:12.097939+00:00",
+      "epochMs": 1797272412097.9395,
+      "monotonicNs": 12141951970004,
+      "kind": "tab-navigation",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 229,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:12.135040+00:00",
+      "epochMs": 1797272412135.04,
+      "monotonicNs": 12141989070568,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 228
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 230,
+      "run": "20261214-181858-d148dc26",
+      "phase": "provider",
+      "utc": "2026-12-14T18:20:12.963993+00:00",
+      "epochMs": 1797272412963.9934,
+      "monotonicNs": 12142818024096,
+      "status": "verified",
+      "count": 1,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 231,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:13.259120+00:00",
+      "epochMs": 1797272413259.12,
+      "monotonicNs": 12143113150865,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "stage": "Settings"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 232,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:13.573095+00:00",
+      "epochMs": 1797272413573.0952,
+      "monotonicNs": 12143427125304,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 231
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 233,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:20:14.665037+00:00",
+      "epochMs": 1797272414665.037,
+      "monotonicNs": 12144519067887,
+      "revision": 7,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "general",
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "general",
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 234,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:20:14.672221+00:00",
+      "epochMs": 1797272414672.2207,
+      "monotonicNs": 12144526251368,
+      "transition": "checkbox",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 235,
+      "run": "20261214-181858-d148dc26",
+      "phase": "setting-write",
+      "utc": "2026-12-14T18:20:14.672325+00:00",
+      "epochMs": 1797272414672.3252,
+      "monotonicNs": 12144526356377,
+      "attempt": 1,
+      "reason": "difference",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 236,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:15.356314+00:00",
+      "epochMs": 1797272415356.3142,
+      "monotonicNs": 12145210344690,
+      "kind": "click",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 237,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:15.815144+00:00",
+      "epochMs": 1797272415815.1438,
+      "monotonicNs": 12145669173504,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 236
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 238,
+      "run": "20261214-181858-d148dc26",
+      "phase": "setting-status",
+      "utc": "2026-12-14T18:20:16.374411+00:00",
+      "epochMs": 1797272416374.411,
+      "monotonicNs": 12146228441670,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 239,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:16.497149+00:00",
+      "epochMs": 1797272416497.1494,
+      "monotonicNs": 12146351180132,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 240,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:16.535165+00:00",
+      "epochMs": 1797272416535.165,
+      "monotonicNs": 12146389195602,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 239
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 241,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:20:16.991055+00:00",
+      "epochMs": 1797272416991.0554,
+      "monotonicNs": 12146845086149,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 242,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:17.172831+00:00",
+      "epochMs": 1797272417172.831,
+      "monotonicNs": 12147026861876,
+      "kind": "settings",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 243,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:17.213592+00:00",
+      "epochMs": 1797272417213.592,
+      "monotonicNs": 12147067622526,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 242
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 244,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:20:17.708282+00:00",
+      "epochMs": 1797272417708.2817,
+      "monotonicNs": 12147562312642,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 245,
+      "run": "20261214-181858-d148dc26",
+      "phase": "native-selection",
+      "utc": "2026-12-14T18:20:18.756014+00:00",
+      "epochMs": 1797272418756.0144,
+      "monotonicNs": 12148610045031,
+      "revision": 8,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "topology": [
+        "redown"
+      ],
+      "choices": null,
+      "observed": [
+        "redown"
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 246,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:20:18.760309+00:00",
+      "epochMs": 1797272418760.309,
+      "monotonicNs": 12148614339811,
+      "transition": "readback",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 247,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:20:18.764239+00:00",
+      "epochMs": 1797272418764.2385,
+      "monotonicNs": 12148618269687,
+      "transition": "restore-domain",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 248,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:18.913047+00:00",
+      "epochMs": 1797272418913.047,
+      "monotonicNs": 12148767077833,
+      "kind": "close-shelf",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 249,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:18.951648+00:00",
+      "epochMs": 1797272418951.648,
+      "monotonicNs": 12148805678613,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 248
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 250,
+      "run": "20261214-181858-d148dc26",
+      "phase": "shortcut",
+      "utc": "2026-12-14T18:20:19.469860+00:00",
+      "epochMs": 1797272419469.8604,
+      "monotonicNs": 12149323890961,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 251,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:22.378619+00:00",
+      "epochMs": 1797272422378.6194,
+      "monotonicNs": 12152232649987,
+      "kind": "address-focus",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 252,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:22.415251+00:00",
+      "epochMs": 1797272422415.2515,
+      "monotonicNs": 12152269282105,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 251
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 253,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:22.430513+00:00",
+      "epochMs": 1797272422430.513,
+      "monotonicNs": 12152284543559,
+      "kind": "address-copy",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 254,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:22.466769+00:00",
+      "epochMs": 1797272422466.7683,
+      "monotonicNs": 12152320798990,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 253
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 255,
+      "run": "20261214-181858-d148dc26",
+      "phase": "attempt",
+      "utc": "2026-12-14T18:20:22.661357+00:00",
+      "epochMs": 1797272422661.3574,
+      "monotonicNs": 12152515387977,
+      "kind": "address-restore",
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 256,
+      "run": "20261214-181858-d148dc26",
+      "phase": "returned",
+      "utc": "2026-12-14T18:20:22.697488+00:00",
+      "epochMs": 1797272422697.4875,
+      "monotonicNs": 12152551517937,
+      "success": true,
+      "journey": "FOCUS",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionSequence": 255
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 257,
+      "run": "20261214-181858-d148dc26",
+      "phase": "address-verified",
+      "utc": "2026-12-14T18:20:22.703742+00:00",
+      "epochMs": 1797272422703.7422,
+      "monotonicNs": 12152557772586,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 258,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714408+00:00",
+      "epochMs": 1797272422714.4084,
+      "monotonicNs": 12152568439185,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 94
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 259,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714527+00:00",
+      "epochMs": 1797272422714.5266,
+      "monotonicNs": 12152568557876,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 95
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 260,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714585+00:00",
+      "epochMs": 1797272422714.5847,
+      "monotonicNs": 12152568616122,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 104
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 261,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714680+00:00",
+      "epochMs": 1797272422714.6804,
+      "monotonicNs": 12152568711625,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 105
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 262,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714719+00:00",
+      "epochMs": 1797272422714.7192,
+      "monotonicNs": 12152568750636,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 106
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 263,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714755+00:00",
+      "epochMs": 1797272422714.7554,
+      "monotonicNs": 12152568786609,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 107
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 264,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714792+00:00",
+      "epochMs": 1797272422714.7917,
+      "monotonicNs": 12152568822935,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 108
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 265,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714838+00:00",
+      "epochMs": 1797272422714.8381,
+      "monotonicNs": 12152568869377,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 109
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 266,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714879+00:00",
+      "epochMs": 1797272422714.879,
+      "monotonicNs": 12152568910266,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 110
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 267,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714914+00:00",
+      "epochMs": 1797272422714.9143,
+      "monotonicNs": 12152568945486,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 111
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 268,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714949+00:00",
+      "epochMs": 1797272422714.949,
+      "monotonicNs": 12152568980130,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 112
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 269,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.714983+00:00",
+      "epochMs": 1797272422714.983,
+      "monotonicNs": 12152569014057,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 113
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 270,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715017+00:00",
+      "epochMs": 1797272422715.0173,
+      "monotonicNs": 12152569048361,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 114
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 271,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715051+00:00",
+      "epochMs": 1797272422715.0515,
+      "monotonicNs": 12152569082782,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 115
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 272,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715114+00:00",
+      "epochMs": 1797272422715.114,
+      "monotonicNs": 12152569145102,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 118
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 273,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715153+00:00",
+      "epochMs": 1797272422715.1526,
+      "monotonicNs": 12152569183921,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 119
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 274,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715296+00:00",
+      "epochMs": 1797272422715.2954,
+      "monotonicNs": 12152569326589,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 120
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 275,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715406+00:00",
+      "epochMs": 1797272422715.4062,
+      "monotonicNs": 12152569437412,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 122
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 276,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715759+00:00",
+      "epochMs": 1797272422715.7593,
+      "monotonicNs": 12152569790417,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 123
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 277,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715811+00:00",
+      "epochMs": 1797272422715.8115,
+      "monotonicNs": 12152569842932,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 124
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 278,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715849+00:00",
+      "epochMs": 1797272422715.8486,
+      "monotonicNs": 12152569879946,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 125
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 279,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715894+00:00",
+      "epochMs": 1797272422715.8936,
+      "monotonicNs": 12152569924689,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 83
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 280,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715928+00:00",
+      "epochMs": 1797272422715.928,
+      "monotonicNs": 12152569959293,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 84
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 281,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.715963+00:00",
+      "epochMs": 1797272422715.963,
+      "monotonicNs": 12152569994223,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 85
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 282,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716032+00:00",
+      "epochMs": 1797272422716.0322,
+      "monotonicNs": 12152570063561,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 88
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 283,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716154+00:00",
+      "epochMs": 1797272422716.1543,
+      "monotonicNs": 12152570185560,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 89
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 284,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716203+00:00",
+      "epochMs": 1797272422716.2026,
+      "monotonicNs": 12152570234025,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 91
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 285,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716238+00:00",
+      "epochMs": 1797272422716.2383,
+      "monotonicNs": 12152570269655,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 92
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 286,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716273+00:00",
+      "epochMs": 1797272422716.2734,
+      "monotonicNs": 12152570304666,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 93
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 287,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716307+00:00",
+      "epochMs": 1797272422716.307,
+      "monotonicNs": 12152570338340,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 94
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 288,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716340+00:00",
+      "epochMs": 1797272422716.3403,
+      "monotonicNs": 12152570371602,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 95
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 289,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716380+00:00",
+      "epochMs": 1797272422716.3796,
+      "monotonicNs": 12152570411033,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 104
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 290,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716646+00:00",
+      "epochMs": 1797272422716.6465,
+      "monotonicNs": 12152570677455,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 105
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 291,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716703+00:00",
+      "epochMs": 1797272422716.7031,
+      "monotonicNs": 12152570734361,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 106
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 292,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716741+00:00",
+      "epochMs": 1797272422716.741,
+      "monotonicNs": 12152570772132,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 107
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 293,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716776+00:00",
+      "epochMs": 1797272422716.7764,
+      "monotonicNs": 12152570807684,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 108
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 294,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716812+00:00",
+      "epochMs": 1797272422716.8118,
+      "monotonicNs": 12152570843073,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 109
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 295,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716846+00:00",
+      "epochMs": 1797272422716.8462,
+      "monotonicNs": 12152570877231,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 110
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 296,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716881+00:00",
+      "epochMs": 1797272422716.881,
+      "monotonicNs": 12152570912284,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 111
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 297,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716915+00:00",
+      "epochMs": 1797272422716.9153,
+      "monotonicNs": 12152570946472,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 112
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 298,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.716949+00:00",
+      "epochMs": 1797272422716.9487,
+      "monotonicNs": 12152570980135,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 113
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 299,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.717126+00:00",
+      "epochMs": 1797272422717.1265,
+      "monotonicNs": 12152571157474,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 114
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 300,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.717176+00:00",
+      "epochMs": 1797272422717.1763,
+      "monotonicNs": 12152571207542,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 115
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 301,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.717216+00:00",
+      "epochMs": 1797272422717.2163,
+      "monotonicNs": 12152571247508,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 118
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 302,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.717253+00:00",
+      "epochMs": 1797272422717.2532,
+      "monotonicNs": 12152571284278,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 119
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 303,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.717289+00:00",
+      "epochMs": 1797272422717.2896,
+      "monotonicNs": 12152571320657,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 120
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 304,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.717325+00:00",
+      "epochMs": 1797272422717.3252,
+      "monotonicNs": 12152571356577,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 122
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 305,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.717360+00:00",
+      "epochMs": 1797272422717.36,
+      "monotonicNs": 12152571391499,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 123
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 306,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.717468+00:00",
+      "epochMs": 1797272422717.468,
+      "monotonicNs": 12152571499110,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 124
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 307,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718374+00:00",
+      "epochMs": 1797272422718.3745,
+      "monotonicNs": 12152572405437,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 125
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 308,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718452+00:00",
+      "epochMs": 1797272422718.4521,
+      "monotonicNs": 12152572483587,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 94
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 309,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718494+00:00",
+      "epochMs": 1797272422718.494,
+      "monotonicNs": 12152572525318,
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 95
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 310,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718538+00:00",
+      "epochMs": 1797272422718.5378,
+      "monotonicNs": 12152572568897,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 104
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 311,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718573+00:00",
+      "epochMs": 1797272422718.5725,
+      "monotonicNs": 12152572603859,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 105
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 312,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718607+00:00",
+      "epochMs": 1797272422718.6067,
+      "monotonicNs": 12152572637977,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 106
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 313,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718642+00:00",
+      "epochMs": 1797272422718.6414,
+      "monotonicNs": 12152572672545,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 107
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 314,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718675+00:00",
+      "epochMs": 1797272422718.6753,
+      "monotonicNs": 12152572706417,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 108
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 315,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718719+00:00",
+      "epochMs": 1797272422718.7185,
+      "monotonicNs": 12152572749757,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 109
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 316,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718756+00:00",
+      "epochMs": 1797272422718.756,
+      "monotonicNs": 12152572787303,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 110
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 317,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718792+00:00",
+      "epochMs": 1797272422718.7917,
+      "monotonicNs": 12152572822949,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 111
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 318,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718826+00:00",
+      "epochMs": 1797272422718.8262,
+      "monotonicNs": 12152572857448,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 112
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 319,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718861+00:00",
+      "epochMs": 1797272422718.8608,
+      "monotonicNs": 12152572892069,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 113
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 320,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718895+00:00",
+      "epochMs": 1797272422718.8948,
+      "monotonicNs": 12152572926103,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 114
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 321,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718929+00:00",
+      "epochMs": 1797272422718.9292,
+      "monotonicNs": 12152572960454,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 115
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 322,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718965+00:00",
+      "epochMs": 1797272422718.9646,
+      "monotonicNs": 12152572995641,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 118
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 323,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.718997+00:00",
+      "epochMs": 1797272422718.9976,
+      "monotonicNs": 12152573028761,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 119
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 324,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.719236+00:00",
+      "epochMs": 1797272422719.2358,
+      "monotonicNs": 12152573267086,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 120
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 325,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.719369+00:00",
+      "epochMs": 1797272422719.3691,
+      "monotonicNs": 12152573400303,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 122
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 326,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.719417+00:00",
+      "epochMs": 1797272422719.4172,
+      "monotonicNs": 12152573448502,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 123
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 327,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.719454+00:00",
+      "epochMs": 1797272422719.454,
+      "monotonicNs": 12152573485437,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 124
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 328,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-linked",
+      "utc": "2026-12-14T18:20:22.719490+00:00",
+      "epochMs": 1797272422719.4902,
+      "monotonicNs": 12152573521582,
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "consoleSequence": 125
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 329,
+      "run": "20261214-181858-d148dc26",
+      "phase": "console-observed",
+      "utc": "2026-12-14T18:20:22.719535+00:00",
+      "epochMs": 1797272422719.5354,
+      "monotonicNs": 12152573566548,
+      "stage": "pass-end",
+      "mode": "CAPPED",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "samples": [
+        [
+          [
+            "2026-12-14T18:19:53.782Z",
+            "94",
+            "operations",
+            "terminal"
+          ],
+          [
+            "2026-12-14T18:19:53.782Z",
+            "95",
+            "worker",
+            "notification"
+          ],
+          [
+            "2026-12-14T18:19:53.786Z",
+            "96",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:19:53.787Z",
+            "97",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:19:54.582Z",
+            "98",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:19:54.718Z",
+            "99",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:19:58.866Z",
+            "100",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:19:58.887Z",
+            "101",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:04.776Z",
+            "102",
+            "worker",
+            "input"
+          ],
+          [
+            "2026-12-14T18:20:04.776Z",
+            "103",
+            "worker",
+            "policy"
+          ],
+          [
+            "2026-12-14T18:20:04.776Z",
+            "104",
+            "operations",
+            "attempt"
+          ],
+          [
+            "2026-12-14T18:20:04.789Z",
+            "105",
+            "operations",
+            "admitted"
+          ],
+          [
+            "2026-12-14T18:20:04.789Z",
+            "106",
+            "operations",
+            "queue"
+          ],
+          [
+            "2026-12-14T18:20:04.889Z",
+            "107",
+            "operations",
+            "source"
+          ],
+          [
+            "2026-12-14T18:20:04.889Z",
+            "108",
+            "operations",
+            "queue"
+          ],
+          [
+            "2026-12-14T18:20:04.892Z",
+            "109",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.892Z",
+            "110",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.892Z",
+            "111",
+            "worker",
+            "notification"
+          ],
+          [
+            "2026-12-14T18:20:04.893Z",
+            "112",
+            "operations",
+            "dispatch"
+          ],
+          [
+            "2026-12-14T18:20:04.904Z",
+            "113",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.904Z",
+            "114",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.908Z",
+            "115",
+            "browser",
+            "api"
+          ],
+          [
+            "2026-12-14T18:20:04.920Z",
+            "116",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.925Z",
+            "117",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.929Z",
+            "118",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.929Z",
+            "119",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.930Z",
+            "120",
+            "browser",
+            "api"
+          ],
+          [
+            "2026-12-14T18:20:04.931Z",
+            "121",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "122",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "123",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "124",
+            "operations",
+            "terminal"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "125",
+            "worker",
+            "notification"
+          ],
+          [
+            "2026-12-14T18:20:04.949Z",
+            "126",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.952Z",
+            "127",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:05.620Z",
+            "128",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:20:05.678Z",
+            "129",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:10.764Z",
+            "130",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:20:10.771Z",
+            "131",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:15.857Z",
+            "132",
+            "shelf",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:20:15.882Z",
+            "133",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:16.014Z",
+            "134",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:17.321Z",
+            "135",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:20:17.354Z",
+            "136",
+            "shelf",
+            "render"
+          ]
+        ],
+        [
+          [
+            "2026-12-14T18:19:53.690Z",
+            "83",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:19:53.690Z",
+            "84",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:19:53.693Z",
+            "85",
+            "browser",
+            "api"
+          ],
+          [
+            "2026-12-14T18:19:53.699Z",
+            "86",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:19:53.706Z",
+            "87",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:19:53.752Z",
+            "88",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:19:53.752Z",
+            "89",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:19:53.752Z",
+            "90",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:19:53.765Z",
+            "91",
+            "browser",
+            "api"
+          ],
+          [
+            "2026-12-14T18:19:53.782Z",
+            "92",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:19:53.782Z",
+            "93",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:19:53.782Z",
+            "94",
+            "operations",
+            "terminal"
+          ],
+          [
+            "2026-12-14T18:19:53.782Z",
+            "95",
+            "worker",
+            "notification"
+          ],
+          [
+            "2026-12-14T18:19:53.786Z",
+            "96",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:19:53.787Z",
+            "97",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:19:54.582Z",
+            "98",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:19:54.718Z",
+            "99",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:19:58.866Z",
+            "100",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:19:58.887Z",
+            "101",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:04.776Z",
+            "102",
+            "worker",
+            "input"
+          ],
+          [
+            "2026-12-14T18:20:04.776Z",
+            "103",
+            "worker",
+            "policy"
+          ],
+          [
+            "2026-12-14T18:20:04.776Z",
+            "104",
+            "operations",
+            "attempt"
+          ],
+          [
+            "2026-12-14T18:20:04.789Z",
+            "105",
+            "operations",
+            "admitted"
+          ],
+          [
+            "2026-12-14T18:20:04.789Z",
+            "106",
+            "operations",
+            "queue"
+          ],
+          [
+            "2026-12-14T18:20:04.889Z",
+            "107",
+            "operations",
+            "source"
+          ],
+          [
+            "2026-12-14T18:20:04.889Z",
+            "108",
+            "operations",
+            "queue"
+          ],
+          [
+            "2026-12-14T18:20:04.892Z",
+            "109",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.892Z",
+            "110",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.892Z",
+            "111",
+            "worker",
+            "notification"
+          ],
+          [
+            "2026-12-14T18:20:04.893Z",
+            "112",
+            "operations",
+            "dispatch"
+          ],
+          [
+            "2026-12-14T18:20:04.904Z",
+            "113",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.904Z",
+            "114",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.908Z",
+            "115",
+            "browser",
+            "api"
+          ],
+          [
+            "2026-12-14T18:20:04.920Z",
+            "116",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.925Z",
+            "117",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.929Z",
+            "118",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.929Z",
+            "119",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.930Z",
+            "120",
+            "browser",
+            "api"
+          ],
+          [
+            "2026-12-14T18:20:04.931Z",
+            "121",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "122",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "123",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "124",
+            "operations",
+            "terminal"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "125",
+            "worker",
+            "notification"
+          ]
+        ],
+        [
+          [
+            "2026-12-14T18:19:53.782Z",
+            "94",
+            "operations",
+            "terminal"
+          ],
+          [
+            "2026-12-14T18:19:53.782Z",
+            "95",
+            "worker",
+            "notification"
+          ],
+          [
+            "2026-12-14T18:19:53.786Z",
+            "96",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:19:53.787Z",
+            "97",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:19:54.582Z",
+            "98",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:19:54.718Z",
+            "99",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:19:58.866Z",
+            "100",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:19:58.887Z",
+            "101",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:04.776Z",
+            "102",
+            "worker",
+            "input"
+          ],
+          [
+            "2026-12-14T18:20:04.776Z",
+            "103",
+            "worker",
+            "policy"
+          ],
+          [
+            "2026-12-14T18:20:04.776Z",
+            "104",
+            "operations",
+            "attempt"
+          ],
+          [
+            "2026-12-14T18:20:04.789Z",
+            "105",
+            "operations",
+            "admitted"
+          ],
+          [
+            "2026-12-14T18:20:04.789Z",
+            "106",
+            "operations",
+            "queue"
+          ],
+          [
+            "2026-12-14T18:20:04.889Z",
+            "107",
+            "operations",
+            "source"
+          ],
+          [
+            "2026-12-14T18:20:04.889Z",
+            "108",
+            "operations",
+            "queue"
+          ],
+          [
+            "2026-12-14T18:20:04.892Z",
+            "109",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.892Z",
+            "110",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.892Z",
+            "111",
+            "worker",
+            "notification"
+          ],
+          [
+            "2026-12-14T18:20:04.893Z",
+            "112",
+            "operations",
+            "dispatch"
+          ],
+          [
+            "2026-12-14T18:20:04.904Z",
+            "113",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.904Z",
+            "114",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.908Z",
+            "115",
+            "browser",
+            "api"
+          ],
+          [
+            "2026-12-14T18:20:04.920Z",
+            "116",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.925Z",
+            "117",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.929Z",
+            "118",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.929Z",
+            "119",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.930Z",
+            "120",
+            "browser",
+            "api"
+          ],
+          [
+            "2026-12-14T18:20:04.931Z",
+            "121",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "122",
+            "operations",
+            "journal"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "123",
+            "operations",
+            "output"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "124",
+            "operations",
+            "terminal"
+          ],
+          [
+            "2026-12-14T18:20:04.941Z",
+            "125",
+            "worker",
+            "notification"
+          ],
+          [
+            "2026-12-14T18:20:04.949Z",
+            "126",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:04.952Z",
+            "127",
+            "operations",
+            "reconcile"
+          ],
+          [
+            "2026-12-14T18:20:05.620Z",
+            "128",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:20:05.678Z",
+            "129",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:10.764Z",
+            "130",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:20:10.771Z",
+            "131",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:15.857Z",
+            "132",
+            "shelf",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:20:15.882Z",
+            "133",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:16.014Z",
+            "134",
+            "shelf",
+            "render"
+          ],
+          [
+            "2026-12-14T18:20:17.321Z",
+            "135",
+            "worker",
+            "settings"
+          ],
+          [
+            "2026-12-14T18:20:17.354Z",
+            "136",
+            "shelf",
+            "render"
+          ]
+        ]
+      ]
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 330,
+      "run": "20261214-181858-d148dc26",
+      "phase": "checkpoint",
+      "utc": "2026-12-14T18:20:23.299506+00:00",
+      "epochMs": 1797272423299.5063,
+      "monotonicNs": 12153153537291,
+      "transition": "restored",
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "driver",
+      "context": "5029abbdc1fa4b2a8f1969b20560d24a",
+      "sequence": 331,
+      "run": "20261214-181858-d148dc26",
+      "phase": "finalization",
+      "utc": "2026-12-14T18:20:23.299888+00:00",
+      "epochMs": 1797272423299.888,
+      "monotonicNs": 12153153919123,
+      "restoration": "VERIFIED",
+      "pending": 0,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32"
+    },
+    {
+      "producer": "witness",
+      "context": "77112935a70f4908b48ffa62085f95f7",
+      "sequence": 1,
+      "run": "20261214-181858-d148dc26",
+      "phase": "before",
+      "utc": "2026-12-14T18:19:28.011361+00:00",
+      "epochMs": 1797272368011.3608,
+      "monotonicNs": 12097865391926,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "witness",
+      "context": "77112935a70f4908b48ffa62085f95f7",
+      "sequence": 2,
+      "run": "20261214-181858-d148dc26",
+      "phase": "after",
+      "utc": "2026-12-14T18:19:35.496859+00:00",
+      "epochMs": 1797272375496.859,
+      "monotonicNs": 12105350890064,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "witness",
+      "context": "77112935a70f4908b48ffa62085f95f7",
+      "sequence": 3,
+      "run": "20261214-181858-d148dc26",
+      "phase": "before",
+      "utc": "2026-12-14T18:19:39.891973+00:00",
+      "epochMs": 1797272379891.9727,
+      "monotonicNs": 12109746003966,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "witness",
+      "context": "77112935a70f4908b48ffa62085f95f7",
+      "sequence": 4,
+      "run": "20261214-181858-d148dc26",
+      "phase": "after",
+      "utc": "2026-12-14T18:19:46.504248+00:00",
+      "epochMs": 1797272386504.2478,
+      "monotonicNs": 12116358279070,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "witness",
+      "context": "77112935a70f4908b48ffa62085f95f7",
+      "sequence": 5,
+      "run": "20261214-181858-d148dc26",
+      "phase": "before",
+      "utc": "2026-12-14T18:19:50.996946+00:00",
+      "epochMs": 1797272390996.9458,
+      "monotonicNs": 12120850977109,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "witness",
+      "context": "77112935a70f4908b48ffa62085f95f7",
+      "sequence": 6,
+      "run": "20261214-181858-d148dc26",
+      "phase": "after",
+      "utc": "2026-12-14T18:19:57.709947+00:00",
+      "epochMs": 1797272397709.9468,
+      "monotonicNs": 12127563977869,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "witness",
+      "context": "77112935a70f4908b48ffa62085f95f7",
+      "sequence": 7,
+      "run": "20261214-181858-d148dc26",
+      "phase": "before",
+      "utc": "2026-12-14T18:20:01.839931+00:00",
+      "epochMs": 1797272401839.9307,
+      "monotonicNs": 12131693961862,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    },
+    {
+      "producer": "witness",
+      "context": "77112935a70f4908b48ffa62085f95f7",
+      "sequence": 8,
+      "run": "20261214-181858-d148dc26",
+      "phase": "after",
+      "utc": "2026-12-14T18:20:08.581736+00:00",
+      "epochMs": 1797272408581.7358,
+      "monotonicNs": 12138435767078,
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "journey": "FOCUS"
+    }
+  ],
+  "streamGaps": [],
+  "website": {
+    "id": "photo-v2",
+    "url": "https://redown-research-lab.pages.dev/",
+    "contract": "photo-v2",
+    "fragments": [
+      "library"
+    ],
+    "revision": "7badf56a06a3ae20d668373620411c7aadc0a2c6",
+    "manifest": {
+      "version": "2.0.1",
+      "photographs": 1040,
+      "formats": {
+        "jpeg": 998,
+        "webp": 21,
+        "png": 21
+      },
+      "inventorySha256": "3aa77394bd48450668c0b1467219328fc6bbcb74018908762ce9ee687ed6d01a",
+      "photoManifest": "c513ab80ca0e43a44f947041e59e862dd3e3f404c82d98c376158eceb120ffbd",
+      "provenance": "shipped reference"
+    },
+    "releaseSha256": "cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a"
+  },
+  "release": "cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a",
+  "wallSeconds": 84.644309151,
+  "markerError": null,
+  "resourceError": null,
+  "recoveredFrom": null,
+  "settlementError": null,
+  "stopObserved": null,
+  "activeStart": {
+    "utc": "2026-12-14T18:19:14.150960+00:00",
+    "epochMs": 1797272354150.9597,
+    "monotonicNs": 12084004990890,
+    "uncertaintyNs": 243,
+    "precisionNs": 1.0
+  },
+  "restorationStart": {
+    "utc": "2026-12-14T18:20:22.719955+00:00",
+    "epochMs": 1797272422719.9556,
+    "monotonicNs": 12152573986712,
+    "uncertaintyNs": 227,
+    "precisionNs": 1.0
+  },
+  "tier": "physical",
+  "end": "2026-12-14T18:20:23.299864+00:00",
+  "activeSeconds": 68.569,
+  "activeBudgetSeconds": 180.0,
+  "startupDelay": 1.0,
+  "handoffTimeout": 10.0,
+  "pausedSeconds": 0,
+  "overrunSeconds": 0,
+  "host": {
+    "platform": "Linux",
+    "resolution": [
+      1520,
+      1020
+    ],
+    "dpi": 100
+  },
+  "unresolvedOperations": 0,
+  "baselineConfirmed": true,
+  "originalExpansion": true,
+  "blocker": null,
+  "endReason": "PLAN_COMPLETE",
+  "cleanup": "VERIFIED",
+  "scope": {
+    "provider": "local",
+    "action": "right-click",
+    "focused": true,
+    "routes": [
+      "general",
+      "redown"
+    ],
+    "kind": "all",
+    "count": 1,
+    "format": "all",
+    "replayKit": null
+  },
+  "domains": {
+    "native": {
+      "baseline": {
+        "selected": [
+          "redown"
+        ],
+        "revision": 6,
+        "mode": "menu",
+        "manifest": 6
+      },
+      "owned": {
+        "selected": [
+          "redown"
+        ],
+        "revision": 8,
+        "mode": "menu",
+        "manifest": 8
+      },
+      "pending": null,
+      "restoration": "VERIFIED",
+      "conflict": null
+    },
+    "screenshot": {
+      "baseline": {
+        "selected": [
+          "redown"
+        ],
+        "revision": 4,
+        "mode": "saved",
+        "manifest": 0
+      },
+      "owned": {
+        "selected": [
+          "redown"
+        ],
+        "revision": 4,
+        "mode": "saved",
+        "manifest": 0
+      },
+      "pending": null,
+      "restoration": "UNCHANGED",
+      "conflict": null
+    }
+  },
+  "coverage": {
+    "destinations": [
+      {
+        "journey": "FOCUS",
+        "provider": "local",
+        "action": "original",
+        "destination": "general",
+        "format": "jpeg",
+        "intended": 1,
+        "eligible": 1,
+        "unavailable": 0,
+        "unknown": 0,
+        "attempted": 1,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0,
+        "receiptComplete": 1,
+        "independentlyVerified": 1,
+        "failed": 0,
+        "pending": 0,
+        "reviewPending": 0
+      },
+      {
+        "journey": "FOCUS",
+        "provider": "local",
+        "action": "original",
+        "destination": "redown",
+        "format": "jpeg",
+        "intended": 1,
+        "eligible": 1,
+        "unavailable": 0,
+        "unknown": 0,
+        "attempted": 1,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0,
+        "receiptComplete": 1,
+        "independentlyVerified": 1,
+        "failed": 0,
+        "pending": 0,
+        "reviewPending": 0
+      },
+      {
+        "journey": "FOCUS",
+        "provider": "local",
+        "action": "thumbnail",
+        "destination": "general",
+        "format": "jpeg",
+        "intended": 1,
+        "eligible": 1,
+        "unavailable": 0,
+        "unknown": 0,
+        "attempted": 1,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0,
+        "receiptComplete": 1,
+        "independentlyVerified": 1,
+        "failed": 0,
+        "pending": 0,
+        "reviewPending": 0
+      },
+      {
+        "journey": "FOCUS",
+        "provider": "local",
+        "action": "thumbnail",
+        "destination": "redown",
+        "format": "jpeg",
+        "intended": 1,
+        "eligible": 1,
+        "unavailable": 0,
+        "unknown": 0,
+        "attempted": 1,
+        "predispatchBlocked": 0,
+        "skipped": 0,
+        "notRun": 0,
+        "receiptComplete": 1,
+        "independentlyVerified": 1,
+        "failed": 0,
+        "pending": 0,
+        "reviewPending": 0
+      }
+    ],
+    "excludedActions": [
+      "screenshot"
+    ],
+    "kinds": {
+      "original": 2,
+      "thumbnail": 2
+    },
+    "formats": [
+      "image/jpeg",
+      "image/webp"
+    ],
+    "native": [
+      "general",
+      "redown"
+    ],
+    "screenshots": [],
+    "verdicts": {
+      "PASS": 4
+    },
+    "requestedCampaigns": 1,
+    "startedCampaigns": 1,
+    "nativeNotReached": [],
+    "formatsNotReached": [
+      "image/png",
+      "image/webp"
+    ]
+  },
+  "totals": {
+    "planned": 1,
+    "attempted": 1,
+    "verified": 1,
+    "pending": 0
+  },
+  "counts": {
+    "PASS": 1
+  },
+  "counters": {
+    "skipped": 0,
+    "duplicates": 0,
+    "mismatches": 0
+  },
+  "diagnostics": {
+    "contexts": 1,
+    "gaps": []
+  },
+  "campaigns": [
+    {
+      "id": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "sequence": 1,
+      "start": {
+        "utc": "2026-12-14T18:18:58.683290+00:00",
+        "epochMs": 1797272338683.2903,
+        "monotonicNs": 12068537320958,
+        "uncertaintyNs": 993,
+        "precisionNs": 1.0
+      },
+      "providers": {
+        "local": "ready",
+        "google": "not-authorized"
+      },
+      "activeStart": {
+        "utc": "2026-12-14T18:19:14.151100+00:00",
+        "epochMs": 1797272354151.1,
+        "monotonicNs": 12084005131387,
+        "uncertaintyNs": 300,
+        "precisionNs": 1.0
+      },
+      "end": {
+        "utc": "2026-12-14T18:20:19.470777+00:00",
+        "epochMs": 1797272419470.777,
+        "monotonicNs": 12149324808044,
+        "uncertaintyNs": 598,
+        "precisionNs": 1.0
+      }
+    }
+  ],
+  "settings": {
+    "menu": [
+      "redown"
+    ],
+    "menuRevision": 6,
+    "topology": [
+      "redown"
+    ],
+    "menuIssue": null,
+    "nativeAvailable": [
+      "general",
+      "general-cloud",
+      "redown",
+      "redown-folder"
+    ],
+    "shelfBinding": "Ctrl+Shift+H",
+    "rates": "default",
+    "build": "0.1.13",
+    "shortcut": "Alt+Q",
+    "menuReady": true,
+    "shelfFallback": false
+  },
+  "observed": [
+    "redown"
+  ],
+  "mode": "saved",
+  "resources": {
+    "requests": 2,
+    "files": 4,
+    "localBytes": 395560,
+    "reportedCloudBytes": 0,
+    "artifactBytes": 190367,
+    "availableRAM": 9168867328,
+    "freeBytes": 6967037952
+  },
+  "unavailable": [
+    "general-cloud",
+    "redown-folder"
+  ],
+  "artifacts": {
+    "files.jsonl": "7fa0f174b07bd54be5d1e0efa5c43d8e245704aa49008a7bb5cacf599b90c804",
+    "start.json": "f4c371fbb1beece92b9ef11cc9794ca1d1a7537d2764a9169f8f3680ec80ad16",
+    "plan.json": "fcbf60273aeca86bd1adf350b2a7410c54e013b2530b772cc21062f4b2be9bff",
+    "checkpoint.json": "e153be5a75873d15b571a6c52b17601d835cfc34fa76c493ad2e4bb3c03c2163",
+    "actions.jsonl": "e1ebb4b1c2f026eab6fca490cc1d859f2cef125b3a5a9e9743ca10a4947623f1"
+  },
+  "reportSha256": "065abeeac300a671d6d6e584ba3e9f2760500c11a0b3b52ce3b5a15143e88efb",
+  "actions": [
+    {
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionId": "49f5e99366d84d0fb99b0489fc363f43",
+      "journey": "FOCUS",
+      "id": "IMG-03077178A0",
+      "kind": "original",
+      "routes": [
+        "general"
+      ],
+      "operationId": "d4fd0995-e333-4902-822e-a360943f0900",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 190262,
+      "sourceSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+      "sourcePath": "/photo-originals/03077178a0063394.jpg",
+      "sourceSameOrigin": true,
+      "outputs": [
+        {
+          "outputId": "d4fd0995-e333-4902-822e-a360943f0900-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 190262,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/jpeg",
+          "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+          "name": "03077178a0063394-d4fd0995-e333-4902-822e-a360943f0900-1.jpg"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "d4fd0995-e333-4902-822e-a360943f0900-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 190262,
+          "sourceSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-14T18:19:31.011004+00:00",
+      "end": "2026-12-14T18:19:35.503745+00:00",
+      "returned": "2026-12-14T18:19:31.076770+00:00"
+    },
+    {
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionId": "3ed7e9516aaa41cf83bf94539e45e107",
+      "journey": "FOCUS",
+      "id": "IMG-03077178A0",
+      "kind": "original",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "b26b5dde-9d44-4303-a92d-1f46bb414c1e",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/jpeg",
+      "bytes": 190262,
+      "sourceSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+      "sourcePath": "/photo-originals/03077178a0063394.jpg",
+      "sourceSameOrigin": true,
+      "outputs": [
+        {
+          "outputId": "b26b5dde-9d44-4303-a92d-1f46bb414c1e-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 190262,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/jpeg",
+          "sha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+          "name": "03077178a0063394-b26b5dde-9d44-4303-a92d-1f46bb414c1e-1.jpg"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "b26b5dde-9d44-4303-a92d-1f46bb414c1e-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 190262,
+          "sourceSha256": "68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-14T18:19:42.653116+00:00",
+      "end": "2026-12-14T18:19:46.505357+00:00",
+      "returned": "2026-12-14T18:19:42.707458+00:00"
+    },
+    {
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionId": "6b957403f2724c6682577eaa0f5b7b24",
+      "journey": "FOCUS",
+      "id": "IMG-03077178A0",
+      "kind": "thumbnail",
+      "routes": [
+        "general"
+      ],
+      "operationId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 7518,
+      "sourceSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+      "sourcePath": "/photo-thumbs/03077178a0063394.webp",
+      "sourceSameOrigin": true,
+      "outputs": [
+        {
+          "outputId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877-1",
+          "destination": "general",
+          "provider": "local",
+          "bytes": 7518,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/webp",
+          "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+          "name": "03077178a0063394-9cb1ec3f-994e-46eb-bf98-24fe0e07c877-1.webp"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "9cb1ec3f-994e-46eb-bf98-24fe0e07c877-1",
+          "destination": "general",
+          "state": "complete",
+          "bytes": 7518,
+          "sourceSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-14T18:19:53.587313+00:00",
+      "end": "2026-12-14T18:19:57.713728+00:00",
+      "returned": "2026-12-14T18:19:53.641146+00:00"
+    },
+    {
+      "campaignId": "e6611189a1ac4ba2a9f9a83f1e76ff32",
+      "actionId": "97b41489a85e4f9ebe6bf85a7cea2c1c",
+      "journey": "FOCUS",
+      "id": "IMG-03077178A0",
+      "kind": "thumbnail",
+      "routes": [
+        "redown"
+      ],
+      "operationId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d",
+      "verdict": "PASS",
+      "history": "COMPLETE",
+      "feedback": [],
+      "mime": "image/webp",
+      "bytes": 7518,
+      "sourceSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+      "sourcePath": "/photo-thumbs/03077178a0063394.webp",
+      "sourceSameOrigin": true,
+      "outputs": [
+        {
+          "outputId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d-1",
+          "destination": "redown",
+          "provider": "local",
+          "bytes": 7518,
+          "verification": "INDEPENDENT",
+          "method": "local-content",
+          "mime": "image/webp",
+          "sha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+          "name": "03077178a0063394-dd2341d8-4630-4b1a-a191-3ace357b2d2d-1.webp"
+        }
+      ],
+      "receiptCode": "OK",
+      "receipts": [
+        {
+          "outputId": "dd2341d8-4630-4b1a-a191-3ace357b2d2d-1",
+          "destination": "redown",
+          "state": "complete",
+          "bytes": 7518,
+          "sourceSha256": "26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660",
+          "code": "OK"
+        }
+      ],
+      "start": "2026-12-14T18:20:04.764515+00:00",
+      "end": "2026-12-14T18:20:08.582983+00:00",
+      "returned": "2026-12-14T18:20:04.820530+00:00"
+    }
+  ],
+  "review": "redacted",
+  "recorder": {
+    "status": "UNKNOWN",
+    "warning": "Owner recording is separate. Default 4 hours, 8 retained sessions, 20000 events, reduced detail after 16000."
+  }
+}

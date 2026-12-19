@@ -1,0 +1,201 @@
+{
+  "testId": "ANC-API-01",
+  "tier": "trusted dispatcher in-process; fake IndexedDB-backed real store and scripted boundary dependencies",
+  "build": {
+    "extensionVersion": "3.35.9",
+    "productVersion": "1.0.9",
+    "releaseStage": "Alpha 1",
+    "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+    "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "methods": [
+    {
+      "method": "setHistoryPreferences",
+      "cases": [
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        },
+        {
+          "actor": "fixture-reader",
+          "requestedVersion": "3+1.1",
+          "result": "blocked",
+          "code": "PERMISSION_DENIED",
+          "authorization": [
+            "request"
+          ]
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "method": "getHistoryPreferences",
+      "cases": [
+        {
+          "actor": "fixture-reader",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        },
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.0",
+          "result": "failed",
+          "code": "VERSION_OR_METHOD_UNSUPPORTED",
+          "authorization": []
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "method": "getGalleryLoadingVisual",
+      "cases": [
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        },
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        },
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "method": "setGalleryLoadingVisual",
+      "cases": [
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        },
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "failed",
+          "code": "REVISION_CONFLICT",
+          "authorization": [
+            "request",
+            "resolved"
+          ]
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "method": "getProviderConnections",
+      "cases": [
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "method": "loginStatus",
+      "cases": [
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "method": "inspectShelfAttention",
+      "cases": [
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "method": "inspectBackupRoots",
+      "cases": [
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "response"
+          ]
+        }
+      ],
+      "outcome": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

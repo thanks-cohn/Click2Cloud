@@ -123,6 +123,8 @@ def campaign_options(command, *, transfer=False):
         command.add_argument('--admit-partial', action='store_true', help='Leave work outside this grant budget pending.')
         command.add_argument('--execution', choices=('completion', 'timed'), default='completion',
                              help='Completion continues beyond the measured window within execution and grant deadlines.')
+        command.add_argument('--active-transfer-window', action='store_true',
+                             help='In timed runs, start benchmark timing after admission and setup, before transfers.')
     else:
         command.set_defaults(execution='completion', admit_partial=False)
     command.add_argument('--retry-reserve', type=int, choices=range(9), default=2,

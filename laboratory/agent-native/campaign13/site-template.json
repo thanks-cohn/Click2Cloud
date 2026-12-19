@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1, "name":"Example lab", "url":"https://example.org/lab/",
+  "revision":"replace-with-approved-revision", "anchor":"other-site",
+  "capabilities":["controls"], "fragments":["controls"], "bindings":["J38","J41"],
+  "artifacts":{"index.html":"replace-with-sha256-before-import"},
+  "inventory":null, "checksum":null, "search":null
+}

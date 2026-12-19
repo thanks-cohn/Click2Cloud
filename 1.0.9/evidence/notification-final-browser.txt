@@ -1,0 +1,14 @@
+PASS: the Local screenshot and right-click producers render their chosen Success style exactly once after a simulated Chrome completion.
+{"case":"active-fallback-category-off","fixtureWithdrawMs":6}
+{"case":"active-fallback-master-off","fixtureWithdrawMs":6}
+PASS: branded Classic fallback and selection render with debug OFF. Success and master OFF suppress future notices and withdraw the active fallback without replay.
+PASS: five identical Local operations preserve target, bytes, Chrome dispatch and durable completion across Settings choices.
+{"case":"slow-cloud","debugPopupChoice":false,"outcome":"rendered","cloudLoads":1,"classicLoads":0}
+{"case":"fallback-within-offer","debugPopupChoice":false,"outcome":"rendered","cloudLoads":1,"classicLoads":1}
+{"case":"fallback-after-offer","debugPopupChoice":false,"outcome":"ack-unconfirmed","cloudLoads":1,"classicLoads":1}
+{"case":"category-off-during-load","debugPopupChoice":false,"outcome":"suppressed","cloudLoads":1,"classicLoads":0}
+{"case":"slow-cloud","debugPopupChoice":true,"outcome":"rendered","cloudLoads":1,"classicLoads":0}
+{"case":"fallback-within-offer","debugPopupChoice":true,"outcome":"rendered","cloudLoads":1,"classicLoads":1}
+{"case":"fallback-after-offer","debugPopupChoice":true,"outcome":"ack-unconfirmed","cloudLoads":1,"classicLoads":1}
+{"case":"category-off-during-load","debugPopupChoice":true,"outcome":"suppressed","cloudLoads":1,"classicLoads":0}
+PASS: palettes, approved timings, narrow viewport, both positions, three sizes, baseline Large geometry, hover, keyboard dismissal, reduced motion, deduplication and expiry in Chromium.

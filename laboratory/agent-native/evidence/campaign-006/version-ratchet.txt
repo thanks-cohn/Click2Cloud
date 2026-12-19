@@ -1,0 +1,14 @@
+✔ ReDown packaging enforces product and Chrome versions independently (2849.345224ms)
+✔ ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned (14.969879ms)
+✔ ratchet-permission-and-report-adversaries (11.071252ms)
+✔ ratchet-durable-recorder-bounded-fault-contained-expiring-and-read-only (6.567355ms)
+✔ ratchet-private-copy-verifier-supports-existing-local-agent-filesystem-owner (46.194118ms)
+✔ ratchet-CI-rejects-unexecuted-failed-or-removed-known-failure-cases (1.332292ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3242.602331

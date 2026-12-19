@@ -1,0 +1,2568 @@
+{
+  "schemaVersion": 1,
+  "assignment": "agent-native-research-001",
+  "baselineRevision": "131973fe5973d840a6bb47fc714aa23e0bfaa274",
+  "reviewedSourceRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+  "inventoryScope": "Owner addendum and admitted Campaign 003 operations",
+  "entries": [
+    {
+      "id": "UI-TRANS-01",
+      "decisionIds": [
+        "UI-TRANS-01"
+      ],
+      "customerAction": "Navigate Providers, Screenshots and Settings",
+      "owner": {
+        "path": "extension/app.mjs",
+        "symbol": "show",
+        "stateAuthority": "view, viewEpoch, shell dataset and #main"
+      },
+      "callers": [
+        {
+          "path": "extension/app.html",
+          "symbol": "data-view"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "renderSettings"
+        },
+        {
+          "path": "extension/screenshot-page.mjs",
+          "symbol": "mount"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "entry": "header [data-view]",
+          "before": "owner-report",
+          "after": "controlled-browser-demonstrated",
+          "prerequisites": "Shelf fixture or authorized extension page",
+          "sideEffects": "Changes selected view, mounts or tears down UI and starts reads"
+        },
+        {
+          "kind": "proposed",
+          "entry": "visit-specific Settings commit fence",
+          "after": "unimplemented",
+          "prerequisites": "separate implementation approval",
+          "sideEffects": "Existing DOM and lifecycle guard only"
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/OWNER-ADDENDUM.md",
+      "protectedBoundaries": [
+        "Production markup and theme",
+        "No new runtime work",
+        "Current tab/lifecycle authority"
+      ],
+      "tests": [
+        {
+          "command": "node laboratory/agent-native/navigation-probe.mjs <built-runtime>",
+          "result": "PASS_WITH_OBSERVED_RACE",
+          "tier": "http-browser-fixture",
+          "evidenceRef": "laboratory/agent-native/evidence/ui-trans-01-attempt3.json"
+        }
+      ],
+      "gap": "Owner Providers-to-Screenshots symptom is still open. Delayed Settings re-entry remount and outgoing DOM before Settings mount reproduced separately.",
+      "proposedMinimalExtension": "Carry existing viewEpoch through async renderSettings and coordinate active state with DOM replacement.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SS-SHORTCUT-01",
+      "decisionIds": [
+        "SS-SHORTCUT-01"
+      ],
+      "customerAction": "Save an additional screenshot card with a shortcut",
+      "owner": {
+        "path": "src/screenshot/rules.mjs",
+        "symbol": "createScreenshotRules",
+        "stateAuthority": "Chrome local screenshotRulesV1, defaultRuleId and rule revision"
+      },
+      "callers": [
+        {
+          "path": "extension/screenshot-page.mjs",
+          "symbol": "screenshotRequest"
+        },
+        {
+          "path": "extension/screenshot-background.mjs",
+          "symbol": "request"
+        },
+        {
+          "path": "src/screenshot/rules.mjs",
+          "symbol": "capturePlan"
+        },
+        {
+          "path": "src/screenshot/capture.mjs",
+          "symbol": "createScreenshotCapture"
+        },
+        {
+          "path": "src/chrome/command-bindings.mjs",
+          "symbol": "chromeCommandBindings"
+        },
+        {
+          "path": "src/aesthetic/visual-feedback.mjs",
+          "symbol": "notificationAllowed"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "entry": "createScreenshotRules().change('save', params)",
+          "after": "direct-fixture-demonstrated",
+          "prerequisites": "synthetic storage and authorization or trusted extension owner",
+          "sideEffects": "Commits revisioned rule through writer"
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "screenshot / save",
+          "after": "source-validated",
+          "prerequisites": "trusted Shelf sender",
+          "sideEffects": "Same rule writer"
+        },
+        {
+          "kind": "browser-mediated",
+          "entry": "chrome.commands.onCommand",
+          "after": "source-validated",
+          "prerequisites": "real Chrome-bound key and active tab",
+          "sideEffects": "Capture and matching outputs"
+        },
+        {
+          "kind": "unsupported",
+          "entry": "Python invitation and native key assignment",
+          "after": "unavailable",
+          "prerequisites": "Chrome shortcuts browser handoff",
+          "sideEffects": "None from Python"
+        },
+        {
+          "kind": "proposed",
+          "entry": "Yes/No default invitation",
+          "after": "unimplemented",
+          "prerequisites": "owner policy and implementation approval",
+          "sideEffects": "On verified Yes, targeted edit using existing writer"
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/OWNER-ADDENDUM.md",
+      "protectedBoundaries": [
+        "Native Chrome command ownership",
+        "Notification opt-out",
+        "Default and additional-card destinations",
+        "Existing dedup and revision gates"
+      ],
+      "tests": [
+        {
+          "command": "node laboratory/agent-native/shortcut-probe.mjs <built-runtime>",
+          "result": "PASS_BASELINE",
+          "tier": "direct-fixture",
+          "evidenceRef": "laboratory/agent-native/evidence/ss-shortcut-01-attempt1.json"
+        }
+      ],
+      "gap": "Proposed invitation does not exist. Installed native key collision, physical browser readiness, repeat-policy and optional notification classification open.",
+      "proposedMinimalExtension": "Use existing post-save presentation and Chrome handoff, then commit only an authorized Yes through revision-checked writer.",
+      "status": "OPEN"
+    },
+    {
+      "id": "ANC-CURRENT-03",
+      "decisionIds": [
+        "CURRENT-REVISION-003",
+        "CURRENT-ATOMIC-003",
+        "CURRENT-LOSS-003"
+      ],
+      "customerAction": "Inspect or commit the active configuration and recover safely from missing CURRENT",
+      "owner": {
+        "path": "src/persistence/current-store.mjs",
+        "symbol": "commitProduct",
+        "stateAuthority": "CURRENT state, journal and checkpoints in one IndexedDB transaction"
+      },
+      "callers": [
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "createEngineApi"
+        },
+        {
+          "path": "extension/background.mjs",
+          "symbol": "readCurrent"
+        }
+      ],
+      "methods": [
+        "getConfiguration",
+        "commitConfigChange"
+      ],
+      "routes": [
+        {
+          "kind": "trusted-local",
+          "entry": "createEngineApi().invoke getConfiguration or commitConfigChange",
+          "after": "controlled-dispatcher-and-raw-store-readback",
+          "prerequisites": "Authorized actor and readable CURRENT",
+          "sideEffects": "A guarded write can advance product and affected mode revisions. Native ACK and external backup are separate results."
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "engine channel from trusted Shelf",
+          "after": "source-validated",
+          "prerequisites": "Trusted extension document and credential storage readiness"
+        },
+        {
+          "kind": "unsupported",
+          "entry": "Python 1.0.0 configuration dispatch",
+          "after": "unavailable",
+          "prerequisites": "Consult the bounded Python bridge; arbitrary trusted-local methods are not exposed."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "Revision and idempotency guards",
+        "No silent initialization after established loss"
+      ],
+      "tests": [
+        {
+          "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim CURRENT-REVISION-003",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/controlled.json"
+        }
+      ],
+      "gap": "Native ACK, physical eviction and actual interrupted browser commits are separate evidence cells.",
+      "status": "PARTIAL",
+      "methodProofs": {
+        "getConfiguration": {
+          "claim": "CURRENT-REVISION-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Independent CURRENT revision and preference readback"
+        },
+        "commitConfigChange": {
+          "claim": "CURRENT-REVISION-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Durable write and replay with native application partial"
+        }
+      }
+    },
+    {
+      "id": "ANC-AUTH-03",
+      "decisionIds": [
+        "AUTH-CURRENT-FENCE-003"
+      ],
+      "customerAction": "Authorize trusted Shelf or allowed agent operations and preserve provider-specific session identity",
+      "owner": {
+        "path": "src/api/permissions.mjs",
+        "symbol": "createPermissions",
+        "stateAuthority": "Host-owned expiring grants and operation approvals. Provider sessions have separate owners."
+      },
+      "callers": [
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "createEngineApi"
+        },
+        {
+          "path": "extension/background.mjs",
+          "symbol": "getAuthorization"
+        },
+        {
+          "path": "src/api/gateway.mjs",
+          "symbol": "createAgentGateway"
+        },
+        {
+          "path": "src/chrome/trusted-sender.mjs",
+          "symbol": "appSenderDecision"
+        }
+      ],
+      "methods": [
+        "getConfiguration",
+        "loginStatus",
+        "getProviderConnections",
+        "loginBegin",
+        "loginCancel",
+        "disconnect"
+      ],
+      "routes": [
+        {
+          "kind": "trusted-local",
+          "entry": "createEngineApi().invoke",
+          "after": "controlled-grant-and-storage-fence",
+          "prerequisites": "Host-authorized actor",
+          "sideEffects": "Resolved CURRENT accounts and response are checked on the same actor and method."
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "engine plus trusted Shelf sender",
+          "after": "source-validated",
+          "prerequisites": "Browser-supplied extension identity, URL and optional origin/document metadata",
+          "sideEffects": "Worker invokes as gui after sender and storage guards."
+        },
+        {
+          "kind": "browser-mediated",
+          "entry": "Cloudflare and Basic consent",
+          "after": "component-fixture-separate-from-live",
+          "prerequisites": "Browser-owned popup and provider-issued account identity",
+          "sideEffects": "Refresh, confirmation and cancellation stay provider-owned."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "No credential capture",
+        "No live account mutation",
+        "No grant or allowlist changes"
+      ],
+      "tests": [
+        {
+          "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim AUTH-CURRENT-FENCE-003",
+          "tier": "controlled",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/controlled.json"
+        }
+      ],
+      "gap": "Controlled dispatcher grant is real. OAuth status supplied to the new probe is synthetic. Fresh native/physical consent and live account readiness are open.",
+      "status": "PARTIAL",
+      "methodProofs": {
+        "loginStatus": {
+          "claim": "AUTH-CURRENT-FENCE-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Dispatcher and permission proof under established CURRENT loss, scripted OAuth status"
+        }
+      }
+    },
+    {
+      "id": "ANC-NATIVE-03",
+      "decisionIds": [
+        "ANC-NATIVE-03"
+      ],
+      "customerAction": "Reconcile the active native menu and resolve the Chrome callback to an exact visible action",
+      "owner": {
+        "path": "src/chrome/registrar.mjs",
+        "symbol": "createChromeRegistrar",
+        "stateAuthority": "Current-worker desired/generated/acknowledged native plan, with CURRENT desired and applied generations."
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "nativeReady"
+        },
+        {
+          "path": "src/core/engine.mjs",
+          "symbol": "createEngine"
+        },
+        {
+          "path": "src/core/menu-spec.mjs",
+          "symbol": "compileMenuSpec"
+        },
+        {
+          "path": "src/core/action-resolver.mjs",
+          "symbol": "resolveMenuAction"
+        }
+      ],
+      "methods": [
+        "previewContextMenu",
+        "previewNativeMenu",
+        "inspectNativeACK",
+        "inspectMenuTree"
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "entry": "chrome.contextMenus.onClicked",
+          "after": "controlled-native-port",
+          "prerequisites": "Chrome menu row and current acknowledged generation",
+          "sideEffects": "Routes a captured item and context. Local and Basic use their own provider action owners."
+        },
+        {
+          "kind": "trusted-local",
+          "entry": "previewContextMenu / previewNativeMenu / inspectNativeACK",
+          "after": "source-validated",
+          "prerequisites": "Authorized configured scope",
+          "sideEffects": "Returns generated projection or retained acknowledgement details according to the method."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "Keep native generation and configuration revision distinct",
+        "Require the browser callback for registration acknowledgement"
+      ],
+      "tests": [
+        {
+          "command": "node --test --test-isolation=none tests/native-menu-lifecycle.test.mjs tests/chrome-registrar.test.mjs tests/menu-compiler.test.mjs tests/canonical-menu.test.mjs tests/current-recovery.test.mjs",
+          "tier": "controlled-Chrome-port",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/native-original.txt.gz"
+        }
+      ],
+      "gap": "No authorized installed trial on this machine. Original status-2 incident cause remains unknown.",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "ANC-SAVE-03",
+      "decisionIds": [
+        "ANC-CORE-02",
+        "N07"
+      ],
+      "customerAction": "Deliver a native Save gesture to the same admitted destination and report verified completion",
+      "owner": {
+        "path": "src/core/engine.mjs",
+        "symbol": "createEngine",
+        "stateAuthority": "Native menu instance, recorded intent and provider-specific durable result each have separate authority."
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "isCurrentCloudflareRoute"
+        },
+        {
+          "path": "src/core/action-resolver.mjs",
+          "symbol": "resolveMenuAction"
+        },
+        {
+          "path": "src/chrome/cloudflare-save-continuity.mjs",
+          "symbol": "createCloudflareSaveContinuity"
+        },
+        {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "createClosedShelfSaveNotice"
+        }
+      ],
+      "methods": [
+        "dispatchSave",
+        "dispatchExplorerSave",
+        "inspectRemoteReceipt",
+        "invokeProviderAction"
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "entry": "Native click then provider-specific dispatch",
+          "after": "controlled-component-ladder",
+          "prerequisites": "Original click context, visible current route, same target/session and acknowledged generation",
+          "sideEffects": "Remote path rechecks authority at transfer. Local and Basic use separate download and account owners."
+        },
+        {
+          "kind": "trusted-local",
+          "entry": "dispatchSave / dispatchExplorerSave",
+          "after": "source-validated",
+          "prerequisites": "Authorization, confirmation and reserved operation identity",
+          "sideEffects": "Use exact resolved target and verified completion receipt."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "Never use another destination as an implicit fallback",
+        "Report uncertain or pending receipts without unrelated publication",
+        "A notice does not prove bytes and opt-out affects presentation only"
+      ],
+      "tests": [
+        {
+          "command": "node --test --test-isolation=none tests/engine.test.mjs tests/depth-plan-recovery.test.mjs tests/destination-ready.test.mjs tests/release-0327.test.mjs tests/cloudflare-continuity.test.mjs",
+          "tier": "controlled-components",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/save-original.txt.gz"
+        }
+      ],
+      "gap": "ANC-CORE-02 installed first-save plus repeat is blocked by browser install policy. Live target, actual native callback and display cannot be inferred from this ladder.",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "ANC-MANIFEST-03",
+      "decisionIds": [
+        "MANIFEST-PREVIEW-003",
+        "MANIFEST-APPLY-003",
+        "MANIFEST-INSPECT-003"
+      ],
+      "customerAction": "Preview a portable menu manifest, check bindings, obtain approval and activate the reviewed plan",
+      "owner": {
+        "path": "src/manifest/service.mjs",
+        "symbol": "createManifestService",
+        "stateAuthority": "Private draft, exact preview token and CURRENT revision, durable commit receipt and separate native ACK."
+      },
+      "callers": [
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "createEngineApi"
+        },
+        {
+          "path": "extension/manifest-panel.mjs",
+          "symbol": "mountManifestPanel"
+        },
+        {
+          "path": "src/cloudflare/manifest-locations.mjs",
+          "symbol": "createManifestLocations"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "refreshState"
+        }
+      ],
+      "methods": [
+        "previewMenuManifest",
+        "inspectManifestBindings",
+        "provisionMenuManifest",
+        "commitMenuManifest",
+        "getConfiguration",
+        "previewContextMenu",
+        "getMenuManifestDraft",
+        "inspectNativeACK",
+        "previewNativeMenu",
+        "inspectMenuTree"
+      ],
+      "routes": [
+        {
+          "kind": "trusted-local",
+          "entry": "previewMenuManifest / inspectManifestBindings / provisionMenuManifest / commitMenuManifest",
+          "after": "controlled-dispatcher-store-and-Chrome-port",
+          "prerequisites": "Authorized trusted actor, existing scoped binding reads, exact preview/revision and consent when required",
+          "sideEffects": "Stage draft, inspect exact scope, gate creation, commit CURRENT and reconcile native menu independently."
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "Shelf Settings to engine channel",
+          "after": "source-validated",
+          "prerequisites": "Trusted Shelf identity and working extension storage",
+          "sideEffects": "Reuses the dispatcher. Actual installed interaction is unverified."
+        },
+        {
+          "kind": "unsupported",
+          "entry": "Python 1.0.0 manifest methods and configuration projection",
+          "after": "unavailable",
+          "prerequisites": "No matching bridge command",
+          "sideEffects": "Paired and bounded rightClickInspect is a read-only diagnostic."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "No live import or provisioning",
+        "Apply and verified transfer remain distinct",
+        "Retries and Undo depend on the durable revision and receipt"
+      ],
+      "tests": [
+        {
+          "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim MANIFEST-APPLY-003",
+          "tier": "controlled",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/controlled.json"
+        },
+        {
+          "command": "node --test --test-isolation=none tests/portable-menu-manifest.test.mjs tests/menu-manifest-workerd.test.mjs",
+          "tier": "controlled-fixtures-and-local-workerd",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/manifest-original.txt.gz"
+        }
+      ],
+      "gap": "The fixture acknowledges the projected plan in a synthetic Chrome port. The original local workerd test verifies destination bytes over an injected management boundary. Installed Shelf, actual Chrome presentation and live providers remain open.",
+      "status": "PARTIAL",
+      "methodProofs": {
+        "previewMenuManifest": {
+          "claim": "MANIFEST-PREVIEW-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Staged draft reused by a fresh dispatcher"
+        },
+        "inspectManifestBindings": {
+          "claim": "MANIFEST-PREVIEW-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Checked and revised preview using fixture location results"
+        },
+        "provisionMenuManifest": {
+          "claim": "MANIFEST-PREVIEW-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Real dispatcher consent denial, provider creation untouched in this probe"
+        },
+        "commitMenuManifest": {
+          "claim": "MANIFEST-APPLY-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Independent stored destination and generation readback with synthetic Chrome callback acknowledgements"
+        },
+        "previewContextMenu": {
+          "claim": "MANIFEST-APPLY-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Exact same target and item in the compiled and callback-acknowledged projection"
+        },
+        "getMenuManifestDraft": {
+          "claim": "MANIFEST-INSPECT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Same staged draft before Apply, empty draft and fenced Undo preimage after Apply"
+        },
+        "inspectNativeACK": {
+          "claim": "MANIFEST-INSPECT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Synthetic callback ACK for generation 1 with zero pending work"
+        },
+        "previewNativeMenu": {
+          "claim": "MANIFEST-INSPECT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Generated candidate generation 2 without changing CURRENT or acknowledged menu"
+        },
+        "inspectMenuTree": {
+          "claim": "MANIFEST-INSPECT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Retained generation and cursor scope, second page and stale generation/scope rejection"
+        }
+      }
+    },
+    {
+      "id": "ANC-HISTORY-03",
+      "decisionIds": [
+        "HISTORY-RECEIPT-003",
+        "N07",
+        "A06",
+        "D09"
+      ],
+      "customerAction": "Project an identified durable save receipt into History, Queue and eligible presentation",
+      "owner": {
+        "path": "src/persistence/current-store.mjs",
+        "symbol": "recordRemoteResult",
+        "stateAuthority": "CURRENT per-operation result and first verified timestamp; Queue and notices consume projections."
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "accountQueueReceipt"
+        },
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "createEngineApi"
+        },
+        {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "createClosedShelfSaveNotice"
+        },
+        {
+          "path": "src/history/verified-save.mjs",
+          "symbol": "hasVerifiedSave"
+        }
+      ],
+      "methods": [
+        "inspectRemoteHistory",
+        "inspectRemoteReceipt"
+      ],
+      "routes": [
+        {
+          "kind": "trusted-local",
+          "entry": "inspectRemoteHistory targeted customer operationIds",
+          "after": "controlled-dispatcher-and-raw-store-readback",
+          "prerequisites": "Trusted gui actor, Cloudflare host present, customer=true and no pagination",
+          "sideEffects": "Returns identified existing customer rows and filters readiness/depth-click evidence."
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "queue-history-scan",
+          "after": "source-validated",
+          "prerequisites": "Trusted Shelf and bounded source cursor",
+          "sideEffects": "Reads CURRENT or Basic snapshot for reconciliation. Queue accounting is independent of notice display."
+        },
+        {
+          "kind": "browser-mediated",
+          "entry": "verified-save notice on Shelf, extension tab or page",
+          "after": "controlled-port-plus-source",
+          "prerequisites": "Current preferences, browser surface and single claim for the operation",
+          "sideEffects": "A failed rendering callback does not roll back a verified receipt."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "Receipt identity separate from rendering",
+        "Bound pagination, retention and accounting",
+        "No evidence of real provider bytes from seeded receipt"
+      ],
+      "tests": [
+        {
+          "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim HISTORY-RECEIPT-003",
+          "tier": "controlled",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/controlled.json"
+        },
+        {
+          "command": "node --test --test-isolation=none tests/history.test.mjs tests/queue-history-v2.test.mjs tests/local-save-downloads.test.mjs tests/history-unavailable-scenes.test.mjs tests/shelf-history-toggle.test.mjs",
+          "tier": "controlled",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/history-original.txt.gz"
+        }
+      ],
+      "gap": "N07 old/refreshed/new tab and A06 installed artwork behavior remain open. D09 is a separate Downloads paging policy conflict.",
+      "status": "PARTIAL",
+      "methodProofs": {
+        "inspectRemoteHistory": {
+          "claim": "HISTORY-RECEIPT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Targeted customer operation IDs with real CURRENT and independent raw row readback"
+        }
+      }
+    }
+  ],
+  "graft3": {
+    "runtimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+    "authority": "laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md",
+    "reviewScope": "Named cross-cutting operations and high-value nonregistry routes; generated trusted registry covers schema inventory.",
+    "entries": [
+      {
+        "id": "CURRENT-CONFIG",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "current",
+          "api"
+        ],
+        "owner": {
+          "path": "src/persistence/current-store.mjs",
+          "symbol": "async function commitProduct",
+          "line": 210
+        },
+        "relatedOwners": [],
+        "access": "trusted-local-with-authority",
+        "invocation": "createEngineApi().invoke at existing host; use getConfiguration or commitConfigChange",
+        "input": "Preview/commit revision, typed changes and stable idempotency key from the trusted schema.",
+        "output": "Canonical configuration revision and structured receipt.",
+        "prerequisites": "Exact actor scope and trusted host; restore confirmation is separate.",
+        "behaviorAndLimits": "CURRENT, journal, checkpoint and retry records share a transaction. Rejected revision/replay conflicts preserve the prior state. Establishment evidence separates missing established state from a fresh profile.",
+        "methods": [
+          "getConfiguration",
+          "previewConfigChange",
+          "commitConfigChange",
+          "getEngineHealth"
+        ],
+        "fixtures": [
+          {
+            "path": "laboratory/agent-native/current-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim CURRENT-REVISION-003",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "CURRENT-REVISION-003",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/current-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim CURRENT-ATOMIC-003",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "CURRENT-ATOMIC-003",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/current-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim CURRENT-LOSS-003",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "CURRENT-LOSS-003",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "PASS controlled",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#storage-auth-and-recovery"
+      },
+      {
+        "id": "CURRENT-RESTORE",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "current",
+          "menus"
+        ],
+        "owner": {
+          "path": "src/persistence/external-recovery.mjs",
+          "symbol": "export function createExternalRecovery",
+          "line": 5
+        },
+        "relatedOwners": [],
+        "access": "browser-and-trusted",
+        "invocation": "Settings → Recovery Mode → Restore My Right-Click Menu; trusted restore APIs require the existing selected directory",
+        "input": "Directory grant, validated CURRENT or supported checkpoint, preview token and stable retry key.",
+        "output": "Restore outcome plus observed native acknowledgement, with partial and blocked outcomes visible.",
+        "prerequisites": "Local browser directory grant and exact authorized provider accounts for dependent actions.",
+        "behaviorAndLimits": "Storage errors, existing data and invalid media remain separate. Review preview before apply and inspect CURRENT and actual menu acknowledgement before replay.",
+        "methods": [
+          "chooseBackupLocation",
+          "requestRestorePreview",
+          "restoreRightClickMenu",
+          "inspectBackupRoots",
+          "recoverOperations"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/external-recovery-v3p1.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/external-recovery-v3p1.test.mjs tests/current-recovery.test.mjs",
+            "scope": "Synthetic external snapshots and recovery faults",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#storage-auth-and-recovery",
+        "accessGap": {
+          "priority": "P1",
+          "proposedFollowOn": "Expose read-only recovery status through existing scoped authority if separately approved; keep pickers and restore confirmation browser-owned."
+        }
+      },
+      {
+        "id": "CLOUDFLARE-AUTH",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "auth",
+          "worker"
+        ],
+        "owner": {
+          "path": "src/auth/cloudflare-oauth.mjs",
+          "symbol": "export function createCloudflareOAuth",
+          "line": 47
+        },
+        "relatedOwners": [],
+        "access": "human-consent-and-trusted-discovery",
+        "invocation": "Providers → Cloudflare Connect; trusted loginStatus / getProviderConnections",
+        "input": "Browser-mediated PKCE, recorded account/scope authority, approved setup only where requested.",
+        "output": "Connection state or typed failure; raw credentials stay with OAuth owner.",
+        "prerequisites": "An authorized separate profile, ordinary browser consent and exact account.",
+        "behaviorAndLimits": "Request/resolved/response grants, session identity and reconnect handling fence later effects. Sign-in modal is owned by Chrome.",
+        "methods": [
+          "loginBegin",
+          "loginStatus",
+          "loginCancel",
+          "getProviderConnections",
+          "initializeCloudflare"
+        ],
+        "fixtures": [
+          {
+            "path": "laboratory/agent-native/current-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim AUTH-CURRENT-FENCE-003",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "AUTH-CURRENT-FENCE-003",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "tests/oauth-v3p1.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/oauth-v3p1.test.mjs",
+            "scope": "Synthetic Chrome identity and OAuth responses",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#storage-auth-and-recovery",
+        "accessGap": {
+          "priority": "P0",
+          "proposedFollowOn": "Keep consent in Chrome; make current blocked/provenance status available through existing scoped interfaces only under further authorization."
+        }
+      },
+      {
+        "id": "BASIC-AUTH",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "basic",
+          "auth"
+        ],
+        "owner": {
+          "path": "src/basic/lib/auth.js",
+          "symbol": "export function createAuth",
+          "line": 99
+        },
+        "relatedOwners": [
+          {
+            "path": "src/basic/lib/api.js",
+            "symbol": "export function createApi",
+            "line": 105
+          },
+          {
+            "path": "src/basic/host.mjs",
+            "symbol": "export const BASIC_CHANNEL",
+            "line": 12
+          }
+        ],
+        "access": "human-consent-and-shelf",
+        "invocation": "Providers → Google Drive, Dropbox or OneDrive → Connect or Reconnect",
+        "input": "Exact provider and remembered account/root. Dropbox History consent is an optional read grant.",
+        "output": "Validated provider-specific status; typed denial, pending, scope loss or changed identity.",
+        "prerequisites": "Authorized browser profile and provider consent for that provider.",
+        "behaviorAndLimits": "Noninteractive probes can reuse prior grants, provider-specific flights coalesce and retired callbacks cannot replace the current identity. Passive Google readiness does not request a new interactive grant.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/basic-auth.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/basic-auth.test.mjs",
+            "scope": "Synthetic expiry, revocation, storage and same-account recovery",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#storage-auth-and-recovery",
+        "accessGap": {
+          "priority": "P0",
+          "proposedFollowOn": "Add narrowly scoped same-account readiness discovery to the existing bridge only with separate approval. Authorization remains in the provider owner."
+        }
+      },
+      {
+        "id": "GOOGLE-SAVE",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "basic",
+          "menus"
+        ],
+        "owner": {
+          "path": "src/basic/host.mjs",
+          "symbol": "async function click(",
+          "line": 101
+        },
+        "relatedOwners": [
+          {
+            "path": "src/basic/providers/index.js",
+            "symbol": "async function google(",
+            "line": 516
+          },
+          {
+            "path": "src/basic/lib/api.js",
+            "symbol": "export function createApi",
+            "line": 105
+          }
+        ],
+        "access": "native-browser-mediated",
+        "invocation": "Chrome context menu → ReDown → Google Drive, using the configured Basic destination",
+        "input": "Trusted native click/source, exact account/root and stored destination binding.",
+        "output": "Basic attempt, terminal status and verified provider receipt when applicable.",
+        "prerequisites": "Authorized account, current source permission and saved destination capability for Google Drive.",
+        "behaviorAndLimits": "Basic coordinator owns acceptance, staging and probe before retry. An uncertain write is reconciled against its original identity. Distinguish explicit destinations, automatic placement and General Cloud.",
+        "methods": [
+          "invokeProviderAction"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/basic-destinations.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/basic-destinations.test.mjs",
+            "scope": "Provider-specific roots, lost replies and readback using synthetic adapters",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports",
+        "accessGap": {
+          "priority": "P0",
+          "proposedFollowOn": "If authorized later, admit one Google Drive transfer operation through the existing scoped session and same Basic owner; retain exact account, destination, byte budgets and canonical verification."
+        }
+      },
+      {
+        "id": "GOOGLE-HISTORY-DOWNLOAD",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "basic",
+          "history",
+          "downloads"
+        ],
+        "owner": {
+          "path": "extension/basic-history-download.mjs",
+          "symbol": "export ",
+          "line": 12
+        },
+        "relatedOwners": [
+          {
+            "path": "src/basic/providers/index.js",
+            "symbol": "async function google(",
+            "line": 516
+          }
+        ],
+        "access": "browser-mediated",
+        "invocation": "Shelf → History → saved Google Drive item → Download",
+        "input": "Exact retained History identity and provider-granted read for original object.",
+        "output": "Verified local staged output or typed read/account/storage failure.",
+        "prerequisites": "Previously retained record, same authorized account/root and browser local-disk destination.",
+        "behaviorAndLimits": "Streams into staged OPFS, verifies size/digest and surfaces cancellation; original identity remains scoped to the retained receipt.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/basic-history-download.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/basic-history-download.test.mjs",
+            "scope": "Exact existing object bytes without preview; abort clears incomplete staging",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports",
+        "accessGap": {
+          "priority": "P1",
+          "proposedFollowOn": "Consider scoped read-only retained-result lookup through the existing bridge. A new local file destination remains consent-gated."
+        }
+      },
+      {
+        "id": "DROPBOX-SAVE",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "basic",
+          "menus"
+        ],
+        "owner": {
+          "path": "src/basic/host.mjs",
+          "symbol": "async function click(",
+          "line": 101
+        },
+        "relatedOwners": [
+          {
+            "path": "src/basic/providers/index.js",
+            "symbol": "async function dropbox(",
+            "line": 669
+          },
+          {
+            "path": "src/basic/lib/api.js",
+            "symbol": "export function createApi",
+            "line": 105
+          }
+        ],
+        "access": "native-browser-mediated",
+        "invocation": "Chrome context menu → ReDown → Dropbox, using the configured Basic destination",
+        "input": "Trusted native click/source, exact account/root and stored destination binding.",
+        "output": "Basic attempt, terminal status and verified provider receipt when applicable.",
+        "prerequisites": "Authorized account, current source permission and saved destination capability for Dropbox.",
+        "behaviorAndLimits": "Basic coordinator owns acceptance, staging and probe before retry. An uncertain write is reconciled against its original identity. Distinguish explicit destinations, automatic placement and General Cloud.",
+        "methods": [
+          "invokeProviderAction"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/basic-destinations.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/basic-destinations.test.mjs",
+            "scope": "Provider-specific roots, lost replies and readback using synthetic adapters",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports",
+        "accessGap": {
+          "priority": "P0",
+          "proposedFollowOn": "If authorized later, admit one Dropbox transfer operation through the existing scoped session and same Basic owner; retain exact account, destination, byte budgets and canonical verification."
+        }
+      },
+      {
+        "id": "DROPBOX-HISTORY-DOWNLOAD",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "basic",
+          "history",
+          "downloads"
+        ],
+        "owner": {
+          "path": "extension/basic-history-download.mjs",
+          "symbol": "export ",
+          "line": 12
+        },
+        "relatedOwners": [
+          {
+            "path": "src/basic/providers/index.js",
+            "symbol": "async function dropbox(",
+            "line": 669
+          }
+        ],
+        "access": "browser-mediated",
+        "invocation": "Shelf → History → saved Dropbox item → Download",
+        "input": "Exact retained History identity and provider-granted read for original object.",
+        "output": "Verified local staged output or typed read/account/storage failure.",
+        "prerequisites": "Previously retained record, same authorized account/root and browser local-disk destination.",
+        "behaviorAndLimits": "Streams into staged OPFS, verifies size/digest and surfaces cancellation; original identity remains scoped to the retained receipt.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/basic-history-download.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/basic-history-download.test.mjs",
+            "scope": "Exact existing object bytes without preview; abort clears incomplete staging",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports",
+        "accessGap": {
+          "priority": "P1",
+          "proposedFollowOn": "Consider scoped read-only retained-result lookup through the existing bridge. A new local file destination remains consent-gated."
+        }
+      },
+      {
+        "id": "ONEDRIVE-SAVE",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "basic",
+          "menus"
+        ],
+        "owner": {
+          "path": "src/basic/host.mjs",
+          "symbol": "async function click(",
+          "line": 101
+        },
+        "relatedOwners": [
+          {
+            "path": "src/basic/providers/index.js",
+            "symbol": "async function onedrive(",
+            "line": 793
+          },
+          {
+            "path": "src/basic/lib/api.js",
+            "symbol": "export function createApi",
+            "line": 105
+          }
+        ],
+        "access": "native-browser-mediated",
+        "invocation": "Chrome context menu → ReDown → OneDrive, using the configured Basic destination",
+        "input": "Trusted native click/source, exact account/root and stored destination binding.",
+        "output": "Basic attempt, terminal status and verified provider receipt when applicable.",
+        "prerequisites": "Authorized account, current source permission and saved destination capability for OneDrive.",
+        "behaviorAndLimits": "Basic coordinator owns acceptance, staging and probe before retry. An uncertain write is reconciled against its original identity. Distinguish explicit destinations, automatic placement and General Cloud.",
+        "methods": [
+          "invokeProviderAction"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/basic-destinations.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/basic-destinations.test.mjs",
+            "scope": "Provider-specific roots, lost replies and readback using synthetic adapters",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports",
+        "accessGap": {
+          "priority": "P0",
+          "proposedFollowOn": "If authorized later, admit one OneDrive transfer operation through the existing scoped session and same Basic owner; retain exact account, destination, byte budgets and canonical verification."
+        }
+      },
+      {
+        "id": "ONEDRIVE-HISTORY-DOWNLOAD",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "basic",
+          "history",
+          "downloads"
+        ],
+        "owner": {
+          "path": "extension/basic-history-download.mjs",
+          "symbol": "export ",
+          "line": 12
+        },
+        "relatedOwners": [
+          {
+            "path": "src/basic/providers/index.js",
+            "symbol": "async function onedrive(",
+            "line": 793
+          }
+        ],
+        "access": "browser-mediated",
+        "invocation": "Shelf → History → saved OneDrive item → Download",
+        "input": "Exact retained History identity and provider-granted read for original object.",
+        "output": "Verified local staged output or typed read/account/storage failure.",
+        "prerequisites": "Previously retained record, same authorized account/root and browser local-disk destination.",
+        "behaviorAndLimits": "Streams into staged OPFS, verifies size/digest and surfaces cancellation; original identity remains scoped to the retained receipt.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/basic-history-download.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/basic-history-download.test.mjs",
+            "scope": "Exact existing object bytes without preview; abort clears incomplete staging",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports",
+        "accessGap": {
+          "priority": "P1",
+          "proposedFollowOn": "Consider scoped read-only retained-result lookup through the existing bridge. A new local file destination remains consent-gated."
+        }
+      },
+      {
+        "id": "R2-NATIVE-SAVE",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "worker",
+          "menus",
+          "api"
+        ],
+        "owner": {
+          "path": "src/core/engine.mjs",
+          "symbol": "export function createEngine",
+          "line": 10
+        },
+        "relatedOwners": [
+          {
+            "path": "src/cloudflare/transport.mjs",
+            "symbol": "export function createRemoteTransport",
+            "line": 41
+          },
+          {
+            "path": "extension/background.mjs",
+            "symbol": "function recordRemote(",
+            "line": 358
+          }
+        ],
+        "access": "browser-and-trusted",
+        "invocation": "Chrome ReDown native Simple/Narrow/Depth/Flat entry or trusted dispatchSave",
+        "input": "Acknowledged generation, exact item/target, source and idempotency key.",
+        "output": "Structured remote terminal outcome, retained CURRENT result and verified R2 receipt when available.",
+        "prerequisites": "Exact authorized account, bucket/prefix and a prepared Worker with source authority.",
+        "behaviorAndLimits": "Transport implements intent and reconciliation for uncertain outcomes. Chrome ACK establishes menu registration; R2 readback establishes saved output. Cancel by exact authorized operation.",
+        "methods": [
+          "dispatchSave",
+          "dispatchExplorerSave",
+          "inspectNativeACK",
+          "inspectRemoteReceipt",
+          "cancelRemoteOperation"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/save-receipt-repair.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/save-receipt-repair.test.mjs",
+            "scope": "Remote receipt and workerd egress (fixture only)",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports"
+      },
+      {
+        "id": "R2-PUBLIC-AND-FILES",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "explorer",
+          "worker",
+          "api"
+        ],
+        "owner": {
+          "path": "src/explorer/file-api.mjs",
+          "symbol": "export function createFileApi",
+          "line": 24
+        },
+        "relatedOwners": [
+          {
+            "path": "src/cloudflare/file-transport.mjs",
+            "symbol": "export function createFileTransport",
+            "line": 3
+          }
+        ],
+        "access": "browser-and-trusted",
+        "invocation": "Shelf Explorer action or supported trusted method for the identical scope; public access is a separate confirmed operation",
+        "input": "Typed object/folder target, key, version/ETag where applicable and idempotency/confirmation for effects.",
+        "output": "Read/list metadata or bounded bytes, checked mutation result or typed unavailable state.",
+        "prerequisites": "Current Cloudflare scope; public access and destructive changes require their existing admission and user confirmation.",
+        "behaviorAndLimits": "Schema identifies allowed actions; transport may still refuse unsupported effects. Check exact key and account and preserve expected ETag across reads.",
+        "methods": [
+          "fileAction",
+          "listDirectoryObjects",
+          "readFile",
+          "readFileChunk",
+          "searchDirectoryNames",
+          "getPublicUrls",
+          "enableBucketPublicAccess"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/save-receipt-repair.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/save-receipt-repair.test.mjs",
+            "scope": "Read-only inspection and owner behavior with synthetic provider data",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports",
+        "accessGap": {
+          "priority": "P1",
+          "proposedFollowOn": "Add only an authorized high-value read operation through the existing scoped interface if Shelf and trusted-host handoffs are insufficient."
+        }
+      },
+      {
+        "id": "R2-LOCAL-UPLOAD",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "explorer",
+          "worker",
+          "history",
+          "queue"
+        ],
+        "owner": {
+          "path": "src/chrome/local-upload-service.mjs",
+          "symbol": "export function createLocalUploadService",
+          "line": 14
+        },
+        "relatedOwners": [],
+        "access": "browser-and-scoped-python",
+        "invocation": "Shelf Explorer Upload chooses an explicit file/folder; authorized Python uses the existing scoped campaign",
+        "input": "Picker-provided local File stream, canonical R2 scope or approved Python corpus.",
+        "output": "Per-file/batch receipt, independent remote readback and retained queue accounting.",
+        "prerequisites": "Explicit local file grant and exact Worker/provider binding. Python needs separate native pairing and budget.",
+        "behaviorAndLimits": "Checkpoints preserve stage, identity and ownership; do not replay unresolved commit. Confirm exact object bytes with readback independently of final UI feedback.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/explorer-upload.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/explorer-upload.test.mjs",
+            "scope": "Resident File, durable Jobs and duplicate/retry controls",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports"
+      },
+      {
+        "id": "R2-LOCAL-DOWNLOAD",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "downloads",
+          "explorer",
+          "worker",
+          "queue"
+        ],
+        "owner": {
+          "path": "src/chrome/local-download-service.mjs",
+          "symbol": "export function createLocalDownloads",
+          "line": 36
+        },
+        "relatedOwners": [],
+        "access": "browser-and-scoped-python",
+        "invocation": "Shelf Explorer Download/Export or existing scoped Python download-selection",
+        "input": "Exact account/bucket/key and file/directory grant; ETag for chunk/continuation and approved inventory when required.",
+        "output": "Durable job, staged local output and exact-size/reopened-file evidence where observed.",
+        "prerequisites": "Provider read grant, local disk space and selected destination. Scoped Python uses separate native authorization.",
+        "behaviorAndLimits": "Cancel against the owning job. Stale body or changed identity remains partial/blocked. Receipt download and OS file publication are distinct from the remote read.",
+        "methods": [
+          "readFile",
+          "readFileChunk"
+        ],
+        "fixtures": [],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#providers-and-transports"
+      },
+      {
+        "id": "LOCAL-DOWNLOADS",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "downloads",
+          "menus",
+          "history",
+          "queue"
+        ],
+        "owner": {
+          "path": "src/chrome/local-save-downloads.mjs",
+          "symbol": "export function createLocalSaveDownloads",
+          "line": 117
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/downloads-page.mjs",
+            "symbol": "export function createDownloadsPage",
+            "line": 7
+          },
+          {
+            "path": "src/queue/receipts.mjs",
+            "symbol": "export function localSaveReceipt",
+            "line": 90
+          }
+        ],
+        "access": "native-browser-mediated",
+        "invocation": "ReDown Local context menu, or Local screenshot; inspect finished row in Shelf Downloads",
+        "input": "Owned Chrome download intent or output ID and browser-supplied source/PNG.",
+        "output": "Durable pending/failed/verified record. Chrome download change and query establish owned completion.",
+        "prerequisites": "Chrome Downloads authority and origin/window identity. Local requires no cloud authorization.",
+        "behaviorAndLimits": "Do not count a download ID or dispatch receipt as verified bytes. Reconcile pending items after worker lifecycle changes; notice ownership follows durable browser outcome.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/storage-full.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/storage-full.test.mjs",
+            "scope": "Local disk-full attribution and retry classification",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/screenshot-accounting-probe.mjs",
+            "command": "node laboratory/agent-native/screenshot-accounting-probe.mjs <graft-3-checkout>",
+            "scope": "Two captures, Local-only and mixed; direct CURRENT readback, verified Queue/History projection and reopened Local and Basic fixture PNGs",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/screenshot-accounting.json",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "PASS controlled",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#operation-reference",
+        "accessGap": {
+          "priority": "P0",
+          "proposedFollowOn": "Add a scoped read-only Local outcome using existing download owner only if authorized. Keep file and OS handoffs browser-owned."
+        }
+      },
+      {
+        "id": "SCREENSHOT-CAPTURE",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "capture",
+          "history",
+          "queue",
+          "downloads"
+        ],
+        "owner": {
+          "path": "src/screenshot/capture.mjs",
+          "symbol": "export function createScreenshotCapture",
+          "line": 21
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/screenshot-background.mjs",
+            "symbol": "export function createScreenshotBackground",
+            "line": 11
+          },
+          {
+            "path": "extension/background.mjs",
+            "symbol": "const screenshotHost=()=>",
+            "line": 554
+          }
+        ],
+        "access": "browser-and-module",
+        "invocation": "Chrome configured shortcut or existing native menu; isolated fixture calls createScreenshotCapture().start",
+        "input": "Shortcuts plus active tab, committed rules revision, destinations and captured PNG.",
+        "output": "Per-output state, verified or incomplete delivery, separate remote CURRENT and Local download records.",
+        "prerequisites": "Active-tab capture authority; Local needs no cloud login; each cloud target needs its own verified current scope.",
+        "behaviorAndLimits": "One capture, per-output plan/coalescing, partial destinations and expiry-bound retry. Mixed remote result excludes Local deliveries. User-visible presentation is optional.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "laboratory/agent-native/shortcut-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim SS-ROUTE-002",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "SS-ROUTE-002",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/shortcut-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim SS-FAIL-CLOSED-002",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "SS-FAIL-CLOSED-002",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "tests/screenshot.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/screenshot.test.mjs",
+            "scope": "Canonical background routing, receipt identity and output verification",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/notification-isolation-probe.mjs",
+            "command": "node laboratory/agent-native/notification-isolation-probe.mjs <graft-3-checkout>",
+            "scope": "Controlled screenshot runner; missing artwork, rejected render, malformed quote, delayed port and independent disk readback",
+            "evidenceClass": "controlled fixture",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/notification-isolation.json"
+          },
+          {
+            "path": "laboratory/agent-native/screenshot-accounting-probe.mjs",
+            "command": "node laboratory/agent-native/screenshot-accounting-probe.mjs <graft-3-checkout>",
+            "scope": "Two captures, Local-only and mixed; direct CURRENT readback, verified Queue/History projection and reopened Local and Basic fixture PNGs",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/screenshot-accounting.json",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [
+          "REDOWN-NOTICE-ISOLATION"
+        ],
+        "evidenceStatus": "PASS controlled",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#screenshot-and-result-accounting"
+      },
+      {
+        "id": "SCREENSHOT-RULES",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "capture",
+          "shelf",
+          "api"
+        ],
+        "owner": {
+          "path": "src/screenshot/rules.mjs",
+          "symbol": "export function createScreenshotRules",
+          "line": 185
+        },
+        "relatedOwners": [],
+        "access": "browser-and-trusted",
+        "invocation": "Shelf → Screenshot; existing trusted exportScreenshotManifest/validateScreenshotManifest/applyScreenshotManifest",
+        "input": "Versioned rules/cards, websites, exact target and revision; apply requires expected snapshot and confirmation.",
+        "output": "Saved rules revision, typed stale or malformed rejection, shortcut route inventory.",
+        "prerequisites": "Current saved destination authority for edits and Chrome for actual shortcut assignment.",
+        "behaviorAndLimits": "Optional/default routes depend on virgin versus established state. A failed read of established rules fails closed. Chrome owns actual key binding.",
+        "methods": [
+          "exportScreenshotManifest",
+          "validateScreenshotManifest",
+          "applyScreenshotManifest",
+          "listCommands",
+          "getShortcutBindings"
+        ],
+        "fixtures": [
+          {
+            "path": "laboratory/agent-native/shortcut-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim SS-STATE-002",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "SS-STATE-002",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/shortcut-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim SS-BIND-002",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "SS-BIND-002",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "PASS controlled",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#screenshot-and-result-accounting"
+      },
+      {
+        "id": "HISTORY-READ",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "history",
+          "worker",
+          "capture"
+        ],
+        "owner": {
+          "path": "src/queue/store.mjs",
+          "symbol": "export function createHistoryStore",
+          "line": 87
+        },
+        "relatedOwners": [
+          {
+            "path": "src/history/screenshot-output.mjs",
+            "symbol": "retainedScreenshotOutput",
+            "line": 5
+          },
+          {
+            "path": "extension/queue-page.mjs",
+            "symbol": "export function mountHistoryV2",
+            "line": 214
+          }
+        ],
+        "access": "browser-and-trusted",
+        "invocation": "Shelf → History; trusted inspectRemoteHistory for exact CURRENT/remote scope",
+        "input": "History filters and page or existing operation IDs. Retained screenshot output lookup also binds output ID.",
+        "output": "Projected rows and exact identifiers; raw retained receipt remains separately authoritative.",
+        "prerequisites": "Approved actor and same-account access for retained/remote results.",
+        "behaviorAndLimits": "Reconcile duplicate identity and terminal records rather than treating notification as evidence. Cloud row and Local output remain distinct.",
+        "methods": [
+          "inspectRemoteHistory",
+          "getHistoryPreferences",
+          "setHistoryPreferences"
+        ],
+        "fixtures": [
+          {
+            "path": "laboratory/agent-native/current-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim HISTORY-RECEIPT-003",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "HISTORY-RECEIPT-003",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/screenshot-accounting-probe.mjs",
+            "command": "node laboratory/agent-native/screenshot-accounting-probe.mjs <graft-3-checkout>",
+            "scope": "Two captures, Local-only and mixed; direct CURRENT readback, verified Queue/History projection and reopened Local and Basic fixture PNGs",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/screenshot-accounting.json",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "PASS controlled",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#screenshot-and-result-accounting"
+      },
+      {
+        "id": "QUEUE-CONTROL",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "queue",
+          "history"
+        ],
+        "owner": {
+          "path": "extension/background.mjs",
+          "symbol": "message?.channel==='queue-control'",
+          "line": 1062
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/queue-page.mjs",
+            "symbol": "export function createQueuePage",
+            "line": 374
+          },
+          {
+            "path": "src/queue/store.mjs",
+            "symbol": "export function createHistoryStore",
+            "line": 87
+          }
+        ],
+        "access": "trusted-shelf-only",
+        "invocation": "Shelf → Queue → supported retry/cancel/dismiss/reconcile action",
+        "input": "Action and exact record ID. Eligibility depends on ownership, terminal state, retry deadline and retention.",
+        "output": "Typed state or error; dismiss acknowledges a row; cancel/retry route directs the canonical owner.",
+        "prerequisites": "Trusted Shelf sender. Provider and transfer authority are checked by the underlying owner.",
+        "behaviorAndLimits": "Reconciliation uses retained receipts; avoid blind replay of uncertain writes. Unsupported cancellation/retry reports a typed result.",
+        "methods": [],
+        "fixtures": [],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#screenshot-and-result-accounting",
+        "accessGap": {
+          "priority": "P1",
+          "proposedFollowOn": "Consider read-only scoped inspection first. Preserve provider-owned operation identities and action-specific rules before any write route."
+        }
+      },
+      {
+        "id": "NAV-HISTORY",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "shelf",
+          "history"
+        ],
+        "owner": {
+          "path": "extension/navigation.mjs",
+          "symbol": "export const navigationPreferenceKey",
+          "line": 12
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/app.mjs",
+            "symbol": "async function show(next)",
+            "line": 838
+          },
+          {
+            "path": "extension/app.css",
+            "symbol": "history-unavailable-login-subtitle",
+            "line": 135
+          }
+        ],
+        "access": "browser-mediated",
+        "invocation": "Shelf header History or More → History; Chrome-owned shelf.history.toggle if assigned",
+        "input": "Saved placement/order and viewport fit; optional browser shortcut gesture.",
+        "output": "Selected Shelf view with visit-specific mounts/cleanup.",
+        "prerequisites": "Trusted Shelf document and existing Chrome shortcut binding for native route.",
+        "behaviorAndLimits": "Shelf show fences by view epoch. Typography comes from app.css and current theme resources; History uses distinct main, row and Explorer overflow interactions.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/history-unavailable-scenes.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/history-unavailable-scenes.test.mjs",
+            "scope": "History scene lifecycle only, current navigation/typography browser gap remains",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "PARTIAL",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#history-navigation-and-artwork"
+      },
+      {
+        "id": "HISTORY-ARTWORK",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "history",
+          "shelf"
+        ],
+        "owner": {
+          "path": "extension/history-preview-unavailable.mjs",
+          "symbol": "export function createUnavailableSceneBudget",
+          "line": 51
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/history-v2-cards.mjs",
+            "symbol": "export function createHistoryCards",
+            "line": 146
+          },
+          {
+            "path": "extension/app.css",
+            "symbol": "history-unavailable-login-title",
+            "line": 133
+          }
+        ],
+        "access": "browser-and-module",
+        "invocation": "Shelf → History → unavailable card or Media disclosure; gallery movement uses existing card controller",
+        "input": "Unavailability and provider, viewport visibility, disclosure/gallery state, reduced-motion setting.",
+        "output": "Plain black frame or eligible provider motion; black while reduced motion or unavailable artwork.",
+        "prerequisites": "Synthetic unavailable records for qualification, ordinary browser accessibility controls.",
+        "behaviorAndLimits": "Retains visible motion while scrolling, max three mounted/loading, one cancellable 250 ms settle timer. Retired loads cannot repaint after teardown.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/history-unavailable-scenes.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/history-unavailable-scenes.test.mjs",
+            "scope": "Independent scene budget, fake clock, image error and teardown assertions",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [
+          "GRAFT2-HISTORY-ARTWORK"
+        ],
+        "evidenceStatus": "PARTIAL",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#history-navigation-and-artwork"
+      },
+      {
+        "id": "NOTIFY-SETTINGS",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "notifications",
+          "shelf"
+        ],
+        "owner": {
+          "path": "src/aesthetic/visual-feedback.mjs",
+          "symbol": "export function notificationAllowed",
+          "line": 25
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/visual-feedback-settings.mjs",
+            "symbol": "export function mountVisualFeedbackSettings",
+            "line": 4
+          },
+          {
+            "path": "extension/notification-previews.mjs",
+            "symbol": "export function mountNotificationPreviews",
+            "line": 4
+          }
+        ],
+        "access": "browser-mediated",
+        "invocation": "Shelf → Settings → Visual Feedback → Save; preview uses adjacent explicit Preview controls",
+        "input": "Master, category, Debug and presentation choices saved through preference owner.",
+        "output": "Persisted preference admission and separate ephemeral preview/dismissal state.",
+        "prerequisites": "Trusted Shelf. Confirm known preference state before automatic presentation.",
+        "behaviorAndLimits": "Master/category OFF prevent automatic presentation, including fallbacks. Saved changes apply to eligible/active notices and do not change operation evidence.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/graft-2-notification-settings.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/graft-2-notification-settings.test.mjs tests/shelf-notifications.test.mjs",
+            "scope": "Admission and late preference reads",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [
+          "N08",
+          "REDOWN-NOTICE-ISOLATION"
+        ],
+        "evidenceStatus": "PARTIAL",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#notifications-and-optional-presentation"
+      },
+      {
+        "id": "NOTIFY-DELIVERY",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "notifications",
+          "capture",
+          "history"
+        ],
+        "owner": {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "export function createClosedShelfSaveNotice",
+          "line": 6
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/background.mjs",
+            "symbol": "function onVerifiedCurrent(",
+            "line": 353
+          },
+          {
+            "path": "extension/console-save-notice.js",
+            "symbol": "redown-priority-notice",
+            "line": 23
+          },
+          {
+            "path": "extension/shelf-notifications.mjs",
+            "symbol": "export function createShelfNotifications",
+            "line": 57
+          }
+        ],
+        "access": "browser-and-module",
+        "invocation": "Existing verified save callback or typed storage/full event requests presentation; Settings preview is explicit",
+        "input": "Verified identity/outcome, qualified surface and preference state. Each claim is bound to tab/window and sender.",
+        "output": "Optional page/Shelf notice or suppressed/unavailable outcome. Durable provider results remain separate.",
+        "prerequisites": "Approved renderer and current preferences. Browser controls installed tab context and permission.",
+        "behaviorAndLimits": "Coalescing, claim/confirm and expiry suppress stale offers. Close/dismiss removes presentation. Cloud-to-Classic success fallback retains its category; genuine diagnostics keep debug gating.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/shelf-notifications.test.mjs",
+            "command": "node --test --test-concurrency=1 tests/shelf-notifications.test.mjs tests/oh-cloud-notification.test.mjs",
+            "scope": "Notice lifecycle and R2 presentation settings",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/notification-isolation-probe.mjs",
+            "command": "node laboratory/agent-native/notification-isolation-probe.mjs <graft-3-checkout>",
+            "scope": "Controlled screenshot runner; missing artwork, rejected render, malformed quote, delayed port and independent disk readback",
+            "evidenceClass": "controlled fixture",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/notification-isolation.json"
+          }
+        ],
+        "requirements": [
+          "N08",
+          "REDOWN-NOTICE-ISOLATION",
+          "N07"
+        ],
+        "evidenceStatus": "PARTIAL",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#notifications-and-optional-presentation"
+      },
+      {
+        "id": "NOTIFY-RECONNECT",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "notifications",
+          "auth",
+          "shelf"
+        ],
+        "owner": {
+          "path": "extension/shelf-notifications.mjs",
+          "symbol": "onReconnect?.()",
+          "line": 91
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/app.mjs",
+            "symbol": "onReconnect:()=>login()",
+            "line": 112
+          },
+          {
+            "path": "extension/app.mjs",
+            "symbol": "async function login(",
+            "line": 509
+          }
+        ],
+        "access": "human-consent",
+        "invocation": "On offered Shelf connection-lost notice choose Reconnect; equivalent canonical action exists in Providers",
+        "input": "Active notice, then ordinary identity chooser and approved auth context.",
+        "output": "Existing login outcome or browser-declined/blocked state. Button may dismiss the optional surface.",
+        "prerequisites": "Current user gesture and Chrome/provider consent rules.",
+        "behaviorAndLimits": "The renderer forwards the action. Existing auth code owns identity, approval, retries and persistence. Without the notice, Providers Connect remains available.",
+        "methods": [
+          "loginBegin"
+        ],
+        "fixtures": [],
+        "requirements": [
+          "REDOWN-NOTICE-ISOLATION"
+        ],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#notifications-and-optional-presentation"
+      },
+      {
+        "id": "AESTHETIC-SETTINGS",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "shelf"
+        ],
+        "owner": {
+          "path": "src/aesthetic/host.mjs",
+          "symbol": "export function createAestheticHost",
+          "line": 37
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/app.css",
+            "symbol": "--heading-font",
+            "line": 2
+          }
+        ],
+        "access": "browser-mediated",
+        "invocation": "Shelf → Settings → Aesthetic/Appearance; use existing palette or gallery loading selectors",
+        "input": "Theme ID, finish and validated media/preferences where applicable.",
+        "output": "Persisted preference plus separately painted document state.",
+        "prerequisites": "Trusted Shelf and validated value; asset failure remains in presentation.",
+        "behaviorAndLimits": "First-paint hint and validated theme CSS differ from committed preference. Gallery/History contexts are separate.",
+        "methods": [
+          "getGalleryLoadingVisual",
+          "setGalleryLoadingVisual"
+        ],
+        "fixtures": [],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#history-navigation-and-artwork"
+      },
+      {
+        "id": "MENU-MANIFEST",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "menus",
+          "api",
+          "current"
+        ],
+        "owner": {
+          "path": "src/manifest/service.mjs",
+          "symbol": "export function createManifestService",
+          "line": 12
+        },
+        "relatedOwners": [],
+        "access": "browser-and-trusted",
+        "invocation": "Trusted previewMenuManifest, inspectManifestBindings and confirmed commitMenuManifest; use existing Shelf settings handoff",
+        "input": "Exact portable JSON, draft ID, bindings preview token, revision and idempotency key.",
+        "output": "Staged draft, scope disposition, committed CURRENT and registrar projection.",
+        "prerequisites": "Method-specific grants and existing approval. Fixture native ACK is scripted.",
+        "behaviorAndLimits": "Declined setup and stale token preserve prior state. Resolve live targets before apply, then compare CURRENT and actual Chrome ACK separately.",
+        "methods": [
+          "previewMenuManifest",
+          "getMenuManifestDraft",
+          "inspectManifestBindings",
+          "provisionMenuManifest",
+          "commitMenuManifest",
+          "previewNativeMenu",
+          "inspectMenuTree",
+          "previewContextMenu",
+          "inspectNativeACK"
+        ],
+        "fixtures": [
+          {
+            "path": "laboratory/agent-native/manifest-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim MANIFEST-PREVIEW-003",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "MANIFEST-PREVIEW-003",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/manifest-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim MANIFEST-APPLY-003",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "MANIFEST-APPLY-003",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/manifest-probe.mjs",
+            "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout> --claim MANIFEST-INSPECT-003",
+            "scope": "Controlled source/runtime proof with scripted external ports",
+            "claim": "MANIFEST-INSPECT-003",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "PASS controlled",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#operation-reference"
+      },
+      {
+        "id": "DIAGNOSTICS",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "recorder",
+          "api"
+        ],
+        "owner": {
+          "path": "src/recorder/host.mjs",
+          "symbol": "export async function createRecorderHost",
+          "line": 7
+        },
+        "relatedOwners": [],
+        "access": "browser-and-trusted",
+        "invocation": "Settings diagnostics or trusted getEngineHealth; collect existing sanitized receipt by exact identifier",
+        "input": "Specific diagnostic view and cursor, permitted runtime context.",
+        "output": "Bounded diagnostic envelope, separately gated optional popup.",
+        "prerequisites": "Trusted caller, explicit opt-in where recorder configuration calls for it.",
+        "behaviorAndLimits": "Read-only views are not a new public RPC. Storage and failure provenance must stay independent of presentation settings.",
+        "methods": [
+          "getEngineHealth",
+          "describeCapabilities"
+        ],
+        "fixtures": [],
+        "requirements": [
+          "REDOWN-NOTICE-ISOLATION"
+        ],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#operation-reference"
+      },
+      {
+        "id": "PYTHON-LAB",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "native-lab",
+          "api",
+          "worker"
+        ],
+        "owner": {
+          "path": "src/chrome/python-lab/session.mjs",
+          "symbol": "export function createPythonLab",
+          "line": 76
+        },
+        "relatedOwners": [],
+        "access": "authorized-python-bridge",
+        "invocation": "Existing Settings Python Laboratory grants, native host, paired CLI and private relay",
+        "input": "One-time pairing, exact account/bucket/prefix, approved audit/corpus or read selection, explicit limits.",
+        "output": "Typed prepare/poll/read/receipt, bounded native framing and independently reopened retained file where tested.",
+        "prerequisites": "Ordinary native messaging permission and prior approved scoped run or existing exact isolated loopback fixture.",
+        "behaviorAndLimits": "Revoke/expiry fences requests; campaign identity persists separately from a transient grant. Arbitrary trusted API invocation and Basic/Local general transfers are inaccessible.",
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "scripts/verify-python-lab.mjs",
+            "command": "REDOWN_OWNER_FIXTURE_FILES=3 node scripts/verify-python-lab.mjs",
+            "scope": "Synthetic native loopback, workerd and local R2; no cloud writes",
+            "evidenceClass": "controlled fixture",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/python-loopback.json"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "PASS controlled",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#python-and-trusted-usage",
+        "accessGap": {
+          "priority": "P0",
+          "proposedFollowOn": "Any later extension must be explicitly authorized; add only scoped operations to existing session and canonical domain owner."
+        }
+      },
+      {
+        "id": "NATIVE-MENU",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "menus",
+          "api",
+          "worker"
+        ],
+        "owner": {
+          "path": "src/chrome/registrar.mjs",
+          "symbol": "export function createChromeRegistrar",
+          "line": 48
+        },
+        "relatedOwners": [],
+        "access": "browser-and-trusted",
+        "invocation": "Chrome managed context menu → ReDown; trusted preview and inspect query available with current scope",
+        "input": "Exact desired generation, applied generation, item and source context.",
+        "output": "Actual Chrome acknowledgement, stale/incomplete registration or routed intent.",
+        "prerequisites": "Trusted local caller for inspection; real Chrome native registration and authorized source/target for gesture.",
+        "behaviorAndLimits": "Simple/Narrow/Depth/Flat share canonical generation. Retry stale identity only after verifying new acknowledgement.",
+        "methods": [
+          "previewNativeMenu",
+          "inspectMenuTree",
+          "inspectNativeACK",
+          "reconcileNativeMenu",
+          "dispatchSave"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/native-menu-lifecycle.test.mjs",
+            "command": "node --test tests/native-menu-lifecycle.test.mjs",
+            "scope": "Fixture Chrome callbacks and generation/dispatcher gates",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#operation-reference"
+      },
+      {
+        "id": "WHOLE-CLOUD-OUTLINE",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "current",
+          "worker",
+          "explorer"
+        ],
+        "owner": {
+          "path": "src/api/whole-cloud.mjs",
+          "symbol": "export function createWholeCloudJobs",
+          "line": 4
+        },
+        "relatedOwners": [],
+        "access": "browser-and-trusted",
+        "invocation": "Shelf Settings Recovery Mode or existing trusted Whole Cloud method",
+        "input": "Exact provider/account/connection identity and approved cadence.",
+        "output": "Resumable read-only bucket/key outline state, cursor progress or partial/blocked state.",
+        "prerequisites": "Current grant for the exact Cloudflare account; appropriately authorized backup target.",
+        "behaviorAndLimits": "Bounded pages and repeated-cursor detection prevent falsely complete output. Provider grant loss pauses the run; stop persists account intent.",
+        "methods": [
+          "inspectWholeCloudJobs",
+          "enableWholeCloudJob",
+          "disableWholeCloudJob"
+        ],
+        "fixtures": [],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#operation-reference"
+      },
+      {
+        "id": "HISTORY-HOST-URL",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "history",
+          "shelf",
+          "queue"
+        ],
+        "owner": {
+          "path": "extension/queue-settings.mjs",
+          "symbol": "Default Host URL",
+          "line": 25
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/queue-service.mjs",
+            "symbol": "queueHistoryViewV1",
+            "line": 4
+          },
+          {
+            "path": "extension/history-v2-cards.mjs",
+            "symbol": "urls.open=preferences.hostUrlDefault",
+            "line": 933
+          }
+        ],
+        "access": "browser-mediated",
+        "invocation": "Shelf → Settings → History → Default Host URL → Collapsed or Expanded",
+        "input": "Exact persisted display preference. Explicit per-card URLs disclosure continues to use current navigation lifecycle.",
+        "output": "Saved queueHistoryViewV1.hostUrlDefault and a rendered Host URL link from the retained record.",
+        "prerequisites": "Trusted Shelf and existing History receipt with authorized sanitized host context.",
+        "behaviorAndLimits": "The current display preference is separate from the legacy CURRENT boolean and export service. Refresh/reopen projects the selected default; missing host context remains unavailable.",
+        "methods": [],
+        "requirements": [],
+        "evidenceStatus": "PASS controlled",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#history-navigation-and-artwork",
+        "fixtures": [
+          {
+            "path": "laboratory/agent-native/replay-browser.mjs",
+            "command": "node laboratory/agent-native/replay-browser.mjs <graft-3-checkout> <new-output-dir> history-url-current",
+            "scope": "HTTP fixture verifies current Host URL Setting, real Queue projection, exact href and browser restart; synthetic Chrome/provider",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/history-url-current.json",
+            "evidenceClass": "controlled fixture"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      {
+        "id": "N08",
+        "authority": "laboratory/RULE_API_AND_NOTIFICATION_CONTRACT.md",
+        "requirement": "Committed master and occurrence category govern automatic popup presentation. Diagnostic fallback also obeys Debug.",
+        "evidenceStatus": "PARTIAL",
+        "tests": [
+          "tests/graft-2-notification-settings.test.mjs"
+        ],
+        "gap": "Installed/pre-existing tab and full asset/quote matrix remain open.",
+        "operations": [
+          "NOTIFY-SETTINGS",
+          "NOTIFY-DELIVERY"
+        ],
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba"
+      },
+      {
+        "id": "REDOWN-NOTICE-ISOLATION",
+        "authority": "AGENTS.md",
+        "requirement": "Optional notification and presentation availability must not control operation truth or underlying operational effects.",
+        "evidenceStatus": "FAIL controlled at screenshot admission boundary",
+        "tests": [
+          "tests/shelf-notifications.test.mjs",
+          "tests/screenshot.test.mjs",
+          "tests/storage-full.test.mjs",
+          "laboratory/agent-native/notification-isolation-probe.mjs"
+        ],
+        "gap": "Two delayed synthetic presentation promises hold both screenshot runner slots after delivery/receipt. Installed Chrome message wait and other owner matrices remain open.",
+        "operations": [
+          "SCREENSHOT-CAPTURE",
+          "NOTIFY-SETTINGS",
+          "NOTIFY-DELIVERY",
+          "NOTIFY-RECONNECT",
+          "DIAGNOSTICS"
+        ],
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "evidence": "laboratory/agent-native/evidence/campaign-005/notification-isolation.json"
+      },
+      {
+        "id": "GRAFT2-HISTORY-ARTWORK",
+        "authority": "laboratory/GRAFT-2-AESTHETIC.md",
+        "requirement": "History access-unavailable presentation is black or existing provider motion; reduced motion remains black; cap three mounted items and one 250 ms settle timeout.",
+        "evidenceStatus": "PARTIAL",
+        "tests": [
+          "tests/history-unavailable-scenes.test.mjs"
+        ],
+        "gap": "Physical Windows/Chrome pressure and current integrated browser gestures remain open.",
+        "operations": [
+          "HISTORY-ARTWORK"
+        ],
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba"
+      },
+      {
+        "id": "N07",
+        "authority": "AGENTS.md",
+        "requirement": "Observe notice delivery through the supported Chrome lifecycle while preserving committed ON/OFF choices.",
+        "evidenceStatus": "BLOCKED installed",
+        "tests": [
+          "scripts/test-shelf-extension.mjs",
+          "scripts/test-graft-2-browser.mjs"
+        ],
+        "gap": "Graft-3 installed Shelf blocked by administrator. Prior report at 9a5337d3 has a pre-existing-tab miss and a new-tab success; refresh/root cause remain open.",
+        "operations": [
+          "NOTIFY-DELIVERY"
+        ],
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "evidence": "laboratory/agent-native/evidence/campaign-005/installed-shelf.json"
+      }
+    ],
+    "featureAdditions": {
+      "queue": {
+        "id": "queue",
+        "domain": "Queue",
+        "purpose": "Inspect, reconcile, cancel or retry eligible owned jobs",
+        "owner": "extension/background.mjs",
+        "symbol": "queue-control",
+        "authority": "laboratory/agent-native/REFERENCE.md#screenshot-and-result-accounting"
+      }
+    },
+    "apiInvokedByCurrentProofs": [
+      "getConfiguration",
+      "commitConfigChange",
+      "loginStatus",
+      "inspectRemoteHistory",
+      "previewMenuManifest",
+      "getMenuManifestDraft",
+      "inspectManifestBindings",
+      "provisionMenuManifest",
+      "commitMenuManifest",
+      "previewContextMenu",
+      "inspectNativeACK",
+      "previewNativeMenu",
+      "inspectMenuTree"
+    ],
+    "aliases": {
+      "history typography": [
+        "NAV-HISTORY",
+        "HISTORY-ARTWORK"
+      ],
+      "notification action": [
+        "NOTIFY-RECONNECT"
+      ],
+      "notification master": [
+        "NOTIFY-SETTINGS",
+        "N08"
+      ],
+      "python lab": [
+        "PYTHON-LAB"
+      ],
+      "screenshot routing": [
+        "SCREENSHOT-CAPTURE",
+        "SCREENSHOT-RULES"
+      ],
+      "local save": [
+        "LOCAL-DOWNLOADS"
+      ],
+      "recovery": [
+        "CURRENT-RESTORE",
+        "CLOUDFLARE-AUTH"
+      ]
+    }
+  },
+  "graft4": {
+    "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "entries": [
+      {
+        "id": "CF-SAVE-PREPARE",
+        "owner": {
+          "path": "extension/background.mjs",
+          "symbol": "async function prepareCloudflareSave"
+        },
+        "features": [
+          "worker",
+          "menus",
+          "auth"
+        ],
+        "requirements": [
+          "REQ-EXACT-NATIVE",
+          "REQ-RECEIPT"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/cloudflare-continuity.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          },
+          {
+            "path": "tests/cloudflare-destination-recovery.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "native menu background callback; no generic RPC",
+        "invocation": "native menu background callback; no generic RPC",
+        "contract": "Exact account/bucket/prefix and current acknowledged route. Root setup checks may precede ordinary readiness. Submitted uncertainty reconciles by the original operation ID and Worker address.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "MENU-MANIFEST",
+        "owner": {
+          "path": "src/manifest/service.mjs",
+          "symbol": "export function createManifestService"
+        },
+        "features": [
+          "menus",
+          "api",
+          "current"
+        ],
+        "requirements": [
+          "REQ-DURABLE-APPLY",
+          "REQ-EXACT-CREATION"
+        ],
+        "methods": [
+          "exportMenuManifest",
+          "getMenuManifestDraft",
+          "previewMenuManifest",
+          "inspectManifestBindings",
+          "discardMenuManifest",
+          "provisionMenuManifest",
+          "commitMenuManifest",
+          "undoMenuManifest"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/portable-menu-manifest.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "trusted-local scoped API or Shelf settings",
+        "invocation": "trusted-local scoped API or Shelf settings",
+        "contract": "Draft lives in chrome.storage.local. Apply requires preview token, CURRENT revision, authority and matching consent. Commit receipt/ACK/readback are separate. Retry keeps request key and fingerprint. Undo requires matching receipt and revision.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "CLUDDY-PRESENTATION",
+        "owner": {
+          "path": "extension/replace-remotes.mjs",
+          "symbol": "export function createOptionalRemotesPresentation"
+        },
+        "features": [
+          "shelf",
+          "notifications"
+        ],
+        "requirements": [
+          "REQ-PRESENTATION-ISOLATION"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/graft-4-cluddy.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "Shelf provider view, internal optional callback",
+        "invocation": "Shelf provider view, internal optional callback",
+        "contract": "Lazy attach, confirm and detach. Disabled, unavailable or failed decoration must release operational control. No destination write ownership.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "CLUDDY-QUALIFICATION",
+        "owner": {
+          "path": "scripts/build-extension.mjs",
+          "symbol": "let cluddyQualification"
+        },
+        "features": [
+          "shelf"
+        ],
+        "requirements": [
+          "REQ-CORE-PACKAGE"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/graft-4-cluddy.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "local build and npm run check:cluddy",
+        "invocation": "local build and npm run check:cluddy",
+        "contract": "Core output has a PASS or DEGRADED report. The separate check fails a degraded artifact. Browser decode and measured layout are independent gates.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "SHELF-SAVE-STATUS",
+        "owner": {
+          "path": "extension/app.mjs",
+          "symbol": "function syncDiagnosticNotice"
+        },
+        "features": [
+          "notifications",
+          "shelf"
+        ],
+        "requirements": [
+          "REQ-PRESENTATION-ISOLATION"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/shelf-notifications.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "Shelf result and diagnostic subscriber",
+        "invocation": "Shelf result and diagnostic subscriber",
+        "contract": "Display projects operation and reason. It does not verify writes. Pending and terminal lifecycle need correlated operation IDs and distinct attention semantics.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "HISTORY-REAUTH",
+        "owner": {
+          "path": "extension/history-v2-cards.mjs",
+          "symbol": "export function historyPreviewReconnectLabel"
+        },
+        "features": [
+          "history",
+          "shelf"
+        ],
+        "requirements": [
+          "REQ-OWNER-PRESENTATION"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/history-unavailable-scenes.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "Shelf expanded History preview",
+        "invocation": "Shelf expanded History preview",
+        "contract": "A saved provider label appears for reauthentication codes only. It does not change retrieval, authorization or redirects.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "CAMERA-DESTINATION",
+        "owner": {
+          "path": "extension/basic-provider-cards.mjs",
+          "symbol": "control.setAttribute('aria-pressed'"
+        },
+        "features": [
+          "capture",
+          "basic"
+        ],
+        "requirements": [
+          "REQ-OWNER-PRESENTATION"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/graft-4-cluddy.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "Shelf Remotes camera button",
+        "invocation": "Shelf Remotes camera button",
+        "contract": "Selection projection follows committed destination readback. Rules writer and target normalization own actual routing. Camera errors remain actionable.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "REQ-EXACT-NATIVE",
+        "title": "Exact authorized destination and acknowledged native generation",
+        "authority": "laboratory/CODEX_GRAFT_4_HIGH_RISK.md",
+        "operations": [
+          "CF-SAVE-PREPARE",
+          "NATIVE-MENU"
+        ],
+        "tests": [
+          "tests/cloudflare-continuity.test.mjs",
+          "tests/cloudflare-destination-recovery.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-RECEIPT",
+        "title": "Independent readback and one operation identity across reconciliation",
+        "authority": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md",
+        "operations": [
+          "CF-SAVE-PREPARE",
+          "SCREENSHOT-CAPTURE"
+        ],
+        "tests": [
+          "tests/cloudflare-continuity.test.mjs",
+          "tests/screenshot.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-DURABLE-APPLY",
+        "title": "CURRENT receipt, native ACK, undo and remote verification are separate facts",
+        "authority": "laboratory/CODEX_GRAFT_4_HIGH_RISK.md",
+        "operations": [
+          "MENU-MANIFEST",
+          "CURRENT-CONFIG"
+        ],
+        "tests": [
+          "tests/portable-menu-manifest.test.mjs",
+          "tests/workings.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-EXACT-CREATION",
+        "title": "Additive defaults and informed exact-plan creation consent and recovery",
+        "authority": "laboratory/CODEX_GRAFT_4_HIGH_RISK.md",
+        "operations": [
+          "MENU-MANIFEST"
+        ],
+        "tests": [
+          "tests/portable-menu-manifest.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-PRESENTATION-ISOLATION",
+        "title": "Optional presentation cannot own operational completion or admission",
+        "authority": "laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md",
+        "operations": [
+          "CLUDDY-PRESENTATION",
+          "SHELF-SAVE-STATUS",
+          "SCREENSHOT-CAPTURE"
+        ],
+        "tests": [
+          "tests/graft-4-cluddy.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-CORE-PACKAGE",
+        "title": "Core package and aesthetic qualification remain independent gates",
+        "authority": "laboratory/CODEX_GRAFT_4_HIGH_RISK.md",
+        "operations": [
+          "CLUDDY-QUALIFICATION"
+        ],
+        "tests": [
+          "tests/graft-4-cluddy.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-OWNER-PRESENTATION",
+        "title": "Preserve the settled Shelf visuals, screenshot destination and History guidance",
+        "authority": "laboratory/CODEX_GRAFT_4_LOW_RISK.md",
+        "operations": [
+          "HISTORY-REAUTH",
+          "CAMERA-DESTINATION"
+        ],
+        "tests": [
+          "tests/history-unavailable-scenes.test.mjs"
+        ]
+      }
+    ],
+    "apiInvokedByCurrentProofs": [
+      "previewMenuManifest",
+      "inspectManifestBindings",
+      "getMenuManifestDraft",
+      "commitMenuManifest",
+      "undoMenuManifest",
+      "discardMenuManifest",
+      "exportMenuManifest",
+      "provisionMenuManifest"
+    ]
+  }
+}

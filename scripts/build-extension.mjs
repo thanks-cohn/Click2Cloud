@@ -23,6 +23,32 @@ if(!chromeVersion.test(sourceManifest.version)||sourceManifest.version!==release
 await assertWorkerImports({root:fileURLToPath(root)});
 await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});
 for(const dir of ['src','extension'])await cp(new URL(dir,root),new URL(dir,output),{recursive:true});
+// Optional art cannot prevent a core package from building. Keep degradation explicit.
+let cluddyQualification;
+try{
+ const [{buildCluddyOpacityProfiles},{CLUDDY_ASSETS,CLUDDY_ELIGIBLE}]=await Promise.all([import('./build-cluddy-opacity.mjs'),import('../extension/provider-cluddy.mjs')]);
+ const pool=await readJSON('extension/cluddy-outlines/pool.json');
+ if(JSON.stringify(pool.assets)!==JSON.stringify(CLUDDY_ASSETS)||JSON.stringify(pool.eligible)!==JSON.stringify(CLUDDY_ELIGIBLE))throw Error('CLUDDY_POOL_IDENTITY_MISMATCH');
+ if(!(await readFile(new URL('extension/provider-cluddy.css',output),'utf8')).includes('.cluddy-ambient'))throw Error('CLUDDY_STYLES_MISSING');
+ cluddyQualification=await buildCluddyOpacityProfiles(new URL('extension/cluddy-outlines/',output));
+}catch{
+ await rm(new URL('extension/cluddy-outlines/opacity-profiles.json',output),{force:true});
+ cluddyQualification={state:'DEGRADED',valid:0,eligible:0,failures:['CLUDDY_PROFILE_BUILD_FAILED']};
+}
+await writeFile(new URL('cluddy-qualification.json',output),JSON.stringify(cluddyQualification,null,2)+'\n');
+if(cluddyQualification.state!=='PASS')console.warn('CLUDDY_AESTHETIC_DEGRADED: inspect cluddy-qualification.json; release qualification must fail');
+const pdfjs={ // pdfjs-dist 6.5.438, unmodified Apache-2.0 distribution.
+ 'LICENSE':'0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594',
+ 'pdf.min.mjs':'3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440',
+ 'pdf.worker.min.mjs':'1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa'
+};
+const pdfDirectory=new URL('src/explorer/vendor/pdfjs/',output);
+if(Object.keys(pdfjs).sort().join()!==(await readdir(pdfDirectory)).sort().join())
+ throw Error('PDFJS_MEMBERS_INVALID');
+for(const [name,sha256] of Object.entries(pdfjs)){
+ if(createHash('sha256').update(await readFile(new URL(name,pdfDirectory))).digest('hex')!==sha256)
+  throw Error('PDFJS_MEMBER_INVALID: '+name);
+}
 // Fail packaging rather than ship a Depth manager with missing scoped styles.
 const depthCss=await readFile(new URL('extension/depth-destinations.css',output),'utf8');
 if(!depthCss.includes('.depth-destinations')||!(await readFile(new URL('extension/app.html',output),'utf8')).includes('href="depth-destinations.css"'))throw Error('DEPTH_STYLES_MISSING');

@@ -1,0 +1,180 @@
+{
+  "artifact": {
+    "extensionVersion": "3.35.13",
+    "productVersion": "1.0.13",
+    "releaseStage": "Alpha 1",
+    "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "sourceDigest": "eb7edeb62f9174a864e3f73ac1714c86099e42cbf72ea61d45c77c713cf2b157",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "attempts": [
+    {
+      "id": "focused",
+      "command": "npm run test:focused",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "scope": "exact pinned runtime, original reference bytes",
+      "fixture": "Linux; Node 24.22.1; loopback network namespace; no provider credentials",
+      "counts": {
+        "tests": 864,
+        "pass": 862,
+        "fail": 2,
+        "skipped": 0
+      },
+      "exitCode": 1,
+      "failures": [
+        "routing, OAuth, onboarding or Explorer source changes require a current workings update",
+        "ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned"
+      ]
+    },
+    {
+      "id": "full",
+      "command": "npm test",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "scope": "exact pinned runtime, original reference bytes",
+      "fixture": "Linux; Node 24.22.1; loopback network namespace; no provider credentials",
+      "counts": {
+        "tests": 1119,
+        "pass": 1117,
+        "fail": 2,
+        "skipped": 0
+      },
+      "exitCode": 1,
+      "failures": [
+        "ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned",
+        "routing, OAuth, onboarding or Explorer source changes require a current workings update"
+      ]
+    },
+    {
+      "id": "graft",
+      "command": "node --test tests/graft-4-cluddy.test.mjs tests/portable-menu-manifest.test.mjs tests/history-unavailable-scenes.test.mjs",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "scope": "exact pinned runtime, original reference bytes",
+      "fixture": "Linux; Node 24.22.1; loopback network namespace; no provider credentials",
+      "counts": {
+        "tests": 43,
+        "pass": 43,
+        "fail": 0,
+        "skipped": 0
+      },
+      "exitCode": 0,
+      "failures": []
+    },
+    {
+      "id": "readiness-controlled",
+      "command": "node --test tests/cloudflare-continuity.test.mjs tests/cloudflare-destination-recovery.test.mjs tests/cloudflare-onboarding.test.mjs tests/right-click-lab-initialization.test.mjs",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "scope": "exact pinned runtime, original reference bytes",
+      "fixture": "Linux; Node 24.22.1; loopback network namespace; no provider credentials",
+      "counts": {
+        "tests": 52,
+        "pass": 52,
+        "fail": 0,
+        "skipped": 0
+      },
+      "exitCode": 0,
+      "failures": []
+    },
+    {
+      "id": "final-focused",
+      "command": "npm run test:focused",
+      "revision": null,
+      "scope": "restored knowledge checkout with protected inputs identical to PIN",
+      "fixture": "Linux; Node 24.22.1; loopback network namespace; no provider credentials",
+      "counts": {
+        "tests": 864,
+        "pass": 864,
+        "fail": 0,
+        "skipped": 0
+      },
+      "exitCode": 0,
+      "failures": []
+    },
+    {
+      "id": "final-full",
+      "command": "npm test",
+      "revision": null,
+      "scope": "restored knowledge checkout with protected inputs identical to PIN",
+      "fixture": "Linux; Node 24.22.1; loopback network namespace; no provider credentials",
+      "counts": {
+        "tests": 1119,
+        "pass": 1119,
+        "fail": 0,
+        "skipped": 0
+      },
+      "exitCode": 0,
+      "failures": []
+    },
+    {
+      "id": "final-graft",
+      "command": "same explicit three-file graft suite",
+      "revision": null,
+      "scope": "restored knowledge checkout with protected inputs identical to PIN",
+      "fixture": "Linux; Node 24.22.1; loopback network namespace; no provider credentials",
+      "counts": {
+        "tests": 43,
+        "pass": 43,
+        "fail": 0,
+        "skipped": 0
+      },
+      "exitCode": 0,
+      "failures": []
+    },
+    {
+      "id": "appearance",
+      "command": "node scripts/test-redown-p1-installed-browser.mjs",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "fixture": "Chromium 155.0.8059.79, disposable profile, loopback-only",
+      "status": "BLOCKED",
+      "observed": "No service worker in 10 s; no appearance assertions reached.",
+      "exitCode": 1
+    },
+    {
+      "id": "explorer",
+      "command": "C2C_EXPLORER_ESSENTIALS=1 node scripts/test-rename-browser.mjs",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "fixture": "Chromium 155.0.8059.79, disposable profile, loopback-only",
+      "status": "BLOCKED",
+      "observed": "CDP Extensions.loadUnpacked denied by administrator; selectors not reached.",
+      "exitCode": 1
+    },
+    {
+      "id": "rename",
+      "command": "node scripts/test-rename-browser.mjs",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "fixture": "Chromium 155.0.8059.79, disposable profile, loopback-only",
+      "status": "BLOCKED",
+      "observed": "CDP Extensions.loadUnpacked denied by administrator; Next image not reached.",
+      "exitCode": 1
+    },
+    {
+      "id": "native",
+      "command": "node scripts/test-right-click-readiness-browser.mjs",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "fixture": "Chromium 155.0.8059.79, disposable profile, loopback-only",
+      "status": "BLOCKED",
+      "observed": "Three modes timed out waiting for service worker; zero native clicks, provider publications and deployments.",
+      "exitCode": 1
+    },
+    {
+      "id": "manifest",
+      "command": "node scripts/test-menu-manifest-browser.mjs",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "fixture": "Chromium 155.0.8059.79, disposable profile, loopback-only",
+      "status": "BLOCKED",
+      "observed": "HTTP fixture timed out waiting for manifestFixture to initialize; no workflow assertions reached.",
+      "exitCode": 1
+    },
+    {
+      "id": "recovery",
+      "command": "node scripts/test-current-recovery-browser.mjs",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "fixture": "Chromium 155.0.8059.79, disposable profile, loopback-only",
+      "status": "BLOCKED",
+      "observed": "Missing baseline fixture mount; dynamic import of baseline current-store.mjs failed.",
+      "exitCode": 1
+    }
+  ],
+  "scope": "Compact sanitized per-attempt summaries; no live endpoints or data."
+}

@@ -211,43 +211,10 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
   return {refresh};
 }
 
-// The transparent overlay cannot capture the pointer while hidden. Observe
-// the shell instead, and reveal only after a continuous one-second dwell.
-function bindHistoryPaginationReveal(dock,main,content,signal){
-  const shell=main?.parentElement;
-  if(!shell)return;
-  let hovered=false, dwellComplete=false, dwellTimer;
-  const sync=()=>{
-    const atBottom=main.scrollHeight-main.clientHeight-main.scrollTop<=2;
-    dock.toggleAttribute('data-revealed',atBottom||dwellComplete);
-  };
-  const clearHover=()=>{
-    clearTimeout(dwellTimer);dwellTimer=undefined;
-    hovered=false;dwellComplete=false;sync();
-  };
-  const pointerMove=event=>{
-    if(event.pointerType==='touch')return;
-    const r=dock.getBoundingClientRect();
-    const inside=r.height>0&&event.clientX>=r.left&&event.clientX<=r.right&&
-      event.clientY>=r.top-6&&event.clientY<=shell.getBoundingClientRect().bottom;
-    if(!inside){if(hovered)clearHover();return;}
-    if(hovered)return;
-    hovered=true;
-    dwellTimer=setTimeout(()=>{dwellComplete=hovered;sync();},1000);
-  };
-  shell.addEventListener('pointermove',pointerMove,{passive:true,signal});
-  shell.addEventListener('pointerleave',clearHover,{signal});
-  main.addEventListener('scroll',sync,{passive:true,signal});
-  const resize=new ResizeObserver(sync);
-  resize.observe(main);resize.observe(content);resize.observe(dock);
-  signal.addEventListener('abort',()=>{clearTimeout(dwellTimer);resize.disconnect();},{once:true});
-  sync();
-}
-
 export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,revealPreference,signal,metadataPreference,rename,renameError,state={page:1}}) {
   const root=element('section');
   root.className='card queue-archive';
-  root.innerHTML='<label class="queue-search"><span class="queue-search-label">Find saved files</span><input data-history-find type="search" placeholder="Filename or website"></label>'+
+  root.innerHTML='<label class="queue-search"><span class="queue-search-label">Find saved files</span><input data-history-find type="search" placeholder="Filename or site:example.com"></label>'+
     '<p role="status" data-history-notice></p><div data-history-records></div>'+
     '<p class="queue-single-page" hidden>Page 1 of 1</p>'+
     '<form class="queue-pager" aria-label="History pages" hidden><button type="button" data-first aria-label="First page" title="First page">«</button>'+
@@ -258,32 +225,22 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   const list=root.querySelector('[data-history-records]'),notice=root.querySelector('[data-history-notice]');
   const form=root.querySelector('form'),input=form.querySelector('input'),find=root.querySelector('[data-history-find]');
   const singlePage=root.querySelector('.queue-single-page');
+  const pageCount=form.querySelector('[data-pages]');
   let page=state.page??1, pages=1, total=0, generation=0, cardScope, cards, lastSignature, debounce, reading, editingPage=false;
   const unsubscribe=metadataPreference?.subscribe(value=>cards?.setVisibility(value));
   const groupState=new Map(), cardDisclosures=new Map(), receiptFeedback=new Map();
   const main=parent.closest('#main');
-  const inlinePager=document.createComment('History pagination');
-  form.before(inlinePager);
-  const dock=element('div');dock.id='history-pagination-dock';
-  const onyx=()=>!!main&&document.documentElement.dataset.aesthetic==='onyx';
-  function positionPager(){
-    if(onyx()){
-      if(!dock.isConnected){main.after(dock);dock.append(form);}
-    }else if(dock.isConnected){
-      inlinePager.after(form);
-      dock.remove();
-    }
+  const footer=main?.parentElement.querySelector(':scope > #manage-slot');
+  const onyx=()=>document.documentElement.dataset.aesthetic==='onyx';
+  function paintPager(){
     if(!editingPage)input.value=onyx()?String(page).padStart(2,'0'):String(page);
     form.hidden=pages<=1&&(!onyx()||!total);
     singlePage.hidden=onyx()||pages>1||!total;
   }
-  if(main){
-    bindHistoryPaginationReveal(dock,main,parent,signal);
-    const theme=new MutationObserver(positionPager);
-    theme.observe(document.documentElement,{attributeFilter:['data-aesthetic']});
-    signal.addEventListener('abort',()=>{theme.disconnect();dock.remove();},{once:true});
-    positionPager();
-  }
+  footer?.prepend(singlePage,form);
+  const theme=new MutationObserver(paintPager);
+  theme.observe(document.documentElement,{attributeFilter:['data-aesthetic']});
+  signal.addEventListener('abort',()=>{theme.disconnect();form.remove();singlePage.remove();},{once:true});
   const urlDisclosures=state.urlDisclosures??=new Map();
   list.addEventListener('click',event=>{
     const summary=event.target.closest('summary');
@@ -309,7 +266,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
     cardScope=new AbortController();
     cards=createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,revealPreference,signal:cardScope.signal,
       selectFolderRepresentative:(id,operation)=>service.store.selectFolderRepresentative(id,operation),
-      preferences:prefs,isFirstPage:page===1,visibility:metadataPreference?.value,rename,renameError,receiptFeedback,onGalleryClosed:()=>void refresh({force:true})});
+      preferences:prefs,isFirstPage:page===1,scrollArea:main,anchorContent:list,visibility:metadataPreference?.value,rename,renameError,receiptFeedback,onGalleryClosed:()=>void refresh({force:true})});
     const groups=new Map(), contents=document.createDocumentFragment();
     let previousOrnament;
     for(const row of items){
@@ -357,17 +314,24 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
       if(signal.aborted||ticket!==generation)return;
       const prefs=service.preferences, query=find.value.trim().toLowerCase();
       const range=historyInterval(prefs);
+      const rangeKey=JSON.stringify([range,prefs.timer]);
+      if(state.rangeKey!==undefined&&state.rangeKey!==rangeKey)page=1;
+      state.rangeKey=rangeKey;
       if(prefs.timer!=='off')range.from=Math.max(range.from??0,Date.now()-VISIBILITY_MS);
       const result=await service.store.page({page,...range,query,signal:requestSignal});
       if(signal.aborted||ticket!==generation||cards?.previewOpen||list.querySelector('input:not([type=range]):focus'))return;
+      find.removeAttribute('aria-invalid');
+      list.hidden=false;
       page=state.page=result.page;pages=result.pages;total=result.total;state.query=find.value;
       const text=result.total?result.total.toLocaleString()+(result.total===1?' result':' results'):
         query&&!result.rangeEmpty?'No saved files match your search.':'No saves in this display range.';
       const timer=prefs.timer==='off'?'':' · 15-minute '+(prefs.timer==='delete'?'Delete':'Hide');
       notice.textContent=text+timer+(service.accountingPending?' · Some receipts are awaiting reconciliation.':'');
-      positionPager();
+      paintPager();
       input.max=String(pages);
-      form.querySelector('[data-pages]').textContent='/ '+pages.toLocaleString();
+      const formattedPages=pages.toLocaleString();
+      pageCount.textContent='/ '+formattedPages;
+      pageCount.dataset.total=formattedPages;
       form.querySelector('[data-first]').disabled=form.querySelector('[data-prev]').disabled=page<=1;
       form.querySelector('[data-last]').disabled=form.querySelector('[data-next]').disabled=page>=pages;
       const signature=JSON.stringify([prefs,page,result.items.map(row=>[row.recordId,row.updatedAt,row.status,canRead(row)])]);
@@ -375,8 +339,14 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
         render(result.items,prefs);
         lastSignature=signature;
       }
-    }catch{
-      if(!signal.aborted&&!requestSignal.aborted&&ticket===generation)notice.textContent='History is unavailable. Live Jobs and saving can continue.';
+    }catch(error){
+      if(signal.aborted||requestSignal.aborted||ticket!==generation)return;
+      if(error.code==='HISTORY_INVALID_SITE_QUERY'){
+        find.setAttribute('aria-invalid','true');
+        cardScope?.abort();cards=undefined;lastSignature=undefined;list.replaceChildren();
+        page=state.page=pages=1;total=0;paintPager();
+        notice.textContent=error.message;
+      }else notice.textContent='History is unavailable. Live Jobs and saving can continue.';
     }
   }
   const select=newPage=>{editingPage=false;page=newPage;void refresh({force:true});};
@@ -389,8 +359,11 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   form.querySelector('[data-next]').onclick=()=>select(page+1);
   form.querySelector('[data-last]').onclick=()=>select(pages);
   find.oninput=()=>{
-    state.query=find.value;state.page=1;
+    state.query=find.value;page=state.page=pages=1;total=0;
     reading?.abort();generation++;
+    list.hidden=form.hidden=singlePage.hidden=true;
+    find.removeAttribute('aria-invalid');
+    notice.textContent='Searching…';
     clearTimeout(debounce);debounce=setTimeout(()=>{debounce=undefined;select(1);},300);
   };
   signal.addEventListener('abort',()=>{unsubscribe?.();reading?.abort();cardScope?.abort();clearTimeout(debounce);},{once:true});

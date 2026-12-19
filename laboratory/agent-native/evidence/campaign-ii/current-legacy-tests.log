@@ -1,0 +1,18 @@
+test_catalog_and_obsolete_instruction (test_graft4_knowledge.KnowledgeTests.test_catalog_and_obsolete_instruction) ... ok
+test_change_family_links_and_negative_snapshot (test_graft4_knowledge.KnowledgeTests.test_change_family_links_and_negative_snapshot) ... ok
+test_changed_deleted_renamed_runtime_rejected (test_graft4_knowledge.KnowledgeTests.test_changed_deleted_renamed_runtime_rejected) ... ok
+test_controlled_reset_displaces_undo (test_graft4_knowledge.KnowledgeTests.test_controlled_reset_displaces_undo) ... ok
+test_corrupt_registry_and_missing_evidence_rejected (test_graft4_knowledge.KnowledgeTests.test_corrupt_registry_and_missing_evidence_rejected) ... ok
+test_exact_screenshot_owner_and_dependents (test_graft4_knowledge.KnowledgeTests.test_exact_screenshot_owner_and_dependents) ... ok
+test_generated_outputs_reproducible (test_graft4_knowledge.KnowledgeTests.test_generated_outputs_reproducible) ... ok
+test_historical_method_schema_and_version_specific_issue (test_graft4_knowledge.KnowledgeTests.test_historical_method_schema_and_version_specific_issue) ... ok
+test_mutated_catalog_or_evidence_not_current (test_graft4_knowledge.KnowledgeTests.test_mutated_catalog_or_evidence_not_current) ... ok
+test_optional_presentation_proof_carries_no_installed_claim (test_graft4_knowledge.KnowledgeTests.test_optional_presentation_proof_carries_no_installed_claim) ... ok
+test_reciprocal_requirement_source_and_api_schema (test_graft4_knowledge.KnowledgeTests.test_reciprocal_requirement_source_and_api_schema) ... ok
+test_root_readiness_does_not_claim_actual_customer_cause (test_graft4_knowledge.KnowledgeTests.test_root_readiness_does_not_claim_actual_customer_cause) ... ok
+test_wrong_runtime_and_schema_rejected (test_graft4_knowledge.KnowledgeTests.test_wrong_runtime_and_schema_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 22.197s
+
+OK

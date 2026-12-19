@@ -1,0 +1,6 @@
+[
+  {
+    closed_at: '2026-12-18 16:29:34.550669+00',
+    temporary_admissions_removed: 2
+  }
+]

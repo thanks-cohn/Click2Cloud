@@ -1,0 +1,19 @@
+{
+  "baseline": false,
+  "browser": "156.0.8078.79",
+  "build": {
+    "apiVersion": "3+1.1",
+    "extensionVersion": "3.35.9",
+    "productVersion": "1.0.9",
+    "releaseStage": "Alpha 1",
+    "remoteProtocol": "click2cloud-remote-2",
+    "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+    "sourceDigest": "df5dd1ebc8ea4870aa56e76de8fc7599a9b37a86fff48e29a226a058ed11ce61",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+  },
+  "checks": {},
+  "errors": [],
+  "failure": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('header [data-view=settings]')\u001b[22m\n\u001b[2m    - locator resolved to <button disabled role=\"menuitem\" data-view=\"settings\">Settings</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    19 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at visit (<graft-3-checkout>/scripts/test-graft-2-browser.mjs:99:63)\n    at <graft-3-checkout>/scripts/test-graft-2-browser.mjs:100:8",
+  "installed": false,
+  "result": "FAIL"
+}

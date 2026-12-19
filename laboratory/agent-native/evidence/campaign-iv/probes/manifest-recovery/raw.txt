@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: lost local commit reply resumes from durable receipt without duplicate routes; plan token reuse with another request is rejected
+ok 1 - lost local commit reply resumes from durable receipt without duplicate routes; plan token reuse with another request is rejected
+  ---
+  duration_ms: 31.642582
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111.603615

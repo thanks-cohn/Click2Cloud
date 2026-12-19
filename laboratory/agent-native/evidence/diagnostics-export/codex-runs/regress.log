@@ -1,0 +1,23 @@
+
+----------------------------------------------------------------------
+Ran 65 tests in 11.212s
+
+OK
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=9>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=12>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=8>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=11>
+sys:1: ResourceWarning: unclosed <socket.socket fd=10, family=1, type=1, proto=0, raddr=X11>
+sys:1: ResourceWarning: unclosed <socket.socket fd=13, family=1, type=1, proto=0, raddr=X11>
+ℹ tests 58
+ℹ suites 0
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10889.55823
+controlled 20261214-131131-9ee1c098 {'planned': 5, 'attempted': 5, 'verified': 0, 'pending': 0} {'REVIEW_PENDING': 5} MATCHED 5 40
+[('original', ['general'], 'PASS'), ('original', ['redown'], 'PASS'), ('original', ['general-cloud'], 'REVIEW_PENDING'), ('original', ['redown-folder'], 'REVIEW_PENDING'), ('screenshot', ['general'], 'PASS'), ('screenshot', ['redown'], 'PASS')]
+CONTROLLED TEST · simulated browser and provider b5689608-ff16-4bc7-b24b-1ea3158ec583 343 0
+{'phase': 'repair', 'utc': '2026-12-14T13:11:08Z', 'seconds': 23.873, 'aggregate': 926.51, 'code': 0}

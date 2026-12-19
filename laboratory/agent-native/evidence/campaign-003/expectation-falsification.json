@@ -1,0 +1,281 @@
+{
+  "inherited": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "/workspace/scratch/redown-003-evidence/old-expectation-control.py"
+      ],
+      "exit": 0,
+      "wallMs": 637.436,
+      "cpuMs": 595.563,
+      "peakRssKiB": 42696,
+      "stdoutBytes": 2769,
+      "stderrBytes": 0
+    },
+    "result": {
+      "alteredClaim": {
+        "id": "SS-ROUTE-002",
+        "subject": "operation:SS-SHORTCUT-01",
+        "tier": "controlled",
+        "oracle": "routes",
+        "expectation": "Each logical command causes two Chrome captures.",
+        "requires": [
+          [
+            "src/screenshot/capture.mjs",
+            "invokes",
+            "src/screenshot/rules.mjs"
+          ],
+          [
+            "extension/screenshot-background.mjs",
+            "invokes",
+            "src/screenshot/capture.mjs"
+          ]
+        ]
+      },
+      "validationErrors": [],
+      "status": "PASS",
+      "verdict": "PASS",
+      "stdoutSha256": "f34fa75b397ebe97c84470a4f35eecf4f9e287cf1047f5019fdf7371754d93e6",
+      "observation": {
+        "testId": "SS-SHORTCUT-01",
+        "tier": "direct production modules with synthetic browser, storage and delivery",
+        "build": {
+          "extensionVersion": "3.35.9",
+          "productVersion": "1.0.9",
+          "releaseStage": "Alpha 1",
+          "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+          "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+          "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+          "apiVersion": "3+1.1",
+          "remoteProtocol": "click2cloud-remote-2"
+        },
+        "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "attempts": [
+          {
+            "command": "screenshot.capture.alt-q",
+            "matched": 1,
+            "outputs": 1,
+            "chromeCaptureCalls": 1,
+            "independentlyHashedOutputs": 1,
+            "observedState": "confirmed"
+          },
+          {
+            "command": "screenshot.capture.ctrl-shift-y",
+            "matched": 2,
+            "outputs": 1,
+            "chromeCaptureCalls": 1,
+            "independentlyHashedOutputs": 1,
+            "observedState": "confirmed"
+          },
+          {
+            "command": "screenshot.capture.ctrl-shift-y",
+            "matched": 2,
+            "outputs": 2,
+            "chromeCaptureCalls": 1,
+            "independentlyHashedOutputs": 2,
+            "observedState": "confirmed"
+          },
+          {
+            "command": "screenshot.capture.alt-q",
+            "matched": 1,
+            "outputs": 1,
+            "chromeCaptureCalls": 1,
+            "independentlyHashedOutputs": 1,
+            "observedState": "confirmed"
+          },
+          {
+            "command": "screenshot.capture.ctrl-shift-y",
+            "matched": 1,
+            "outputs": 1,
+            "chromeCaptureCalls": 1,
+            "independentlyHashedOutputs": 1,
+            "observedState": "confirmed"
+          }
+        ],
+        "unassignedChromeBindingFixture": true,
+        "permittedSharedFirstCommand": true,
+        "staleEditRejected": true,
+        "reopenedDefaultAndOtherCardPreserved": true,
+        "corruptRules": {
+          "state": "blocked",
+          "code": "SCREENSHOT_RULES_UNAVAILABLE",
+          "captures": 0,
+          "deliveries": 0,
+          "writes": 0
+        },
+        "status": "PASS"
+      }
+    }
+  },
+  "bound": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "/workspace/scratch/redown-003-evidence/new-expectation-control.py"
+      ],
+      "exit": 0,
+      "wallMs": 353.587,
+      "cpuMs": 334.791,
+      "peakRssKiB": 42824,
+      "stdoutBytes": 7282,
+      "stderrBytes": 0
+    },
+    "result": {
+      "status": "FAIL",
+      "package": {
+        "errors": [],
+        "members": 306,
+        "packageTreeSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392",
+        "normalizedTreeSha256": "35a2456aa47d2eb290f2afc11f693d0f192dec4f027051e6d47b3f92367f98f9",
+        "build": {
+          "extensionVersion": "3.35.9",
+          "productVersion": "1.0.9",
+          "releaseStage": "Alpha 1",
+          "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+          "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+          "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+          "apiVersion": "3+1.1",
+          "remoteProtocol": "click2cloud-remote-2"
+        },
+        "manifest": {
+          "version": "3.35.9",
+          "version_name": "1.0.9",
+          "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal"
+        },
+        "apiRegistry": {
+          "version": "3+1.1",
+          "methods": 82
+        }
+      },
+      "claims": {
+        "SS-ROUTE-002": "FAIL",
+        "SS-STATE-002": "PASS",
+        "SS-BIND-002": "PASS",
+        "SS-FAIL-CLOSED-002": "PASS"
+      },
+      "obligations": {
+        "SS-ROUTE-002": {
+          "testId": "SS-SHORTCUT-01",
+          "attemptId": "33e1456e-f4c9-4b03-8042-8d8c3c8e9229",
+          "obligationSha256": "8c5e35f71bfe88c6e8384280b85b74db70123cf121a6a62beff97fdad7ddc018"
+        },
+        "SS-STATE-002": {
+          "testId": "SS-SHORTCUT-01",
+          "attemptId": "33e1456e-f4c9-4b03-8042-8d8c3c8e9229",
+          "obligationSha256": "ceb6343fda00e1c818205508fb8f4afcaac55101793edf76df8d0739ec87926f"
+        },
+        "SS-BIND-002": {
+          "testId": "SS-SHORTCUT-01",
+          "attemptId": "33e1456e-f4c9-4b03-8042-8d8c3c8e9229",
+          "obligationSha256": "ffc622f2c8e432fc942647ff089f25e9cf508bcf15147c230968dde8b71e19b6"
+        },
+        "SS-FAIL-CLOSED-002": {
+          "testId": "SS-SHORTCUT-01",
+          "attemptId": "33e1456e-f4c9-4b03-8042-8d8c3c8e9229",
+          "obligationSha256": "a09a113ab05cab6152e03f766a57535c1464752019c7a5123d5764be756c4924"
+        }
+      },
+      "receipts": {
+        "SS-SHORTCUT-01": {
+          "testId": "SS-SHORTCUT-01",
+          "attemptId": "33e1456e-f4c9-4b03-8042-8d8c3c8e9229",
+          "priorAttemptId": null,
+          "status": "PASS",
+          "startedAt": "2026-12-06T13:06:02Z",
+          "elapsedMs": 115,
+          "timeoutSeconds": 30,
+          "exitCode": 0,
+          "stdoutPath": "SS-SHORTCUT-01.json",
+          "stdoutSha256": "9bb56d0534c8a7e19c587962f142adec7562fed8f10fdfc274b9e662d071e694",
+          "stderrPath": "SS-SHORTCUT-01.stderr.txt",
+          "peakResidentBytes": null,
+          "cpuMs": null,
+          "command": [
+            "node",
+            "/workspace/scratch/redown-campaign-003/laboratory/agent-native/shortcut-probe.mjs",
+            "/workspace/scratch/redown-003-runtime"
+          ],
+          "tier": "controlled",
+          "mockBoundaries": [
+            "Chrome tabs/commands",
+            "local storage",
+            "delivery"
+          ],
+          "fixture": "tests/fixtures/images/picture.png",
+          "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "probeSha256": "c7b0d30c2b11895492fc50d3741c7ab86021f425e4e4f213e308fae204435348",
+          "stdout": "{\n  \"testId\": \"SS-SHORTCUT-01\",\n  \"tier\": \"direct production modules with synthetic browser, storage and delivery\",\n  \"build\": {\n    \"extensionVersion\": \"3.35.9\",\n    \"productVersion\": \"1.0.9\",\n    \"releaseStage\": \"Alpha 1\",\n    \"revision\": \"deadeed78990e575a176eb30af06b02936d2f271\",\n    \"sourceDigest\": \"6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3\",\n    \"workerCodeDigest\": \"ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI\",\n    \"apiVersion\": \"3+1.1\",\n    \"remoteProtocol\": \"click2cloud-remote-2\"\n  },\n  \"fixtureSha256\": \"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44\",\n  \"attemptId\": \"33e1456e-f4c9-4b03-8042-8d8c3c8e9229\",\n  \"attempts\": [\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 2,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 2,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    }\n  ],\n  \"unassignedChromeBindingFixture\": true,\n  \"permittedSharedFirstCommand\": true,\n  \"staleEditRejected\": true,\n  \"reopenedDefaultAndOtherCardPreserved\": true,\n  \"corruptRules\": {\n    \"state\": \"blocked\",\n    \"code\": \"SCREENSHOT_RULES_UNAVAILABLE\",\n    \"captures\": 0,\n    \"deliveries\": 0,\n    \"writes\": 0\n  },\n  \"status\": \"PASS\"\n}\n",
+          "stderr": "",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reason": null
+        }
+      },
+      "oracleSha256": "898f019d63451c0bd96f4df4bcd775c3887d93a0a24d9dca5556727b7016d9cf",
+      "runnerSha256": "613e6473eecebb5b87f96bbfea1d72362ee9c97fad5cf50c0cc086eb27a0715c",
+      "alteredClaim": {
+        "id": "SS-ROUTE-002",
+        "subject": "operation:SS-SHORTCUT-01",
+        "tier": "controlled",
+        "oracle": "routes",
+        "expected": {
+          "attempts": [
+            {
+              "command": "screenshot.capture.alt-q",
+              "matched": 1,
+              "outputs": 1,
+              "chromeCaptureCalls": 2,
+              "independentlyHashedOutputs": 1,
+              "observedState": "confirmed"
+            },
+            {
+              "command": "screenshot.capture.ctrl-shift-y",
+              "matched": 2,
+              "outputs": 1,
+              "chromeCaptureCalls": 2,
+              "independentlyHashedOutputs": 1,
+              "observedState": "confirmed"
+            },
+            {
+              "command": "screenshot.capture.ctrl-shift-y",
+              "matched": 2,
+              "outputs": 2,
+              "chromeCaptureCalls": 2,
+              "independentlyHashedOutputs": 2,
+              "observedState": "confirmed"
+            },
+            {
+              "command": "screenshot.capture.alt-q",
+              "matched": 1,
+              "outputs": 1,
+              "chromeCaptureCalls": 2,
+              "independentlyHashedOutputs": 1,
+              "observedState": "confirmed"
+            },
+            {
+              "command": "screenshot.capture.ctrl-shift-y",
+              "matched": 1,
+              "outputs": 1,
+              "chromeCaptureCalls": 2,
+              "independentlyHashedOutputs": 1,
+              "observedState": "confirmed"
+            }
+          ]
+        },
+        "requires": [
+          [
+            "src/screenshot/capture.mjs",
+            "invokes",
+            "src/screenshot/rules.mjs"
+          ],
+          [
+            "extension/screenshot-background.mjs",
+            "invokes",
+            "src/screenshot/capture.mjs"
+          ]
+        ]
+      }
+    }
+  }
+}

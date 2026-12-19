@@ -1,0 +1,18 @@
+ℹ {"commands":10,"accepted":2,"busy":8,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.21}
+ℹ {"commands":50,"accepted":2,"busy":48,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.2}
+ℹ {"commands":100,"accepted":2,"busy":98,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.25}
+ℹ {"clicks":100,"p50Ms":12.27,"p95Ms":13.18,"p99Ms":13.2,"processRssBefore":454213632,"processRssSampledPeak":455131136,"processRssAfterIdle":455131136}
+ℹ {"clicks":500,"p50Ms":60.97,"p95Ms":62.47,"p99Ms":62.73,"processRssBefore":455131136,"processRssSampledPeak":455131136,"processRssAfterIdle":455131136}
+ℹ {"clicks":1000,"p50Ms":170.95,"p95Ms":172.52,"p99Ms":172.74,"processRssBefore":455131136,"processRssSampledPeak":457097216,"processRssAfterIdle":457097216}
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (8.736136ms)
+ℹ tests 833
+ℹ suites 0
+ℹ pass 832
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106746.623994
+✖ failing tests:
+test at tests/workings.test.mjs:10:1
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (8.736136ms)

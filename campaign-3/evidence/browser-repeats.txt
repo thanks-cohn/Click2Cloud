@@ -1,0 +1,27 @@
+✔ one browser bundle, independent QA and simulated production, stale assignment and offline lease (5221.884021ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5406.087538
+✔ one browser bundle, independent QA and simulated production, stale assignment and offline lease (3307.781611ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3426.501253
+✔ one browser bundle, independent QA and simulated production, stale assignment and offline lease (3792.923257ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3914.546438

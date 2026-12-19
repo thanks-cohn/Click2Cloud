@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "runId": "790a5d0d-bad6-4029-ac69-1d880a8e98c9",
+  "sourceRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+  "artifactSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392",
+  "environment": {
+    "environmentId": "local-controlled",
+    "tier": "controlled",
+    "osFamily": "linux",
+    "osVersion": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "architecture": "x86_64",
+    "cpuCount": 5,
+    "ramBytes": null,
+    "nodeVersion": "v24.22.3",
+    "browserName": null,
+    "browserVersion": null,
+    "profileMode": "synthetic-memory",
+    "providerMode": "none"
+  },
+  "attempts": [
+    {
+      "testId": "ANC-API-01",
+      "attemptId": "be2187bf-545b-4b11-8245-8d4a79cda740",
+      "priorAttemptId": null,
+      "status": "pass",
+      "startedAt": "2026-12-06T11:24:21Z",
+      "elapsedMs": 165,
+      "timeoutSeconds": 30,
+      "exitCode": 0,
+      "stdoutPath": "ANC-API-01.json",
+      "stdoutSha256": "3cc0322fd3a12bdf6ba797ee2a3e4dfc06a5ee1476dfc2a5020a2a55515e3b39",
+      "stderrPath": "ANC-API-01.stderr.txt",
+      "peakResidentBytes": null,
+      "cpuMs": null
+    },
+    {
+      "testId": "SS-SHORTCUT-01",
+      "attemptId": "3c5f3c4f-2073-4482-8683-c5f9c34153e6",
+      "priorAttemptId": null,
+      "status": "pass",
+      "startedAt": "2026-12-06T11:24:21Z",
+      "elapsedMs": 115,
+      "timeoutSeconds": 30,
+      "exitCode": 0,
+      "stdoutPath": "SS-SHORTCUT-01.json",
+      "stdoutSha256": "f34fa75b397ebe97c84470a4f35eecf4f9e287cf1047f5019fdf7371754d93e6",
+      "stderrPath": "SS-SHORTCUT-01.stderr.txt",
+      "peakResidentBytes": null,
+      "cpuMs": null
+    }
+  ]
+}

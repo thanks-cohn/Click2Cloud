@@ -1,6 +1,10 @@
+import {isVerifiedProviderHello} from './provider-hello-notification.mjs';
 import {authorizationDetails} from './attention-notification.mjs';
 import {WAITING, WEB_SOURCE_PERMISSIONS} from '../src/basic/save-protocol.mjs';
-import {basicLocations,basicLocationLabel} from '../src/basic/lib/destinations.js';
+import {basicDestinationKeys,basicLocations,basicLocationLabel,generalCloud,redownFolder} from '../src/basic/lib/destinations.js';
+import {screenshotMessage,screenshotRequest} from './screenshot-page.mjs';
+import {screenshotDefaultCard,screenshotPreference,screenshotRepresentative,screenshotTargetKey,visibleScreenshotRules} from '../src/screenshot/rules.mjs';
+import {screenshotConnectionKeys} from '../src/screenshot/connections.mjs';
 
 export const providerLogoutLabel = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-12 4 4-4 4m4-4H9"/></svg><span>Log out</span>`;
 
@@ -12,16 +16,88 @@ const providers = [
 const actionTimeout = {
   'auth.connect': 300000,
   'auth.reconnect': 300000,
-  'auth.refresh': 45000,
   'providers.getStatus': 45000,
   'saves.resume': 120000,
 };
 const failure = (code, message) => Object.assign(Error(message), {code});
 
-export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails}) {
+export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, onConnected, screenshotStorage, beginCluddyConfirmation}) {
   const stack = document.createElement('div');
   stack.className = 'remote-providers';
   const cards = new Map();
+  let cameraConfig, cameraChoices=[], cameraRevision=0, cameraSaving=false;
+  const cameraKeys=[screenshotPreference,...screenshotConnectionKeys,...basicDestinationKeys];
+  function cameraTarget(provider){
+    if(!cameraConfig)return null;
+    const current=screenshotDefaultCard(cameraConfig)?.destinations??[];
+    if(current.length>1)return null;
+    const configured=current[0]?.provider===provider?current:visibleScreenshotRules(cameraConfig)
+      .flatMap(rule=>rule.destinations.filter(target=>target.provider===provider));
+    const saved=new Map(configured.map(target=>[screenshotTargetKey(target),target]));
+    if(saved.size>1)return null;
+    const requested=saved.values().next().value;
+    const entries=cameraChoices.filter(({target,connected})=>target.provider===provider&&connected===true);
+    if(requested&&!requested.location){
+      // Only a matching current default skips the writer's live authorization
+      // path for a legacy route. Keep that route on the existing Screenshots UI.
+      if(current[0]!==requested)return null;
+      const bound=entries.filter(({target,effectiveDestination})=>target.location===generalCloud&&effectiveDestination&&
+        target.accountId===requested.accountId&&target.rootId===requested.rootId);
+      return bound.length===1?requested:null;
+    }
+    const matches=entries.filter(({target})=>requested?screenshotTargetKey(target)===screenshotTargetKey(requested):
+      target.location===redownFolder);
+    return matches.length===1&&matches[0].effectiveDestination?matches[0].target:null;
+  }
+  function paintCameras(){
+    const current=cameraConfig&&screenshotDefaultCard(cameraConfig)?.destinations;
+    for(const card of cards.values()){
+      const target=cameraTarget(card.id), control=card.screenshotDefault;
+      control.setAttribute('aria-pressed',String(current?.length===1&&current[0].provider===card.id));
+      control.disabled=!target;
+      control.setAttribute('aria-disabled',String(cameraSaving||!target));
+      control.title=target?'Set '+card.label+' as default screenshot destination':
+        'No unambiguous authorized screenshot destination';
+    }
+  }
+  async function readCameras(){
+    const ticket=++cameraRevision;
+    try{
+      const [config,choices]=await Promise.all([screenshotRequest('read'),screenshotRequest('destinations')]);
+      if(ticket===cameraRevision){cameraConfig=config;cameraChoices=choices;paintCameras();}
+    }catch{
+      if(ticket===cameraRevision){cameraChoices=[];paintCameras();}
+    }
+  }
+  async function saveCamera(card){
+    if(cameraSaving)return;
+    const target=cameraTarget(card.id);
+    if(!target)return;
+    let cluddyConfirmed;try{cluddyConfirmed=beginCluddyConfirmation?.();}catch{}
+    cameraSaving=true;
+    card.screenshotDefault.setAttribute('aria-busy','true');
+    card.cameraFeedback.textContent='';
+    paintCameras();
+    try{
+      const saved=await screenshotRequest('select-default',{target,expectedRepresentative:screenshotRepresentative(cameraConfig)});
+      const readback=await screenshotRequest('read');
+      const destinations=screenshotDefaultCard(readback)?.destinations;
+      const expected=screenshotRepresentative(saved), actual=screenshotRepresentative(readback);
+      const confirmed=expected?.ruleId===actual?.ruleId&&expected?.revision===actual?.revision&&
+        destinations?.length===1&&screenshotTargetKey(destinations[0])===screenshotTargetKey(target)&&
+        readback.defaultOrigin===undefined;
+      if(confirmed)try{cluddyConfirmed?.();}catch{/* Optional presentation only. */}
+      card.cameraFeedback.textContent=confirmed?'':
+        'Could not confirm this selection. Check the default in Screenshots.';
+    }catch(error){
+      card.cameraFeedback.textContent=screenshotMessage(error.code,'Could not confirm the default screenshot destination. Check Screenshots.');
+    }finally{
+      await readCameras();
+      cameraSaving=false;
+      card.screenshotDefault.removeAttribute('aria-busy');
+      paintCameras();
+    }
+  }
   stack.toggleAttribute('data-compact-feedback',typeof notifyDetails==='function');
   const compact = () => typeof notifyDetails==='function' && document.documentElement.dataset.aesthetic==='onyx';
   function paintActivity(card) {
@@ -44,7 +120,8 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     if((compact()||branded)&&stack.isConnected&&!document.hidden&&!card.active&&full.length>16&&card.lastDetailNotice!==full){
       // The existing dismissible notice surface owns lifetime; full details
       // also remain in the card's accessible description and tooltip.
-      if(notifyDetails?.(card.label+' · '+full,branded?{authorization,onlyIfBranded:!compact()}:undefined))card.lastDetailNotice=full;
+      card.lastDetailNotice=full;
+      notifyDetails?.(card.label+' · '+full,branded?{authorization,onlyIfBranded:!compact()}:undefined);
     }
   }
   function clearSuccess(card) {
@@ -104,6 +181,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
   function paint(card, status) {
     card.isReady = status.ready === true && status.connected === true;
     const authenticated = card.isReady && status.authorized !== false;
+    card.helloReady = isVerifiedProviderHello(card.id, status);
     const reconnect = status.phase === 'reconnect-needed';
     card.connect.textContent = authenticated ? 'Connected' : reconnect ? 'Reconnect' :
       status.phase === 'connecting' ? 'Connecting…' : status.connected ? 'Reconnect' : 'Connect';
@@ -137,18 +215,20 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       <div class="remote-provider-actions">
         <button type="button" class="primary" data-connect>Connect</button>
         <button type="button" class="provider-logout" data-logout hidden aria-label="Log out of ${label}" title="Log out of ${label}">${providerLogoutLabel}</button>
-        <button type="button" data-refresh aria-label="Refresh ${label}" title="Refresh ${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7.5 7.5 0 0 1 12.4-2L20 9M4 15l2.1 3a7.5 7.5 0 0 0 12.4-2"/></svg></button>
+        <button type="button" data-screenshot-default disabled aria-label="Set ${label} as default screenshot destination" aria-pressed="false" title="Checking screenshot destination"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h4l1.5-2.5h5L16 6.5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
         <button type="button" data-go aria-label="GO TO ${label}"><svg class="onyx-browse-outline" aria-hidden="true" focusable="false" viewBox="0 0 92 44" width="92" height="44"><path d="M91.5 22 V8 A7.5 7.5 0 0 0 84 .5 H0"/><path d="M91.5 22 V36 A7.5 7.5 0 0 1 84 43.5 H0"/></svg><span class="legacy-go-label">GO TO</span><span class="onyx-browse-label"><span class="onyx-browse-word">BROWSE</span><span class="onyx-browse-symbol" aria-hidden="true"><svg class="onyx-folder-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9h18"/></svg><svg class="onyx-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2"/><path d="M3 19l3-9h16l-3 9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span></span></button>
       </div>
-      <button type="button" data-continue hidden>Continue save</button>`;
+      <button type="button" data-continue hidden>Continue save</button>
+      <p class="muted" data-camera-feedback role="status"></p>`;
     const get = key => section.querySelector('[data-' + key + ']');
     const card = {
-      label, connect: get('connect'), refresh: get('refresh'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
+      id, label, cameraFeedback:get('camera-feedback'), connect: get('connect'), screenshotDefault: get('screenshot-default'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
       availability: get('availability'), navigation:get('navigation'), inline:get('inline-feedback'), meta:section.querySelector('.onyx-provider-meta'), continueSave: get('continue'), activity: get('activity'),
       operation: 'auth.connect', revision: 0, request: 0, attemptRevision: 0, active: 0,
     };
-    for(const control of [card.connect,card.refresh,get('go'),card.continueSave])control.setAttribute('aria-describedby','remote-provider-info-'+id);
+    for(const control of [card.connect,card.screenshotDefault,get('go'),card.continueSave])control.setAttribute('aria-describedby','remote-provider-info-'+id);
     cards.set(id, card);
+    card.screenshotDefault.onclick=()=>void saveCamera(card);
     async function action(button, op, changesStatus = true) {
       if (button.getAttribute('aria-disabled') === 'true') return;
       if (changesStatus) card.revision++;
@@ -157,16 +237,16 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       const current = () => !changesStatus || card.request === request;
       const buttons = button === card.connect ? [] : [button];
       const signingIn = op === 'auth.connect' || op === 'auth.reconnect';
+      let cluddyConfirmed;if(signingIn)try{cluddyConfirmed=beginCluddyConfirmation?.();}catch{}
       if (signingIn) card.connect.textContent = 'Connecting…';
       for (const control of buttons) control.setAttribute('aria-disabled', 'true');
-      if(button === card.refresh)card.refresh.setAttribute('aria-busy','true');
       const feedback = get(changesStatus ? 'feedback' : 'navigation');
       delete feedback.dataset.code;
       card.problem=false;
       feedback.textContent = '';
       card.active++;
       clearSuccess(card);
-      let completed = false;
+      let completed = false, helloVerified = false;
       try {
         const result = await call(op, id);
         if (changesStatus && revision === card.revision) paint(card, result);
@@ -178,6 +258,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         }
         completed = current() && (changesStatus ? result.ready === true && result.connected === true && card.isReady : result.opened === true)
           && !card.problem;
+        helloVerified = signingIn && completed && isVerifiedProviderHello(id,result) && card.helloReady === true;
       } catch (error) {
         if (current()) {
           card.problem=true;
@@ -187,15 +268,18 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         }
       } finally {
         for (const control of buttons) control.removeAttribute('aria-disabled');
-        if(button === card.refresh)card.refresh.removeAttribute('aria-busy');
         card.active--;
         paintActivity(card);
       }
       if (completed) success(card);
+      if(signingIn&&completed&&current()&&stack.isConnected&&!document.hidden)try{cluddyConfirmed?.();}catch{/* Optional presentation only. */}
+      // Presentation only: only a current explicit sign-in response, never status hydration, saves or a late failed attempt.
+      if (helloVerified && current() && card.helloReady === true && stack.isConnected && !document.hidden) {
+        try { onConnected?.(id); } catch { /* Optional feedback cannot fail the completed connection. */ }
+      }
       if (current() && op === 'auth.logout' && card.logout.hidden && document.activeElement === button) card.connect.focus();
     }
     card.connect.onclick = () => action(card.connect, card.operation);
-    card.refresh.onclick = () => action(card.refresh, 'auth.refresh');
     card.logout.onclick = () => action(card.logout, 'auth.logout');
     const go = get('go');
     go.onclick = () => action(go, 'providers.goTo', false);
@@ -237,9 +321,13 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     };
     stack.append(section);
   }
+  screenshotStorage?.onChanged?.addListener((changes,area)=>{
+    if(area==='local'&&stack.isConnected&&cameraKeys.some(key=>Object.hasOwn(changes,key)))void readCameras();
+  });
   let loaded = false;
   function mount(placeholder) {
     placeholder.replaceWith(stack);
+    if(screenshotStorage)void readCameras();
     if (loaded) { for(const card of cards.values())paintActivity(card); return; }
     loaded = true;
     for (const [id, card] of cards) {
@@ -316,5 +404,5 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       });
     }
   }
-  return {mount, mountMenuSettings, onStatus, onAttempt, showRecovery, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
+  return {mount, mountMenuSettings, onStatus, onAttempt, showRecovery, connect(provider){return cards.get(provider)?.connect.onclick?.();}, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
 }

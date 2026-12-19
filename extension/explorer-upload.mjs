@@ -62,6 +62,43 @@ const sameTarget=(a,b)=>!!a&&!!b&&targetKey(a)===targetKey(b);
 export function wireExplorerUpload({runtime,button,choices,availability,picker,folderPicker,status,bar,cancel,
     addFolder,startFolders,reconcileButton,resumeButton,receiptButton,readTarget,windowId,closeMenu,refresh}){
   let checked,checking,picking,collecting,active,recovered,receiptBatch,inspectTimer,restoreGeneration=0;
+  const notice=document.createElement('section');
+  notice.className='explorer-upload-completion';
+  notice.hidden=true;
+  notice.setAttribute('aria-label','Verified upload completion');
+  const closeNotice=document.createElement('button');
+  closeNotice.type='button';
+  closeNotice.className='explorer-upload-completion-close';
+  closeNotice.setAttribute('aria-label','Dismiss upload completion');
+  closeNotice.textContent='×';
+  notice.append(closeNotice);
+  status.parentElement.after(notice);
+  const noticeControls=[status,bar,receiptButton].map(control=>{
+    const slot=document.createComment('upload control');
+    control.before(slot);
+    return {control,slot};
+  });
+  let visibleCompletion, dismissedCompletion;
+  closeNotice.onclick=()=>{
+    dismissedCompletion=visibleCompletion;
+    notice.hidden=true;
+    const opener=document.querySelector('#toolbar-more');
+    if(opener?.getClientRects().length)opener.focus({preventScroll:true});
+  };
+  function presentCompletion(batch){
+    const success=batch?.phase==='verified'&&batch.code==='LOCAL_UPLOAD_BATCH_VERIFIED'&&
+      batch.total>0&&batch.processed===batch.total&&batch.counts.verified===batch.total&&
+      !batch.counts.failed&&!batch.counts.skipped&&!batch.counts.cancelled&&!batch.counts.unconfirmed;
+    if(!success){
+      if(visibleCompletion)for(const {slot,control} of noticeControls)slot.after(control);
+      visibleCompletion=undefined;
+      notice.hidden=true;
+      return;
+    }
+    if(!visibleCompletion)notice.append(...noticeControls.map(({control})=>control));
+    visibleCompletion=batch.id;
+    notice.hidden=dismissedCompletion===visibleCompletion;
+  }
   const current=target=>sameTarget(readTarget(),target);
   const fresh=()=>current(checked?.target)&&checked.expires>Date.now();
   function menu(show){
@@ -101,6 +138,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
       phase==='paused'?(batch.activeIndex!==null?'Check the outstanding publication before continuing.':'Upload paused. Reselect the remaining local files to continue.'):'' ,
       batch.renamed?`${batch.renamed} saved with separate names to keep existing files.`:'']:null;
     status.textContent=[caption,`Destination ${targetLabel(batch.target)}.`,...(notes??[]),issue].filter(Boolean).join(' ');
+    presentCompletion(batch);
   }
   async function inspect({reconcile=false}={}){
     const source=readTarget();
@@ -132,6 +170,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
     if(!active&&!picking&&!collecting){
       restoreGeneration++;
       recovered=receiptBatch=null;
+      presentCompletion();
       reconcileButton.hidden=resumeButton.hidden=receiptButton.hidden=true;
       status.textContent='';
       bar.hidden=true;
@@ -221,6 +260,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
         return;
       }
       if(mode==='files'||!collect){void upload(target,mode,files,resumeId);return;}
+      presentCompletion();
       collecting??={target,resumeId,files:[],roots:new Set()};
       const roots=new Set(files.map(file=>file.webkitRelativePath.split('/')[0]));
       if([...roots].some(root=>collecting.roots.has(root))){
@@ -284,6 +324,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
     const id=resumeId??crypto.randomUUID(),controller=new AbortController(),{signal}=controller;
     const batch={id,controller};
     active=batch;
+    presentCompletion();
     restoreGeneration++;
     update();
     cancel.hidden=false;cancel.disabled=false;

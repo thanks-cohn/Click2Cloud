@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "reviewVersion": "0.1",
+  "archiveSha256": "6d84071ed76bc5ad1f6d7725868c197341b9dfe2726ea2cfeecdeffa51bbdadb",
+  "workbookSha256": "740434360cf5ba3d61c515837d72db2a929d649293aa622a571eeeea4483ccf8",
+  "manifestSha256": "8eccb1062364f616279f1a844b8df0851f99a3c531098540e8232b9819505316",
+  "workbookBytes": 29922,
+  "rows": {
+    "rule-review.jsonl": 132,
+    "priority-collisions.jsonl": 18,
+    "coverage-gaps.jsonl": 20
+  },
+  "originalRuleAndCollisionAnchors": 40,
+  "xiLinkedOriginalAnchors": 22,
+  "ownerDecision": {
+    "Pending": 150
+  },
+  "qualification": {
+    "Not run": 150
+  },
+  "scopeReadiness": {
+    "Partial": 20
+  },
+  "priorWorkOrder": "f8058fde97e02ffcfffafb12a6889a589dfb3c7a",
+  "priorWorkOrderBlob": "46861651285d7c40c171db4a3ea05260cc2319ec"
+}

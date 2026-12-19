@@ -1,0 +1,29 @@
+PASS: the Local screenshot and right-click producers render their chosen Success style exactly once after a simulated Chrome completion.
+{"case":"active-classic-category-off","fixtureWithdrawMs":10}
+{"case":"active-classic-master-off","fixtureWithdrawMs":10}
+PASS: explicit Classic renders with debug OFF. A failed Cloud asset emits no substitute. Success and master OFF withdraw the active notice without replay.
+PASS: five identical Local operations preserve target, bytes, Chrome dispatch and durable completion across Settings choices.
+{"case":"slow-cloud","debugPopupChoice":false,"outcome":"rendered","cloudLoads":1,"classicLoads":0}
+{"case":"failed-during-offer","debugPopupChoice":false,"outcome":"failed","cloudLoads":1,"classicLoads":0}
+{"case":"failed-after-artwork-deadline","debugPopupChoice":false,"outcome":"failed","cloudLoads":1,"classicLoads":0}
+{"case":"category-off-during-load","debugPopupChoice":false,"outcome":"suppressed","cloudLoads":1,"classicLoads":0}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: slow-cloud-true
++ actual - expected
+
++ 'failed'
+- 'rendered'
+
+    at file:///workspace/scratch/campaign-006/qualification/scripts/test-console-save-notice-browser.mjs:285:14 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'failed',
+  expected: 'rendered',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

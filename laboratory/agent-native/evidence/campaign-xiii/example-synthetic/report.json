@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "run": "20261212-105307-8fcb165b",
+  "build": "0.1.10",
+  "plan": {
+    "schemaVersion": 1,
+    "build": "0.1.10",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "buildHash": "638c0413cd05d8f104e5371117d9da4e8eb0ff61457fee284a45e1ffd05bb9df",
+    "site": {
+      "id": "canonical",
+      "url": "https://thanks-cohn.github.io/ReDown-Research-Site/",
+      "name": "ReDown Research Laboratory",
+      "revision": "3c52f80d574a8da8c6b1cb2818f492a4bad91206",
+      "source": "https://github.com/thanks-cohn/ReDown-Research-Site",
+      "version": 1,
+      "artifacts": {
+        "index.html": "6e3dc3f50a5892ec744c78ceeba646de0bee861615cf516e0bde185bcb3f85a2",
+        "app.js": "bade517d35848553a455cd21791b9bc78e95dfb2a94a80d3af0e74ca021ba343",
+        "experiments.js": "598d770eeed19d671e526965cf80687d7072a413aa6f334a20beb3098d0863f8",
+        "search.js": "ecc1fbfc345483d2f79ab8251599424ca69a4c5629285d489c18d2c9d6afe81e"
+      },
+      "fragments": [
+        "library",
+        "experiments",
+        "test-burst",
+        "test-screenshot"
+      ],
+      "anchor": "site",
+      "capabilities": [
+        "controls",
+        "search"
+      ],
+      "inventory": "inventory.json",
+      "checksum": "checksums.json",
+      "search": "search-tests.json",
+      "bindings": [
+        "J00",
+        "J01",
+        "J02",
+        "J03",
+        "J04",
+        "J05",
+        "J06",
+        "J07",
+        "J08",
+        "J09",
+        "J10",
+        "J11",
+        "J12",
+        "J13",
+        "J14",
+        "J15",
+        "J16",
+        "J17",
+        "J18",
+        "J19",
+        "J20",
+        "J21",
+        "J22",
+        "J23",
+        "J24",
+        "J25",
+        "J26",
+        "J27",
+        "J28",
+        "J29",
+        "J30",
+        "J31",
+        "J32",
+        "J33",
+        "J34",
+        "J35",
+        "J36",
+        "J37",
+        "J38",
+        "J39",
+        "J40",
+        "J41"
+      ]
+    },
+    "profile": "selected",
+    "connection": "already-connected",
+    "qualification": false,
+    "navigation": "manual",
+    "delay": 0.0,
+    "minimize": true,
+    "timeout": 45,
+    "seed": 13,
+    "customHash": null,
+    "cases": [
+      {
+        "id": "J36",
+        "title": "Existing window handoff",
+        "version": 1,
+        "action": "handoff",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Existing window handoff",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J40",
+        "title": "Manual recording ownership",
+        "version": 1,
+        "action": "ownership",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Manual recording ownership",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      }
+    ],
+    "files": 0,
+    "maxBytes": 0,
+    "requestEstimate": 0,
+    "durationBudget": 345.0,
+    "recorderOwner": "owner"
+  },
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "start": {
+    "utc": "2026-12-12T10:53:07.200100+00:00",
+    "epochMs": 1797072787200.1,
+    "monotonicNs": 3435532608423,
+    "uncertaintyNs": 2434,
+    "precisionNs": 1.0
+  },
+  "internal": "external only",
+  "drive": "independent evidence absent",
+  "tier": "SYNTHETIC EXAMPLE \u2022 simulated handoff, no Chrome input",
+  "cases": [
+    {
+      "id": "J36",
+      "status": "PASS",
+      "reason": null,
+      "start": {
+        "utc": "2026-12-12T10:53:07.201103+00:00",
+        "epochMs": 1797072787201.1033,
+        "monotonicNs": 3435533613698,
+        "uncertaintyNs": 214,
+        "precisionNs": 1.0
+      },
+      "scope": "selected browser and fixture",
+      "end": {
+        "utc": "2026-12-12T10:53:07.201810+00:00",
+        "epochMs": 1797072787201.8098,
+        "monotonicNs": 3435534320381,
+        "uncertaintyNs": 228,
+        "precisionNs": 1.0
+      },
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": 0.706683
+    },
+    {
+      "id": "J40",
+      "status": "PASS",
+      "reason": null,
+      "start": {
+        "utc": "2026-12-12T10:53:07.201985+00:00",
+        "epochMs": 1797072787201.985,
+        "monotonicNs": 3435534495311,
+        "uncertaintyNs": 280,
+        "precisionNs": 1.0
+      },
+      "scope": "no recorder mutation",
+      "end": {
+        "utc": "2026-12-12T10:53:07.202336+00:00",
+        "epochMs": 1797072787202.3354,
+        "monotonicNs": 3435534845748,
+        "uncertaintyNs": 224,
+        "precisionNs": 1.0
+      },
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": 0.350437
+    }
+  ],
+  "artifacts": {
+    "actions.jsonl": "49484216476235fb81b5d0f422ea5cde9f21c85cfad3a9000ecbb0c7dfd447c0",
+    "plan.json": "b746b456fcf0fd013fe308397fdc0f3c60dd66f9ac7c5b16566302dc62558a3d",
+    "checkpoint.json": "aa84af0673dcb4aae6693a517b54ba150c82e4006520921ca8fb99f3abe033a0",
+    "files.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "version": "0.1.10",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "os": "Linux",
+    "x11": true,
+    "setup": true,
+    "calibration": false,
+    "diskFree": 7553974272,
+    "toolkit": {
+      "tkinter": true,
+      "pyautogui": true,
+      "PIL": true,
+      "psutil": true,
+      "jsonschema": true
+    },
+    "installed": "owner confirmation required",
+    "oauth": "independent proof required"
+  },
+  "blocker": null,
+  "activation": {
+    "schemaVersion": 1,
+    "producer": "driver",
+    "context": "6024280eaa84400ebafd26c00e753e49",
+    "sequence": 2,
+    "run": "20261212-105307-8fcb165b",
+    "phase": "activated",
+    "utc": "2026-12-12T10:53:07.201060+00:00",
+    "epochMs": 1797072787201.0598,
+    "monotonicNs": 3435533570002,
+    "uncertaintyNs": 324,
+    "precisionNs": 1.0,
+    "size": [
+      1280,
+      720
+    ]
+  },
+  "end": {
+    "utc": "2026-12-12T10:53:07.202819+00:00",
+    "epochMs": 1797072787202.8188,
+    "monotonicNs": 3435535329090,
+    "uncertaintyNs": 186,
+    "precisionNs": 1.0
+  },
+  "counts": {
+    "PASS": 2
+  },
+  "clock": {
+    "contexts": 1,
+    "gaps": [],
+    "wallMinusMonoMs": [
+      1797069351667.4897,
+      1797069351667.49
+    ],
+    "maxSamplingUncertaintyNs": 488
+  },
+  "attempts": {},
+  "fileObservations": [],
+  "calibration": {},
+  "preparedRoutes": [],
+  "sessionLink": "attach later by time window"
+}

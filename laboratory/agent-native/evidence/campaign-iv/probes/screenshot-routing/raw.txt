@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: Local Success is emitted once on committed native completion, including delayed screenshots and right-click saves
+ok 1 - Local Success is emitted once on committed native completion, including delayed screenshots and right-click saves
+  ---
+  duration_ms: 27.641956
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93.786329

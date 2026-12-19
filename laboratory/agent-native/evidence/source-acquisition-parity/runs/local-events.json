@@ -1,0 +1,841 @@
+[
+  {
+    "gestureId": "5a98c156-77b4-4b84-be9e-443d46517c33",
+    "phase": "input",
+    "sequence": 2,
+    "epochMs": 1797463993784,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18421/picture.png",
+        "redacted": false,
+        "correlation": "d91c6231"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "finalUrl": {
+        "status": "unavailable"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "5a98c156-77b4-4b84-be9e-443d46517c33",
+    "operationId": "24bbad3f-7f26-4cbe-b976-c7a589e7a7e3",
+    "phase": "attempt",
+    "sequence": 4,
+    "epochMs": 1797463993786,
+    "kind": "native",
+    "provider": "global"
+  },
+  {
+    "gestureId": "5a98c156-77b4-4b84-be9e-443d46517c33",
+    "operationId": "24bbad3f-7f26-4cbe-b976-c7a589e7a7e3",
+    "phase": "acquisition",
+    "sequence": 7,
+    "epochMs": 1797463993820,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "stage": "acquired",
+    "http": 200,
+    "state": "acquired",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18421/picture.png",
+        "redacted": false,
+        "correlation": "d91c6231"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "finalUrl": {
+        "status": "observed",
+        "url": "http://images.test:18421/picture.png",
+        "redacted": false,
+        "correlation": "d91c6231"
+      },
+      "redirects": []
+    },
+    "bytes": 290,
+    "mime": "image/png"
+  },
+  {
+    "gestureId": "5a98c156-77b4-4b84-be9e-443d46517c33",
+    "operationId": "24bbad3f-7f26-4cbe-b976-c7a589e7a7e3",
+    "phase": "terminal",
+    "sequence": 25,
+    "epochMs": 1797463993985,
+    "provider": "global",
+    "stage": "delivery",
+    "state": "complete"
+  },
+  {
+    "gestureId": "285bd89b-4a1f-43b2-a8b6-2eaa633ed5cf",
+    "phase": "input",
+    "sequence": 30,
+    "epochMs": 1797463998528,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18421/redirect",
+        "redacted": false,
+        "correlation": "a0e60202"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "finalUrl": {
+        "status": "unavailable"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "285bd89b-4a1f-43b2-a8b6-2eaa633ed5cf",
+    "operationId": "2c3fbcfc-a54c-4982-ab55-13849f4a8199",
+    "phase": "attempt",
+    "sequence": 32,
+    "epochMs": 1797463998528,
+    "kind": "native",
+    "provider": "global"
+  },
+  {
+    "gestureId": "285bd89b-4a1f-43b2-a8b6-2eaa633ed5cf",
+    "operationId": "2c3fbcfc-a54c-4982-ab55-13849f4a8199",
+    "phase": "acquisition",
+    "sequence": 35,
+    "epochMs": 1797463998611,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "stage": "acquired",
+    "http": 200,
+    "state": "acquired",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18421/redirect",
+        "redacted": false,
+        "correlation": "a0e60202"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18421/",
+        "redacted": false,
+        "correlation": "53f25bc7"
+      },
+      "finalUrl": {
+        "status": "observed",
+        "url": "http://images.test:18421/picture.webp",
+        "redacted": false,
+        "correlation": "f58ff1f8"
+      },
+      "redirects": [
+        {
+          "status": "observed",
+          "url": "http://images.test:18421/picture.webp",
+          "redacted": false,
+          "correlation": "f58ff1f8"
+        }
+      ]
+    },
+    "bytes": 334,
+    "mime": "image/webp"
+  },
+  {
+    "gestureId": "285bd89b-4a1f-43b2-a8b6-2eaa633ed5cf",
+    "operationId": "2c3fbcfc-a54c-4982-ab55-13849f4a8199",
+    "phase": "terminal",
+    "sequence": 53,
+    "epochMs": 1797463998663,
+    "provider": "global",
+    "stage": "delivery",
+    "state": "complete"
+  },
+  {
+    "gestureId": "3dbbb05b-2004-42e8-b5fc-41504da17b1b",
+    "phase": "input",
+    "sequence": 60,
+    "epochMs": 1797464005114,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18423/deny.png",
+        "redacted": false,
+        "correlation": "c1b726c3"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "finalUrl": {
+        "status": "unavailable"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "3dbbb05b-2004-42e8-b5fc-41504da17b1b",
+    "operationId": "8631a36c-3667-4713-a596-531d4a21a9f6",
+    "phase": "attempt",
+    "sequence": 62,
+    "epochMs": 1797464005115,
+    "kind": "native",
+    "provider": "global"
+  },
+  {
+    "gestureId": "3dbbb05b-2004-42e8-b5fc-41504da17b1b",
+    "operationId": "8631a36c-3667-4713-a596-531d4a21a9f6",
+    "phase": "acquisition",
+    "sequence": 65,
+    "epochMs": 1797464005153,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "code": "SOURCE_HTTP_ERROR",
+    "stage": "headers",
+    "http": 403,
+    "state": "failed",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18423/deny.png",
+        "redacted": false,
+        "correlation": "c1b726c3"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "finalUrl": {
+        "status": "observed",
+        "url": "http://images.test:18423/deny.png",
+        "redacted": false,
+        "correlation": "c1b726c3"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "3dbbb05b-2004-42e8-b5fc-41504da17b1b",
+    "operationId": "8631a36c-3667-4713-a596-531d4a21a9f6",
+    "phase": "terminal",
+    "sequence": 67,
+    "epochMs": 1797464005166,
+    "provider": "global",
+    "code": "SOURCE_HTTP_ERROR",
+    "stage": "headers",
+    "state": "rejected"
+  },
+  {
+    "gestureId": "ad76ba53-9e88-451c-bd48-d2ec6df8aab5",
+    "phase": "input",
+    "sequence": 72,
+    "epochMs": 1797464010323,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18423/picture.jpg",
+        "redacted": false,
+        "correlation": "a2b6c21b"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "finalUrl": {
+        "status": "unavailable"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "ad76ba53-9e88-451c-bd48-d2ec6df8aab5",
+    "operationId": "32519f07-6ac1-4329-a4ba-b0e5893091c6",
+    "phase": "attempt",
+    "sequence": 74,
+    "epochMs": 1797464010324,
+    "kind": "native",
+    "provider": "global"
+  },
+  {
+    "gestureId": "ad76ba53-9e88-451c-bd48-d2ec6df8aab5",
+    "operationId": "32519f07-6ac1-4329-a4ba-b0e5893091c6",
+    "phase": "acquisition",
+    "sequence": 77,
+    "epochMs": 1797464010357,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "stage": "acquired",
+    "http": 200,
+    "state": "acquired",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18423/picture.jpg",
+        "redacted": false,
+        "correlation": "a2b6c21b"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "finalUrl": {
+        "status": "observed",
+        "url": "http://images.test:18423/picture.jpg",
+        "redacted": false,
+        "correlation": "a2b6c21b"
+      },
+      "redirects": []
+    },
+    "bytes": 1504,
+    "mime": "image/jpeg"
+  },
+  {
+    "gestureId": "ad76ba53-9e88-451c-bd48-d2ec6df8aab5",
+    "operationId": "32519f07-6ac1-4329-a4ba-b0e5893091c6",
+    "phase": "terminal",
+    "sequence": 95,
+    "epochMs": 1797464010538,
+    "provider": "global",
+    "stage": "delivery",
+    "state": "complete"
+  },
+  {
+    "gestureId": "b605a9a8-f9b0-4aed-8429-8323a8ece3db",
+    "phase": "input",
+    "sequence": 100,
+    "epochMs": 1797464017596,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18423/redirect",
+        "redacted": false,
+        "correlation": "b844d78"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "finalUrl": {
+        "status": "unavailable"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "b605a9a8-f9b0-4aed-8429-8323a8ece3db",
+    "operationId": "053e286f-df84-48fd-bcdf-d4c98ca90c33",
+    "phase": "attempt",
+    "sequence": 102,
+    "epochMs": 1797464017597,
+    "kind": "native",
+    "provider": "global"
+  },
+  {
+    "gestureId": "b605a9a8-f9b0-4aed-8429-8323a8ece3db",
+    "operationId": "053e286f-df84-48fd-bcdf-d4c98ca90c33",
+    "phase": "acquisition",
+    "sequence": 105,
+    "epochMs": 1797464017689,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "stage": "acquired",
+    "http": 200,
+    "state": "acquired",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "http://images.test:18423/redirect",
+        "redacted": false,
+        "correlation": "b844d78"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "finalUrl": {
+        "status": "observed",
+        "url": "http://images.test:18423/picture.webp",
+        "redacted": false,
+        "correlation": "f1d81236"
+      },
+      "redirects": [
+        {
+          "status": "observed",
+          "url": "http://images.test:18423/picture.webp",
+          "redacted": false,
+          "correlation": "f1d81236"
+        }
+      ]
+    },
+    "bytes": 334,
+    "mime": "image/webp"
+  },
+  {
+    "gestureId": "b605a9a8-f9b0-4aed-8429-8323a8ece3db",
+    "operationId": "053e286f-df84-48fd-bcdf-d4c98ca90c33",
+    "phase": "terminal",
+    "sequence": 123,
+    "epochMs": 1797464017733,
+    "provider": "global",
+    "stage": "delivery",
+    "state": "complete"
+  },
+  {
+    "gestureId": "73c5ddac-0106-4b47-b8be-51bf9705922b",
+    "phase": "input",
+    "sequence": 131,
+    "epochMs": 1797464020327,
+    "mechanism": "visible-tab",
+    "sourceKind": "document",
+    "kind": "screenshot",
+    "provider": "global",
+    "stage": "screenshot.capture.alt-q",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "unavailable"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "frameUrl": {
+        "status": "unavailable"
+      },
+      "finalUrl": {
+        "status": "unavailable"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "73c5ddac-0106-4b47-b8be-51bf9705922b",
+    "operationId": "880cd5a6-c26f-4566-a21b-9eb6b67d012f",
+    "phase": "attempt",
+    "sequence": 134,
+    "epochMs": 1797464020328,
+    "kind": "screenshot",
+    "provider": "global"
+  },
+  {
+    "gestureId": "73c5ddac-0106-4b47-b8be-51bf9705922b",
+    "operationId": "880cd5a6-c26f-4566-a21b-9eb6b67d012f",
+    "phase": "terminal",
+    "sequence": 159,
+    "epochMs": 1797464020451,
+    "provider": "global",
+    "stage": "delivery",
+    "state": "complete"
+  },
+  {
+    "gestureId": "7e7428dd-d786-4e3d-9886-deec41b975b1",
+    "phase": "input",
+    "sequence": 164,
+    "epochMs": 1797464022413,
+    "mechanism": "visible-tab",
+    "sourceKind": "document",
+    "kind": "screenshot",
+    "provider": "global",
+    "stage": "screenshot.capture.alt-q",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "unavailable"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "http://page.test:18423/",
+        "redacted": false,
+        "correlation": "b3ece2b9"
+      },
+      "frameUrl": {
+        "status": "unavailable"
+      },
+      "finalUrl": {
+        "status": "unavailable"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "7e7428dd-d786-4e3d-9886-deec41b975b1",
+    "operationId": "0459db4b-97c8-4431-960d-b07d08a86f58",
+    "phase": "attempt",
+    "sequence": 167,
+    "epochMs": 1797464022413,
+    "kind": "screenshot",
+    "provider": "global"
+  },
+  {
+    "gestureId": "7e7428dd-d786-4e3d-9886-deec41b975b1",
+    "operationId": "0459db4b-97c8-4431-960d-b07d08a86f58",
+    "phase": "terminal",
+    "sequence": 191,
+    "epochMs": 1797464022527,
+    "provider": "global",
+    "stage": "delivery",
+    "state": "complete"
+  },
+  {
+    "gestureId": "9bc22801-bad0-4648-9162-6f0c2761d10d",
+    "phase": "input",
+    "sequence": 199,
+    "epochMs": 1797464028207,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher/header.jpg",
+        "redacted": false,
+        "correlation": "29d605a7"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher",
+        "redacted": false,
+        "correlation": "14434742"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher",
+        "redacted": false,
+        "correlation": "14434742"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher",
+        "redacted": false,
+        "correlation": "14434742"
+      },
+      "finalUrl": {
+        "status": "unavailable"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "9bc22801-bad0-4648-9162-6f0c2761d10d",
+    "operationId": "4c689e1d-2418-4025-a28e-24e60a35a3a7",
+    "phase": "attempt",
+    "sequence": 201,
+    "epochMs": 1797464028207,
+    "kind": "native",
+    "provider": "global"
+  },
+  {
+    "gestureId": "9bc22801-bad0-4648-9162-6f0c2761d10d",
+    "operationId": "4c689e1d-2418-4025-a28e-24e60a35a3a7",
+    "phase": "acquisition",
+    "sequence": 204,
+    "epochMs": 1797464028361,
+    "mechanism": "extension-fetch",
+    "sourceKind": "image",
+    "kind": "native",
+    "provider": "local",
+    "stage": "acquired",
+    "http": 200,
+    "state": "acquired",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher/header.jpg",
+        "redacted": false,
+        "correlation": "29d605a7"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher",
+        "redacted": false,
+        "correlation": "14434742"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher",
+        "redacted": false,
+        "correlation": "14434742"
+      },
+      "frameUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher",
+        "redacted": false,
+        "correlation": "14434742"
+      },
+      "finalUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher/header.jpg",
+        "redacted": false,
+        "correlation": "29d605a7"
+      },
+      "redirects": []
+    },
+    "bytes": 35704,
+    "mime": "image/jpeg"
+  },
+  {
+    "gestureId": "9bc22801-bad0-4648-9162-6f0c2761d10d",
+    "operationId": "4c689e1d-2418-4025-a28e-24e60a35a3a7",
+    "phase": "terminal",
+    "sequence": 222,
+    "epochMs": 1797464028563,
+    "provider": "global",
+    "stage": "delivery",
+    "state": "complete"
+  },
+  {
+    "gestureId": "cff0a498-319b-4f90-9a80-4408f19f1adf",
+    "phase": "input",
+    "sequence": 227,
+    "epochMs": 1797464033790,
+    "mechanism": "visible-tab",
+    "sourceKind": "document",
+    "kind": "screenshot",
+    "provider": "global",
+    "stage": "screenshot.capture.alt-q",
+    "provenance": {
+      "version": 1,
+      "sourceUrl": {
+        "status": "unavailable"
+      },
+      "hostUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher",
+        "redacted": false,
+        "correlation": "14434742"
+      },
+      "topUrl": {
+        "status": "observed",
+        "url": "https://go.dev/blog/gopher",
+        "redacted": false,
+        "correlation": "14434742"
+      },
+      "frameUrl": {
+        "status": "unavailable"
+      },
+      "finalUrl": {
+        "status": "unavailable"
+      },
+      "redirects": []
+    }
+  },
+  {
+    "gestureId": "cff0a498-319b-4f90-9a80-4408f19f1adf",
+    "operationId": "f12d6caf-503c-40d2-8122-f7b16172a3bd",
+    "phase": "attempt",
+    "sequence": 230,
+    "epochMs": 1797464033791,
+    "kind": "screenshot",
+    "provider": "global"
+  },
+  {
+    "gestureId": "cff0a498-319b-4f90-9a80-4408f19f1adf",
+    "operationId": "f12d6caf-503c-40d2-8122-f7b16172a3bd",
+    "phase": "terminal",
+    "sequence": 254,
+    "epochMs": 1797464034007,
+    "provider": "global",
+    "stage": "delivery",
+    "state": "complete"
+  }
+]

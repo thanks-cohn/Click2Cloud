@@ -1,0 +1,24 @@
+✖ ReDown packaging enforces product and Chrome versions independently (2366.851081ms)
+ℹ {"clicks":100,"p50Ms":12.26,"p95Ms":12.48,"p99Ms":12.49,"processRssBefore":471982080,"processRssSampledPeak":472113152,"processRssAfterIdle":472113152}
+ℹ {"clicks":500,"p50Ms":48.43,"p95Ms":51.38,"p99Ms":51.46,"processRssBefore":472113152,"processRssSampledPeak":474079232,"processRssAfterIdle":474546176}
+ℹ {"clicks":1000,"p50Ms":105.56,"p95Ms":106.94,"p99Ms":107.03,"processRssBefore":474546176,"processRssSampledPeak":476381184,"processRssAfterIdle":476643328}
+✖ ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned (40.705604ms)
+ℹ {"commands":10,"accepted":2,"busy":8,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.17}
+ℹ {"commands":50,"accepted":2,"busy":48,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.2}
+ℹ {"commands":100,"accepted":2,"busy":98,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.28}
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (3.700214ms)
+ℹ tests 1063
+ℹ suites 0
+ℹ pass 1060
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126531.079831
+✖ failing tests:
+test at tests/alpha1-build.test.mjs:9:1
+✖ ReDown packaging enforces product and Chrome versions independently (2366.851081ms)
+test at tests/reliability-ratchet.test.mjs:5:1
+✖ ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned (40.705604ms)
+test at tests/workings.test.mjs:10:1
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (3.700214ms)

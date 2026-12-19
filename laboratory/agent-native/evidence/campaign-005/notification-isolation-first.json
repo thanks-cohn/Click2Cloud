@@ -1,0 +1,18 @@
+{
+  "build": {
+    "apiVersion": "3+1.1",
+    "extensionVersion": "3.35.9",
+    "productVersion": "1.0.9",
+    "releaseStage": "Alpha 1",
+    "remoteProtocol": "click2cloud-remote-2",
+    "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+    "sourceDigest": "df5dd1ebc8ea4870aa56e76de8fc7599a9b37a86fff48e29a226a058ed11ce61",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+  },
+  "cases": [],
+  "error": "The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined",
+  "evidenceClass": "controlled screenshot runner and filesystem readback; synthetic Chrome and notification ports",
+  "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+  "runtimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+  "status": "ERROR"
+}

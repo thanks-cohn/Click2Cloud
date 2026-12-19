@@ -1,0 +1,14 @@
+2026-12-18T16:48:51.811Z {
+  orders: 1,
+  licenses: 1,
+  old_purchases: 10,
+  old_licenses: 10,
+  copied_license: 0,
+  copied_payment: 0,
+  devices: 2,
+  activations: 2,
+  accepted_mail: 1
+}
+PASS one matching Checkout Session, one captured USD 6.99 test charge, no refund or dispute
+Stripe pending webhook deliveries 0
+PASS matched completed Stripe event and no pending deliveries

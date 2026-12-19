@@ -1,0 +1,19 @@
+phrase	entities
+existing tab	rule/N07,conflict/C-N07
+Classic fallback	rule/N08
+notificationMaster	rule/N01,rule/N06
+first save Simple	rule/J01
+Narrow	rule/J02
+Depth	rule/J03
+passive Google	rule/J06
+SCREENSHOT_NO_MATCHING_RULES	rule/V11,diagnostic/SCREENSHOT_NO_MATCHING_RULES
+durable upload	rule/X02
+pre-existing	rule/X03,transfer/X05-P2
+HISTORY_INVALID_SITE_QUERY	rule/S01,rule/S02
+250 ms	rule/A06,conflict/C-ART
+CURRENT	rule/X07,domain/current
+download-selection	transfer/X05-P2
+Make History filename and site	milestone/history-search,rule/S01
+createLocalSaveDownloads	rule/X01,rule/N06
+default card shortcut	operation/SS-SHORTCUT-01,state/screenshotRulesV1
+settings transition	operation/UI-TRANS-01,domain/shelf

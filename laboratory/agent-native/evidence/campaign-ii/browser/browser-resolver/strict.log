@@ -1,0 +1,7 @@
+page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:41317/recovery-test.html
+Call log:
+[2m  - navigating to "http://127.0.0.1:41317/recovery-test.html", waiting until "load"[22m
+
+    at /workspace/Click2Cloud-campaign-ii-run/browser/isolated-52y0boht/candidate/scripts/test-current-recovery-browser.mjs:10:16 {
+  name: 'Error'
+}

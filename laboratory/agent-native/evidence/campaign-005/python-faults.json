@@ -1,0 +1,93 @@
+{
+  "checks": [
+    {
+      "name": "native invocation and extension sender fences",
+      "state": "PASS"
+    },
+    {
+      "audit": {
+        "completeScopedListing": true,
+        "independentContentHashPerformedByAudit": false,
+        "matchedCount": 4,
+        "observedUniqueCount": 4,
+        "stagingBytes": 0,
+        "state": "PASS"
+      },
+      "bytes": 5104,
+      "elapsedMs": 3401,
+      "files": 4,
+      "independentContentGets": 0,
+      "name": "Owner campaign uses native framing, production Worker/R2, independent location audit and durable queue",
+      "publicationWrites": 4,
+      "receiptBundle": "<graft-3-checkout>/lab-local/verification/native-mmdoXO/lab-local/runs/owner-fixture/48ffcfaa-bdaa-4785-86fd-8aab491b971d",
+      "receiptSummary": {
+        "activeTransferMs": 1845,
+        "bytesPerSecond": 1793.3942,
+        "bytesWithinWindow": 5104,
+        "cutoffReached": false,
+        "distinctCompletionsAfterWindow": 0,
+        "filesPerMinute": 84.3289,
+        "filesWithinWindow": 4,
+        "independentSha256WithinWindow": 0,
+        "latencyMsP50": 351,
+        "latencyMsP95": 599,
+        "measuredMs": 2846,
+        "metric": "production-confirmed uploads",
+        "mode": "upload",
+        "plannedFiles": 4,
+        "result": "PASS",
+        "windowSeconds": 2400
+      },
+      "stagingPuts": 4,
+      "state": "PASS",
+      "usage": {
+        "audit": {
+          "operations": 1,
+          "providerRequests": 1,
+          "trafficBytes": 1242
+        },
+        "modeledCostMicros": 460,
+        "session": {
+          "files": 5,
+          "operations": 7,
+          "providerRequests": 51,
+          "trafficBytes": 21658
+        },
+        "transfer": {
+          "files": 5,
+          "operations": 6,
+          "providerRequests": 50,
+          "trafficBytes": 20416
+        }
+      }
+    },
+    {
+      "diskSha256Files": 4,
+      "download502": 1,
+      "files": 4,
+      "lostLocalAcknowledgementsRecovered": 1,
+      "name": "Injected 502 and lost acknowledgement preserve each unique logical transfer",
+      "postPublicationLostAck": 1,
+      "providerReads": 4,
+      "r2Puts": 4,
+      "stagingBytes": 0,
+      "state": "PASS",
+      "upload502": 1,
+      "uploadReceipt": "<graft-3-checkout>/lab-local/verification/native-mmdoXO/lab-local/runs/owner-fixture/48ffcfaa-bdaa-4785-86fd-8aab491b971d",
+      "workerWrites": 4
+    },
+    {
+      "bytes": 5104,
+      "files": 4,
+      "name": "Download-only under a read-write grant verifies original keys with zero new PUT or publication calls",
+      "reads": 4,
+      "state": "PASS",
+      "verified": 4
+    }
+  ],
+  "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+  "extensionVersion": "3.35.9",
+  "remoteCloudflareWrites": 0,
+  "sourceRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+  "state": "PASS"
+}

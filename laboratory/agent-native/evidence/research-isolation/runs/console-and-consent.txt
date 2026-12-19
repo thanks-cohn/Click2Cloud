@@ -1,0 +1,18 @@
+Drive NOT CONNECTED
+version 0.1.13 Settings · Ctrl+Shift+8 Ready · Chrome acknowledged · Native redown · revision 0
+Drive NOT CONNECTED
+version 0.1.13 Settings · Ctrl+Shift+H Ready · Chrome acknowledged · Native redown · revision 0
+Minimize Console
+count 1
+Restore Console
+Minimize Console
+same interval true error
+Open Console
+Minimize Console
+new interval true
+Connect CONNECTING [
+  undefined,
+  'ajppphdiamdobknpamcheohmdbdbeoal',
+  'accounts.google.com'
+]
+site 200 Bungle Research Lab | CATALOG

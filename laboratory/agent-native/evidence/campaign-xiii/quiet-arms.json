@@ -1,0 +1,222 @@
+[
+  {
+    "arm": "quiet",
+    "mode": "light",
+    "elapsed": 30006.331945,
+    "before": {
+      "captures": 1,
+      "local": 2,
+      "drive": 2,
+      "rows": [
+        {
+          "id": "d3702f1e-3fab-4b9d-a54c-ba911c01bb56",
+          "code": null,
+          "outputs": [
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-1",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-2",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-3",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-4"
+          ]
+        },
+        {
+          "id": "b274da49-6f6a-43c7-ab86-6b683819411d",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "8210a26a-fe4a-4f03-9d71-4d440e56e03f",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "2198fc71-7162-4414-8910-167aa08a31df",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        }
+      ]
+    },
+    "after": {
+      "captures": 1,
+      "local": 2,
+      "drive": 2,
+      "rows": [
+        {
+          "id": "d3702f1e-3fab-4b9d-a54c-ba911c01bb56",
+          "code": null,
+          "outputs": [
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-1",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-2",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-3",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-4"
+          ]
+        },
+        {
+          "id": "b274da49-6f6a-43c7-ab86-6b683819411d",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "8210a26a-fe4a-4f03-9d71-4d440e56e03f",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "2198fc71-7162-4414-8910-167aa08a31df",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        }
+      ]
+    },
+    "sessionState": "Completed"
+  },
+  {
+    "arm": "next",
+    "mode": "heavy",
+    "elapsed": 30001.299958,
+    "before": {
+      "captures": 1,
+      "local": 2,
+      "drive": 2,
+      "rows": [
+        {
+          "id": "b14d0e5a-023f-47a6-a1de-9375d73f2c06",
+          "code": null,
+          "outputs": [
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-1",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-2",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-3",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-4"
+          ]
+        },
+        {
+          "id": "6bb20611-72dd-45fb-9776-2f36eb8b41a6",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "140f5a30-9ac2-4cc3-ae13-781ef4c1221f",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "e0730f9f-1146-4839-b52c-099085e2fc84",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        }
+      ]
+    },
+    "after": {
+      "captures": 2,
+      "local": 4,
+      "drive": 4,
+      "rows": [
+        {
+          "id": "b14d0e5a-023f-47a6-a1de-9375d73f2c06",
+          "code": null,
+          "outputs": [
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-1",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-2",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-3",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-4"
+          ]
+        },
+        {
+          "id": "6bb20611-72dd-45fb-9776-2f36eb8b41a6",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "140f5a30-9ac2-4cc3-ae13-781ef4c1221f",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "e0730f9f-1146-4839-b52c-099085e2fc84",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "eeafa709-9d6a-4d82-83c8-c5da8902bf69",
+          "code": null,
+          "outputs": [
+            "eeafa709-9d6a-4d82-83c8-c5da8902bf69-1",
+            "eeafa709-9d6a-4d82-83c8-c5da8902bf69-2",
+            "eeafa709-9d6a-4d82-83c8-c5da8902bf69-3",
+            "eeafa709-9d6a-4d82-83c8-c5da8902bf69-4"
+          ]
+        }
+      ]
+    },
+    "sessionState": "Completed"
+  },
+  {
+    "arm": "refresh",
+    "mode": "heavy",
+    "elapsed": 30004.135129,
+    "before": {
+      "captures": 1,
+      "local": 2,
+      "drive": 2,
+      "rows": [
+        {
+          "id": "a1b20bd5-df31-43f8-b250-961360aab124",
+          "code": null,
+          "outputs": [
+            "a1b20bd5-df31-43f8-b250-961360aab124-1",
+            "a1b20bd5-df31-43f8-b250-961360aab124-2",
+            "a1b20bd5-df31-43f8-b250-961360aab124-3",
+            "a1b20bd5-df31-43f8-b250-961360aab124-4"
+          ]
+        },
+        {
+          "id": "5f3fd5df-3172-4ca9-95cc-3a7155c8f648",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "f80f01b3-c1fc-4fba-9f96-de94be90c740",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "80ad1edd-deb6-48e5-a2ed-12cd793e99e0",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        }
+      ]
+    },
+    "after": {
+      "captures": 1,
+      "local": 2,
+      "drive": 2,
+      "rows": [
+        {
+          "id": "a1b20bd5-df31-43f8-b250-961360aab124",
+          "code": null,
+          "outputs": [
+            "a1b20bd5-df31-43f8-b250-961360aab124-1",
+            "a1b20bd5-df31-43f8-b250-961360aab124-2",
+            "a1b20bd5-df31-43f8-b250-961360aab124-3",
+            "a1b20bd5-df31-43f8-b250-961360aab124-4"
+          ]
+        },
+        {
+          "id": "5f3fd5df-3172-4ca9-95cc-3a7155c8f648",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "f80f01b3-c1fc-4fba-9f96-de94be90c740",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        },
+        {
+          "id": "80ad1edd-deb6-48e5-a2ed-12cd793e99e0",
+          "code": "SCREENSHOT_CAPTURE_BUSY",
+          "outputs": []
+        }
+      ]
+    },
+    "sessionState": "Completed"
+  }
+]

@@ -1,0 +1,616 @@
+{
+  "scope": "Logical Path.read_text calls for product witness files. Does not count reads internal to Git, OS cache, or research inputs.",
+  "baselines": {
+    "inherited-current": {
+      "command": [
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "src/persistence/current-store.mjs"
+      ],
+      "counts": {},
+      "logicalReadCount": 0
+    },
+    "inherited-manifest": {
+      "command": [
+        "laboratory/agent-native/query.py",
+        "get",
+        "previewMenuManifest",
+        "--type",
+        "method"
+      ],
+      "counts": {},
+      "logicalReadCount": 0
+    }
+  },
+  "candidate": {
+    "measured-current": {
+      "command": [
+        "laboratory/agent-native/query.py",
+        "related",
+        "src/persistence/current-store.mjs",
+        "--topology",
+        "--direction",
+        "dependents",
+        "--depth",
+        "2",
+        "--limit",
+        "12"
+      ],
+      "counts": {
+        "extension/background.mjs": 1,
+        "extension/screenshot-page.mjs": 1,
+        "extension/screenshot-background.mjs": 1,
+        "src/screenshot/capture.mjs": 1,
+        "src/screenshot/rules.mjs": 1,
+        "src/basic/host.mjs": 1,
+        "src/basic/lib/screenshot.js": 1,
+        "src/basic/lib/auth.js": 1,
+        "src/chrome/visible-tab-screenshot.mjs": 1,
+        "src/chrome/command-bindings.mjs": 1,
+        "src/persistence/current-store.mjs": 1,
+        "src/api/service.mjs": 1,
+        "src/api/config.mjs": 1,
+        "src/api/permissions.mjs": 1,
+        "src/auth/cloudflare-oauth.mjs": 1,
+        "src/api/gateway.mjs": 1,
+        "extension/manifest.json": 1,
+        "src/chrome/registrar.mjs": 1,
+        "src/core/menu-spec.mjs": 1,
+        "extension/app.mjs": 1,
+        "src/core/engine.mjs": 1,
+        "src/core/action-resolver.mjs": 1,
+        "src/chrome/cloudflare-save-continuity.mjs": 1,
+        "src/chrome/save-notice.mjs": 1,
+        "src/manifest/service.mjs": 1,
+        "extension/manifest-panel.mjs": 1,
+        "src/queue/store.mjs": 1,
+        "src/history/verified-save.mjs": 1,
+        "src/chrome/provider-panel.mjs": 1,
+        "extension/console-save-notice.js": 1
+      },
+      "logicalReadCount": 30
+    },
+    "measured-manifest": {
+      "command": [
+        "laboratory/agent-native/query.py",
+        "related",
+        "operation:ANC-MANIFEST-03",
+        "--topology",
+        "--direction",
+        "dependencies",
+        "--depth",
+        "2",
+        "--limit",
+        "14"
+      ],
+      "counts": {
+        "extension/background.mjs": 1,
+        "extension/screenshot-page.mjs": 1,
+        "extension/screenshot-background.mjs": 1,
+        "src/screenshot/capture.mjs": 1,
+        "src/screenshot/rules.mjs": 1,
+        "src/basic/host.mjs": 1,
+        "src/basic/lib/screenshot.js": 1,
+        "src/basic/lib/auth.js": 1,
+        "src/chrome/visible-tab-screenshot.mjs": 1,
+        "src/chrome/command-bindings.mjs": 1,
+        "src/persistence/current-store.mjs": 1,
+        "src/api/service.mjs": 1,
+        "src/api/config.mjs": 1,
+        "src/api/permissions.mjs": 1,
+        "src/auth/cloudflare-oauth.mjs": 1,
+        "src/api/gateway.mjs": 1,
+        "extension/manifest.json": 1,
+        "src/chrome/registrar.mjs": 1,
+        "src/core/menu-spec.mjs": 1,
+        "extension/app.mjs": 1,
+        "src/core/engine.mjs": 1,
+        "src/core/action-resolver.mjs": 1,
+        "src/chrome/cloudflare-save-continuity.mjs": 1,
+        "src/chrome/save-notice.mjs": 1,
+        "src/manifest/service.mjs": 1,
+        "extension/manifest-panel.mjs": 1,
+        "src/queue/store.mjs": 1,
+        "src/history/verified-save.mjs": 1,
+        "src/chrome/provider-panel.mjs": 1,
+        "extension/console-save-notice.js": 1
+      },
+      "logicalReadCount": 30
+    }
+  },
+  "manifestWiderPage": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "operation:ANC-MANIFEST-03",
+        "--topology",
+        "--direction",
+        "dependencies",
+        "--depth",
+        "2",
+        "--limit",
+        "14"
+      ],
+      "exit": 0,
+      "wallMs": 84.535,
+      "cpuMs": 83.022,
+      "peakRssKiB": 17256,
+      "stdoutBytes": 5376,
+      "stderrBytes": 0
+    },
+    "result": {
+      "depth": 2,
+      "depthBound": true,
+      "knowledgeInputSha256": "bd43d5d1c5e302321cf24799b116ea892e389584856689f4af5c241ce33716ee",
+      "knowledgeRevision": "0fbcf5faa7ca7af045e33958d9c68cb53cead7bc",
+      "offset": 0,
+      "origin": "operation:ANC-MANIFEST-03",
+      "records": [
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "operation:ANC-MANIFEST-03",
+            "kind": "participates",
+            "object": "extension/manifest-panel.mjs",
+            "witnesses": [
+              [
+                "extension/manifest-panel.mjs",
+                12,
+                "export function mountManifestPanel("
+              ]
+            ]
+          },
+          "path": [
+            "extension/manifest-panel.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "operation:ANC-MANIFEST-03",
+            "kind": "participates",
+            "object": "src/api/service.mjs",
+            "witnesses": [
+              [
+                "src/api/service.mjs",
+                42,
+                "previewMenuManifest:["
+              ],
+              [
+                "src/api/service.mjs",
+                43,
+                "inspectManifestBindings:["
+              ],
+              [
+                "src/api/service.mjs",
+                46,
+                "provisionMenuManifest:["
+              ],
+              [
+                "src/api/service.mjs",
+                45,
+                "commitMenuManifest:["
+              ],
+              [
+                "src/api/service.mjs",
+                509,
+                "else if(method==='getConfiguration')data=state;"
+              ],
+              [
+                "src/api/service.mjs",
+                684,
+                "else if(method==='previewContextMenu')"
+              ]
+            ]
+          },
+          "path": [
+            "src/api/service.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "operation:ANC-MANIFEST-03",
+            "kind": "participates",
+            "object": "src/manifest/service.mjs",
+            "witnesses": [
+              [
+                "src/manifest/service.mjs",
+                12,
+                "export function createManifestService("
+              ]
+            ]
+          },
+          "path": [
+            "src/manifest/service.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "extension/manifest-panel.mjs",
+            "kind": "invokes",
+            "object": "extension/app.mjs",
+            "witnesses": [
+              [
+                "extension/manifest-panel.mjs",
+                18,
+                "await api('inspectManifestBindings'"
+              ],
+              [
+                "extension/manifest-panel.mjs",
+                42,
+                "await api('provisionMenuManifest'"
+              ],
+              [
+                "extension/app.mjs",
+                2102,
+                "mountManifestPanel($('#portable-menu-manifests')"
+              ]
+            ]
+          },
+          "path": [
+            "extension/manifest-panel.mjs",
+            "extension/app.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "src/api/service.mjs",
+            "kind": "invokes",
+            "object": "src/api/config.mjs",
+            "witnesses": [
+              [
+                "src/api/service.mjs",
+                715,
+                "next=replay||unchanged?state:applyConfigChanges(state,params.changes)"
+              ],
+              [
+                "src/api/config.mjs",
+                59,
+                "export function applyConfigChanges("
+              ]
+            ]
+          },
+          "path": [
+            "src/api/service.mjs",
+            "src/api/config.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "src/api/service.mjs",
+            "kind": "invokes",
+            "object": "src/api/permissions.mjs",
+            "witnesses": [
+              [
+                "src/api/service.mjs",
+                357,
+                "if(await authorize({actor,scope,method,params})!==true)"
+              ],
+              [
+                "extension/background.mjs",
+                793,
+                "r.actor==='gui'||permissions.authorize(r)"
+              ],
+              [
+                "src/api/service.mjs",
+                855,
+                "result:data,phase:'response'"
+              ]
+            ]
+          },
+          "path": [
+            "src/api/service.mjs",
+            "src/api/permissions.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "src/api/service.mjs",
+            "kind": "invokes",
+            "object": "src/auth/cloudflare-oauth.mjs",
+            "witnesses": [
+              [
+                "src/api/service.mjs",
+                531,
+                "else if(method==='getProviderConnections'||method==='loginStatus')"
+              ],
+              [
+                "extension/background.mjs",
+                791,
+                "oauth:oauthForApi"
+              ]
+            ]
+          },
+          "path": [
+            "src/api/service.mjs",
+            "src/auth/cloudflare-oauth.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "src/api/service.mjs",
+            "kind": "invokes",
+            "object": "src/core/engine.mjs",
+            "witnesses": [
+              [
+                "src/api/service.mjs",
+                239,
+                "const applyCurrent=options"
+              ],
+              [
+                "src/api/service.mjs",
+                192,
+                "return engine.apply(next"
+              ]
+            ]
+          },
+          "path": [
+            "src/api/service.mjs",
+            "src/core/engine.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "src/api/service.mjs",
+            "kind": "invokes",
+            "object": "src/persistence/current-store.mjs",
+            "witnesses": [
+              [
+                "src/api/service.mjs",
+                733,
+                "await current.commitProduct({...next,expectedRevision:"
+              ],
+              [
+                "src/api/service.mjs",
+                116,
+                "readState=context=>current.read(context)"
+              ],
+              [
+                "src/persistence/current-store.mjs",
+                210,
+                "async function commitProduct("
+              ]
+            ]
+          },
+          "path": [
+            "src/api/service.mjs",
+            "src/persistence/current-store.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "src/manifest/service.mjs",
+            "kind": "invokes",
+            "object": "src/cloudflare/manifest-locations.mjs",
+            "witnesses": [
+              [
+                "src/manifest/service.mjs",
+                114,
+                "const fresh=await locations.inspect(targets)"
+              ],
+              [
+                "src/manifest/service.mjs",
+                102,
+                "result=await locations.create(action,planId,{stillAuthorized})"
+              ],
+              [
+                "extension/background.mjs",
+                744,
+                "const manifestLocations=createManifestLocations("
+              ]
+            ]
+          },
+          "path": [
+            "src/manifest/service.mjs",
+            "src/cloudflare/manifest-locations.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "src/manifest/service.mjs",
+            "kind": "invokes",
+            "object": "src/manifest/import-plan.mjs",
+            "witnesses": [
+              [
+                "src/manifest/service.mjs",
+                117,
+                "const candidate=buildImportCandidate(state,d.manifest,d.mapping,ready,d.options);"
+              ]
+            ]
+          },
+          "path": [
+            "src/manifest/service.mjs",
+            "src/manifest/import-plan.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "src/manifest/service.mjs",
+            "kind": "invokes",
+            "object": "src/manifest/schema.mjs",
+            "witnesses": [
+              [
+                "src/manifest/service.mjs",
+                43,
+                "const manifest=parseManifest(params.json)"
+              ]
+            ]
+          },
+          "path": [
+            "src/manifest/service.mjs",
+            "src/manifest/schema.mjs"
+          ]
+        },
+        {
+          "direction": "dependencies",
+          "edge": {
+            "actor": "src/manifest/service.mjs",
+            "kind": "reads",
+            "object": "state:menuManifestState",
+            "witnesses": [
+              [
+                "src/manifest/service.mjs",
+                9,
+                "chrome.storage.local.get('menuManifestState')"
+              ]
+            ]
+          },
+          "path": [
+            "src/manifest/service.mjs",
+            "state:menuManifestState"
+          ]
+        },
+        {
+          "direction": "unknown",
+          "edge": {
+            "actor": "extension/manifest-panel.mjs",
+            "kind": "unknown",
+            "object": "Installed Shelf manifest controls and native dispatch after activation",
+            "witnesses": [
+              [
+                "extension/manifest-panel.mjs",
+                12,
+                "export function mountManifestPanel("
+              ]
+            ]
+          }
+        }
+      ],
+      "schemaVersion": 1,
+      "scope": "reviewed source relationships",
+      "status": "ok",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "total": 16,
+      "truncated": true,
+      "unknownCount": 3
+    }
+  },
+  "authOperation": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "get",
+        "ANC-AUTH-03",
+        "--type",
+        "operation"
+      ],
+      "exit": 0,
+      "wallMs": 100.451,
+      "cpuMs": 99.96,
+      "peakRssKiB": 19432,
+      "stdoutBytes": 2682,
+      "stderrBytes": 0
+    },
+    "result": {
+      "knowledgeInputSha256": "d90a819b485a9ecd4526f5dd0b42fefb13eb3e80c671a150b9897c248c1cf117",
+      "knowledgeRevision": "0235d4ba310883c438909a167deca33d2e6c7ec2",
+      "records": [
+        {
+          "callers": [
+            {
+              "path": "src/api/service.mjs",
+              "symbol": "createEngineApi"
+            },
+            {
+              "path": "extension/background.mjs",
+              "symbol": "getAuthorization"
+            },
+            {
+              "path": "src/api/gateway.mjs",
+              "symbol": "createAgentGateway"
+            },
+            {
+              "path": "src/chrome/trusted-sender.mjs",
+              "symbol": "appSenderDecision"
+            }
+          ],
+          "customerAction": "Authorize trusted Shelf or allowed agent operations and preserve provider-specific session identity",
+          "decisionIds": [
+            "AUTH-CURRENT-FENCE-003"
+          ],
+          "gap": "Controlled dispatcher grant is real. OAuth status supplied to the new probe is synthetic. Fresh native/physical consent and live account readiness are open.",
+          "id": "ANC-AUTH-03",
+          "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+          "methodProofs": {
+            "loginStatus": {
+              "claim": "AUTH-CURRENT-FENCE-003",
+              "effect": "Dispatcher and permission proof under established CURRENT loss, scripted OAuth status",
+              "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json"
+            }
+          },
+          "methods": [
+            "getConfiguration",
+            "loginStatus",
+            "getProviderConnections",
+            "loginBegin",
+            "loginCancel",
+            "disconnect"
+          ],
+          "owner": {
+            "path": "src/api/permissions.mjs",
+            "stateAuthority": "Host-owned expiring grants and operation approvals. Provider sessions have separate owners.",
+            "symbol": "createPermissions"
+          },
+          "protectedBoundaries": [
+            "No credential capture",
+            "No live account mutation",
+            "No grant or allowlist changes"
+          ],
+          "routes": [
+            {
+              "after": "controlled-grant-and-storage-fence",
+              "entry": "createEngineApi().invoke",
+              "kind": "trusted-local",
+              "prerequisites": "Host-authorized actor",
+              "sideEffects": "Resolved CURRENT accounts and response are checked on the same actor and method."
+            },
+            {
+              "after": "source-validated",
+              "entry": "engine plus trusted Shelf sender",
+              "kind": "runtime-message",
+              "prerequisites": "Browser-supplied extension identity, URL and optional origin/document metadata",
+              "sideEffects": "Worker invokes as gui after sender and storage guards."
+            },
+            {
+              "after": "component-fixture-separate-from-live",
+              "entry": "Cloudflare and Basic consent",
+              "kind": "browser-mediated",
+              "prerequisites": "Browser-owned popup and provider-issued account identity",
+              "sideEffects": "Refresh, confirmation and cancellation stay provider-owned."
+            }
+          ],
+          "status": "PARTIAL",
+          "tests": [
+            {
+              "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim AUTH-CURRENT-FENCE-003",
+              "evidenceRef": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+              "result": "PASS",
+              "tier": "controlled"
+            }
+          ],
+          "type": "operation"
+        }
+      ],
+      "schemaVersion": 1,
+      "status": "ok",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "total": 1,
+      "truncated": false
+    }
+  }
+}

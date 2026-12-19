@@ -1,0 +1,53 @@
+{
+  "after": {
+    "fixtureDependencyLinkPresent": false,
+    "generatedArtifactPresent": false,
+    "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+    "status": "",
+    "trackedBytesSha256": "4c6e694df52736a610299ef717a94c0a0f9c541fab8cf30eba21d6219cf29f16",
+    "trackedPaths": 3170,
+    "tree": "31436d15b58ffebc926b86bbed78f13c46f37458",
+    "treeListingSha256": "0519f9b12edfdc3efc45e0f742cf45f131630ba2da4d64ab0b295fc9cd4f1d20"
+  },
+  "before": {
+    "fixtureDependencyLinkPresent": false,
+    "generatedArtifactPresent": false,
+    "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+    "status": "",
+    "trackedBytesSha256": "4c6e694df52736a610299ef717a94c0a0f9c541fab8cf30eba21d6219cf29f16",
+    "trackedPaths": 3170,
+    "tree": "31436d15b58ffebc926b86bbed78f13c46f37458",
+    "treeListingSha256": "0519f9b12edfdc3efc45e0f742cf45f131630ba2da4d64ab0b295fc9cd4f1d20"
+  },
+  "differences": [],
+  "disposableResourcesRemoved": true,
+  "environment": {
+    "clock": "test-specific",
+    "locale": "C.UTF-8",
+    "machine": "x86_64",
+    "network": "Linux seccomp socket denial",
+    "node": "v24.22.1",
+    "profile": "synthetic, no browser",
+    "system": "Linux",
+    "timezone": "UTC"
+  },
+  "exit": 19,
+  "experimentalStatus": " M package.json\n?? tests/campaign-ii-temporary-probe.mjs\n",
+  "fixture": "fixture-vqn4u05c",
+  "instrument": "abort",
+  "invocation": [
+    "tests/campaign-ii-temporary-probe.mjs"
+  ],
+  "limits": {
+    "cpuSeconds": 25,
+    "outputBytes": 1048576,
+    "seconds": 30,
+    "v8OldSpaceMiB": 384
+  },
+  "outcome": "expected-abort",
+  "rawSha256": "5b3562c81716261b8dbbae92221df51f3fdf928bf48e11e25551ad3278b64929",
+  "restored": true,
+  "seconds": 0.0667,
+  "temporaryProbeSha256": "34e5a1d7a301378b6b5290afb3e3be3caeb115e4952ea98af88575758f635bf0",
+  "tier": "controlled"
+}

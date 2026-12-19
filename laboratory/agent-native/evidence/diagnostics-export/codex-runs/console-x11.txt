@@ -1,0 +1,12 @@
+version 0.1.12
+debug survived True
+windows [(10485762, 3917, 'ReDown - Google Chrome for Testing'), (10485781, 3917, 'ReDown · Observation Console · ajppphdiamdobknpamcheohmdbdbeoal')]
+open true 2026-12-14T08:13:13.430Z #1 recorder start global console CAPPED
+CAPPED
+manual close false
+windows [(10485762, 3917, 'ReDown - Google Chrome for Testing'), (10485784, 3917, 'ReDown · Observation Console · ajppphdiamdobknpamcheohmdbdbeoal')]
+nonpointer mode setup UNCAPPED
+python observation ('CAPPED', [(13, [('2026-12-14T08:13:17.092Z', '269', 'shelf', 'render', 'global test')]), (13, [('2026-12-14T08:13:17.086Z', '256', 'shelf', 'render', 'global test')]), (13, [('2026-12-14T08:13:17.092Z', '269', 'shelf', 'render', 'global test')])])
+2026-12-14T08:13:20.342Z #288 operations terminal global rejected SCREENSHOT_PAGE_UNSUPPORTED 4eed3f53-9a84-45f8-80d4-443eed6b865d
+closed false
+{'phase': 'console', 'utc': '2026-12-14T08:13:11Z', 'seconds': 9.96, 'aggregate': 64.004, 'code': 0}

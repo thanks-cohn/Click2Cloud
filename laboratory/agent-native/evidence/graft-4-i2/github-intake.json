@@ -1,0 +1,173 @@
+{
+  "repository": "thanks-cohn/Click2Cloud",
+  "scope": "GitHub connector read-only issue search with topn 100 and all accessible comment pages for issues reporting comments",
+  "issues": [
+    {
+      "number": 22,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/22",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-12-07T05:43:57Z"
+    },
+    {
+      "number": 20,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/20",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-21T13:09:31Z"
+    },
+    {
+      "number": 19,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/19",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-21T13:08:02Z"
+    },
+    {
+      "number": 17,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/17",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-17T17:23:29Z"
+    },
+    {
+      "number": 16,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/16",
+      "state": "open",
+      "commentCount": 6,
+      "updatedAt": "2026-11-17T17:40:09Z"
+    },
+    {
+      "number": 15,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/15",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-15T15:56:13Z"
+    },
+    {
+      "number": 14,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/14",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-15T14:03:47Z"
+    },
+    {
+      "number": 13,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/13",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-14T21:09:54Z"
+    },
+    {
+      "number": 12,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/12",
+      "state": "open",
+      "commentCount": 1,
+      "updatedAt": "2026-11-13T15:58:18Z"
+    },
+    {
+      "number": 11,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/11",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-13T12:10:48Z"
+    },
+    {
+      "number": 10,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/10",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-12T10:06:46Z"
+    },
+    {
+      "number": 9,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/9",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-12T09:56:59Z"
+    },
+    {
+      "number": 4,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/4",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-07T12:46:06Z"
+    },
+    {
+      "number": 2,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/2",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-03T17:22:01Z"
+    },
+    {
+      "number": 1,
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/1",
+      "state": "open",
+      "commentCount": 0,
+      "updatedAt": "2026-11-03T12:38:48Z"
+    }
+  ],
+  "reviewedComments": [
+    {
+      "issue": 12,
+      "comments": [
+        {
+          "url": "https://github.com/thanks-cohn/Click2Cloud/issues/12#issuecomment-6858103829",
+          "createdAt": "2026-11-13T15:58:17Z",
+          "updatedAt": "2026-11-13T15:58:17Z",
+          "summary": "Installed historical Depth click had native ACK 26 but PLAN_MISSING before transfer. An independently verified Narrow upload was a separate operation. Whether both selected the same account and bucket was unknown.",
+          "tier": "reported"
+        }
+      ]
+    },
+    {
+      "issue": 16,
+      "comments": [
+        {
+          "url": "https://github.com/thanks-cohn/Click2Cloud/issues/16#issuecomment-6929931726",
+          "createdAt": "2026-11-16T21:28:41Z",
+          "updatedAt": "2026-11-16T21:28:41Z",
+          "summary": "Historical scope allowed cross-repository read-only analysis, with Click2Cloud the sole repair target. This is superseded for current execution by the pinned I.2 work order.",
+          "tier": "reported"
+        },
+        {
+          "url": "https://github.com/thanks-cohn/Click2Cloud/issues/16#issuecomment-6930162983",
+          "createdAt": "2026-11-16T21:38:27Z",
+          "updatedAt": "2026-11-16T21:38:27Z",
+          "summary": "Historical handoff listed a gated follow-up and an owner-reported REDOWN reliability benchmark. No Click2Cloud fix or fresh proof was claimed.",
+          "tier": "reported"
+        },
+        {
+          "url": "https://github.com/thanks-cohn/Click2Cloud/issues/16#issuecomment-6954486276",
+          "createdAt": "2026-11-17T16:42:08Z",
+          "updatedAt": "2026-11-17T16:42:08Z",
+          "summary": "Installed readiness, preparation and source-read messages were not correlated to one operation. Recorder causation was not established.",
+          "tier": "reported"
+        },
+        {
+          "url": "https://github.com/thanks-cohn/Click2Cloud/issues/16#issuecomment-6955520179",
+          "createdAt": "2026-11-17T17:21:32Z",
+          "updatedAt": "2026-11-17T17:21:32Z",
+          "summary": "Delayed NATIVE_APPLY_INCOMPLETE was observed without a new click. Actual Chrome row failure or stale presentation was unknown.",
+          "tier": "reported"
+        },
+        {
+          "url": "https://github.com/thanks-cohn/Click2Cloud/issues/16#issuecomment-6955614375",
+          "createdAt": "2026-11-17T17:25:21Z",
+          "updatedAt": "2026-11-17T17:25:21Z",
+          "summary": "Escalated suspected false success to #17. Exact operation and target receipts are absent from the comment.",
+          "tier": "reported"
+        },
+        {
+          "url": "https://github.com/thanks-cohn/Click2Cloud/issues/16#issuecomment-6955982084",
+          "createdAt": "2026-11-17T17:40:09Z",
+          "updatedAt": "2026-11-17T17:40:09Z",
+          "summary": "Explicit re-login still showed ACK failure with a trailing initialization stage. Current Shelf source no longer appends the historical stage on this branch. Installed current outcome remains unknown.",
+          "tier": "reported"
+        }
+      ]
+    }
+  ],
+  "claims": "Public owner-reported historical evidence; no status change or refreshed runtime claim."
+}

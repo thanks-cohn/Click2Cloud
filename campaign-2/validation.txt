@@ -1,0 +1,80 @@
+Accepted baseline
+PASS registered/disconnected auth, Local and Google routing, PNG guard, mocked native and screenshot verified vs uncertain
+✔ J34 J35 upload 401 preserves single submission and typed state (56.12678ms)
+✔ J34 J35 upload 403 preserves single submission and typed state (1.860615ms)
+✔ J34 J35 upload 404 preserves single submission and typed state (3.018273ms)
+✔ J34 J35 upload 409 preserves single submission and typed state (1.480474ms)
+✔ J34 J35 upload 429 preserves single submission and typed state (1.836079ms)
+✔ J34 J35 upload 500 preserves single submission and typed state (1.209114ms)
+✔ PKCE coalesces, persists, rotates on cold start and fences logout (76.676526ms)
+✔ late login cannot undo disconnect (3.166722ms)
+✔ DROPBOX_CALLBACK_INVALID (1.900574ms)
+✔ DROPBOX_CANCELLED (3.07728ms)
+✔ DROPBOX_SCOPE_REQUIRED (1.628282ms)
+✔ DROPBOX_ROOT_UNAVAILABLE (1.753657ms)
+✔ account drift blocks dispatch (7.639521ms)
+✔ root drift blocks dispatch (3.628674ms)
+✔ 401 renewal, missing folder repair, 4 MiB append cursors and independent checksum (1858.991268ms)
+✔ lost finish reply survives restart and is reconciled without replay (6.674907ms)
+✔ proof mismatch rev (3.462859ms)
+✔ proof mismatch content_hash (3.193691ms)
+✔ proof mismatch size (3.193291ms)
+✔ proof mismatch path_lower (4.952617ms)
+✔ proof mismatch id (4.380543ms)
+✔ definitive refusal 409 (2.536081ms)
+✔ definitive refusal 429 (3.007818ms)
+✔ native and screenshot ownership, v2 export and home fence (13.360811ms)
+✔ S256, scope normalization, cold refresh, rotation, single interactive window and disconnect (69.945707ms)
+✔ an in-flight callback cannot reverse logout (5.124571ms)
+✔ {"scope":"Files.ReadWrite"} (1.546762ms)
+✔ {"callback":"error=access_denied"} (0.924694ms)
+✔ {"callback":"code=a&state=b"} (1.042248ms)
+✔ {"callback":"code=a&code=b"} (1.17262ms)
+✔ {"configError":true} (1.121194ms)
+✔ account drift blocks silent and interactive replacement (10.462236ms)
+✔ drive drift blocks silent and interactive replacement (7.697026ms)
+✔ root drift blocks silent and interactive replacement (4.196341ms)
+✔ 401, ambiguous folder creation, sequential aligned ranges, rename, URL expiry, proof and privacy (2085.126599ms)
+✔ folder replacement refuses the old bound click (4.83274ms)
+✔ lost final reply reconciles by exact name after restart without a second write (5.047065ms)
+✔ uncertain readback {"changed":true} (3.4434ms)
+✔ uncertain readback {"corrupt":"wrong"} (4.148029ms)
+✔ uncertain readback {"corrupt":"bigger"} (4.265302ms)
+✔ uncertain readback {"status":206} (5.141095ms)
+✔ uncertain readback {"download":"https://example.com"} (3.4978ms)
+✔ uncertain readback {"mismatch":{"size":0}} (4.562992ms)
+✔ uncertain readback {"mismatch":{"id":"other"}} (4.003406ms)
+✔ uncertain readback {"mismatch":{"parentReference":{"id":"drive!root","driveId":"other"}}} (2.444636ms)
+✔ no final PUT {"sessionStatus":507} (1.96582ms)
+✔ no final PUT {"sessionStatus":429} (3.243465ms)
+✔ no final PUT {"sessionStatus":403} (2.525997ms)
+✔ no final PUT {"endpoint":"http://1drv.com/"} (2.606606ms)
+✔ no final PUT {"badRange":"5242880-x"} (447.78985ms)
+✔ endpoint validation (0.599394ms)
+✔ old choices, mixed projection, v2 drive binding, conversion, legacy exclusion and Undo (21.930184ms)
+✔ only a confirmed missing folder permits creation (1.681621ms)
+✔ OneDrive and other providers keep all eight menu leaves distinct (0.477755ms)
+ℹ tests 54
+ℹ suites 0
+ℹ pass 54
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2832.846104
+Python planning only, pinned build 0.1.17
+Check file:///workspace/Click2Cloud/campaign-2/supabase/functions/redown-certify/index.ts
+Check file:///workspace/Click2Cloud/campaign-2/supabase/functions/redown-v2/index.ts
+Extracted ZIP
+PASS registered/disconnected auth, Local and Google routing, PNG guard, mocked native and screenshot verified vs uncertain
+✔ packaged RPC, isolated profiles, signed checkout and fulfillment (2930.646426ms)
+✔ additive upgrade, restricted grants and legacy rollback (953.942242ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4002.804074
+PASS two isolated Chromium contexts, nonextractable key persistence through reload, private status and denied enrollment (mock storage and HTTP)

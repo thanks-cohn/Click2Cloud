@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReDown controlled laboratory run envelope",
+  "type": "object",
+  "required": ["schemaVersion", "runId", "sourceRevision", "artifactSha256", "environment", "attempts"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "runId": {"type": "string", "format": "uuid"},
+    "sourceRevision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "artifactSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "environment": {
+      "type": "object",
+      "required": ["environmentId", "tier", "osFamily", "osVersion", "architecture", "cpuCount", "nodeVersion", "profileMode", "providerMode"],
+      "properties": {
+        "environmentId": {"type": "string", "minLength": 1},
+        "tier": {"enum": ["controlled", "physical"]},
+        "osFamily": {"enum": ["linux", "windows"]},
+        "osVersion": {"type": "string", "minLength": 1},
+        "architecture": {"type": "string", "minLength": 1},
+        "cpuCount": {"type": ["integer", "null"], "minimum": 1},
+        "ramBytes": {"type": ["integer", "null"], "minimum": 1},
+        "nodeVersion": {"type": "string", "minLength": 1},
+        "browserName": {"type": ["string", "null"]},
+        "browserVersion": {"type": ["string", "null"]},
+        "profileMode": {"enum": ["synthetic-memory", "disposable-clean", "disposable-upgrade", "managed-persistent-qa"]},
+        "providerMode": {"enum": ["none", "controlled-fixture", "live-authorized"]},
+        "viewport": {"type": "string"},
+        "storageClass": {"type": "string"},
+        "storageBudgetBytes": {"type": ["integer", "null"], "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["testId", "attemptId", "status", "startedAt", "elapsedMs", "timeoutSeconds", "exitCode", "stdoutPath", "stdoutSha256", "stderrPath"],
+        "properties": {
+          "testId": {"type": "string", "minLength": 1},
+          "attemptId": {"type": "string", "format": "uuid"},
+          "priorAttemptId": {"type": ["string", "null"], "format": "uuid"},
+          "status": {"enum": ["pass", "fail", "skip", "blocked", "timeout"]},
+          "startedAt": {"type": "string", "format": "date-time"},
+          "elapsedMs": {"type": "integer", "minimum": 0},
+          "timeoutSeconds": {"type": "integer", "minimum": 1},
+          "exitCode": {"type": ["integer", "null"]},
+          "stdoutPath": {"type": "string", "minLength": 1},
+          "stdoutSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "stderrPath": {"type": "string", "minLength": 1},
+          "peakResidentBytes": {"type": ["integer", "null"], "minimum": 0},
+          "cpuMs": {"type": ["integer", "null"], "minimum": 0}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

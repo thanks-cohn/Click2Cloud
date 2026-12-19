@@ -1,4 +1,6 @@
 # ReDown — rdata.txt continuity and monthly renewal
+
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Historical 100-credit/rdata.txt proposal. Use current six-pool rdata.json continuity rules, temporary enrollment, scope approval and preserved Premium replicas, not obsolete pools, paths or restrictions. Follow [the current owner-approved Codex request](../CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](../CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
 Owner direction, November 27, 2026. Applies to Parts 2 and 3. Supersedes the former JSON filename, either/or replica placement, first-of-calendar-month rule and unresolved first-enrollment/missing-all policy, and any former rule disabling standard redown preparation in Account default mode. Preserve the existing transfer, entitlement, receipt, privacy and authorization contracts.
 
 ## 1. Ordinary application record

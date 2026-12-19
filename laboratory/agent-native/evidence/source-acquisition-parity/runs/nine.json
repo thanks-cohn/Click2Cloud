@@ -1,0 +1,1205 @@
+{
+  "schema": "image-report/1",
+  "run": "20261216-233307-8297c01b",
+  "started": "2026-12-16T23:33:07.452280+00:00",
+  "plan": {
+    "schema": "image-plan/1",
+    "kit": "0.1.20",
+    "build": "0.1.17",
+    "planned": 36,
+    "lanes": [
+      {
+        "group": 1,
+        "campaign": "C01",
+        "provider": "google",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "photo-v2",
+          "requested": {
+            "status": "observed",
+            "correlation": "f72b11e8f5143801a369e9801c2bd7779f8c5a283dc96525a99a4f7eb6933617",
+            "url": "https://redown-research-lab.pages.dev/",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": null,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 1,
+        "campaign": "C02",
+        "provider": "dropbox",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "photo-v2",
+          "requested": {
+            "status": "observed",
+            "correlation": "f72b11e8f5143801a369e9801c2bd7779f8c5a283dc96525a99a4f7eb6933617",
+            "url": "https://redown-research-lab.pages.dev/",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": null,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 1,
+        "campaign": "C03",
+        "provider": "onedrive",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "photo-v2",
+          "requested": {
+            "status": "observed",
+            "correlation": "f72b11e8f5143801a369e9801c2bd7779f8c5a283dc96525a99a4f7eb6933617",
+            "url": "https://redown-research-lab.pages.dev/",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": null,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 1,
+        "campaign": "C04",
+        "provider": "google",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "75d98a184e01e29d3687cdd2a38e97fa27effe052554e237396b3f27cbc920ed",
+            "url": "https://commons.wikimedia.org/wiki/Commons:Featured_pictures",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": null,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 1,
+        "campaign": "C05",
+        "provider": "dropbox",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "75d98a184e01e29d3687cdd2a38e97fa27effe052554e237396b3f27cbc920ed",
+            "url": "https://commons.wikimedia.org/wiki/Commons:Featured_pictures",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": null,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 1,
+        "campaign": "C06",
+        "provider": "onedrive",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "75d98a184e01e29d3687cdd2a38e97fa27effe052554e237396b3f27cbc920ed",
+            "url": "https://commons.wikimedia.org/wiki/Commons:Featured_pictures",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": null,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 1,
+        "campaign": "C07",
+        "provider": "google",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "cd850a13d51b649352e1b19297f609671a17e416750f75ab86771c97bcb86021",
+            "url": "https://unsplash.com/",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": null,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 1,
+        "campaign": "C08",
+        "provider": "dropbox",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "cd850a13d51b649352e1b19297f609671a17e416750f75ab86771c97bcb86021",
+            "url": "https://unsplash.com/",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": null,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 1,
+        "campaign": "C09",
+        "provider": "onedrive",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "cd850a13d51b649352e1b19297f609671a17e416750f75ab86771c97bcb86021",
+            "url": "https://unsplash.com/",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": null,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 2.0,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      }
+    ],
+    "totalSeconds": null,
+    "execute": true,
+    "automaticExport": true
+  },
+  "restoration": "unchanged",
+  "recorder": {
+    "state": "unavailable"
+  },
+  "lanes": [
+    {
+      "group": 1,
+      "campaign": "C01",
+      "provider": "google",
+      "site": {
+        "version": 1,
+        "mode": "photo-v2",
+        "requested": {
+          "status": "observed",
+          "correlation": "f72b11e8f5143801a369e9801c2bd7779f8c5a283dc96525a99a4f7eb6933617",
+          "url": "https://redown-research-lab.pages.dev/",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "blocker": "PROVIDER_UNAVAILABLE",
+      "totals": {
+        "planned": 4,
+        "attempted": 0,
+        "verified": 0,
+        "attemptedSlots": 0,
+        "unattempted": 4,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 4,
+        "untested": 0,
+        "incomplete": 4,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        },
+        "rightClickAll": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        }
+      }
+    },
+    {
+      "group": 1,
+      "campaign": "C02",
+      "provider": "dropbox",
+      "site": {
+        "version": 1,
+        "mode": "photo-v2",
+        "requested": {
+          "status": "observed",
+          "correlation": "f72b11e8f5143801a369e9801c2bd7779f8c5a283dc96525a99a4f7eb6933617",
+          "url": "https://redown-research-lab.pages.dev/",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "blocker": "PROVIDER_UNAVAILABLE",
+      "totals": {
+        "planned": 4,
+        "attempted": 0,
+        "verified": 0,
+        "attemptedSlots": 0,
+        "unattempted": 4,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 4,
+        "untested": 0,
+        "incomplete": 4,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        },
+        "rightClickAll": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        }
+      }
+    },
+    {
+      "group": 1,
+      "campaign": "C03",
+      "provider": "onedrive",
+      "site": {
+        "version": 1,
+        "mode": "photo-v2",
+        "requested": {
+          "status": "observed",
+          "correlation": "f72b11e8f5143801a369e9801c2bd7779f8c5a283dc96525a99a4f7eb6933617",
+          "url": "https://redown-research-lab.pages.dev/",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "blocker": "PROVIDER_UNAVAILABLE",
+      "totals": {
+        "planned": 4,
+        "attempted": 0,
+        "verified": 0,
+        "attemptedSlots": 0,
+        "unattempted": 4,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 4,
+        "untested": 0,
+        "incomplete": 4,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        },
+        "rightClickAll": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        }
+      }
+    },
+    {
+      "group": 1,
+      "campaign": "C04",
+      "provider": "google",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "75d98a184e01e29d3687cdd2a38e97fa27effe052554e237396b3f27cbc920ed",
+          "url": "https://commons.wikimedia.org/wiki/Commons:Featured_pictures",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "blocker": "PROVIDER_UNAVAILABLE",
+      "totals": {
+        "planned": 4,
+        "attempted": 0,
+        "verified": 0,
+        "attemptedSlots": 0,
+        "unattempted": 4,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 4,
+        "untested": 0,
+        "incomplete": 4,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        },
+        "rightClickAll": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        }
+      }
+    },
+    {
+      "group": 1,
+      "campaign": "C05",
+      "provider": "dropbox",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "75d98a184e01e29d3687cdd2a38e97fa27effe052554e237396b3f27cbc920ed",
+          "url": "https://commons.wikimedia.org/wiki/Commons:Featured_pictures",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "blocker": "PROVIDER_UNAVAILABLE",
+      "totals": {
+        "planned": 4,
+        "attempted": 0,
+        "verified": 0,
+        "attemptedSlots": 0,
+        "unattempted": 4,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 4,
+        "untested": 0,
+        "incomplete": 4,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        },
+        "rightClickAll": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        }
+      }
+    },
+    {
+      "group": 1,
+      "campaign": "C06",
+      "provider": "onedrive",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "75d98a184e01e29d3687cdd2a38e97fa27effe052554e237396b3f27cbc920ed",
+          "url": "https://commons.wikimedia.org/wiki/Commons:Featured_pictures",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "blocker": "PROVIDER_UNAVAILABLE",
+      "totals": {
+        "planned": 4,
+        "attempted": 0,
+        "verified": 0,
+        "attemptedSlots": 0,
+        "unattempted": 4,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 4,
+        "untested": 0,
+        "incomplete": 4,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        },
+        "rightClickAll": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        }
+      }
+    },
+    {
+      "group": 1,
+      "campaign": "C07",
+      "provider": "google",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "cd850a13d51b649352e1b19297f609671a17e416750f75ab86771c97bcb86021",
+          "url": "https://unsplash.com/",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "blocker": "PROVIDER_UNAVAILABLE",
+      "totals": {
+        "planned": 4,
+        "attempted": 0,
+        "verified": 0,
+        "attemptedSlots": 0,
+        "unattempted": 4,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 4,
+        "untested": 0,
+        "incomplete": 4,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        },
+        "rightClickAll": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        }
+      }
+    },
+    {
+      "group": 1,
+      "campaign": "C08",
+      "provider": "dropbox",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "cd850a13d51b649352e1b19297f609671a17e416750f75ab86771c97bcb86021",
+          "url": "https://unsplash.com/",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "blocker": "PROVIDER_UNAVAILABLE",
+      "totals": {
+        "planned": 4,
+        "attempted": 0,
+        "verified": 0,
+        "attemptedSlots": 0,
+        "unattempted": 4,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 4,
+        "untested": 0,
+        "incomplete": 4,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        },
+        "rightClickAll": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        }
+      }
+    },
+    {
+      "group": 1,
+      "campaign": "C09",
+      "provider": "onedrive",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "cd850a13d51b649352e1b19297f609671a17e416750f75ab86771c97bcb86021",
+          "url": "https://unsplash.com/",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "skipped",
+          "attempts": [],
+          "reason": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "blocker": "PROVIDER_UNAVAILABLE",
+      "totals": {
+        "planned": 4,
+        "attempted": 0,
+        "verified": 0,
+        "attemptedSlots": 0,
+        "unattempted": 4,
+        "failedSlots": 0,
+        "receiptComplete": 0,
+        "independent": 0,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 4,
+        "untested": 0,
+        "incomplete": 4,
+        "completion": 0.0,
+        "rightClickFirst": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        },
+        "rightClickAll": {
+          "attempted": 0,
+          "acquisition": null,
+          "delivery": null
+        }
+      }
+    }
+  ],
+  "kitSource": "b42a07e2504204685b17f40f78563e5028f88a4d",
+  "source": "415ef101e84c47df41000b7f2c790821b90c57d9",
+  "buildHash": "5e2493a5c82e2c4e61ed1fdf183b60177885dbb8f015a0a887ff234b93a7eb8e",
+  "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+  "chrome": "159.0.8154.107",
+  "installedVerified": true,
+  "readyRoutes": [
+    "general",
+    "redown"
+  ],
+  "providerStates": {
+    "google": "disconnected",
+    "dropbox": "disconnected",
+    "onedrive": "disconnected"
+  },
+  "ended": "2026-12-16T23:33:09.272595+00:00",
+  "totals": {
+    "planned": 36,
+    "attempted": 0,
+    "verified": 0,
+    "attemptedSlots": 0,
+    "unattempted": 36,
+    "failedSlots": 0,
+    "receiptComplete": 0,
+    "independent": 0,
+    "failedAttempts": 0,
+    "rejectedSources": 0,
+    "replacements": 0,
+    "uncertain": 0,
+    "blocked": 0,
+    "skipped": 36,
+    "untested": 0,
+    "incomplete": 36,
+    "completion": 0.0,
+    "rightClickFirst": {
+      "attempted": 0,
+      "acquisition": null,
+      "delivery": null
+    },
+    "rightClickAll": {
+      "attempted": 0,
+      "acquisition": null,
+      "delivery": null
+    }
+  },
+  "groups": {
+    "1": {
+      "planned": 36,
+      "attempted": 0,
+      "verified": 0,
+      "attemptedSlots": 0,
+      "unattempted": 36,
+      "failedSlots": 0,
+      "receiptComplete": 0,
+      "independent": 0,
+      "failedAttempts": 0,
+      "rejectedSources": 0,
+      "replacements": 0,
+      "uncertain": 0,
+      "blocked": 0,
+      "skipped": 36,
+      "untested": 0,
+      "incomplete": 36,
+      "completion": 0.0,
+      "rightClickFirst": {
+        "attempted": 0,
+        "acquisition": null,
+        "delivery": null
+      },
+      "rightClickAll": {
+        "attempted": 0,
+        "acquisition": null,
+        "delivery": null
+      }
+    }
+  }
+}

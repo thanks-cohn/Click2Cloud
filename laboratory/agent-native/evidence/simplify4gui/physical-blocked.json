@@ -1,0 +1,121 @@
+{
+  "version": 2,
+  "series": "3d3e13953483f5b803e2200db38772a7338e7ce235d373d09341573a33316db1",
+  "package": "f69a46f1655d4a7141940e88d81842bb13aaa97b08dfaf60817761be9ac34950",
+  "workload": {
+    "routes": [],
+    "count": 12,
+    "format": "all",
+    "clean": false
+  },
+  "pending": 0,
+  "interrupted": true,
+  "physical": true,
+  "kit": "0.1.12",
+  "extension": "0.1.11",
+  "machine": "0a9e9d8688b04497ac44eb14d503b46b",
+  "run": "20261213-093939-96fae670",
+  "day": "2026-12-13",
+  "start": "2026-12-13T09:39:39.745100+00:00",
+  "profile": "rounded",
+  "site": "3175e4142a7769fef17d4e58fbdebb2c469d565c",
+  "hash": "c8e01e1cdc2fc13a37e66bb64fbc27c839261cfc1eff35cb8c4238b8300273a4",
+  "restoration": "UNCHANGED",
+  "ramMiB": 9968,
+  "peakMiB": 26,
+  "elapsedMs": 50,
+  "verified": 0,
+  "timing": {
+    "retry": "10s",
+    "readiness_timeout": "120s",
+    "max_retries": 2,
+    "sources": {
+      "retry": "default",
+      "readiness_timeout": "default",
+      "max_retries": "default"
+    }
+  },
+  "cases": [
+    {
+      "id": "ROUND",
+      "campaignId": "29e40a498c2841bbb00f81ef274c64a0",
+      "attempted": false,
+      "status": "BLOCKED",
+      "reason": "SITE_UNREACHABLE"
+    }
+  ],
+  "tier": "physical",
+  "end": "2026-12-13T09:39:39.795011+00:00",
+  "activeSeconds": 0,
+  "activeBudgetSeconds": 330,
+  "pausedSeconds": 0,
+  "overrunSeconds": 0,
+  "host": {
+    "platform": "Linux",
+    "resolution": null,
+    "dpi": null
+  },
+  "baselineConfirmed": false,
+  "originalExpansion": null,
+  "blocker": "SITE_UNREACHABLE",
+  "cleanup": "not needed",
+  "coverage": {
+    "kinds": {},
+    "formats": [],
+    "native": [],
+    "screenshots": [],
+    "verdicts": {},
+    "requestedCampaigns": 1,
+    "startedCampaigns": 0,
+    "nativeNotReached": [],
+    "formatsNotReached": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ]
+  },
+  "campaigns": [
+    {
+      "id": "29e40a498c2841bbb00f81ef274c64a0",
+      "start": {
+        "utc": "2026-12-13T09:39:39.745130+00:00",
+        "epochMs": 1797154779745.1294,
+        "monotonicNs": 2820843945249,
+        "uncertaintyNs": 334,
+        "precisionNs": 1.0
+      },
+      "end": {
+        "utc": "2026-12-13T09:39:39.795011+00:00",
+        "epochMs": 1797154779795.011,
+        "monotonicNs": 2820893826960,
+        "uncertaintyNs": 283,
+        "precisionNs": 1.0
+      }
+    }
+  ],
+  "settings": null,
+  "observed": null,
+  "mode": null,
+  "resources": {
+    "requests": 1,
+    "files": 0,
+    "localBytes": 0,
+    "reportedCloudBytes": 0,
+    "artifactBytes": 2516,
+    "availableRAM": 9333358592,
+    "freeBytes": 7686213632
+  },
+  "unavailable": [],
+  "artifacts": {
+    "plan.json": "5906fcaa98b88967943e7ab6100989e88d29bcbcc5e38bcdfb8d862d83dfb3e7",
+    "files.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "actions.jsonl": "e2fa2514627648ee5845d2a80ebddd4f398034ba487f746726d397f410ca4ca4"
+  },
+  "reportSha256": "a9499830802f25f432edcc2b7f28a29b5b06d06ad80077a27a1fddea3daa43b0",
+  "actions": [],
+  "review": "redacted",
+  "recorder": {
+    "status": "UNKNOWN",
+    "warning": "Owner recording is separate. Default 4 hours, 8 retained sessions, 20000 events, reduced detail after 16000."
+  }
+}

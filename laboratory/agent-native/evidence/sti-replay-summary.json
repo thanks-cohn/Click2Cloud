@@ -1,0 +1,119 @@
+{
+  "sourceRevision": "be70f58ff281bd06b69f342f80fae965db506c0d",
+  "initialIndexRevision": "80b6f4171f489fb1eace9722a2a52dc0db0b520a",
+  "seed": 109,
+  "tasks": 16,
+  "repetitions": 2,
+  "totals": {
+    "baseline-cold": {
+      "correct": 10,
+      "attempted": 32,
+      "correctMedianMs": 369.728,
+      "correctRangeMs": [
+        268.23,
+        1446.932
+      ],
+      "missMedianMs": 321.27099999999996,
+      "missRangeMs": [
+        264.39,
+        460.317
+      ],
+      "steps": 76,
+      "falseLeads": 124,
+      "duplicateExcerpts": 8,
+      "contextBytes": 124594,
+      "timeouts": 0,
+      "misses": [
+        "STI01",
+        "STI02",
+        "STI03",
+        "STI04",
+        "STI05",
+        "STI06",
+        "STI08",
+        "STI10",
+        "STI12",
+        "STI13",
+        "STI15"
+      ]
+    },
+    "baseline-warm": {
+      "correct": 10,
+      "attempted": 32,
+      "correctMedianMs": 181.8725,
+      "correctRangeMs": [
+        142.27,
+        414.065
+      ],
+      "missMedianMs": 150.2395,
+      "missRangeMs": [
+        128.152,
+        339.881
+      ],
+      "steps": 44,
+      "falseLeads": 124,
+      "duplicateExcerpts": 8,
+      "contextBytes": 124594,
+      "timeouts": 0,
+      "misses": [
+        "STI01",
+        "STI02",
+        "STI03",
+        "STI04",
+        "STI05",
+        "STI06",
+        "STI08",
+        "STI10",
+        "STI12",
+        "STI13",
+        "STI15"
+      ]
+    },
+    "index-cold": {
+      "correct": 28,
+      "attempted": 32,
+      "correctMedianMs": 364.10299999999995,
+      "correctRangeMs": [
+        272.221,
+        918.11
+      ],
+      "missMedianMs": 324.8245,
+      "missRangeMs": [
+        282.999,
+        364.389
+      ],
+      "steps": 150,
+      "falseLeads": 208,
+      "duplicateExcerpts": 42,
+      "contextBytes": 217662,
+      "timeouts": 0,
+      "misses": [
+        "STI02",
+        "STI04"
+      ]
+    },
+    "index-warm": {
+      "correct": 28,
+      "attempted": 32,
+      "correctMedianMs": 196.999,
+      "correctRangeMs": [
+        136.44,
+        351.777
+      ],
+      "missMedianMs": 145.8785,
+      "missRangeMs": [
+        129.306,
+        153.788
+      ],
+      "steps": 86,
+      "falseLeads": 208,
+      "duplicateExcerpts": 42,
+      "contextBytes": 217662,
+      "timeouts": 0,
+      "misses": [
+        "STI02",
+        "STI04"
+      ]
+    }
+  }
+}

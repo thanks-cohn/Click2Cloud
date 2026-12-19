@@ -1,0 +1,1 @@
+{"api":1,"id":"custom.inspect","title":"Inspect selected laboratory","entrypoint":"run","timeout":30,"evidence":"actions-v1","actions":["assert_site"],"requirements":[],"providers":[],"fixtures":["controls"],"expected":"Exact foreground address and unique visual anchor"}

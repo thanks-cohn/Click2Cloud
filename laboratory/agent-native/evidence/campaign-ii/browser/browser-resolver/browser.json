@@ -1,0 +1,11 @@
+{
+  "revision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+  "runtimeSourceDirty": false,
+  "evidenceClass": "REAL_CHROMIUM_INDEXEDDB_PRODUCTION_MODULES_FIXTURE_CHROME_NOT_OWNER_WINDOWS",
+  "results": [
+    {
+      "state": "FAIL",
+      "error": "page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:41317/recovery-test.html\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:41317/recovery-test.html\", waiting until \"load\"\u001b[22m\n\n    at /workspace/Click2Cloud-campaign-ii-run/browser/isolated-52y0boht/candidate/scripts/test-current-recovery-browser.mjs:10:16"
+    }
+  ]
+}

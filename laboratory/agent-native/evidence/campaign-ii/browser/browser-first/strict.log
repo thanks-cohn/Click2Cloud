@@ -1,0 +1,29 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browserType.launchPersistentContext: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --proxy-server=http://127.0.0.1:1 --host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost --user-data-dir=/workspace/Click2Cloud-campaign-ii-run/browser/isolated-bqcoylbr/tmp/c2c-current-bfABYB --remote-debugging-pipe about:blank
+<launched> pid=7048
+[pid=7048][err] [7048:7048:1209/093826.129561:FATAL:chrome/browser/process_singleton_posix.cc:315] Socket path too long: /workspace/Click2Cloud-campaign-ii-run/browser/isolated-bqcoylbr/tmp/org.chromium.Chromium.n1lWh5/SingletonSocket.
+[pid=7048][err] [1209/093826.134452:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+[pid=7048][err] [1209/093826.134891:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+Call log:
+[2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --proxy-server=http://127.0.0.1:1 --host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost --user-data-dir=/workspace/Click2Cloud-campaign-ii-run/browser/isolated-bqcoylbr/tmp/c2c-current-bfABYB --remote-debugging-pipe about:blank[22m
+[2m  - <launched> pid=7048[22m
+[2m  - [pid=7048][err] [7048:7048:1209/093826.129561:FATAL:chrome/browser/process_singleton_posix.cc:315] Socket path too long: /workspace/Click2Cloud-campaign-ii-run/browser/isolated-bqcoylbr/tmp/org.chromium.Chromium.n1lWh5/SingletonSocket.[22m
+[2m  - [pid=7048][err] [1209/093826.134452:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+[2m  - [pid=7048][err] [1209/093826.134891:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+[2m  - [pid=7048] <gracefully close start>[22m
+[2m  - [pid=7048] <kill>[22m
+[2m  - [pid=7048] <will force kill>[22m
+[2m  - [pid=7048] <process did exit: exitCode=null, signal=SIGABRT>[22m
+[2m  - [pid=7048] starting temporary directories cleanup[22m
+[2m  - [pid=7048] finished temporary directories cleanup[22m
+[2m  - [pid=7048] <gracefully close end>[22m
+
+    at async file:///workspace/Click2Cloud-campaign-ii-run/browser/isolated-bqcoylbr/candidate/scripts/test-current-recovery-browser.mjs:9:72
+
+Node.js v24.22.1

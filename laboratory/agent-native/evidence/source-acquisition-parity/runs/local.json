@@ -1,0 +1,1551 @@
+{
+  "schema": "image-report/1",
+  "run": "20261216-233309-104da607",
+  "started": "2026-12-16T23:33:09.695246+00:00",
+  "plan": {
+    "schema": "image-plan/1",
+    "kit": "0.1.20",
+    "build": "0.1.17",
+    "planned": 8,
+    "lanes": [
+      {
+        "group": 1,
+        "campaign": "U001",
+        "provider": "local",
+        "actions": [
+          "right-click"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+            "url": "http://page.test:18421/",
+            "redacted": false
+          }
+        },
+        "planned": 2,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": 90.0,
+        "format": "all",
+        "sequential": true,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 0.5,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 2,
+        "campaign": "U002",
+        "provider": "local",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          }
+        },
+        "planned": 4,
+        "count": 2,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": 90.0,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 0.5,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "route": "general",
+        "max_attempts": 10,
+        "discovery_budget": 28
+      },
+      {
+        "group": 3,
+        "campaign": "U003",
+        "provider": "local",
+        "actions": [
+          "right-click",
+          "screenshot"
+        ],
+        "site": {
+          "version": 1,
+          "mode": "web",
+          "requested": {
+            "status": "observed",
+            "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+            "url": "https://go.dev/blog/gopher",
+            "redacted": false
+          }
+        },
+        "planned": 2,
+        "count": 1,
+        "seed": 13,
+        "navigation": "automatic",
+        "max_source_failures": 5,
+        "max_retries": 2,
+        "delay": 0,
+        "timeout": 10,
+        "max_seconds": 90.0,
+        "format": "all",
+        "sequential": false,
+        "retry": 10.0,
+        "readiness_timeout": 120.0,
+        "menu_settle": 0.5,
+        "menu_timeout": 5.0,
+        "submenu_settle": 1.0,
+        "shelf_timeout": 4.0,
+        "view_timeout": 12.0,
+        "settings_settle": 0.4,
+        "screenshot_settle": 0.5,
+        "history_timeout": 150,
+        "output_timeout": 30,
+        "poll_interval": 0.16,
+        "action_delay": 0.0,
+        "ui_settle": 0.2,
+        "max_attempts": 5,
+        "discovery_budget": 18
+      }
+    ],
+    "totalSeconds": null,
+    "execute": true,
+    "automaticExport": true
+  },
+  "restoration": "verified",
+  "recorder": {
+    "state": "Completed",
+    "session": "d333f279-36c3-4c02-be9c-8edaa7918571",
+    "gaps": 0,
+    "events": 259,
+    "complete": true
+  },
+  "lanes": [
+    {
+      "group": 1,
+      "campaign": "U001",
+      "provider": "local",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+          "url": "http://page.test:18421/",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [
+        {
+          "schema": "image-attempt/1",
+          "id": "f46b552dc3204086bad901088a418f5f",
+          "action": "right-click",
+          "slot": 1,
+          "ordinal": 1,
+          "image": {
+            "id": "b918896504159380bdaf3102c5a28a26ad8c819f17de8386b198639aa6a0d1b7",
+            "displayed": {
+              "status": "observed",
+              "correlation": "b918896504159380bdaf3102c5a28a26ad8c819f17de8386b198639aa6a0d1b7",
+              "url": "http://images.test:18421/picture.png",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+              "url": "http://page.test:18421/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+            "url": "http://page.test:18421/",
+            "redacted": false
+          },
+          "state": "verified",
+          "recorder": "matched",
+          "mechanism": "extension-fetch",
+          "point": [
+            262,
+            320
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+            "url": "http://page.test:18421/",
+            "redacted": false
+          },
+          "route": "redown",
+          "started": "2026-12-16T23:33:13.772552+00:00",
+          "operationId": "24bbad3f-7f26-4cbe-b976-c7a589e7a7e3",
+          "gestureId": "5a98c156-77b4-4b84-be9e-443d46517c33",
+          "journal": "complete",
+          "code": null,
+          "stage": "acquired",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "observed",
+              "url": "http://images.test:18421/picture.png",
+              "redacted": false,
+              "correlation": "d91c6231"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "http://page.test:18421/",
+              "redacted": false,
+              "correlation": "53f25bc7"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "http://page.test:18421/",
+              "redacted": false,
+              "correlation": "53f25bc7"
+            },
+            "frameUrl": {
+              "status": "observed",
+              "url": "http://page.test:18421/",
+              "redacted": false,
+              "correlation": "53f25bc7"
+            },
+            "finalUrl": {
+              "status": "observed",
+              "url": "http://images.test:18421/picture.png",
+              "redacted": false,
+              "correlation": "d91c6231"
+            },
+            "redirects": []
+          },
+          "sourceKind": "image",
+          "http": 200,
+          "event": 7,
+          "acquisitionCode": null,
+          "acquired": true,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "bytes": 290,
+          "proof": "browser-source-digest",
+          "outputId": "24bbad3f-7f26-4cbe-b976-c7a589e7a7e3-1",
+          "deliveryStage": "delivery",
+          "independent": true,
+          "durationMs": 2232
+        },
+        {
+          "schema": "image-attempt/1",
+          "id": "886c9e7e58334ba480710c0dde4f63f3",
+          "action": "right-click",
+          "slot": 2,
+          "ordinal": 1,
+          "image": {
+            "id": "1528a901fbce294d4f0f205e3748a2be0406551ac638716752aa3a71f3c7a693",
+            "displayed": {
+              "status": "observed",
+              "correlation": "1528a901fbce294d4f0f205e3748a2be0406551ac638716752aa3a71f3c7a693",
+              "url": "http://images.test:18421/redirect",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+              "url": "http://page.test:18421/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+            "url": "http://page.test:18421/",
+            "redacted": false
+          },
+          "state": "verified",
+          "recorder": "matched",
+          "mechanism": "extension-fetch",
+          "point": [
+            566,
+            320
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+            "url": "http://page.test:18421/",
+            "redacted": false
+          },
+          "route": "redown",
+          "started": "2026-12-16T23:33:18.517306+00:00",
+          "operationId": "2c3fbcfc-a54c-4982-ab55-13849f4a8199",
+          "gestureId": "285bd89b-4a1f-43b2-a8b6-2eaa633ed5cf",
+          "journal": "complete",
+          "code": null,
+          "stage": "acquired",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "observed",
+              "url": "http://images.test:18421/redirect",
+              "redacted": false,
+              "correlation": "a0e60202"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "http://page.test:18421/",
+              "redacted": false,
+              "correlation": "53f25bc7"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "http://page.test:18421/",
+              "redacted": false,
+              "correlation": "53f25bc7"
+            },
+            "frameUrl": {
+              "status": "observed",
+              "url": "http://page.test:18421/",
+              "redacted": false,
+              "correlation": "53f25bc7"
+            },
+            "finalUrl": {
+              "status": "observed",
+              "url": "http://images.test:18421/picture.webp",
+              "redacted": false,
+              "correlation": "f58ff1f8"
+            },
+            "redirects": [
+              {
+                "status": "observed",
+                "url": "http://images.test:18421/picture.webp",
+                "redacted": false,
+                "correlation": "f58ff1f8"
+              }
+            ]
+          },
+          "sourceKind": "image",
+          "http": 200,
+          "event": 35,
+          "acquisitionCode": null,
+          "acquired": true,
+          "sha256": "8a2b885b09128a179b2a1a99110dafdd3a988382e2f5e48756da56ec4a6f35f7",
+          "bytes": 334,
+          "proof": "browser-source-digest",
+          "outputId": "2c3fbcfc-a54c-4982-ab55-13849f4a8199-1",
+          "deliveryStage": "delivery",
+          "independent": true,
+          "durationMs": 3767
+        }
+      ],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "verified",
+          "attempts": [
+            "f46b552dc3204086bad901088a418f5f"
+          ],
+          "initial": {
+            "id": "b918896504159380bdaf3102c5a28a26ad8c819f17de8386b198639aa6a0d1b7",
+            "displayed": {
+              "status": "observed",
+              "correlation": "b918896504159380bdaf3102c5a28a26ad8c819f17de8386b198639aa6a0d1b7",
+              "url": "http://images.test:18421/picture.png",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+              "url": "http://page.test:18421/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "reason": null
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "verified",
+          "attempts": [
+            "886c9e7e58334ba480710c0dde4f63f3"
+          ],
+          "initial": {
+            "id": "1528a901fbce294d4f0f205e3748a2be0406551ac638716752aa3a71f3c7a693",
+            "displayed": {
+              "status": "observed",
+              "correlation": "1528a901fbce294d4f0f205e3748a2be0406551ac638716752aa3a71f3c7a693",
+              "url": "http://images.test:18421/redirect",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+              "url": "http://page.test:18421/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "reason": null
+        }
+      ],
+      "route": "redown",
+      "actualTop": {
+        "status": "observed",
+        "correlation": "6212c8a03211525283da8f70de05c56680eba17ae345c97b86bffd3bb02e196c",
+        "url": "http://page.test:18421/",
+        "redacted": false
+      },
+      "totals": {
+        "planned": 2,
+        "attempted": 2,
+        "verified": 2,
+        "attemptedSlots": 2,
+        "unattempted": 0,
+        "failedSlots": 0,
+        "receiptComplete": 2,
+        "independent": 2,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 0,
+        "untested": 0,
+        "incomplete": 0,
+        "completion": 1.0,
+        "rightClickFirst": {
+          "attempted": 2,
+          "acquisition": 1.0,
+          "delivery": 1.0
+        },
+        "rightClickAll": {
+          "attempted": 2,
+          "acquisition": 1.0,
+          "delivery": 1.0
+        }
+      }
+    },
+    {
+      "group": 2,
+      "campaign": "U002",
+      "provider": "local",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+          "url": "http://page.test:18423/",
+          "redacted": false
+        }
+      },
+      "restoration": "verified",
+      "attempts": [
+        {
+          "schema": "image-attempt/1",
+          "id": "33df71a0e0a74bb6b7d49de6d4a3e212",
+          "action": "right-click",
+          "slot": 1,
+          "ordinal": 1,
+          "image": {
+            "id": "e4251fd7991350f2cc0ee77b7a2f1a3ecde402bda3cc81603f74cb2df048bd7a",
+            "displayed": {
+              "status": "observed",
+              "correlation": "e4251fd7991350f2cc0ee77b7a2f1a3ecde402bda3cc81603f74cb2df048bd7a",
+              "url": "http://images.test:18423/deny.png",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+              "url": "http://page.test:18423/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "state": "failed",
+          "recorder": "matched",
+          "mechanism": "extension-fetch",
+          "point": [
+            162,
+            205
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "route": "general",
+          "started": "2026-12-16T23:33:25.102498+00:00",
+          "operationId": "8631a36c-3667-4713-a596-531d4a21a9f6",
+          "gestureId": "3dbbb05b-2004-42e8-b5fc-41504da17b1b",
+          "journal": "rejected",
+          "code": "SOURCE_HTTP_ERROR",
+          "stage": "headers",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "observed",
+              "url": "http://images.test:18423/deny.png",
+              "redacted": false,
+              "correlation": "c1b726c3"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "frameUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "finalUrl": {
+              "status": "observed",
+              "url": "http://images.test:18423/deny.png",
+              "redacted": false,
+              "correlation": "c1b726c3"
+            },
+            "redirects": []
+          },
+          "sourceKind": "image",
+          "http": 403,
+          "event": 65,
+          "acquisitionCode": "SOURCE_HTTP_ERROR",
+          "acquired": false,
+          "sourceRejected": true,
+          "durationMs": 4608,
+          "consecutive": 1
+        },
+        {
+          "schema": "image-attempt/1",
+          "id": "fc38d988d384460b9a0fc5ca25b60d44",
+          "action": "right-click",
+          "slot": 1,
+          "ordinal": 2,
+          "image": {
+            "id": "fcfdee5031d9d3b74794ccf70c08b5ec01bc9134053446d9412dbb30f437cc0d",
+            "displayed": {
+              "status": "observed",
+              "correlation": "fcfdee5031d9d3b74794ccf70c08b5ec01bc9134053446d9412dbb30f437cc0d",
+              "url": "http://images.test:18423/picture.jpg",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+              "url": "http://page.test:18423/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "state": "verified",
+          "recorder": "matched",
+          "mechanism": "extension-fetch",
+          "point": [
+            762,
+            205
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "route": "general",
+          "started": "2026-12-16T23:33:30.310397+00:00",
+          "operationId": "32519f07-6ac1-4329-a4ba-b0e5893091c6",
+          "gestureId": "ad76ba53-9e88-451c-bd48-d2ec6df8aab5",
+          "journal": "complete",
+          "code": null,
+          "stage": "acquired",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "observed",
+              "url": "http://images.test:18423/picture.jpg",
+              "redacted": false,
+              "correlation": "a2b6c21b"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "frameUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "finalUrl": {
+              "status": "observed",
+              "url": "http://images.test:18423/picture.jpg",
+              "redacted": false,
+              "correlation": "a2b6c21b"
+            },
+            "redirects": []
+          },
+          "sourceKind": "image",
+          "http": 200,
+          "event": 77,
+          "acquisitionCode": null,
+          "acquired": true,
+          "sha256": "0af299be18fa70a5e83a840524efa568760dc0bff0106af04ed33a818a4d456f",
+          "bytes": 1504,
+          "proof": "browser-source-digest",
+          "outputId": "32519f07-6ac1-4329-a4ba-b0e5893091c6-1",
+          "deliveryStage": "delivery",
+          "independent": true,
+          "durationMs": 4785
+        },
+        {
+          "schema": "image-attempt/1",
+          "id": "9a8a64de000444c096709303568f8a33",
+          "action": "right-click",
+          "slot": 2,
+          "ordinal": 1,
+          "image": {
+            "id": "65f8fd7b87923f086c41231ba1a625237132b577b6aa2cb431ec54c95978a2ec",
+            "displayed": {
+              "status": "observed",
+              "correlation": "65f8fd7b87923f086c41231ba1a625237132b577b6aa2cb431ec54c95978a2ec",
+              "url": "http://images.test:18423/redirect",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+              "url": "http://page.test:18423/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "state": "verified",
+          "recorder": "matched",
+          "mechanism": "extension-fetch",
+          "point": [
+            462,
+            205
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "route": "general",
+          "started": "2026-12-16T23:33:37.582102+00:00",
+          "operationId": "053e286f-df84-48fd-bcdf-d4c98ca90c33",
+          "gestureId": "b605a9a8-f9b0-4aed-8429-8323a8ece3db",
+          "journal": "complete",
+          "code": null,
+          "stage": "acquired",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "observed",
+              "url": "http://images.test:18423/redirect",
+              "redacted": false,
+              "correlation": "b844d78"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "frameUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "finalUrl": {
+              "status": "observed",
+              "url": "http://images.test:18423/picture.webp",
+              "redacted": false,
+              "correlation": "f1d81236"
+            },
+            "redirects": [
+              {
+                "status": "observed",
+                "url": "http://images.test:18423/picture.webp",
+                "redacted": false,
+                "correlation": "f1d81236"
+              }
+            ]
+          },
+          "sourceKind": "image",
+          "http": 200,
+          "event": 105,
+          "acquisitionCode": null,
+          "acquired": true,
+          "sha256": "8a2b885b09128a179b2a1a99110dafdd3a988382e2f5e48756da56ec4a6f35f7",
+          "bytes": 334,
+          "proof": "browser-source-digest",
+          "outputId": "053e286f-df84-48fd-bcdf-d4c98ca90c33-1",
+          "deliveryStage": "delivery",
+          "independent": true,
+          "durationMs": 6121
+        },
+        {
+          "schema": "image-attempt/1",
+          "id": "b7c1f8d68662483c94fa5f81ed6f53fb",
+          "action": "screenshot",
+          "slot": 1,
+          "ordinal": 1,
+          "image": {
+            "id": "e4251fd7991350f2cc0ee77b7a2f1a3ecde402bda3cc81603f74cb2df048bd7a",
+            "displayed": {
+              "status": "observed",
+              "correlation": "e4251fd7991350f2cc0ee77b7a2f1a3ecde402bda3cc81603f74cb2df048bd7a",
+              "url": "http://images.test:18423/deny.png",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+              "url": "http://page.test:18423/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "state": "verified",
+          "recorder": "matched",
+          "mechanism": "visible-tab",
+          "point": [
+            162,
+            205
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "route": "general",
+          "started": "2026-12-16T23:33:40.312535+00:00",
+          "operationId": "880cd5a6-c26f-4566-a21b-9eb6b67d012f",
+          "gestureId": "73c5ddac-0106-4b47-b8be-51bf9705922b",
+          "journal": "complete",
+          "code": null,
+          "stage": "screenshot.capture.alt-q",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "unavailable"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "frameUrl": {
+              "status": "unavailable"
+            },
+            "finalUrl": {
+              "status": "unavailable"
+            },
+            "redirects": []
+          },
+          "sourceKind": "document",
+          "http": null,
+          "event": 131,
+          "acquisitionCode": null,
+          "acquired": null,
+          "sha256": "ef2057986fc6085f46c751dcc08d7405345e9e5ab850f7b5e6ccc628f390be26",
+          "bytes": 19205,
+          "proof": "browser-source-truncated-prefix",
+          "outputId": "880cd5a6-c26f-4566-a21b-9eb6b67d012f-1",
+          "deliveryStage": "delivery",
+          "dimensions": [
+            1342,
+            809
+          ],
+          "independent": true,
+          "durationMs": 2091
+        },
+        {
+          "schema": "image-attempt/1",
+          "id": "541dc2ec9191441389aee0eb06ea6e00",
+          "action": "screenshot",
+          "slot": 2,
+          "ordinal": 1,
+          "image": {
+            "id": "fcfdee5031d9d3b74794ccf70c08b5ec01bc9134053446d9412dbb30f437cc0d",
+            "displayed": {
+              "status": "observed",
+              "correlation": "fcfdee5031d9d3b74794ccf70c08b5ec01bc9134053446d9412dbb30f437cc0d",
+              "url": "http://images.test:18423/picture.jpg",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+              "url": "http://page.test:18423/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "state": "verified",
+          "recorder": "matched",
+          "mechanism": "visible-tab",
+          "point": [
+            762,
+            205
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+            "url": "http://page.test:18423/",
+            "redacted": false
+          },
+          "route": "general",
+          "started": "2026-12-16T23:33:42.400712+00:00",
+          "operationId": "0459db4b-97c8-4431-960d-b07d08a86f58",
+          "gestureId": "7e7428dd-d786-4e3d-9886-deec41b975b1",
+          "journal": "complete",
+          "code": null,
+          "stage": "screenshot.capture.alt-q",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "unavailable"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "http://page.test:18423/",
+              "redacted": false,
+              "correlation": "b3ece2b9"
+            },
+            "frameUrl": {
+              "status": "unavailable"
+            },
+            "finalUrl": {
+              "status": "unavailable"
+            },
+            "redirects": []
+          },
+          "sourceKind": "document",
+          "http": null,
+          "event": 164,
+          "acquisitionCode": null,
+          "acquired": null,
+          "sha256": "ef2057986fc6085f46c751dcc08d7405345e9e5ab850f7b5e6ccc628f390be26",
+          "bytes": 19205,
+          "proof": "browser-source-truncated-prefix",
+          "outputId": "0459db4b-97c8-4431-960d-b07d08a86f58-1",
+          "deliveryStage": "delivery",
+          "dimensions": [
+            1342,
+            809
+          ],
+          "independent": true,
+          "durationMs": 2091
+        }
+      ],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "verified",
+          "attempts": [
+            "33df71a0e0a74bb6b7d49de6d4a3e212",
+            "fc38d988d384460b9a0fc5ca25b60d44"
+          ],
+          "initial": {
+            "id": "e4251fd7991350f2cc0ee77b7a2f1a3ecde402bda3cc81603f74cb2df048bd7a",
+            "displayed": {
+              "status": "observed",
+              "correlation": "e4251fd7991350f2cc0ee77b7a2f1a3ecde402bda3cc81603f74cb2df048bd7a",
+              "url": "http://images.test:18423/deny.png",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+              "url": "http://page.test:18423/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "reason": null
+        },
+        {
+          "action": "right-click",
+          "index": 2,
+          "state": "verified",
+          "attempts": [
+            "9a8a64de000444c096709303568f8a33"
+          ],
+          "initial": {
+            "id": "fcfdee5031d9d3b74794ccf70c08b5ec01bc9134053446d9412dbb30f437cc0d",
+            "displayed": {
+              "status": "observed",
+              "correlation": "fcfdee5031d9d3b74794ccf70c08b5ec01bc9134053446d9412dbb30f437cc0d",
+              "url": "http://images.test:18423/picture.jpg",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+              "url": "http://page.test:18423/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "reason": null
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "verified",
+          "attempts": [
+            "b7c1f8d68662483c94fa5f81ed6f53fb"
+          ],
+          "initial": {
+            "id": "e4251fd7991350f2cc0ee77b7a2f1a3ecde402bda3cc81603f74cb2df048bd7a",
+            "displayed": {
+              "status": "observed",
+              "correlation": "e4251fd7991350f2cc0ee77b7a2f1a3ecde402bda3cc81603f74cb2df048bd7a",
+              "url": "http://images.test:18423/deny.png",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+              "url": "http://page.test:18423/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "reason": null
+        },
+        {
+          "action": "screenshot",
+          "index": 2,
+          "state": "verified",
+          "attempts": [
+            "541dc2ec9191441389aee0eb06ea6e00"
+          ],
+          "initial": {
+            "id": "fcfdee5031d9d3b74794ccf70c08b5ec01bc9134053446d9412dbb30f437cc0d",
+            "displayed": {
+              "status": "observed",
+              "correlation": "fcfdee5031d9d3b74794ccf70c08b5ec01bc9134053446d9412dbb30f437cc0d",
+              "url": "http://images.test:18423/picture.jpg",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+              "url": "http://page.test:18423/",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "reason": null
+        }
+      ],
+      "route": "general",
+      "actualTop": {
+        "status": "observed",
+        "correlation": "7690f243d7a32b649040dca9a5a79cbccce038438655093cd87cf37364f0bbf2",
+        "url": "http://page.test:18423/",
+        "redacted": false
+      },
+      "totals": {
+        "planned": 4,
+        "attempted": 5,
+        "verified": 4,
+        "attemptedSlots": 4,
+        "unattempted": 0,
+        "failedSlots": 0,
+        "receiptComplete": 4,
+        "independent": 4,
+        "failedAttempts": 1,
+        "rejectedSources": 1,
+        "replacements": 1,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 0,
+        "untested": 0,
+        "incomplete": 0,
+        "completion": 1.0,
+        "rightClickFirst": {
+          "attempted": 2,
+          "acquisition": 0.5,
+          "delivery": 0.5
+        },
+        "rightClickAll": {
+          "attempted": 3,
+          "acquisition": 0.6666666666666666,
+          "delivery": 0.6666666666666666
+        }
+      }
+    },
+    {
+      "group": 3,
+      "campaign": "U003",
+      "provider": "local",
+      "site": {
+        "version": 1,
+        "mode": "web",
+        "requested": {
+          "status": "observed",
+          "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+          "url": "https://go.dev/blog/gopher",
+          "redacted": false
+        }
+      },
+      "restoration": "unchanged",
+      "attempts": [
+        {
+          "schema": "image-attempt/1",
+          "id": "ee6cb6b34b6a44a4900c1fef7b68cda0",
+          "action": "right-click",
+          "slot": 1,
+          "ordinal": 1,
+          "image": {
+            "id": "44e4e6de1ec9a038bfdc7f761cade922409c5ad79d465e8d8d30ca33b2788646",
+            "displayed": {
+              "status": "observed",
+              "correlation": "44e4e6de1ec9a038bfdc7f761cade922409c5ad79d465e8d8d30ca33b2788646",
+              "url": "https://go.dev/blog/gopher/header.jpg",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+              "url": "https://go.dev/blog/gopher",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+            "url": "https://go.dev/blog/gopher",
+            "redacted": false
+          },
+          "state": "verified",
+          "recorder": "matched",
+          "mechanism": "extension-fetch",
+          "point": [
+            572,
+            448
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+            "url": "https://go.dev/blog/gopher",
+            "redacted": false
+          },
+          "route": "redown",
+          "started": "2026-12-16T23:33:48.198197+00:00",
+          "operationId": "4c689e1d-2418-4025-a28e-24e60a35a3a7",
+          "gestureId": "9bc22801-bad0-4648-9162-6f0c2761d10d",
+          "journal": "complete",
+          "code": null,
+          "stage": "acquired",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "observed",
+              "url": "https://go.dev/blog/gopher/header.jpg",
+              "redacted": false,
+              "correlation": "29d605a7"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "https://go.dev/blog/gopher",
+              "redacted": false,
+              "correlation": "14434742"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "https://go.dev/blog/gopher",
+              "redacted": false,
+              "correlation": "14434742"
+            },
+            "frameUrl": {
+              "status": "observed",
+              "url": "https://go.dev/blog/gopher",
+              "redacted": false,
+              "correlation": "14434742"
+            },
+            "finalUrl": {
+              "status": "observed",
+              "url": "https://go.dev/blog/gopher/header.jpg",
+              "redacted": false,
+              "correlation": "29d605a7"
+            },
+            "redirects": []
+          },
+          "sourceKind": "image",
+          "http": 200,
+          "event": 204,
+          "acquisitionCode": null,
+          "acquired": true,
+          "sha256": "1672e0d50ab773c93301a929c2c824a9c2f6e2f6f155f45f8044b9af8b436e0d",
+          "bytes": 35704,
+          "proof": "browser-source-truncated-prefix",
+          "outputId": "4c689e1d-2418-4025-a28e-24e60a35a3a7-1",
+          "deliveryStage": "delivery",
+          "independent": true,
+          "durationMs": 3687
+        },
+        {
+          "schema": "image-attempt/1",
+          "id": "47152e496d6a48b1b405d05cbadcbde9",
+          "action": "screenshot",
+          "slot": 1,
+          "ordinal": 1,
+          "image": {
+            "id": "44e4e6de1ec9a038bfdc7f761cade922409c5ad79d465e8d8d30ca33b2788646",
+            "displayed": {
+              "status": "observed",
+              "correlation": "44e4e6de1ec9a038bfdc7f761cade922409c5ad79d465e8d8d30ca33b2788646",
+              "url": "https://go.dev/blog/gopher/header.jpg",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+              "url": "https://go.dev/blog/gopher",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "requested": {
+            "status": "observed",
+            "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+            "url": "https://go.dev/blog/gopher",
+            "redacted": false
+          },
+          "state": "verified",
+          "recorder": "matched",
+          "mechanism": "visible-tab",
+          "point": [
+            572,
+            448
+          ],
+          "actualTop": {
+            "status": "observed",
+            "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+            "url": "https://go.dev/blog/gopher",
+            "redacted": false
+          },
+          "route": "redown",
+          "started": "2026-12-16T23:33:53.768542+00:00",
+          "operationId": "f12d6caf-503c-40d2-8122-f7b16172a3bd",
+          "gestureId": "cff0a498-319b-4f90-9a80-4408f19f1adf",
+          "journal": "complete",
+          "code": null,
+          "stage": "screenshot.capture.alt-q",
+          "provenance": {
+            "version": 1,
+            "sourceUrl": {
+              "status": "unavailable"
+            },
+            "hostUrl": {
+              "status": "observed",
+              "url": "https://go.dev/blog/gopher",
+              "redacted": false,
+              "correlation": "14434742"
+            },
+            "topUrl": {
+              "status": "observed",
+              "url": "https://go.dev/blog/gopher",
+              "redacted": false,
+              "correlation": "14434742"
+            },
+            "frameUrl": {
+              "status": "unavailable"
+            },
+            "finalUrl": {
+              "status": "unavailable"
+            },
+            "redirects": []
+          },
+          "sourceKind": "document",
+          "http": null,
+          "event": 227,
+          "acquisitionCode": null,
+          "acquired": null,
+          "sha256": "164f51d7f065d6eee7971a04bf7774e02bcff7f4317ec3add356a586bd05a101",
+          "bytes": 233748,
+          "proof": "browser-source-truncated-prefix",
+          "outputId": "f12d6caf-503c-40d2-8122-f7b16172a3bd-1",
+          "deliveryStage": "delivery",
+          "dimensions": [
+            1342,
+            809
+          ],
+          "independent": true,
+          "durationMs": 5261
+        }
+      ],
+      "slots": [
+        {
+          "action": "right-click",
+          "index": 1,
+          "state": "verified",
+          "attempts": [
+            "ee6cb6b34b6a44a4900c1fef7b68cda0"
+          ],
+          "initial": {
+            "id": "44e4e6de1ec9a038bfdc7f761cade922409c5ad79d465e8d8d30ca33b2788646",
+            "displayed": {
+              "status": "observed",
+              "correlation": "44e4e6de1ec9a038bfdc7f761cade922409c5ad79d465e8d8d30ca33b2788646",
+              "url": "https://go.dev/blog/gopher/header.jpg",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+              "url": "https://go.dev/blog/gopher",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "reason": null
+        },
+        {
+          "action": "screenshot",
+          "index": 1,
+          "state": "verified",
+          "attempts": [
+            "47152e496d6a48b1b405d05cbadcbde9"
+          ],
+          "initial": {
+            "id": "44e4e6de1ec9a038bfdc7f761cade922409c5ad79d465e8d8d30ca33b2788646",
+            "displayed": {
+              "status": "observed",
+              "correlation": "44e4e6de1ec9a038bfdc7f761cade922409c5ad79d465e8d8d30ca33b2788646",
+              "url": "https://go.dev/blog/gopher/header.jpg",
+              "redacted": false
+            },
+            "host": {
+              "status": "observed",
+              "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+              "url": "https://go.dev/blog/gopher",
+              "redacted": false
+            },
+            "frame": {
+              "status": "unavailable"
+            }
+          },
+          "reason": null
+        }
+      ],
+      "route": "redown",
+      "actualTop": {
+        "status": "observed",
+        "correlation": "01331015d76273b0fbf597c8986566b6184568f429adb3197a2820544c465631",
+        "url": "https://go.dev/blog/gopher",
+        "redacted": false
+      },
+      "totals": {
+        "planned": 2,
+        "attempted": 2,
+        "verified": 2,
+        "attemptedSlots": 2,
+        "unattempted": 0,
+        "failedSlots": 0,
+        "receiptComplete": 2,
+        "independent": 2,
+        "failedAttempts": 0,
+        "rejectedSources": 0,
+        "replacements": 0,
+        "uncertain": 0,
+        "blocked": 0,
+        "skipped": 0,
+        "untested": 0,
+        "incomplete": 0,
+        "completion": 1.0,
+        "rightClickFirst": {
+          "attempted": 1,
+          "acquisition": 1.0,
+          "delivery": 1.0
+        },
+        "rightClickAll": {
+          "attempted": 1,
+          "acquisition": 1.0,
+          "delivery": 1.0
+        }
+      }
+    }
+  ],
+  "kitSource": "b42a07e2504204685b17f40f78563e5028f88a4d",
+  "source": "415ef101e84c47df41000b7f2c790821b90c57d9",
+  "buildHash": "5e2493a5c82e2c4e61ed1fdf183b60177885dbb8f015a0a887ff234b93a7eb8e",
+  "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+  "chrome": "159.0.8154.107",
+  "installedVerified": true,
+  "readyRoutes": [
+    "general",
+    "redown"
+  ],
+  "providerStates": {
+    "google": "disconnected",
+    "dropbox": "disconnected",
+    "onedrive": "disconnected"
+  },
+  "ended": "2026-12-16T23:33:54.498584+00:00",
+  "totals": {
+    "planned": 8,
+    "attempted": 9,
+    "verified": 8,
+    "attemptedSlots": 8,
+    "unattempted": 0,
+    "failedSlots": 0,
+    "receiptComplete": 8,
+    "independent": 8,
+    "failedAttempts": 1,
+    "rejectedSources": 1,
+    "replacements": 1,
+    "uncertain": 0,
+    "blocked": 0,
+    "skipped": 0,
+    "untested": 0,
+    "incomplete": 0,
+    "completion": 1.0,
+    "rightClickFirst": {
+      "attempted": 5,
+      "acquisition": 0.8,
+      "delivery": 0.8
+    },
+    "rightClickAll": {
+      "attempted": 6,
+      "acquisition": 0.8333333333333334,
+      "delivery": 0.8333333333333334
+    }
+  },
+  "groups": {
+    "1": {
+      "planned": 2,
+      "attempted": 2,
+      "verified": 2,
+      "attemptedSlots": 2,
+      "unattempted": 0,
+      "failedSlots": 0,
+      "receiptComplete": 2,
+      "independent": 2,
+      "failedAttempts": 0,
+      "rejectedSources": 0,
+      "replacements": 0,
+      "uncertain": 0,
+      "blocked": 0,
+      "skipped": 0,
+      "untested": 0,
+      "incomplete": 0,
+      "completion": 1.0,
+      "rightClickFirst": {
+        "attempted": 2,
+        "acquisition": 1.0,
+        "delivery": 1.0
+      },
+      "rightClickAll": {
+        "attempted": 2,
+        "acquisition": 1.0,
+        "delivery": 1.0
+      }
+    },
+    "2": {
+      "planned": 4,
+      "attempted": 5,
+      "verified": 4,
+      "attemptedSlots": 4,
+      "unattempted": 0,
+      "failedSlots": 0,
+      "receiptComplete": 4,
+      "independent": 4,
+      "failedAttempts": 1,
+      "rejectedSources": 1,
+      "replacements": 1,
+      "uncertain": 0,
+      "blocked": 0,
+      "skipped": 0,
+      "untested": 0,
+      "incomplete": 0,
+      "completion": 1.0,
+      "rightClickFirst": {
+        "attempted": 2,
+        "acquisition": 0.5,
+        "delivery": 0.5
+      },
+      "rightClickAll": {
+        "attempted": 3,
+        "acquisition": 0.6666666666666666,
+        "delivery": 0.6666666666666666
+      }
+    },
+    "3": {
+      "planned": 2,
+      "attempted": 2,
+      "verified": 2,
+      "attemptedSlots": 2,
+      "unattempted": 0,
+      "failedSlots": 0,
+      "receiptComplete": 2,
+      "independent": 2,
+      "failedAttempts": 0,
+      "rejectedSources": 0,
+      "replacements": 0,
+      "uncertain": 0,
+      "blocked": 0,
+      "skipped": 0,
+      "untested": 0,
+      "incomplete": 0,
+      "completion": 1.0,
+      "rightClickFirst": {
+        "attempted": 1,
+        "acquisition": 1.0,
+        "delivery": 1.0
+      },
+      "rightClickAll": {
+        "attempted": 1,
+        "acquisition": 1.0,
+        "delivery": 1.0
+      }
+    }
+  }
+}

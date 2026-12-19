@@ -1,0 +1,30 @@
+report 20261214-150933-5414d603 {'valid': True} 6c4cd038b5faf667f8e9b619ecca2ba9a69d44187807a0e8853f5227b017776f
+report 20261214-151131-5fc63c6a {'valid': True} 3686ea3fe28f51a8a129a32355c25bcedce7b580b7a586c6b35ff55bba3199f9
+report 20261214-151449-0d9813b9 {'valid': True} 88975cb8f3234b66f73b2da76e16ea94b24fd4e00db865dc16aa17b2a1483751
+report 20261214-151921-a1374740 {'valid': True} 9c5ff77263b11788586974470f4033ffbb200243020ae28e89485dc80ec25ad9
+report 20261214-152106-5a9f7c8b {'valid': True} a3f9f967334b9e1a5cd79c0a00ea97d98163cbd272547293f4d06d363d00024d
+report 20261214-181559-c65e0869 {'valid': True} d4d4aacfacb3ec4ae514c734bf21baf9af4c7a48266a0c119466da3062b43d09
+report 20261214-181700-6a4d27fc {'valid': True} c0fd07d9d7de70e070f57a468ef1772eb1fb4a1c37b57d1cff3b04da816fa5a8
+report 20261214-181858-d148dc26 {'valid': True} 065abeeac300a671d6d6e584ba3e9f2760500c11a0b3b52ce3b5a15143e88efb
+session controlled redown {'valid': True}
+session controlled-final redown {'valid': True}
+session local-native console {'valid': True}
+session local-native redown {'valid': True}
+session native console {'valid': True}
+session native redown {'valid': True}
+session native-final console {'valid': True}
+session native-final redown {'valid': True}
+session pinned console {'valid': True}
+session pinned redown {'valid': True}
+session restored console {'valid': True}
+session restored redown {'valid': True}
+session screens console {'valid': True}
+session screens redown {'valid': True}
+Private reports, settings, marker and all files unchanged by read-only validation.
+screens screenshot ['general'] bcd6aa40-b5d3-4839-84c0-ae2c74c9d2f0 PNG (1492, 889) 397575 268564abc447eb4d5c671df8aeebf160219f681299a7911e9f0c0ae8e76c4aab
+screens screenshot ['redown'] ced580f2-a39a-4ad4-8364-47f8abe29b3f PNG (1492, 889) 397583 53362204a20f06611e0f7f6fab03ed0f664a66c34789547709df695672daeec9
+native-final original ['general'] d4fd0995-e333-4902-822e-a360943f0900 JPEG (1024, 678) 190262 68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe
+native-final original ['redown'] b26b5dde-9d44-4303-a92d-1f46bb414c1e JPEG (1024, 678) 190262 68c225b497f89d69215f1e0e42a72848ddae88516b5345f0f1968bce0fc51dbe
+native-final thumbnail ['general'] 9cb1ec3f-994e-46eb-bf98-24fe0e07c877 WEBP (340, 225) 7518 26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660
+native-final thumbnail ['redown'] dd2341d8-4630-4b1a-a191-3ace357b2d2d WEBP (340, 225) 7518 26e67359c14685fc90c41ce7ef2d2acb75eadafc4ae43ec1209c981afb39b660
+No outstanding operations. Original native and screenshot selections verified.

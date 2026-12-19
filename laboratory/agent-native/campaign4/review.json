@@ -1,0 +1,52 @@
+{
+  "mechanisms": [
+    {
+      "id": "mechanism:explorer-fresh-split",
+      "path": "src/api/config.mjs",
+      "oldSymbol": "explorerLayout:{split:50,toolbarRows:1}",
+      "newSymbol": "explorerLayout:{split:46,toolbarRows:1}",
+      "oldBehavior": "Missing persisted Explorer geometry gets a 50 percent split.",
+      "newBehavior": "Missing geometry gets a 46 percent split. Existing saved values override the default and the existing validation bounds still apply.",
+      "owner": "productState and applyConfigChanges",
+      "guard": "Merge lexical defaults with cloned persisted preferences before validation.",
+      "links": ["EXPLORER-LAYOUT", "explorer-layout", "cap:explorer-search", "II-EXPLORER"],
+      "next": "Measure installed Shelf geometry and keyboard/drag layout persistence on an isolated profile."
+    },
+    {
+      "id": "mechanism:remotes-optional-lifecycle",
+      "path": "extension/app.mjs",
+      "oldSymbol": "const basicCards=createBasicProviderCards",
+      "newSymbol": "const providerCluddy=createOptionalRemotesPresentation",
+      "oldBehavior": "Remotes renders its Basic provider cards directly.",
+      "newBehavior": "A separate optional loader waits for Remotes and confirmed feedback settings. An epoch fences confirmations from old views and navigation detaches the renderer.",
+      "owner": "Shelf view lifecycle, optional Remotes presentation",
+      "guard": "Animation is contingent on confirmed settings and the original view epoch; failed optional attach does not gate core controls.",
+      "links": ["CLUDDY-RUNTIME", "remotes-optional-ui", "issue:C2C-CLUDDY-BOUNDARY", "II-B06-B07"],
+      "next": "Read separate installed-view geometry, preferred reduced motion and first-cue observer."
+    },
+    {
+      "id": "mechanism:history-portrait-ratio",
+      "path": "extension/saved-media-player.mjs",
+      "oldSymbol": "media.addEventListener('loadedmetadata'",
+      "newSymbol": "root.style.setProperty('--portrait-ratio'",
+      "oldBehavior": "The active media metadata callback dismissed loading with no portrait ratio adjustment.",
+      "newBehavior": "For current video with navigation and positive portrait width, the metadata listener marks the element and sets its intrinsic ratio before dismissing loading.",
+      "owner": "createSavedMediaPlayer",
+      "guard": "stillCurrent() and video && navigation && 0 < videoWidth < videoHeight.",
+      "links": ["HISTORY-PREVIEW", "media-ranges", "II-EXPLORER"],
+      "next": "The media-ranges fixture covers byte identity. Independently test actual compact portrait layout in installed Chrome."
+    },
+    {
+      "id": "mechanism:manifest-replace-argument",
+      "path": "src/api/service.mjs",
+      "oldSymbol": "previewMenuManifest:['configure',obj({json:",
+      "newSymbol": "multiline:true},replaceDraftId:str",
+      "oldBehavior": "Preview accepted JSON alone in its closed input shape.",
+      "newBehavior": "Preview accepts an optional named replacement draft in its closed input shape. The Manifest service makes the downstream release and authority decision.",
+      "owner": "manifestDefinitions, createManifestService",
+      "guard": "API configure route validates the requested draft identifier format, service owns matching and permission.",
+      "links": ["MANIFEST-DRAFT", "manifest-cohort", "issue:C2C-MANIFEST-PLAN", "II-B03-B04"],
+      "next": "Exercise replaced-draft identity across multiple trusted hosts with independent durable state readback."
+    }
+  ]
+}

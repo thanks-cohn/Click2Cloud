@@ -1,0 +1,39 @@
+{
+  "baseline": false,
+  "installed": false,
+  "checks": {
+    "notificationMasterCount": 1,
+    "shelfNotifications": "Saved inheritance and explicit ON/OFF; active dismissal, deduplication, provider authorization, screenshot opt-out, one-shots and isolated sample",
+    "pager": {
+      "visible": true,
+      "pointer": "auto",
+      "dock": "manage-slot",
+      "page": 1,
+      "total": "/ 4",
+      "printedTotal": "\"OF 4\""
+    },
+    "paginationSizes": [
+      25,
+      25,
+      25,
+      8
+    ],
+    "filenameMatches": "28 results",
+    "pagerThemes": [],
+    "coldPreferences": "Failed cold read left One-shot state untouched and mounted no popup; Settings retry confirmed saved OFF and retired both occurrences",
+    "stillRequests": []
+  },
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "build": {
+    "extensionVersion": "3.35.9",
+    "productVersion": "1.0.9",
+    "releaseStage": "Alpha 1",
+    "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+    "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "result": "PASS"
+}

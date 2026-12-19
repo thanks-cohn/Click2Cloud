@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: Screenshot S02–S09/C08–C10 dispatch preserves independent IDs, frozen plans, zero match, and tab-race protection
+ok 1 - Screenshot S02–S09/C08–C10 dispatch preserves independent IDs, frozen plans, zero match, and tab-race protection
+  ---
+  duration_ms: 76.957552
+  type: 'test'
+  ...
+# Subtest: Both browser commands dispatch one capture to their matching saved rule
+ok 2 - Both browser commands dispatch one capture to their matching saved rule
+  ---
+  duration_ms: 19.812352
+  type: 'test'
+  ...
+# Subtest: committed cloud after remote authorization loss never invokes Local delivery
+ok 3 - committed cloud after remote authorization loss never invokes Local delivery
+  ---
+  duration_ms: 3.079592
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177.751875

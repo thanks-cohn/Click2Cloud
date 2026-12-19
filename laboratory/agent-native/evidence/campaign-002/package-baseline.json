@@ -1,0 +1,57 @@
+{
+  "baseline": {
+    "apiRegistry": {
+      "methods": 82,
+      "version": "3+1.1"
+    },
+    "build": {
+      "apiVersion": "3+1.1",
+      "extensionVersion": "3.35.9",
+      "productVersion": "1.0.9",
+      "releaseStage": "Alpha 1",
+      "remoteProtocol": "click2cloud-remote-2",
+      "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+    },
+    "errors": [],
+    "manifest": {
+      "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+      "version": "3.35.9",
+      "version_name": "1.0.9"
+    },
+    "members": 306,
+    "normalizedTreeSha256": "35a2456aa47d2eb290f2afc11f693d0f192dec4f027051e6d47b3f92367f98f9",
+    "packageTreeSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392"
+  },
+  "candidate": {
+    "apiRegistry": {
+      "methods": 82,
+      "version": "3+1.1"
+    },
+    "build": {
+      "apiVersion": "3+1.1",
+      "extensionVersion": "3.35.9",
+      "productVersion": "1.0.9",
+      "releaseStage": "Alpha 1",
+      "remoteProtocol": "click2cloud-remote-2",
+      "revision": "348cac0326c4099a95f5f437772bc1de0db89fc1",
+      "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+    },
+    "errors": [],
+    "manifest": {
+      "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+      "version": "3.35.9",
+      "version_name": "1.0.9"
+    },
+    "members": 306,
+    "normalizedTreeSha256": "35a2456aa47d2eb290f2afc11f693d0f192dec4f027051e6d47b3f92367f98f9",
+    "packageTreeSha256": "c2eff4c410945c5ea09cc7a68652626887d4f8b46998d0520e1c4c9592de74b4"
+  },
+  "expectedMembers": 306,
+  "normalizedByteDifferences": [],
+  "schemaVersion": 1,
+  "status": "PASS",
+  "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271"
+}

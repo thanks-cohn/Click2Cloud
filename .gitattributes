@@ -5,6 +5,7 @@
 /src/**/*.json text eol=lf
 /src/**/*.html text eol=lf
 /src/**/*.css text eol=lf
+/src/explorer/vendor/pdfjs/LICENSE text eol=lf
 /extension/**/*.mjs text eol=lf
 /extension/**/*.js text eol=lf
 /extension/**/*.json text eol=lf
@@ -17,3 +18,10 @@
 /right2cloud-module/src/**/*.css text eol=lf
 # Never apply newline transformations to fingerprinted binary assets.
 *.png -text
+/tests/fixtures/campaign-007-encrypted.pdf binary
+
+# Published package receipts and member lists are fingerprinted as LF text.
+/laboratory/agent-native/evidence/campaign-iii/package.json text eol=lf
+/laboratory/agent-native/evidence/campaign-iii/package-members.sha256 text eol=lf
+/laboratory/agent-native/evidence/campaign-iv/package.json text eol=lf
+/laboratory/agent-native/evidence/campaign-iv/package-members.sha256 text eol=lf

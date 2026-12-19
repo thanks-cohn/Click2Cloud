@@ -1,0 +1,9 @@
+{
+  "baseline": false,
+  "installed": true,
+  "checks": {},
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "result": "FAIL",
+  "failure": "page.goto: net::ERR_BLOCKED_BY_CLIENT at chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html\nCall log:\n\u001b[2m  - navigating to \"chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html\", waiting until \"load\"\u001b[22m\n\n    at /workspace/scratch/campaign-006/candidate/scripts/test-graft-2-browser.mjs:84:13"
+}

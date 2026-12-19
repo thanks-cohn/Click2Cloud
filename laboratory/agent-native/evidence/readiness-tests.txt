@@ -1,0 +1,12 @@
+test_complete_evidence_without_owner_cannot_pass (__main__.ReadinessTests.test_complete_evidence_without_owner_cannot_pass) ... ok
+test_contradictory_duplicate_and_retry_laundering (__main__.ReadinessTests.test_contradictory_duplicate_and_retry_laundering) ... ok
+test_gap_and_stale_evidence_are_not_coverage (__main__.ReadinessTests.test_gap_and_stale_evidence_are_not_coverage) ... ok
+test_owner_exception_never_passes_required_cell (__main__.ReadinessTests.test_owner_exception_never_passes_required_cell) ... ok
+test_separate_acceptance_and_authorization (__main__.ReadinessTests.test_separate_acceptance_and_authorization) ... ok
+test_unpinned_attestation_and_wrong_artifact_fail (__main__.ReadinessTests.test_unpinned_attestation_and_wrong_artifact_fail) ... ok
+test_wrong_scope_and_policy_change (__main__.ReadinessTests.test_wrong_scope_and_policy_change) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.010s
+
+OK

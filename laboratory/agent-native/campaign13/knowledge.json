@@ -1,0 +1,8084 @@
+{
+ "schemaVersion": 1,
+ "version": "0.1.20",
+ "extension": "0.1.17",
+ "requirements": [
+  {
+   "section": 1,
+   "sources": [
+    "photos.py",
+    "pin14.py",
+    "photo-v2.json"
+   ],
+   "owner": "verify / inventory",
+   "test": "render14.py",
+   "evidence": "AUDIT.md",
+   "open": "Live Pages raw bytes and upstream JPEG remain blocked."
+  },
+  {
+   "section": 2,
+   "sources": [
+    "windows14.py",
+    "vision.py"
+   ],
+   "owner": "Observer / Physical",
+   "test": "render14.py",
+   "evidence": "AUDIT.md",
+   "open": "UIA and real menu behavior need Windows."
+  },
+  {
+   "section": 3,
+   "sources": [
+    "acquire.py",
+    "research.py",
+    "launcher.py"
+   ],
+   "owner": "Operator.step / capture",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Two physical photos, four routes and variant runs open."
+  },
+  {
+   "section": 4,
+   "sources": [
+    "photos.py",
+    "witness.py"
+   ],
+   "owner": "score / reconcile",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "No independent semantic observer or field readback."
+  },
+  {
+   "section": 5,
+   "sources": [
+    "acquire.py",
+    "daily14.py",
+    "acquisition.schema.json"
+   ],
+   "owner": "run / validate",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "4 GB resource usage and multi-day growth unmeasured."
+  },
+  {
+   "section": 6,
+   "sources": [
+    "package14.py",
+    "launch.cmd"
+   ],
+   "owner": "build / launcher",
+   "test": "gui-check.py",
+   "evidence": "AUDIT.md",
+   "open": "Windows install and actual input open."
+  },
+  {
+   "section": 7,
+   "sources": [
+    "plan14.py",
+    "coverage.tsv",
+    "daily14.py"
+   ],
+   "owner": "plan / merge",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "No completed physical streak. Operator, fault and stress sessions separate."
+  },
+  {
+   "section": 8,
+   "sources": [
+    "routes.py",
+    "windows14.py"
+   ],
+   "owner": "Transitions.apply / Physical.toggle",
+   "test": "shelf-check.mjs",
+   "evidence": "AUDIT.md",
+   "open": "Live readback and restoration unqualified."
+  },
+  {
+   "section": 9,
+   "sources": [
+    "launcher.py",
+    "acquire.py"
+   ],
+   "owner": "Launcher.setup / Operator.start",
+   "test": "gui-check.py",
+   "evidence": "AUDIT.md",
+   "open": "Per-profile physical confirmation required."
+  },
+  {
+   "section": 10,
+   "sources": [
+    "routes.py",
+    "windows14.py"
+   ],
+   "owner": "observed_choices / settlement",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "No retry on indeterminate Shelf transactions."
+  },
+  {
+   "section": 11,
+   "sources": [
+    "routes.py",
+    "witness.py"
+   ],
+   "owner": "Transitions.ready / Drive.preflight",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Owner coordination of exclusive test accounts and time slots."
+  },
+  {
+   "section": 12,
+   "sources": [
+    "plan14.py",
+    "routes.py"
+   ],
+   "owner": "timing / duration",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Owner must approve larger resource budgets."
+  },
+  {
+   "section": 13,
+   "sources": [
+    "acquire.py",
+    "windows14.py"
+   ],
+   "owner": "durable / restore / native_photo",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Cross-origin Chrome acceptance, custom policies and restart proof open."
+  },
+  {
+   "section": 14,
+   "sources": [
+    "routes.py",
+    "witness.py",
+    "drive.py"
+   ],
+   "owner": "Witness / correlate",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Operator grant only. Actual visibility and renewal unqualified."
+  },
+  {
+   "section": 15,
+   "sources": [
+    "knowledge.py",
+    "coverage.tsv"
+   ],
+   "owner": "inventory / lookup",
+   "test": "gui-check.py",
+   "evidence": "AUDIT.md",
+   "open": "Live evidence and opaque Chrome behavior remain open."
+  },
+  {
+   "section": 16,
+   "sources": [
+    "routes.py",
+    "../../../redown-mini/src/portable.mjs"
+   ],
+   "owner": "localDownloads / inspectManifest",
+   "test": "manifest14.test.mjs",
+   "evidence": "AUDIT.md",
+   "open": "Custom routes inactive. No provider expansion."
+  },
+  {
+   "section": 17,
+   "sources": [
+    "acquire.py",
+    "../../../redown-mini/src/config.mjs"
+   ],
+   "owner": "Operator.restore / applyAction",
+   "test": "manifest14.test.mjs",
+   "evidence": "AUDIT.md",
+   "open": "Physical destructive tests reserved for disposable profile."
+  }
+ ],
+ "capabilities": {
+  "version": 1,
+  "providers": {
+   "local": {
+    "group": "Local",
+    "witness": "local-sha256",
+    "authorization": "selected Chrome download directory",
+    "readiness": "available and writable",
+    "parent": "canonical subdirectory",
+    "limitations": "no external downloads or junctions"
+   },
+   "onedrive": {
+    "group": "OneDrive",
+    "witness": "extension-history",
+    "authorization": "extension login",
+    "readiness": "connected user, drive and root",
+    "parent": "drive root or managed /redown folder ID",
+    "limitations": "extension readback requires external review"
+   },
+   "dropbox": {
+    "group": "Dropbox",
+    "witness": "extension-history",
+    "authorization": "extension login",
+    "readiness": "connected home, verified destination before commit",
+    "parent": "home namespace or /redown folder ID",
+    "limitations": "external review required"
+   },
+   "google": {
+    "group": "Google Drive",
+    "witness": "drive-v3",
+    "authorization": "extension login, optional independent read-only witness",
+    "readiness": "connected, writable parent, visible probe, exclusive slot",
+    "parent": "verified My Drive root or redown ID",
+    "limitations": "metadata cannot verify pixels"
+   }
+  },
+  "routes": [
+   {
+    "provider": "local",
+    "key": "general",
+    "label": "General Downloads",
+    "subtitle": "Downloads",
+    "parent": "",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "local",
+    "key": "redown",
+    "label": "ReDown Folder",
+    "subtitle": "Downloads/ReDown",
+    "parent": "ReDown",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "google",
+    "key": "general-cloud",
+    "label": "General Cloud",
+    "subtitle": "My Drive",
+    "parent": "root",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "google",
+    "key": "redown-folder",
+    "label": "ReDown Folder",
+    "subtitle": "My Drive/redown",
+    "parent": "folder",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "dropbox",
+    "key": "dropbox-root",
+    "label": "General Cloud",
+    "subtitle": "Dropbox",
+    "parent": "home",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "dropbox",
+    "key": "dropbox-folder",
+    "label": "ReDown Folder",
+    "subtitle": "Dropbox/redown",
+    "parent": "managed",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "onedrive",
+    "key": "onedrive-root",
+    "label": "General Cloud",
+    "subtitle": "OneDrive",
+    "parent": "root",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "onedrive",
+    "key": "onedrive-folder",
+    "label": "ReDown Folder",
+    "subtitle": "OneDrive/redown",
+    "parent": "managed",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "native-source",
+   "tier": "physical Local and controlled transport",
+   "result": "PARTIAL",
+   "test": "source.test.mjs + test_campaigns.py",
+   "evidence": "PARITY.md"
+  },
+  {
+   "id": "A14",
+   "tier": "physical",
+   "result": "BLOCKED",
+   "test": "test_smoke_two_complete",
+   "evidence": "AUDIT.md"
+  }
+ ],
+ "acquired": "2026-12-16",
+ "files": [
+  {
+   "path": "redown-mini/src/api.mjs",
+   "sha256": "2479278685c572722a17bf44822c7f774047c0691ea86404aca3f29abe23659b",
+   "lines": 338,
+   "symbols": {
+    "help": [
+     73
+    ],
+    "invalid": [
+     82
+    ],
+    "object": [
+     86
+    ],
+    "check": [
+     90
+    ],
+    "validateRequest": [
+     99
+    ],
+    "INVALID_REQUEST": [
+     102,
+     106,
+     108,
+     109,
+     112
+    ],
+    "OPERATION_UNSUPPORTED": [
+     104
+    ],
+    "commandRequest": [
+     117
+    ],
+    "COMMAND_SIZE": [
+     118
+    ],
+    "COMMAND_INVALID": [
+     120,
+     123
+    ],
+    "readiness": [
+     127
+    ],
+    "runOffline": [
+     131
+    ],
+    "INSTALLED_OPERATION_REQUIRED": [
+     133
+    ],
+    "createApi": [
+     143
+    ],
+    "OPERATION_UNAVAILABLE": [
+     144
+    ],
+    "prepareDropbox": [
+     152
+    ],
+    "REDOWN_FOLDER_UNVERIFIED": [
+     156,
+     163
+    ],
+    "prepareOneDrive": [
+     159
+    ],
+    "prepareSelectedFolder": [
+     166
+    ],
+    "GOOGLE_FOLDER_UNVERIFIED": [
+     169
+    ],
+    "activation": [
+     172
+    ],
+    "changeConnection": [
+     182
+    ],
+    "GOOGLE_REGISTRATION_REQUIRED": [
+     183
+    ],
+    "CONFIG_REVISION_CHANGED": [
+     233,
+     258
+    ],
+    "DESTINATION_INVALID": [
+     269
+    ],
+    "CONFIG_UNAVAILABLE": [
+     279,
+     286,
+     293
+    ],
+    "COMMAND_UNAVAILABLE": [
+     323
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/browser.mjs",
+   "sha256": "65304e35b765f4e8746ab91c2cdc41086454a7d7e79a84e5ed63cb28e04ec95d",
+   "lines": 157,
+   "symbols": {
+    "activeDocument": [
+     5
+    ],
+    "SCREENSHOT_PAGE_UNSUPPORTED": [
+     11
+    ],
+    "SCREENSHOT_DOCUMENT_CHANGED": [
+     17,
+     42,
+     57
+    ],
+    "watchVisibleDocument": [
+     24
+    ],
+    "capture": [
+     47
+    ],
+    "verify": [
+     54
+    ],
+    "CAPTURE_UNAVAILABLE": [
+     64,
+     65
+    ],
+    "acquire": [
+     75
+    ],
+    "acquireSelected": [
+     79
+    ],
+    "SOURCE_UNSUPPORTED": [
+     80
+    ],
+    "menuId": [
+     92
+    ],
+    "createMenu": [
+     96
+    ],
+    "acknowledge": [
+     101
+    ],
+    "MENU_ACK_TIMEOUT": [
+     103
+    ],
+    "MENU_UNAVAILABLE": [
+     107
+    ],
+    "project": [
+     119
+    ],
+    "create": [
+     128
+    ],
+    "MENU_PARTIAL_ACK": [
+     141
+    ],
+    "topology": [
+     151
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/config.mjs",
+   "sha256": "cc1510fecc9533d769fac89e4debb41c0233ceedc0ef4bb93aacc4766816670b",
+   "lines": 231,
+   "symbols": {
+    "defaultScreenshot": [
+     14
+    ],
+    "createConfig": [
+     40
+    ],
+    "serialize": [
+     43
+    ],
+    "normalize": [
+     49
+    ],
+    "read": [
+     58
+    ],
+    "CONFIG_UNAVAILABLE": [
+     65,
+     76,
+     86,
+     93
+    ],
+    "write": [
+     97
+    ],
+    "CONFIG_WRITE_UNAVAILABLE": [
+     99
+    ],
+    "CONFIG_WRITE_UNCONFIRMED": [
+     100
+    ],
+    "applyAction": [
+     103
+    ],
+    "INVALID_REQUEST": [
+     106,
+     163,
+     175
+    ],
+    "CONFIG_REVISION_CHANGED": [
+     110,
+     113,
+     153,
+     168
+    ],
+    "MANIFEST_ACTIVATION_UNAVAILABLE": [
+     116,
+     185
+    ],
+    "SCREENSHOT_RULES_ACTIVE": [
+     119
+    ],
+    "DESTINATION_INVALID": [
+     128
+    ],
+    "PREVIEW_UNAVAILABLE": [
+     144,
+     145,
+     170,
+     178,
+     183,
+     189
+    ],
+    "PREVIEW_ALREADY_STAGED": [
+     154
+    ],
+    "MANIFEST_PARTIAL_CONFIRMATION_REQUIRED": [
+     187
+    ],
+    "UNDO_UNAVAILABLE": [
+     212
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/contract.mjs",
+   "sha256": "3fedd78ba5656b49afd3242c7ff24e4119d2e607206877db02073d97cd3e3a7d",
+   "lines": 209,
+   "symbols": {
+    "equalData": [
+     10
+    ],
+    "ordinaryPage": [
+     21
+    ],
+    "nativeSource": [
+     31
+    ],
+    "SOURCE_URL_UNSUPPORTED": [
+     33
+    ],
+    "siteUrl": [
+     37
+    ],
+    "closed": [
+     43
+    ],
+    "MANIFEST_INVALID": [
+     45,
+     54,
+     62,
+     65,
+     68,
+     70,
+     77,
+     86,
+     120,
+     159,
+     162,
+     166,
+     168,
+     175
+    ],
+    "manifestJSON": [
+     48
+    ],
+    "MANIFEST_SIZE": [
+     50
+    ],
+    "normalizeSite": [
+     58
+    ],
+    "validateLocal": [
+     74
+    ],
+    "PROVIDER_UNSUPPORTED": [
+     75,
+     122
+    ],
+    "normalizeRule": [
+     80
+    ],
+    "cardCount": [
+     99
+    ],
+    "screenshotManifest": [
+     108
+    ],
+    "MANIFEST_VERSION_UNSUPPORTED": [
+     114,
+     155
+    ],
+    "SCREENSHOT_CARD_LIMIT_EXCEEDED": [
+     138,
+     192
+    ],
+    "menuManifest": [
+     152
+    ],
+    "MENU_SCOPE_UNSUPPORTED": [
+     163,
+     170
+    ],
+    "matchingScreenshotRules": [
+     187
+    ],
+    "SCREENSHOT_PAGE_UNSUPPORTED": [
+     189
+    ],
+    "SCREENSHOT_COMMAND_UNSUPPORTED": [
+     190
+    ],
+    "SCREENSHOT_NO_MATCHING_RULES": [
+     201
+    ],
+    "screenshotPlan": [
+     205
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/destinations.mjs",
+   "sha256": "e0b0dff3f5f676fed7f42998db09c49857ce37aaf27d90224a0c4db9dcb65e85",
+   "lines": 199,
+   "symbols": {
+    "DESTINATION_INVALID": [
+     27
+    ],
+    "relativePath": [
+     34
+    ],
+    "localDownloads": [
+     44
+    ],
+    "cloudPositions": [
+     66
+    ],
+    "localPosition": [
+     78
+    ],
+    "localFilename": [
+     83
+    ],
+    "providerPositions": [
+     87
+    ],
+    "routes": [
+     112
+    ],
+    "menuProjection": [
+     122
+    ],
+    "wantsFolder": [
+     137
+    ],
+    "screenshotOutputs": [
+     151
+    ],
+    "SCREENSHOT_DESTINATION_DISABLED": [
+     156,
+     187
+    ],
+    "SCREENSHOT_DESTINATION_UNAVAILABLE": [
+     193
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/disclosures.mjs",
+   "sha256": "75ad8680eb1cda85033a9ae7d449789674b0c0c0bd94593f36cbd1730e8cc140",
+   "lines": 38,
+   "symbols": {
+    "disclosures": [
+     3
+    ],
+    "apply": [
+     6
+    ],
+    "refresh": [
+     15
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/dropbox-upload.mjs",
+   "sha256": "97556bf45dab17b16491e7887768e801ad55c159c2d295811696816be7ae9aa1",
+   "lines": 380,
+   "symbols": {
+    "PROVIDER_AUTH_REVOKED": [
+     17
+    ],
+    "PROVIDER_PERMISSION": [
+     19,
+     101
+    ],
+    "PROVIDER_RATE_LIMIT": [
+     21,
+     100,
+     138
+    ],
+    "PROVIDER_HTTP": [
+     22
+    ],
+    "dropboxHash": [
+     33
+    ],
+    "renamed": [
+     48
+    ],
+    "dropboxConflict": [
+     70
+    ],
+    "DROPBOX_UPLOAD_CONFLICT": [
+     95
+    ],
+    "DROPBOX_STORAGE_FULL": [
+     99
+    ],
+    "DROPBOX_PATH_MISSING": [
+     102
+    ],
+    "createAdapters": [
+     108
+    ],
+    "request": [
+     109
+    ],
+    "PROVIDER_NETWORK": [
+     128
+    ],
+    "json": [
+     150
+    ],
+    "PROVIDER_RESPONSE_INVALID": [
+     160
+    ],
+    "REDOWN_FOLDER_UNVERIFIED": [
+     169
+    ],
+    "createFolder": [
+     174
+    ],
+    "REDOWN_FOLDER_CREATION_REJECTED": [
+     178
+    ],
+    "REDOWN_FOLDER_CREATION_UNCERTAIN": [
+     178
+    ],
+    "dropboxFolder": [
+     185
+    ],
+    "findDropboxFolder": [
+     190
+    ],
+    "createDropboxFolder": [
+     200
+    ],
+    "dropboxCall": [
+     205
+    ],
+    "dropbox": [
+     242
+    ],
+    "DROPBOX_SESSION_INVALID": [
+     259
+    ],
+    "DROPBOX_APPEND_FAILED": [
+     285
+    ],
+    "DROPBOX_RECEIPT_UNCERTAIN": [
+     320
+    ],
+    "proveDropbox": [
+     328
+    ],
+    "DROPBOX_PROOF_UNCERTAIN": [
+     352,
+     375
+    ],
+    "reconcileDropbox": [
+     368
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/dropbox.mjs",
+   "sha256": "e9d1e5c59134855116e4c038efdf669ff07a4a2922294d580bb63cc6af71021d",
+   "lines": 269,
+   "symbols": {
+    "pkce": [
+     16
+    ],
+    "DROPBOX_BROWSER_UNSUPPORTED": [
+     17
+    ],
+    "DROPBOX_CONFIG_REQUIRED": [
+     19,
+     44,
+     83
+    ],
+    "DROPBOX_LOGIN_TIMEOUT": [
+     33,
+     36
+    ],
+    "DROPBOX_CANCELLED": [
+     37,
+     44
+    ],
+    "DROPBOX_WINDOW_FAILED": [
+     37
+    ],
+    "DROPBOX_CALLBACK_INVALID": [
+     40,
+     43,
+     45
+    ],
+    "createDropbox": [
+     49
+    ],
+    "DROPBOX_AUTH_CHANGED": [
+     53,
+     104,
+     131,
+     247
+    ],
+    "TRUSTED_CONTEXTS": [
+     54
+    ],
+    "persist": [
+     55
+    ],
+    "DROPBOX_STORAGE_FAILED": [
+     60,
+     153
+    ],
+    "http": [
+     67
+    ],
+    "DROPBOX_NETWORK": [
+     72,
+     75
+    ],
+    "dropbox": [
+     73,
+     202
+    ],
+    "PROVIDER_RATE_LIMIT": [
+     74
+    ],
+    "DROPBOX_TOKEN_EXPIRED": [
+     76,
+     139
+    ],
+    "exchange": [
+     80
+    ],
+    "DROPBOX_RESPONSE_INVALID": [
+     82,
+     99,
+     102
+    ],
+    "DROPBOX_RECONNECT": [
+     84,
+     126,
+     211
+    ],
+    "DROPBOX_TOKEN_REJECTED": [
+     88
+    ],
+    "DROPBOX_SCOPE_REQUIRED": [
+     90
+    ],
+    "probe": [
+     95
+    ],
+    "DROPBOX_ACCOUNT_UNAVAILABLE": [
+     98
+    ],
+    "DROPBOX_ROOT_UNAVAILABLE": [
+     107
+    ],
+    "authorize": [
+     112
+    ],
+    "renew": [
+     129
+    ],
+    "verify": [
+     158
+    ],
+    "connect": [
+     168
+    ],
+    "disconnect": [
+     178
+    ],
+    "readiness": [
+     185
+    ],
+    "status": [
+     191
+    ],
+    "restore": [
+     195
+    ],
+    "prepareFolder": [
+     205
+    ],
+    "REDOWN_FOLDER_UNVERIFIED": [
+     223,
+     232,
+     252
+    ],
+    "transfer": [
+     241
+    ],
+    "DROPBOX_DESTINATION_UNAVAILABLE": [
+     249
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/filename.mjs",
+   "sha256": "05641363bcaf5089b68fe7a16d1bf9fdd3273b0931b00218902911143c1df1c7",
+   "lines": 75,
+   "symbols": {
+    "signature": [
+     20
+    ],
+    "dispositionFilename": [
+     33
+    ],
+    "outputFilename": [
+     58
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/google.mjs",
+   "sha256": "017409348ce03cc6b7ff4e1e314bfffd095ff4d21426485abf0cc21010b7c35d",
+   "lines": 481,
+   "symbols": {
+    "GOOGLE_NETWORK": [
+     15,
+     94,
+     336
+    ],
+    "GOOGLE_QUOTA": [
+     15,
+     100,
+     106
+    ],
+    "GOOGLE_PROVIDER_UNAVAILABLE": [
+     15,
+     107,
+     336
+    ],
+    "bounded": [
+     24
+    ],
+    "GOOGLE_RESPONSE_INVALID": [
+     25,
+     130
+    ],
+    "GOOGLE_RESPONSE_TOO_LARGE": [
+     33
+    ],
+    "endpoint": [
+     43
+    ],
+    "GOOGLE_SESSION_INVALID": [
+     48
+    ],
+    "createGoogle": [
+     51
+    ],
+    "persist": [
+     63
+    ],
+    "GOOGLE_STATE_UNCONFIRMED": [
+     65
+    ],
+    "assertEpoch": [
+     68
+    ],
+    "GOOGLE_AUTH_CHANGED": [
+     69,
+     189,
+     236,
+     387
+    ],
+    "send": [
+     72
+    ],
+    "GOOGLE_ORIGIN_INVALID": [
+     74
+    ],
+    "google": [
+     82,
+     91,
+     109,
+     114,
+     177,
+     182,
+     223,
+     245,
+     376,
+     422
+    ],
+    "GOOGLE_ACCESS_DENIED": [
+     100
+    ],
+    "GOOGLE_TOKEN_EXPIRED": [
+     103,
+     111,
+     176,
+     350
+    ],
+    "GOOGLE_OBJECT_NOT_FOUND": [
+     104,
+     170,
+     292,
+     453
+    ],
+    "GOOGLE_OBJECT_CONFLICT": [
+     105,
+     336
+    ],
+    "GOOGLE_HTTP_REJECTED": [
+     107
+    ],
+    "json": [
+     126
+    ],
+    "browserGrant": [
+     133
+    ],
+    "GOOGLE_AUTH_TIMEOUT": [
+     135
+    ],
+    "GOOGLE_CHROME_SIGN_IN": [
+     140,
+     350
+    ],
+    "GOOGLE_CLIENT_REJECTED": [
+     141
+    ],
+    "GOOGLE_CONSENT_CANCELLED": [
+     142
+    ],
+    "GOOGLE_AUTH_REQUIRED": [
+     142,
+     147,
+     160,
+     242,
+     350,
+     364
+    ],
+    "GOOGLE_SCOPE_REQUIRED": [
+     148,
+     350
+    ],
+    "auth": [
+     152
+    ],
+    "GOOGLE_REGISTRATION_REQUIRED": [
+     153,
+     217
+    ],
+    "GOOGLE_ABOUT_NOT_FOUND": [
+     170
+    ],
+    "GOOGLE_ACTOR_UNVERIFIED": [
+     186
+    ],
+    "readiness": [
+     195
+    ],
+    "status": [
+     204
+    ],
+    "invalidate": [
+     209
+    ],
+    "connect": [
+     216
+    ],
+    "GOOGLE_CONNECT_BUSY": [
+     218
+    ],
+    "restore": [
+     250
+    ],
+    "disconnect": [
+     258
+    ],
+    "writable": [
+     280
+    ],
+    "lookup": [
+     286
+    ],
+    "GOOGLE_FOLDER_UNVERIFIED": [
+     289,
+     302,
+     314,
+     317,
+     325,
+     334,
+     340,
+     370
+    ],
+    "resolveFolder": [
+     297
+    ],
+    "GOOGLE_FOLDER_AMBIGUOUS": [
+     311,
+     313
+    ],
+    "authorized": [
+     347
+    ],
+    "prepareFolder": [
+     358
+    ],
+    "context": [
+     384
+    ],
+    "publicationRefs": [
+     393
+    ],
+    "verify": [
+     396
+    ],
+    "GOOGLE_EVIDENCE_UNAVAILABLE": [
+     404,
+     407
+    ],
+    "GOOGLE_OBJECT_MISMATCH": [
+     411
+    ],
+    "GOOGLE_BYTES_MISMATCH": [
+     416,
+     419
+    ],
+    "publish": [
+     427
+    ],
+    "GOOGLE_INTENT_INVALID": [
+     430,
+     436,
+     476
+    ],
+    "GOOGLE_ACK_UNAVAILABLE": [
+     468
+    ],
+    "reconcile": [
+     473
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/manifest.json",
+   "sha256": "ac5c3b94da1744bab1328a87fdd93b39766b764943db5c4547d3ab8385b96dea",
+   "lines": 76,
+   "symbols": {}
+  },
+  {
+   "path": "redown-mini/src/menu-preferences.mjs",
+   "sha256": "95d7c94da6a1bd8e33ca2da6409de881d85f8727d03506baa8cbd5f7b80273d1",
+   "lines": 123,
+   "symbols": {
+    "fields": [
+     8
+    ],
+    "timezone": [
+     13
+    ],
+    "validPreference": [
+     93
+    ],
+    "inactivePreference": [
+     121
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/navigation.mjs",
+   "sha256": "8a6ef396a11d86c84eebec4e9aa98d301340a38791b59f9742b61e86236198fb",
+   "lines": 75,
+   "symbols": {
+    "navigation": [
+     2
+    ],
+    "observe": [
+     12
+    ],
+    "command": [
+     29
+    ],
+    "worker": [
+     39,
+     52,
+     71
+    ],
+    "SETTINGS_OPEN_FAILED": [
+     39
+    ],
+    "SETTINGS_CLOSE_FAILED": [
+     39
+    ],
+    "open": [
+     50
+    ],
+    "SETTINGS_WINDOW_UNAVAILABLE": [
+     52
+    ],
+    "take": [
+     65
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/notifications.mjs",
+   "sha256": "3650d4feb01c9b611bce6ff33bbc53c7a33765a30e7a6a0a13df97a87037d2b5",
+   "lines": 84,
+   "symbols": {
+    "rule": [
+     3
+    ],
+    "SAVE_QUEUE_FULL": [
+     10
+    ],
+    "JOURNAL_CAPACITY": [
+     10
+    ],
+    "USER_RATE_LIMIT": [
+     11
+    ],
+    "SCREENSHOT_DESTINATION_DISABLED": [
+     13
+    ],
+    "SCREENSHOT_NO_MATCHING_RULES": [
+     14
+    ],
+    "SCREENSHOT_CAPTURE_BUSY": [
+     15
+    ],
+    "CONFIG_REVISION_CHANGED": [
+     51
+    ],
+    "PREVIEW_UNAVAILABLE": [
+     51
+    ],
+    "PREVIEW_ALREADY_STAGED": [
+     52
+    ],
+    "decide": [
+     58
+    ],
+    "presenter": [
+     66
+    ],
+    "dismiss": [
+     68
+    ],
+    "notify": [
+     73
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/observation-ui.mjs",
+   "sha256": "a03809d737447b1ab170e026374f72eec7349dfec0429eecb15fa68b560f5142",
+   "lines": 108,
+   "symbols": {
+    "refresh": [
+     13
+    ],
+    "CONSOLE_UNAVAILABLE": [
+     21
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/observation.html",
+   "sha256": "518f10e17441c30578a723484f8ae371e3e38f2daf780255b9fb374367cd4816",
+   "lines": 13,
+   "symbols": {}
+  },
+  {
+   "path": "redown-mini/src/observation.mjs",
+   "sha256": "d66fa8374ca2d02ca587adb9ea3a29ee417fb5c194197b144035030347584213",
+   "lines": 93,
+   "symbols": {
+    "observation": [
+     3
+    ],
+    "find": [
+     11
+    ],
+    "CONSOLE_AMBIGUOUS": [
+     19
+    ],
+    "CONSOLE_CHANGED": [
+     24,
+     39
+    ],
+    "CONSOLE_UNKNOWN": [
+     34,
+     46
+    ],
+    "update": [
+     37
+    ],
+    "run": [
+     43
+    ],
+    "CONSOLE_FOCUS_UNVERIFIED": [
+     63
+    ],
+    "sync": [
+     76
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/onedrive-upload.mjs",
+   "sha256": "2c8d2cf369fbb424a5f9784b09de9c441b8b5d5dbd12a6851ae3bfcf7a087df1",
+   "lines": 187,
+   "symbols": {
+    "microsoftUploadURL": [
+     10
+    ],
+    "ONEDRIVE_ENDPOINT_INVALID": [
+     12,
+     14
+    ],
+    "onedriveName": [
+     18
+    ],
+    "failure": [
+     27
+    ],
+    "ONEDRIVE_TOKEN_EXPIRED": [
+     28
+    ],
+    "PROVIDER_PERMISSION": [
+     28
+    ],
+    "ONEDRIVE_NOT_FOUND": [
+     28
+    ],
+    "ONEDRIVE_CONFLICT": [
+     29
+    ],
+    "PROVIDER_RATE_LIMIT": [
+     29
+    ],
+    "ONEDRIVE_STORAGE_FULL": [
+     29
+    ],
+    "ONEDRIVE_SERVICE": [
+     30
+    ],
+    "ONEDRIVE_REJECTED": [
+     30
+    ],
+    "json": [
+     32
+    ],
+    "ONEDRIVE_RESPONSE_INVALID": [
+     35
+    ],
+    "readback": [
+     39
+    ],
+    "ONEDRIVE_READBACK_UNAVAILABLE": [
+     43,
+     57
+    ],
+    "ONEDRIVE_BYTES_MISMATCH": [
+     52,
+     57,
+     59
+    ],
+    "createGraph": [
+     62
+    ],
+    "send": [
+     64
+    ],
+    "ONEDRIVE_NETWORK": [
+     71
+    ],
+    "onedrive": [
+     72
+    ],
+    "graph": [
+     80
+    ],
+    "probe": [
+     84
+    ],
+    "ONEDRIVE_ROOT_UNAVAILABLE": [
+     87
+    ],
+    "session": [
+     91
+    ],
+    "call": [
+     93
+    ],
+    "folder": [
+     101
+    ],
+    "REDOWN_FOLDER_UNVERIFIED": [
+     103,
+     111
+    ],
+    "findFolder": [
+     106
+    ],
+    "createFolder": [
+     115
+    ],
+    "upload": [
+     119
+    ],
+    "BYTES_INVALID": [
+     120
+    ],
+    "ONEDRIVE_SESSION_EXPIRED": [
+     128,
+     134
+    ],
+    "ONEDRIVE_RECEIPT_UNCERTAIN": [
+     142
+    ],
+    "ONEDRIVE_RANGE_UNCERTAIN": [
+     148
+    ],
+    "prove": [
+     151
+    ],
+    "ONEDRIVE_PROOF_UNCERTAIN": [
+     154,
+     162
+    ],
+    "metadata": [
+     156
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/onedrive.mjs",
+   "sha256": "0833e6970f4ea6ef72977ddc569ef4eb98403c2fa7c18fdfd0634b9d9b91f836",
+   "lines": 264,
+   "symbols": {
+    "pkce": [
+     17
+    ],
+    "ONEDRIVE_BROWSER_UNSUPPORTED": [
+     18
+    ],
+    "ONEDRIVE_CONFIG_REQUIRED": [
+     20,
+     45,
+     81
+    ],
+    "ONEDRIVE_LOGIN_TIMEOUT": [
+     34,
+     37
+    ],
+    "ONEDRIVE_CANCELLED": [
+     38,
+     45
+    ],
+    "ONEDRIVE_WINDOW_FAILED": [
+     38
+    ],
+    "ONEDRIVE_CALLBACK_INVALID": [
+     41,
+     44,
+     46
+    ],
+    "createOneDrive": [
+     50
+    ],
+    "ONEDRIVE_AUTH_CHANGED": [
+     54,
+     98,
+     197,
+     241
+    ],
+    "TRUSTED_CONTEXTS": [
+     55
+    ],
+    "persist": [
+     56
+    ],
+    "ONEDRIVE_STORAGE_FAILED": [
+     61,
+     145
+    ],
+    "exchange": [
+     69
+    ],
+    "ONEDRIVE_NETWORK": [
+     75,
+     78,
+     214
+    ],
+    "onedrive": [
+     76
+    ],
+    "PROVIDER_RATE_LIMIT": [
+     77
+    ],
+    "ONEDRIVE_RESPONSE_INVALID": [
+     79,
+     214
+    ],
+    "ONEDRIVE_RECONNECT": [
+     82,
+     118,
+     207
+    ],
+    "ONEDRIVE_TOKEN_REJECTED": [
+     86
+    ],
+    "ONEDRIVE_SCOPE_REQUIRED": [
+     88
+    ],
+    "probe": [
+     92
+    ],
+    "ONEDRIVE_ROOT_UNAVAILABLE": [
+     96
+    ],
+    "authorize": [
+     102
+    ],
+    "renew": [
+     121
+    ],
+    "ONEDRIVE_TOKEN_EXPIRED": [
+     131
+    ],
+    "verify": [
+     150
+    ],
+    "connect": [
+     160
+    ],
+    "disconnect": [
+     170
+    ],
+    "readiness": [
+     177
+    ],
+    "status": [
+     183
+    ],
+    "restore": [
+     187
+    ],
+    "session": [
+     193
+    ],
+    "prepareFolder": [
+     201
+    ],
+    "ONEDRIVE_CONFLICT": [
+     214
+    ],
+    "ONEDRIVE_SERVICE": [
+     214
+    ],
+    "REDOWN_FOLDER_UNVERIFIED": [
+     217,
+     226,
+     246,
+     249
+    ],
+    "transfer": [
+     235
+    ],
+    "ONEDRIVE_DESTINATION_UNAVAILABLE": [
+     243
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/operations.mjs",
+   "sha256": "f2c9a755603f479874aaf13589ea42c5ebb71e0f503fc506f9a02dab3aa84d07",
+   "lines": 578,
+   "symbols": {
+    "historyProof": [
+     23
+    ],
+    "localData": [
+     29
+    ],
+    "unpackBytes": [
+     37
+    ],
+    "BYTES_INVALID": [
+     39,
+     45,
+     50,
+     381,
+     387
+    ],
+    "browserDeadline": [
+     59
+    ],
+    "codeOf": [
+     65
+    ],
+    "summarize": [
+     69
+    ],
+    "validFilename": [
+     77
+    ],
+    "createOperations": [
+     86
+    ],
+    "read": [
+     93
+    ],
+    "JOURNAL_UNAVAILABLE": [
+     103,
+     464
+    ],
+    "mutate": [
+     108
+    ],
+    "JOURNAL_WRITE_UNCONFIRMED": [
+     115
+    ],
+    "feedbackState": [
+     122
+    ],
+    "update": [
+     126
+    ],
+    "OPERATION_UNAVAILABLE": [
+     130,
+     544
+    ],
+    "operations": [
+     139,
+     142,
+     149,
+     273,
+     314,
+     331,
+     334,
+     367,
+     375,
+     378,
+     385,
+     464,
+     481,
+     488,
+     497
+    ],
+    "prove": [
+     157
+    ],
+    "DOWNLOAD_ID_MISMATCH": [
+     160
+    ],
+    "DOWNLOAD_OWNER_MISMATCH": [
+     161
+    ],
+    "DOWNLOAD_FILENAME_UNAVAILABLE": [
+     162
+    ],
+    "DOWNLOAD_LEGACY_PATH_MISMATCH": [
+     164
+    ],
+    "DOWNLOAD_URL_UNAVAILABLE": [
+     166
+    ],
+    "DOWNLOAD_URL_INVALID": [
+     168,
+     179,
+     191
+    ],
+    "DOWNLOAD_MARKER_MISMATCH": [
+     169
+    ],
+    "DOWNLOAD_SOURCE_MISMATCH": [
+     180,
+     189
+    ],
+    "query": [
+     195
+    ],
+    "observe": [
+     203
+    ],
+    "INTERRUPTED_BEFORE_PUBLICATION": [
+     207
+    ],
+    "DOWNLOAD_SEARCH_UNAVAILABLE": [
+     218,
+     220,
+     221,
+     551
+    ],
+    "browser": [
+     219,
+     283
+    ],
+    "DOWNLOAD_AMBIGUOUS": [
+     223,
+     233
+    ],
+    "DOWNLOAD_ITEM_UNAVAILABLE": [
+     224
+    ],
+    "DOWNLOAD_SIZE_UNAVAILABLE": [
+     244
+    ],
+    "LOCAL_DOWNLOAD_SIZE_MISMATCH": [
+     247
+    ],
+    "DOWNLOAD_DISK_FULL": [
+     251
+    ],
+    "DOWNLOAD_CANCELLED": [
+     251
+    ],
+    "DOWNLOAD_INTERRUPTED": [
+     251
+    ],
+    "DOWNLOAD_STATE_UNAVAILABLE": [
+     254
+    ],
+    "settle": [
+     265
+    ],
+    "dispatchLocal": [
+     272
+    ],
+    "DOWNLOAD_ACK_TIMEOUT": [
+     279
+    ],
+    "semaphore": [
+     291
+    ],
+    "dispatchCloud": [
+     312
+    ],
+    "run": [
+     329
+    ],
+    "SAVE_QUEUE_FULL": [
+     334,
+     335
+    ],
+    "OPERATION_ID_INVALID": [
+     338
+    ],
+    "releaseAdmission": [
+     342
+    ],
+    "OPERATION_REPLAY": [
+     354
+    ],
+    "JOURNAL_CAPACITY": [
+     356,
+     360
+    ],
+    "PLAN_INVALID": [
+     388
+    ],
+    "PREPARATION_FAILED": [
+     415
+    ],
+    "reconcile": [
+     480
+    ],
+    "reconcileRows": [
+     501
+    ],
+    "INTERRUPTED_BEFORE_SUBMIT": [
+     509,
+     513
+    ],
+    "list": [
+     521
+    ],
+    "inspect": [
+     542
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/policy.mjs",
+   "sha256": "32efc6182efed412261fcb432b3f746eafd80a1106e535913a22484647f25004",
+   "lines": 76,
+   "symbols": {
+    "validate": [
+     3
+    ],
+    "RATE_INVALID": [
+     17,
+     50
+    ],
+    "limiter": [
+     20
+    ],
+    "policies": [
+     34
+    ],
+    "set": [
+     49
+    ],
+    "allow": [
+     58
+    ],
+    "worker": [
+     61
+    ],
+    "RATE_READ_FAILED": [
+     66
+    ],
+    "USER_RATE_LIMIT": [
+     66
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/portable.mjs",
+   "sha256": "ba6bfb6172e2306364106026a3f0518f3acfe3e8e517de04021bbcb5c77270c1",
+   "lines": 459,
+   "symbols": {
+    "requireField": [
+     13
+    ],
+    "MANIFEST_INVALID": [
+     13,
+     49,
+     260
+    ],
+    "record": [
+     17
+    ],
+    "optional": [
+     23
+    ],
+    "parse": [
+     27
+    ],
+    "MANIFEST_SIZE": [
+     29
+    ],
+    "MANIFEST_VERSION_UNSUPPORTED": [
+     49
+    ],
+    "prefix": [
+     53
+    ],
+    "screenshotTarget": [
+     61
+    ],
+    "screenshot": [
+     80
+    ],
+    "unique": [
+     121
+    ],
+    "menuRoutes": [
+     126
+    ],
+    "target": [
+     140
+    ],
+    "menuPreferences": [
+     194
+    ],
+    "inspectLegacy": [
+     236
+    ],
+    "SCREENSHOT_CARD_LIMIT_EXCEEDED": [
+     259,
+     362
+    ],
+    "locate": [
+     305
+    ],
+    "extended": [
+     309
+    ],
+    "inspectManifest": [
+     371
+    ],
+    "checksum": [
+     381
+    ],
+    "convertManifest": [
+     386
+    ],
+    "LEGACY_SCHEMA_CLOSED": [
+     399,
+     400,
+     401,
+     402,
+     403
+    ],
+    "LEGACY_LOCAL_IS_IMPLICIT": [
+     404
+    ],
+    "recombineManifest": [
+     409
+    ],
+    "MANIFEST_CONVERSION_CONFLICT": [
+     421,
+     427,
+     437,
+     448
+    ],
+    "compareManifests": [
+     453
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/provenance.mjs",
+   "sha256": "d2bbf561c4af61e3984fa3e1e4f3c8b284af8cf1be9986ffa537f3073cd46872",
+   "lines": 48,
+   "symbols": {
+    "safeURL": [
+     5
+    ],
+    "provenance": [
+     42
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/public-address.mjs",
+   "sha256": "92263101cf3875628d1413ec458f8b79613047284e5f4ac8b21de93de2b25512",
+   "lines": 16,
+   "symbols": {
+    "publicAddress": [
+     2
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/rate-ui.mjs",
+   "sha256": "a6776e5f64c58073c2997accca3ee22fbb99c241061a36e43e8bca103c36d000",
+   "lines": 83,
+   "symbols": {
+    "mountRates": [
+     2
+    ],
+    "RATE_STORAGE_UNAVAILABLE": [
+     5
+    ],
+    "preview": [
+     27
+    ],
+    "display": [
+     54
+    ],
+    "save": [
+     61
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/recorder.mjs",
+   "sha256": "09da1aab599e97b177c7458fbe8e16f00289d6d4093bd9eeeb7f94cdbf840e98",
+   "lines": 714,
+   "symbols": {
+    "openDB": [
+     62
+    ],
+    "registry": [
+     71
+    ],
+    "PROVIDER_INVALID": [
+     86
+    ],
+    "envelope": [
+     97
+    ],
+    "recorder": [
+     134
+    ],
+    "writeView": [
+     169
+    ],
+    "CONSOLE_WRITE_FAILED": [
+     218,
+     231
+    ],
+    "observe": [
+     234
+    ],
+    "RECORDING_UNAVAILABLE": [
+     238,
+     464
+    ],
+    "CONSOLE_MODE": [
+     239
+    ],
+    "remove": [
+     283
+    ],
+    "append": [
+     298
+    ],
+    "persist": [
+     323
+    ],
+    "RECORDING_STORAGE": [
+     327
+    ],
+    "advance": [
+     341
+    ],
+    "commit": [
+     356
+    ],
+    "list": [
+     407
+    ],
+    "flush": [
+     411
+    ],
+    "schedule": [
+     431
+    ],
+    "emit": [
+     442
+    ],
+    "control": [
+     460
+    ],
+    "RECORDING_INVALID": [
+     480
+    ],
+    "REPORT_LIMIT": [
+     481
+    ],
+    "REPORT_LOCKED": [
+     516
+    ],
+    "withReportLock": [
+     541
+    ],
+    "range": [
+     547
+    ],
+    "REPORT_GAP": [
+     551,
+     661
+    ],
+    "readRange": [
+     554
+    ],
+    "indexStore": [
+     579
+    ],
+    "add": [
+     587
+    ],
+    "EXPORT_STORAGE": [
+     603
+    ],
+    "rollingSnapshot": [
+     649
+    ],
+    "REPORT_MISSING": [
+     659
+    ],
+    "exportReport": [
+     674
+    ],
+    "REPORT_INVALID": [
+     675
+    ],
+    "STREAM_REQUIRED": [
+     676
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/reports.mjs",
+   "sha256": "48ab3095e1500d1e86362d3858997aac9ffb2016a2e3c51a3c474f5f1297361a",
+   "lines": 218,
+   "symbols": {
+    "mountReports": [
+     3
+    ],
+    "RECORDING_UNAVAILABLE": [
+     6,
+     37
+    ],
+    "navigate": [
+     20
+    ],
+    "counts": [
+     39
+    ],
+    "paint": [
+     64
+    ],
+    "refresh": [
+     100
+    ],
+    "change": [
+     115
+    ],
+    "DURATION_INVALID": [
+     122
+    ],
+    "STREAM_UNAVAILABLE": [
+     140
+    ],
+    "REPORT_MISSING": [
+     143
+    ],
+    "consoleControls": [
+     186
+    ],
+    "consoleAction": [
+     190
+    ],
+    "CONSOLE_UNKNOWN": [
+     203
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/shelf.css",
+   "sha256": "e8fe24f5f964a05fe0a100f027dc72fb40720ac76c31dde491cbf8fdd1e5fa69",
+   "lines": 145,
+   "symbols": {}
+  },
+  {
+   "path": "redown-mini/src/shelf.html",
+   "sha256": "0a5df135bcf2558a1d4443ede84dae7adbacfd440d74c4e0e0d261abac4e9fa6",
+   "lines": 223,
+   "symbols": {}
+  },
+  {
+   "path": "redown-mini/src/shelf.mjs",
+   "sha256": "96deb758b4b2b1e00de1e39680fee5597235ff5498f1e8983c5e83a098487c8b",
+   "lines": 520,
+   "symbols": {
+    "report": [
+     20
+    ],
+    "renderLoading": [
+     109
+    ],
+    "request": [
+     128
+    ],
+    "SHELF_UNAVAILABLE": [
+     132
+    ],
+    "explain": [
+     137
+    ],
+    "renderManifests": [
+     141
+    ],
+    "renderActivity": [
+     173
+    ],
+    "renderProviders": [
+     243
+    ],
+    "GOOGLE_TOKEN_EXPIRED": [
+     270
+    ],
+    "clearConsole": [
+     296
+    ],
+    "refresh": [
+     304
+    ],
+    "perform": [
+     327
+    ],
+    "downloadManifest": [
+     341
+    ],
+    "MANIFEST_SIZE": [
+     361
+    ],
+    "MANIFEST_INVALID": [
+     364
+    ],
+    "select": [
+     479
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/source.mjs",
+   "sha256": "83907ecf0a9f96fb5e023d1b9865dedbb020b7eb1c1539f50c89e5a176a6f58c",
+   "lines": 270,
+   "symbols": {
+    "fail": [
+     5
+    ],
+    "publicSource": [
+     10
+    ],
+    "SOURCE_URL_UNSUPPORTED": [
+     12
+    ],
+    "SOURCE_PRIVATE_ADDRESS": [
+     17
+    ],
+    "browserSourceAccess": [
+     22
+    ],
+    "SOURCE_ACCESS_CHECK_FAILED": [
+     27
+    ],
+    "readSource": [
+     33
+    ],
+    "SOURCE_PERMISSION_REQUIRED": [
+     34
+    ],
+    "SOURCE_REDIRECT_UNAVAILABLE": [
+     37
+    ],
+    "acquireSource": [
+     75
+    ],
+    "SOURCE_HTTP_ERROR": [
+     97
+    ],
+    "SOURCE_PARTIAL_REJECTED": [
+     103
+    ],
+    "SOURCE_HTML_REJECTED": [
+     115,
+     181
+    ],
+    "SOURCE_LENGTH_MISMATCH": [
+     122,
+     152,
+     160,
+     190
+    ],
+    "SOURCE_TOO_LARGE": [
+     125,
+     148
+    ],
+    "SOURCE_EMPTY": [
+     130,
+     165
+    ],
+    "SOURCE_TIMEOUT": [
+     210
+    ],
+    "SOURCE_UNAVAILABLE": [
+     210
+    ],
+    "manualFetch": [
+     226
+    ],
+    "headers": [
+     237
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/worker.mjs",
+   "sha256": "ae128b850df85af7a59b0170a5356ea1a25e01d2b77fa0f1f3c72de5290064de",
+   "lines": 315,
+   "symbols": {
+    "start": [
+     18
+    ],
+    "badge": [
+     46
+    ],
+    "outcome": [
+     53
+    ],
+    "worker": [
+     54,
+     76,
+     139,
+     147,
+     150,
+     156,
+     200,
+     204
+    ],
+    "project": [
+     65
+    ],
+    "background": [
+     71
+    ],
+    "BROWSER_BOUNDARY_UNAVAILABLE": [
+     74,
+     296
+    ],
+    "USER_RATE_LIMIT": [
+     76,
+     163,
+     204,
+     205
+    ],
+    "initialize": [
+     81
+    ],
+    "snapshot": [
+     100
+    ],
+    "restoreGoogle": [
+     107
+    ],
+    "restoreDropbox": [
+     117
+    ],
+    "restoreOneDrive": [
+     126
+    ],
+    "SCREENSHOT_PAGE_UNSUPPORTED": [
+     165
+    ],
+    "SCREENSHOT_CAPTURE_BUSY": [
+     166
+    ],
+    "browser": [
+     172,
+     227,
+     231
+    ],
+    "MENU_AUTHORITY_REQUIRED": [
+     209,
+     218,
+     219,
+     237
+    ],
+    "DEBUG_WRITE_UNCONFIRMED": [
+     247
+    ],
+    "CONSOLE_UNAVAILABLE": [
+     260
+    ],
+    "shelf": [
+     273,
+     292
+    ],
+    "DEBUG_REQUIRED": [
+     274
+    ],
+    "RECORDING_UNAVAILABLE": [
+     285
+    ]
+   }
+  },
+  {
+   "path": "campaign13/AUDIT.md",
+   "sha256": "62d85b90b3b07fb124d254c7a17c08a21fec52436547a359c8ec0b77d85c5030",
+   "lines": 56,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/KNOWLEDGE.md",
+   "sha256": "47831bae3f1380086a9e3d85cdc307f96485801b2a81bc231f6dc56c646cbc7b",
+   "lines": 168,
+   "symbols": {
+    "and": [
+     110,
+     136
+    ]
+   }
+  },
+  {
+   "path": "campaign13/PARITY.md",
+   "sha256": "a2665e1e504899feffbceeee20502ea90ada188b290824415c6a5107384899f5",
+   "lines": 119,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/README.md",
+   "sha256": "0c010742620b6e775c98dc665d2664edd77edce3b9f8abd79ab712e001cc6d17",
+   "lines": 170,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/XIII.md",
+   "sha256": "cd96c24203d63d81eaa5603095eefc32cc313d31abac96ef372c8106dc96e0ba",
+   "lines": 86,
+   "symbols": {
+    "run": [
+     80
+    ]
+   }
+  },
+  {
+   "path": "campaign13/acquire.py",
+   "sha256": "60506413ac27cd8c6cd025a8f50cafe47d4b9d938ada628dfed9510da2392f27",
+   "lines": 2205,
+   "symbols": {
+    "durable": [
+     16
+    ],
+    "machine": [
+     25
+    ],
+    "MACHINE_IDENTITY_INVALID": [
+     31
+    ],
+    "receipt": [
+     35
+    ],
+    "preview": [
+     43
+    ],
+    "verify_build": [
+     47
+    ],
+    "BUILD_MISMATCH": [
+     55,
+     58
+    ],
+    "downloads": [
+     61
+    ],
+    "handoff": [
+     91
+    ],
+    "INVALID_TIME": [
+     93
+    ],
+    "WRONG_ADDRESS": [
+     102
+    ],
+    "DOCUMENT_MISSING": [
+     103,
+     1251,
+     1880
+    ],
+    "TAB_CHANGED": [
+     104,
+     687,
+     711,
+     1250,
+     1876
+    ],
+    "NOT_CHROME": [
+     105,
+     1248,
+     1878
+    ],
+    "NO_WINDOW": [
+     106,
+     1249,
+     1879
+    ],
+    "FOCUS_CHANGED": [
+     107,
+     1252,
+     1877
+    ],
+    "CHROME_ACCESSIBILITY_UNAVAILABLE": [
+     108,
+     1256,
+     1881
+    ],
+    "CONTROL_UNKNOWN": [
+     109
+    ],
+    "inspect_desktop": [
+     115
+    ],
+    "preflight_drive": [
+     130
+    ],
+    "bindings": [
+     134
+    ],
+    "sample": [
+     152
+    ],
+    "FORMAT_UNAVAILABLE": [
+     158
+    ],
+    "workload": [
+     169
+    ],
+    "outcome": [
+     198
+    ],
+    "OUTPUT_UNVERIFIED": [
+     201,
+     213,
+     636,
+     802
+    ],
+    "HISTORY_ID_MISMATCH": [
+     206,
+     222,
+     771
+    ],
+    "Operator": [
+     226
+    ],
+    "__init__": [
+     227,
+     1381
+    ],
+    "checkpoint": [
+     251
+    ],
+    "selection": [
+     267
+    ],
+    "start": [
+     272
+    ],
+    "RESTORE_PENDING": [
+     293,
+     338,
+     343,
+     518,
+     1712,
+     2049,
+     2063,
+     2064,
+     2065
+    ],
+    "LEGACY_OWNERSHIP_CONFLICT": [
+     334
+    ],
+    "discover": [
+     393
+    ],
+    "NOT_AUTHORIZED": [
+     421,
+     978,
+     1088
+    ],
+    "PROVIDER_UNCONFIRMED": [
+     423,
+     980
+    ],
+    "prepare_native": [
+     446
+    ],
+    "restore_choices": [
+     467
+    ],
+    "restore": [
+     482
+    ],
+    "CHECK_SHELF": [
+     484
+    ],
+    "expansion": [
+     489
+    ],
+    "EXPANSION_MISMATCH": [
+     494
+    ],
+    "catalog": [
+     497
+    ],
+    "RESTORE_MISMATCH": [
+     503
+    ],
+    "reconcile": [
+     520
+    ],
+    "conflict": [
+     577
+    ],
+    "settle": [
+     586
+    ],
+    "DOWNLOAD_PENDING": [
+     596
+    ],
+    "OUTSIDE_ACTIVITY": [
+     609
+    ],
+    "WRONG_ROUTE": [
+     611,
+     782,
+     2014
+    ],
+    "capture": [
+     638
+    ],
+    "PENDING_SAME_OUTPUT": [
+     643
+    ],
+    "DOWNLOADS_DIRECTORY": [
+     651,
+     862
+    ],
+    "NOT_CHECKED": [
+     706
+    ],
+    "commit": [
+     708
+    ],
+    "STALE_FRAME": [
+     732,
+     1253
+    ],
+    "finish": [
+     758
+    ],
+    "GRANT_EXPIRED": [
+     796
+    ],
+    "SCOPE_DENIED": [
+     797
+    ],
+    "NOT_VISIBLE": [
+     798
+    ],
+    "RATE_LIMIT": [
+     799
+    ],
+    "DRIVE_UNAVAILABLE": [
+     800
+    ],
+    "PARTIAL_LISTING": [
+     801
+    ],
+    "RECEIPT_MISMATCH": [
+     832
+    ],
+    "IDENTITY_MISMATCH": [
+     837
+    ],
+    "DROPBOX_RECEIPT_INVALID": [
+     849
+    ],
+    "REVIEW_PENDING": [
+     853,
+     894,
+     895,
+     1365,
+     1937,
+     1938,
+     1949,
+     1985
+    ],
+    "SOURCE_MISMATCH": [
+     860
+    ],
+    "LATE_OR_DUPLICATE": [
+     877
+    ],
+    "SAVE_FAILED": [
+     890,
+     1947
+    ],
+    "EXTENSION_REPORTED": [
+     895
+    ],
+    "reorient": [
+     920
+    ],
+    "execute": [
+     945
+    ],
+    "NO_HISTORY_OUTPUTS": [
+     950
+    ],
+    "HISTORY_UNKNOWN": [
+     956
+    ],
+    "SETTINGS_CHANGED": [
+     965,
+     993
+    ],
+    "CLEAN_INSTALL_REQUIRED": [
+     968
+    ],
+    "REQUIRES_ALL_OFF": [
+     989
+    ],
+    "ALT_Q_UNASSIGNED": [
+     991,
+     1092
+    ],
+    "SCREENSHOT_DESTINATION_DISABLED": [
+     1023
+    ],
+    "ALL_OFF_UNCONFIRMED": [
+     1026
+    ],
+    "INVALID_REPLAY": [
+     1036
+    ],
+    "IMPORTED_RULES": [
+     1067,
+     1188
+    ],
+    "SCREENSHOT_ROUTE_UNAVAILABLE": [
+     1069
+    ],
+    "REPLAY_DESTINATION_CHANGED": [
+     1072
+    ],
+    "SCREENSHOT_SELECTION_UNKNOWN": [
+     1075
+    ],
+    "SCREENSHOTS_OFF": [
+     1094
+    ],
+    "NO_AVAILABLE_LEAF": [
+     1098
+    ],
+    "MENU_DISABLED": [
+     1098
+    ],
+    "ROUTE_NOT_ENABLED": [
+     1103
+    ],
+    "SCREENSHOT_SELECTION_MISMATCH": [
+     1114
+    ],
+    "INSUFFICIENT_DISTINCT_IMAGES": [
+     1131
+    ],
+    "NO_DESTINATIONS": [
+     1133
+    ],
+    "failure": [
+     1135
+    ],
+    "OUT_OF_SCOPE": [
+     1174
+    ],
+    "MENU_CHANGED": [
+     1178,
+     1244
+    ],
+    "CARD_NEEDS_VISION": [
+     1198
+    ],
+    "ORIGINAL_NEEDS_VISION": [
+     1211
+    ],
+    "MENU_MISSING": [
+     1243
+    ],
+    "MENU_AMBIGUOUS": [
+     1245
+    ],
+    "TARGET_CHANGED": [
+     1246,
+     1882
+    ],
+    "WRONG_CARD": [
+     1247
+    ],
+    "FOCUS_UNKNOWN": [
+     1254
+    ],
+    "focused_totals": [
+     1288
+    ],
+    "denominators": [
+     1298
+    ],
+    "Start": [
+     1378
+    ],
+    "run": [
+     1392
+    ],
+    "watch": [
+     1411
+    ],
+    "RUN_STORAGE_UNAVAILABLE": [
+     1440
+    ],
+    "_run": [
+     1466
+    ],
+    "MACHINE_IDENTITY_MISSING": [
+     1477
+    ],
+    "campaign": [
+     1523
+    ],
+    "NOT_RUN": [
+     1534,
+     2162
+    ],
+    "log": [
+     1551
+    ],
+    "update": [
+     1557
+    ],
+    "save": [
+     1561
+    ],
+    "guard": [
+     1579
+    ],
+    "CLEANUP_TIMEOUT": [
+     1584
+    ],
+    "ACTIVE_LIMIT": [
+     1628,
+     1992,
+     2004
+    ],
+    "wait": [
+     1638
+    ],
+    "request": [
+     1647
+    ],
+    "REQUEST_LIMIT": [
+     1649,
+     2007
+    ],
+    "usage": [
+     1652
+    ],
+    "admit": [
+     1676
+    ],
+    "FILE_LIMIT": [
+     1688,
+     2006
+    ],
+    "DISK_LIMIT": [
+     1693,
+     2008
+    ],
+    "DISK_RESERVE": [
+     1695,
+     1703,
+     2009
+    ],
+    "MEMORY_RESERVE": [
+     1697,
+     2010
+    ],
+    "RECONCILE_FIRST": [
+     1719,
+     1723
+    ],
+    "NO_PENDING_RECOVERY": [
+     1721
+    ],
+    "RESTORE_MARKER_UNKNOWN": [
+     1734
+    ],
+    "KIT_CHANGED": [
+     1748
+    ],
+    "site_request": [
+     1766
+    ],
+    "connect": [
+     1781
+    ],
+    "read_console": [
+     1801
+    ],
+    "ABSENT_OR_UNCONFIRMED": [
+     1809
+    ],
+    "reconnect": [
+     1841
+    ],
+    "NO_ACQUISITIONS": [
+     1928
+    ],
+    "COVERAGE_GAP": [
+     1948
+    ],
+    "EXTERNAL_REVIEW": [
+     1949
+    ]
+   }
+  },
+  {
+   "path": "campaign13/acquisition.schema.json",
+   "sha256": "5422a0b1c100b7c20f2545d6a10b756f6297626cf85ef4ba9f7a9b300e989f5d",
+   "lines": 28,
+   "symbols": {
+    "RESTORE_PENDING": [
+     8
+    ],
+    "REVIEW_PENDING": [
+     19,
+     22
+    ]
+   }
+  },
+  {
+   "path": "campaign13/auth.test.mjs",
+   "sha256": "1d1992a11d1d47709a147d387026f3699f2264919b92bd140370fe3428526697",
+   "lines": 41,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/bench.mjs",
+   "sha256": "cf93241fc19e5c85358e55bf7291e1d6a4867af5f803674571e1969b5a0cb6fb",
+   "lines": 72,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/campaigns.py",
+   "sha256": "505fc20a5a84f91166d32f871f0dc01626881909eb03890ba625db63000a69ab",
+   "lines": 347,
+   "symbols": {
+    "digest": [
+     59
+    ],
+    "safe": [
+     63
+    ],
+    "selected": [
+     108
+    ],
+    "Options": [
+     121
+    ],
+    "error": [
+     122
+    ],
+    "INVALID_CAMPAIGN_ARGUMENTS": [
+     123
+    ],
+    "url": [
+     126
+    ],
+    "INVALID_URL": [
+     142
+    ],
+    "scope": [
+     145
+    ],
+    "EMPTY_GROUP": [
+     147
+    ],
+    "DUPLICATE_OPTION": [
+     189,
+     266
+    ],
+    "NUMBER_RANGE": [
+     195
+    ],
+    "DURATION_RANGE": [
+     203,
+     269
+    ],
+    "MIXED_SELECTORS": [
+     207
+    ],
+    "ROUTE_CONFLICT": [
+     217,
+     286
+    ],
+    "parse": [
+     221
+    ],
+    "UNKNOWN_CAMPAIGN": [
+     229
+    ],
+    "PRESET_CONFLICT": [
+     251
+    ],
+    "GROUP_LIMIT": [
+     275
+    ],
+    "ATTEMPT_LIMIT_BELOW_COUNT": [
+     291
+    ],
+    "PLAN_LIMIT": [
+     302
+    ],
+    "public": [
+     331
+    ],
+    "dispatch": [
+     340
+    ]
+   }
+  },
+  {
+   "path": "campaign13/check-kit.py",
+   "sha256": "3e45e27ead675a93fb7de72542c44fbeb3db22089ecbdc934ad870c09ff0e4e3",
+   "lines": 51,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/checks.py",
+   "sha256": "39d8b2fdf49b8893ad449fddecc8a8180e5d65684e25a82ea23e7fd86429736d",
+   "lines": 50,
+   "symbols": {
+    "controlled": [
+     12
+    ],
+    "NODE_REQUIRED": [
+     15
+    ],
+    "call": [
+     17
+    ],
+    "NODE_EXECUTION": [
+     50
+    ]
+   }
+  },
+  {
+   "path": "campaign13/chrome_images.py",
+   "sha256": "4d6d62496ffaaafc0225d00a0258e039ef628b2f94f4b714693108cd5ef96e3e",
+   "lines": 863,
+   "symbols": {
+    "Input": [
+     25
+    ],
+    "__init__": [
+     26,
+     132
+    ],
+    "point": [
+     39
+    ],
+    "TARGET_CHANGED": [
+     44,
+     533
+    ],
+    "correlate": [
+     66
+    ],
+    "SESSION_MISMATCH": [
+     68
+    ],
+    "same": [
+     92
+    ],
+    "correlation": [
+     117
+    ],
+    "Driver": [
+     125
+    ],
+    "log": [
+     143
+    ],
+    "guard": [
+     147
+    ],
+    "TIME_LIMIT": [
+     152
+    ],
+    "wait": [
+     154
+    ],
+    "call": [
+     163
+    ],
+    "recording": [
+     173
+    ],
+    "start": [
+     186
+    ],
+    "RESTORE_PENDING": [
+     196,
+     472
+    ],
+    "REDOWN_USER_DATA_DIR": [
+     197
+    ],
+    "DEDICATED_PROFILE_REQUIRED": [
+     199
+    ],
+    "DEBUG_ENDPOINT_INVALID": [
+     214
+    ],
+    "PROFILE_ENDPOINT_UNAVAILABLE": [
+     218
+    ],
+    "PROFILE_AMBIGUOUS": [
+     228
+    ],
+    "PROFILE_MISMATCH": [
+     242,
+     245
+    ],
+    "REDOWN_PROFILE_DIRECTORY": [
+     243
+    ],
+    "INSTALLED_BUILD_MISMATCH": [
+     265
+    ],
+    "begin_recording": [
+     273
+    ],
+    "events": [
+     285
+    ],
+    "prepare": [
+     299
+    ],
+    "PROVIDER_UNAVAILABLE": [
+     312,
+     453
+    ],
+    "ROUTE_UNAVAILABLE": [
+     315
+    ],
+    "SITE_HTTP_ERROR": [
+     347
+    ],
+    "SITE_UNAVAILABLE": [
+     363
+    ],
+    "PROFILE_CHANGED": [
+     367
+    ],
+    "check_page": [
+     374
+    ],
+    "DOCUMENT_CHANGED": [
+     380
+    ],
+    "choices": [
+     383
+    ],
+    "write": [
+     389
+    ],
+    "CHOICES_CHANGED": [
+     392,
+     451
+    ],
+    "WRITE_UNCONFIRMED": [
+     407
+    ],
+    "configure": [
+     409
+    ],
+    "IMPORTED_RULES": [
+     414
+    ],
+    "SHORTCUT_UNAVAILABLE": [
+     416
+    ],
+    "PREVIEW_PENDING": [
+     427
+    ],
+    "ready": [
+     448
+    ],
+    "MENU_PENDING": [
+     456
+    ],
+    "SCREENSHOT_ROUTE_CHANGED": [
+     461
+    ],
+    "restore": [
+     464
+    ],
+    "scan": [
+     478
+    ],
+    "locate": [
+     513
+    ],
+    "FRAME_CHANGED": [
+     517
+    ],
+    "IMAGE_CHANGED": [
+     523
+    ],
+    "FRAME_OCCLUDED": [
+     549
+    ],
+    "TARGET_OUTSIDE": [
+     556
+    ],
+    "candidate": [
+     580
+    ],
+    "MANUAL_TIMEOUT": [
+     589
+    ],
+    "distance": [
+     594
+    ],
+    "POINT_AT_IMAGE_CENTER": [
+     603
+    ],
+    "PAIRED_TARGET_CHANGED": [
+     619
+    ],
+    "PAIRED_TARGET_UNAVAILABLE": [
+     626
+    ],
+    "act": [
+     634
+    ],
+    "LAYOUT_CHANGED": [
+     641
+    ],
+    "authorize": [
+     644
+    ],
+    "GESTURE_CHANGED": [
+     646
+    ],
+    "OPERATION_AMBIGUOUS": [
+     671
+    ],
+    "OBSERVATION_TIMEOUT": [
+     744
+    ],
+    "OUTPUT_AMBIGUOUS": [
+     772
+    ],
+    "DESTINATION_MISMATCH": [
+     775
+    ],
+    "RECEIPT_ONLY": [
+     787
+    ],
+    "INVENTORY_MISMATCH": [
+     792
+    ],
+    "LOCAL_PATH_UNCONFIRMED": [
+     796
+    ],
+    "REDOWN_DOWNLOADS": [
+     798
+    ],
+    "LOCAL_PROOF_UNAVAILABLE": [
+     813
+    ],
+    "SCREENSHOT_INVALID": [
+     818
+    ],
+    "PROVIDER_PROOF_UNAVAILABLE": [
+     825
+    ],
+    "close": [
+     830
+    ],
+    "DEBUG_RESTORE_PENDING": [
+     855
+    ]
+   }
+  },
+  {
+   "path": "campaign13/console.test.mjs",
+   "sha256": "a821fd1e4f114d199f47221152b05ef54eba5016794b4bd7b197a61f1e411985",
+   "lines": 148,
+   "symbols": {
+    "fill": [
+     19
+    ],
+    "shelf": [
+     21
+    ],
+    "exported": [
+     39
+    ],
+    "worker": [
+     81
+    ],
+    "CONSOLE_WRITE_FAILED": [
+     87
+    ],
+    "operations": [
+     99,
+     104,
+     110
+    ],
+    "\u754c": [
+     135
+    ]
+   }
+  },
+  {
+   "path": "campaign13/console14.py",
+   "sha256": "9bc02f738666a42dbb7951d02beff32d2cb7167ba08a95ef0ac5f1a9c2d857fe",
+   "lines": 160,
+   "symbols": {
+    "excluded": [
+     14
+    ],
+    "minimized": [
+     23
+    ],
+    "minimize": [
+     41
+    ],
+    "WM_CHANGE_STATE": [
+     52
+    ],
+    "observe": [
+     62
+    ],
+    "CONSOLE_EXCLUDED": [
+     75
+    ],
+    "recover": [
+     78
+    ],
+    "FOCUS_CHANGED": [
+     89,
+     127,
+     158
+    ],
+    "CONSOLE_MINIMIZE_UNVERIFIED": [
+     150,
+     153
+    ]
+   }
+  },
+  {
+   "path": "campaign13/coverage.tsv",
+   "sha256": "8c7b1a923cbdd9896b11a5197b413a3424b2405e33d13c671bba6ef044a7c053",
+   "lines": 43,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/custom.py",
+   "sha256": "ba927b9f60f99d563b7d8197a1f0f28c0fefe411ccd2637e28fab2669381e92f",
+   "lines": 163,
+   "symbols": {
+    "inspect_script": [
+     22
+    ],
+    "CUSTOM_PATH": [
+     31
+    ],
+    "CUSTOM_CONTRACT": [
+     49
+    ],
+    "ONLY_STDLIB_SUPPORTED": [
+     51
+    ],
+    "SDK": [
+     76
+    ],
+    "__init__": [
+     77
+    ],
+    "action": [
+     80
+    ],
+    "UNDECLARED_ACTION": [
+     82,
+     133
+    ],
+    "execute": [
+     90
+    ],
+    "TRUST_INVALIDATED": [
+     93
+    ],
+    "CUSTOM_TIMEOUT": [
+     126
+    ],
+    "CUSTOM_LIMIT": [
+     130
+    ],
+    "CUSTOM_FAILED": [
+     139
+    ]
+   }
+  },
+  {
+   "path": "campaign13/daily14.py",
+   "sha256": "52f86f322148664a456d58693c89b33795c09fd87c552d5482caf38a5af1fc89",
+   "lines": 1083,
+   "symbols": {
+    "summary": [
+     14
+    ],
+    "PRIVATE_ID": [
+     73
+    ],
+    "merge": [
+     82
+    ],
+    "SANITIZED_REPORT_REQUIRED": [
+     91
+    ],
+    "DAY_MISMATCH": [
+     93
+    ],
+    "NOT_RUN": [
+     102
+    ],
+    "REVIEW_PENDING": [
+     104,
+     322,
+     377,
+     378,
+     379,
+     397,
+     402,
+     403,
+     417,
+     419
+    ],
+    "UNKNOWN_CASE": [
+     108
+    ],
+    "CONFLICTING_REPORT": [
+     111
+    ],
+    "commands": [
+     129
+    ],
+    "dispatch": [
+     151
+    ],
+    "PARENT_REQUIRED": [
+     167
+    ],
+    "SESSION_MISMATCH": [
+     203,
+     891
+    ],
+    "ORIGINAL_REQUIRED": [
+     241
+    ],
+    "validate": [
+     260
+    ],
+    "BUILD_MISMATCH": [
+     273
+    ],
+    "ACTION_TOTALS": [
+     291
+    ],
+    "CAMPAIGN_ID": [
+     296
+    ],
+    "CASE_MISMATCH": [
+     299
+    ],
+    "UNPLANNED_ACTION": [
+     305
+    ],
+    "OUT_OF_SCOPE": [
+     318
+    ],
+    "INCOMPLETE_CASE": [
+     334,
+     340,
+     375,
+     380
+    ],
+    "IMAGE_MISMATCH": [
+     370
+    ],
+    "PLAN_CHANGED": [
+     382
+    ],
+    "MISSING_STREAM": [
+     384
+    ],
+    "STREAM_GAP": [
+     392,
+     485
+    ],
+    "MISSING_PROOF": [
+     405,
+     409
+    ],
+    "MISSING_MARKER": [
+     407
+    ],
+    "ROUTE_MISMATCH": [
+     411
+    ],
+    "RECEIPT_MISMATCH": [
+     414
+    ],
+    "CLOUD_PROOF": [
+     418,
+     426
+    ],
+    "SCREENSHOT_PROOF": [
+     453
+    ],
+    "PNG_DIMENSIONS": [
+     459
+    ],
+    "BYTE_MISMATCH": [
+     465
+    ],
+    "diagnostic_events": [
+     475
+    ],
+    "publish": [
+     580
+    ],
+    "EXPORT_EXISTS": [
+     596
+    ],
+    "locate": [
+     602
+    ],
+    "history": [
+     613
+    ],
+    "RUN_MISMATCH": [
+     628,
+     651,
+     661
+    ],
+    "latest": [
+     646
+    ],
+    "snapshot": [
+     656
+    ],
+    "NO_REPORT": [
+     658
+    ],
+    "INVALID_REPORT": [
+     663
+    ],
+    "partial_export": [
+     667
+    ],
+    "STILL_FINALIZING": [
+     669
+    ],
+    "INVALID_PARTIAL": [
+     671
+    ],
+    "REPORT_CHANGED": [
+     763,
+     1080
+    ],
+    "export": [
+     767
+    ],
+    "PLAN_COMPLETE": [
+     809
+    ]
+   }
+  },
+  {
+   "path": "campaign13/desktop.py",
+   "sha256": "922a5eec84063f79cbafa93fca3f2cf391a21c0d41bf8ca720541b4392095454",
+   "lines": 569,
+   "symbols": {
+    "browser_windows": [
+     27
+    ],
+    "visit": [
+     36
+    ],
+    "prop": [
+     55
+    ],
+    "activate": [
+     84
+    ],
+    "chrome_window": [
+     111
+    ],
+    "REDOWN_CHROME": [
+     126
+    ],
+    "CHROME_NOT_FOUND": [
+     150
+    ],
+    "NO_WINDOW": [
+     159,
+     176,
+     232,
+     252
+    ],
+    "CHROME_AMBIGUOUS": [
+     187
+    ],
+    "FOCUS_CHANGED": [
+     194,
+     271,
+     308
+    ],
+    "PROFILE_CHANGED": [
+     200
+    ],
+    "foreground": [
+     204
+    ],
+    "CONSOLE_EXCLUDED": [
+     237,
+     257
+    ],
+    "X_DISPLAY_UNAVAILABLE": [
+     242
+    ],
+    "NOT_CHROME": [
+     260,
+     279
+    ],
+    "PID_UNAVAILABLE": [
+     265
+    ],
+    "Desktop": [
+     283
+    ],
+    "__init__": [
+     284
+    ],
+    "focus": [
+     300
+    ],
+    "CASE_TIMEOUT": [
+     303
+    ],
+    "boundary": [
+     310
+    ],
+    "address": [
+     331
+    ],
+    "WRONG_ADDRESS": [
+     343
+    ],
+    "navigate": [
+     346
+    ],
+    "anchor": [
+     361
+    ],
+    "ANCHOR_INVALID": [
+     365
+    ],
+    "CALIBRATION_REQUIRED": [
+     368
+    ],
+    "ANCHOR_TOO_SMALL": [
+     373
+    ],
+    "ready": [
+     382
+    ],
+    "panel_find": [
+     386
+    ],
+    "ANCHOR_NOT_UNIQUE": [
+     391,
+     464,
+     502
+    ],
+    "CONTROL_NOT_VISIBLE": [
+     402
+    ],
+    "panel_click": [
+     404
+    ],
+    "click": [
+     409
+    ],
+    "key": [
+     421
+    ],
+    "shots": [
+     429
+    ],
+    "native": [
+     440
+    ],
+    "settings": [
+     446
+    ],
+    "routes": [
+     452
+    ],
+    "inspect": [
+     458
+    ],
+    "CHOICE_AMBIGUOUS": [
+     469
+    ],
+    "PREPARED_STATE_CHANGED": [
+     474
+    ],
+    "UNCONFIRMED_SETTING": [
+     479
+    ],
+    "record": [
+     483
+    ],
+    "finalize": [
+     493
+    ],
+    "FINALIZATION_UNCONFIRMED": [
+     506
+    ],
+    "recovery": [
+     511
+    ],
+    "GOOGLE_TOKEN_EXPIRED": [
+     516
+    ],
+    "GOOGLE_AUTH_REQUIRED": [
+     516
+    ],
+    "GOOGLE_SCOPE_REQUIRED": [
+     516
+    ],
+    "calibrate": [
+     520
+    ],
+    "CALIBRATION_INPUT": [
+     525
+    ],
+    "CROP_SIZE": [
+     528
+    ],
+    "CROP_OUTSIDE_WINDOW": [
+     537
+    ],
+    "control_keys": [
+     549
+    ]
+   }
+  },
+  {
+   "path": "campaign13/disclosures.test.mjs",
+   "sha256": "391406e2efd64290362c43d00ed4ff0f6511c41fb1765d615b3393269ae3475e",
+   "lines": 48,
+   "symbols": {
+    "page": [
+     5
+    ]
+   }
+  },
+  {
+   "path": "campaign13/drive.py",
+   "sha256": "dbe38e2e739830d89381810afac290db103d639ae08a20b3a91b5b04637da43a",
+   "lines": 109,
+   "symbols": {
+    "observe": [
+     14
+    ],
+    "SELECT_SMALLER_SESSION": [
+     22
+    ],
+    "TEST_NAME_REQUIRED": [
+     27
+    ],
+    "NOT_VISIBLE": [
+     44
+    ],
+    "main": [
+     74
+    ],
+    "OUTPUT_OR_PARENT_INVALID": [
+     84
+    ],
+    "NO_VERIFIER_GRANT": [
+     89
+    ],
+    "get": [
+     92
+    ]
+   }
+  },
+  {
+   "path": "campaign13/dropbox.test.mjs",
+   "sha256": "377d71b8e228ecd4b6373a52bf47689cff76a8362f212807257adaa78c8aefde",
+   "lines": 158,
+   "symbols": {
+    "fixture": [
+     13
+    ],
+    "TRUSTED_CONTEXTS": [
+     16
+    ],
+    "request": [
+     35
+    ],
+    "DROPBOX_AUTH_CHANGED": [
+     99,
+     111
+    ],
+    "DROPBOX_CALLBACK_INVALID": [
+     103
+    ],
+    "DROPBOX_CANCELLED": [
+     103
+    ],
+    "DROPBOX_SCOPE_REQUIRED": [
+     104
+    ],
+    "DROPBOX_ROOT_UNAVAILABLE": [
+     104
+    ],
+    "DROPBOX_STORAGE_FULL": [
+     138
+    ],
+    "PROVIDER_RATE_LIMIT": [
+     138
+    ],
+    "DROPBOX_DESTINATION_UNAVAILABLE": [
+     157
+    ]
+   }
+  },
+  {
+   "path": "campaign13/evidence.py",
+   "sha256": "ff237ef08971a0e20b5bfedb8a987d69910cb4c680b71ec535124848f2122f5e",
+   "lines": 360,
+   "symbols": {
+    "stream_digest": [
+     15
+    ],
+    "digest": [
+     22
+    ],
+    "stamp": [
+     27
+    ],
+    "write": [
+     42
+    ],
+    "Stream": [
+     51
+    ],
+    "__init__": [
+     52,
+     83
+    ],
+    "log": [
+     59
+    ],
+    "close": [
+     76,
+     137
+    ],
+    "Files": [
+     80
+    ],
+    "paths": [
+     92
+    ],
+    "watch": [
+     104
+    ],
+    "VERIFIER_BUSY": [
+     141
+    ],
+    "lines": [
+     144
+    ],
+    "diagnostics": [
+     151
+    ],
+    "mono": [
+     161
+    ],
+    "validate_provenance": [
+     173
+    ],
+    "valid": [
+     174
+    ],
+    "INVALID_PROVENANCE": [
+     185
+    ],
+    "validate_session": [
+     188
+    ],
+    "INVALID_RANGE": [
+     203
+    ],
+    "INVALID_SESSION": [
+     216
+    ],
+    "INVALID_GESTURE": [
+     221
+    ],
+    "OUTPUT_REFERENCE": [
+     224,
+     231
+    ],
+    "compare": [
+     235
+    ],
+    "attach": [
+     290
+    ]
+   }
+  },
+  {
+   "path": "campaign13/example.journey.json",
+   "sha256": "068e3e89e67df6672d432db3e74570471b7c9e6273bc1e6490a67c872c90ab1f",
+   "lines": 1,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/example.py",
+   "sha256": "c186b045c7660d8d51a5450b171b8916ed744110359ba3860e732f4784454b18",
+   "lines": 3,
+   "symbols": {
+    "run": [
+     1
+    ]
+   }
+  },
+  {
+   "path": "campaign13/experiment.py",
+   "sha256": "004c8b3c0615a3a51c155dfed6b82e155958d3d009cd74f028f18db847c4f183",
+   "lines": 440,
+   "symbols": {
+    "now": [
+     27
+    ],
+    "summary": [
+     31
+    ],
+    "rates": [
+     37
+    ],
+    "fill": [
+     68
+    ],
+    "lane_record": [
+     74
+    ],
+    "execute": [
+     90
+    ],
+    "guard": [
+     103
+    ],
+    "TIME_LIMIT": [
+     105
+    ],
+    "ATTEMPT_LIMIT_REACHED": [
+     124
+    ],
+    "CANDIDATE_EXHAUSTED": [
+     130
+    ],
+    "commit": [
+     146
+    ],
+    "GESTURE_MISSING": [
+     162
+    ],
+    "SOURCE_FAILURE_LIMIT_REACHED": [
+     173,
+     181
+    ],
+    "RECONCILIATION_REQUIRED": [
+     178
+    ],
+    "PROVIDER_UNAVAILABLE": [
+     191
+    ],
+    "RESTORE_PENDING": [
+     196,
+     277,
+     278,
+     433,
+     436
+    ],
+    "export": [
+     200
+    ],
+    "REPORT_INVALID": [
+     205,
+     293,
+     363
+    ],
+    "result_for": [
+     264
+    ],
+    "validate_export": [
+     286
+    ],
+    "LANE_INVALID": [
+     301
+    ],
+    "ATTEMPT_INVALID": [
+     308
+    ],
+    "REJECTION_INVALID": [
+     323
+    ],
+    "PROOF_INVALID": [
+     331
+    ],
+    "ATTEMPT_ORDER": [
+     335
+    ],
+    "run": [
+     338
+    ],
+    "INVALID_RUN": [
+     350
+    ],
+    "REPORT_IDENTITY": [
+     354
+    ],
+    "PARTIAL_EXPORT": [
+     367
+    ],
+    "save": [
+     386
+    ],
+    "KIT_MISMATCH": [
+     415
+    ]
+   }
+  },
+  {
+   "path": "campaign13/fixtures.py",
+   "sha256": "9e3b9daa61552ba91409d92fea838d827a2c6856c5263b74b4fe3c0ad204f2a6",
+   "lines": 70,
+   "symbols": {
+    "inspect": [
+     13
+    ],
+    "Handler": [
+     38
+    ],
+    "log_message": [
+     39
+    ],
+    "do_GET": [
+     42
+    ]
+   }
+  },
+  {
+   "path": "campaign13/generate.mjs",
+   "sha256": "d2ce5a63ac0793b2aa7d3d1ca4c9a3ce33cb87a19d6050037db76a707adf701a",
+   "lines": 4,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/gui-check.py",
+   "sha256": "d59c43434f3deb3b602b6fe51641ec00c32f928420b648b4c033ad03c37204ce",
+   "lines": 75,
+   "symbols": {
+    "REDOWN_LAB": [
+     10
+    ],
+    "REQUEST_LIMIT": [
+     70
+    ],
+    "SITE_UNREACHABLE": [
+     71
+    ]
+   }
+  },
+  {
+   "path": "campaign13/isolation.test.mjs",
+   "sha256": "cfca1e2307f04113ee0cb2a3b5344215f685a09ae6684f43dc4aed4150878c09",
+   "lines": 122,
+   "symbols": {
+    "profile": [
+     7
+    ]
+   }
+  },
+  {
+   "path": "campaign13/journeys.py",
+   "sha256": "3aedea0341d6888cd372e13a06091551eb4c70a78b1ebfb22482ac05513d7b9d",
+   "lines": 108,
+   "symbols": {
+    "definition": [
+     82
+    ]
+   }
+  },
+  {
+   "path": "campaign13/knowledge.py",
+   "sha256": "556a905cc11bc9d399d3680d4e3a9edfc2f6af0c451116079933873d2ca39498",
+   "lines": 221,
+   "symbols": {
+    "inventory": [
+     16
+    ],
+    "lookup": [
+     171
+    ]
+   }
+  },
+  {
+   "path": "campaign13/launch.cmd",
+   "sha256": "2f7fe33c73d6f431fae52930c0d376a31151b33f7a2edd3659252220e18965e2",
+   "lines": 25,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/launch.sh",
+   "sha256": "ea03df887f0a3b18bda556fd2e3d1a297b014f246cede2b8894ecb5c0bd670a1",
+   "lines": 15,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/launcher.py",
+   "sha256": "64912c7d52dadad0d18fc5654015c25bbbcc8ddec4d88c19e993b3ce4253a106",
+   "lines": 1016,
+   "symbols": {
+    "Launcher": [
+     29
+    ],
+    "__init__": [
+     30
+    ],
+    "label": [
+     62
+    ],
+    "combo": [
+     80
+    ],
+    "WM_DELETE_WINDOW": [
+     248,
+     606
+    ],
+    "close": [
+     250,
+     591
+    ],
+    "focus_delay": [
+     259
+    ],
+    "blur_delay": [
+     264
+    ],
+    "reload": [
+     269
+    ],
+    "site_id": [
+     277
+    ],
+    "add": [
+     280
+    ],
+    "remove": [
+     306
+    ],
+    "filters": [
+     312
+    ],
+    "quick": [
+     320
+    ],
+    "acquire_dialog": [
+     347
+    ],
+    "setup": [
+     386
+    ],
+    "entry": [
+     417
+    ],
+    "save": [
+     474,
+     595
+    ],
+    "limits": [
+     517
+    ],
+    "inspect": [
+     525
+    ],
+    "job": [
+     536
+    ],
+    "worker": [
+     541,
+     890
+    ],
+    "export": [
+     551
+    ],
+    "read": [
+     555
+    ],
+    "choose": [
+     564
+    ],
+    "save_as": [
+     609
+    ],
+    "reconcile_dialog": [
+     625
+    ],
+    "workload": [
+     638
+    ],
+    "select": [
+     658
+    ],
+    "draw": [
+     675
+    ],
+    "toggle": [
+     684
+    ],
+    "start": [
+     704
+    ],
+    "enter": [
+     748
+    ],
+    "issue": [
+     777
+    ],
+    "NESTED_GUI": [
+     797
+    ],
+    "RUN_LOCKED": [
+     800,
+     817,
+     860
+    ],
+    "capture": [
+     804
+    ],
+    "smoke": [
+     822
+    ],
+    "TRUST_REQUIRED": [
+     879
+    ],
+    "RUN_MISMATCH": [
+     906
+    ],
+    "pump": [
+     940
+    ],
+    "RESTORE_PENDING": [
+     973
+    ],
+    "log": [
+     986
+    ],
+    "history_move": [
+     993
+    ],
+    "copy": [
+     999
+    ],
+    "open_reports": [
+     1003
+    ],
+    "main": [
+     1013
+    ]
+   }
+  },
+  {
+   "path": "campaign13/linux14.py",
+   "sha256": "3d726ebc4a6e750feefe5441b8dec91533ff2f1280d914c5f6e7455c0e4fb75c",
+   "lines": 292,
+   "symbols": {
+    "bind": [
+     7
+    ],
+    "string": [
+     28
+    ],
+    "rect": [
+     38
+    ],
+    "children": [
+     51
+    ],
+    "Observer": [
+     88
+    ],
+    "__init__": [
+     89
+    ],
+    "ACCESSIBILITY_UNAVAILABLE": [
+     103
+    ],
+    "title": [
+     105
+    ],
+    "nodes": [
+     113
+    ],
+    "visit": [
+     120
+    ],
+    "CHROME_ACCESSIBILITY_UNAVAILABLE": [
+     217
+    ],
+    "DOCUMENT_MISSING": [
+     221
+    ],
+    "panel_visible": [
+     225
+    ],
+    "PANEL_AMBIGUOUS": [
+     232
+    ],
+    "popup_at": [
+     235
+    ],
+    "POPUP_MENU": [
+     249
+    ],
+    "DROPDOWN_MENU": [
+     249
+    ],
+    "tab_focused": [
+     253
+    ],
+    "key_safe": [
+     257
+    ],
+    "FOCUS_UNKNOWN": [
+     260
+    ],
+    "hit": [
+     262
+    ],
+    "matches": [
+     274
+    ],
+    "TARGET_CHANGED": [
+     292
+    ]
+   }
+  },
+  {
+   "path": "campaign13/manifest14.test.mjs",
+   "sha256": "0c3a1e688d62a8bcfbbc05d61a78ed1c3b3e7b7270276c9002b4e3658ae49943",
+   "lines": 57,
+   "symbols": {
+    "apply": [
+     33
+    ],
+    "UNDO_UNAVAILABLE": [
+     53
+    ]
+   }
+  },
+  {
+   "path": "campaign13/navigation.test.mjs",
+   "sha256": "27c4df2bdb29d94066ebdc72ba0b584692d1450660a7bc5de21254e7fcfbef33",
+   "lines": 50,
+   "symbols": {
+    "SETTINGS_OPEN_FAILED": [
+     28
+    ]
+   }
+  },
+  {
+   "path": "campaign13/onedrive.test.mjs",
+   "sha256": "8d83d75bd4191696b4c4d23130b50a1a2b05d61bf2c28c26b5d35c60e850be47",
+   "lines": 205,
+   "symbols": {
+    "fixture": [
+     15
+    ],
+    "TRUSTED_CONTEXTS": [
+     19
+    ],
+    "ONEDRIVE_AUTH_CHANGED": [
+     110,
+     120,
+     121
+    ],
+    "ONEDRIVE_SCOPE_REQUIRED": [
+     113
+    ],
+    "ONEDRIVE_CANCELLED": [
+     113
+    ],
+    "ONEDRIVE_CALLBACK_INVALID": [
+     114,
+     114
+    ],
+    "ONEDRIVE_CONFIG_REQUIRED": [
+     115
+    ],
+    "REDOWN_FOLDER_UNVERIFIED": [
+     135,
+     194
+    ],
+    "ONEDRIVE_ENDPOINT_INVALID": [
+     159
+    ],
+    "ONEDRIVE_DESTINATION_UNAVAILABLE": [
+     186
+    ]
+   }
+  },
+  {
+   "path": "campaign13/package.py",
+   "sha256": "da6adafd8097348771653ebd19c0340d038dd392db9159ef711b56bc6d5f95ad",
+   "lines": 115,
+   "symbols": {
+    "build": [
+     18
+    ],
+    "SITE_MISMATCH": [
+     21
+    ],
+    "BUILD_DIRTY": [
+     24
+    ],
+    "add": [
+     27
+    ],
+    "MISSING_FILE": [
+     29
+    ],
+    "TEST_DEPENDENCY": [
+     50
+    ],
+    "put": [
+     96
+    ],
+    "ARCHIVE_MISMATCH": [
+     110
+    ]
+   }
+  },
+  {
+   "path": "campaign13/package14.py",
+   "sha256": "bfb2964c48841b1cc28a704595fd8d95ead52e08cd0195aa3ca58da5416a2535",
+   "lines": 183,
+   "symbols": {
+    "git": [
+     12
+    ],
+    "sha": [
+     16
+    ],
+    "encode": [
+     20
+    ],
+    "build": [
+     24
+    ],
+    "blob": [
+     27
+    ],
+    "BUILD_MISMATCH": [
+     91
+    ],
+    "PARENT_ARCHIVE": [
+     97
+    ],
+    "save": [
+     119
+    ],
+    "archive": [
+     131
+    ],
+    "CASE_COLLISION": [
+     133
+    ],
+    "ARCHIVE_CORRUPT": [
+     152
+    ]
+   }
+  },
+  {
+   "path": "campaign13/paired-control.mjs",
+   "sha256": "b1c09ee2e00b6fcdf24691f9376251b302cdf31b01ed353023779844cdbf579b",
+   "lines": 58,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/photo-cloudflare.json",
+   "sha256": "ef5b09aa89f9de1e5e7436606c11bcb313add8a65999d99b27a80653440a483c",
+   "lines": 76,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/photo-control.json",
+   "sha256": "4050506acaa0665073750916bf8f814452b5ea13f16c84a143bb6c3bcb09dd85",
+   "lines": 704,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/photo-v2.json",
+   "sha256": "f0c70c99ee5a8192aaffd371785c83eb6ff396aa8d16b56bcc1fda34f844b2fb",
+   "lines": 148,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/photos.py",
+   "sha256": "493ba0a2b8731e15fc7bc3a9bccdedfb39567e6d76e479146a64c047ddfeb0c4",
+   "lines": 306,
+   "symbols": {
+    "resolve": [
+     25
+    ],
+    "LEGACY_PROFILE": [
+     29
+    ],
+    "historical": [
+     39
+    ],
+    "check_site": [
+     48
+    ],
+    "SITE_CONTRACT": [
+     55
+    ],
+    "PIN_MISMATCH": [
+     61,
+     63,
+     71,
+     77,
+     81,
+     108,
+     233,
+     254
+    ],
+    "validate": [
+     111
+    ],
+    "INVALID_PHOTO": [
+     136
+    ],
+    "inventory": [
+     140
+    ],
+    "SITE_VERSION": [
+     153,
+     181
+    ],
+    "representation": [
+     157
+    ],
+    "inventory_ref": [
+     177
+    ],
+    "INVALID_MANIFEST": [
+     184
+    ],
+    "SITE_SIZE": [
+     189,
+     241
+    ],
+    "verify": [
+     193
+    ],
+    "read": [
+     205
+    ],
+    "SITE_UNREACHABLE": [
+     221
+    ],
+    "blind": [
+     263
+    ],
+    "score": [
+     270
+    ],
+    "NOT_RUN": [
+     276
+    ],
+    "OBSERVER_ID": [
+     281
+    ],
+    "NOT_ASSESSED": [
+     298
+    ]
+   }
+  },
+  {
+   "path": "campaign13/pin14.py",
+   "sha256": "aecf5e77759de0ba7ac8a032326dc5d43142458ba70026be8c8754acca9f2bdc",
+   "lines": 79,
+   "symbols": {
+    "entry": [
+     10
+    ],
+    "build": [
+     15
+    ]
+   }
+  },
+  {
+   "path": "campaign13/plan14.py",
+   "sha256": "1b1869fef78fdcdfe8b7a85c624b937e48d583717e0512bd787bedd869b420f0",
+   "lines": 410,
+   "symbols": {
+    "check_identity": [
+     24
+    ],
+    "PIN_MISMATCH": [
+     33
+    ],
+    "BUILD_MISMATCH": [
+     68
+    ],
+    "route_scope": [
+     97
+    ],
+    "filtered": [
+     102
+    ],
+    "add_flags": [
+     106
+    ],
+    "plan": [
+     154
+    ],
+    "CONFLICTING_EVIDENCE_MODE": [
+     156
+    ],
+    "FILTER_CONFLICT_REPLAY_OR_RECOVERY": [
+     158
+    ],
+    "REPLAY_SCOPE_CONFLICT": [
+     162
+    ],
+    "REPLAY_VERSION": [
+     168
+    ],
+    "RESTORE_PENDING": [
+     175,
+     176
+    ],
+    "INVALID_TIME": [
+     222
+    ],
+    "INVALID_LIMIT": [
+     229
+    ],
+    "INVALID_REPLAY": [
+     239,
+     247,
+     255,
+     306
+    ],
+    "DUPLICATE_ROUTE": [
+     241
+    ],
+    "FILTER_CONFLICT_DESTINATION": [
+     251
+    ],
+    "CONFLICTING_PLAN": [
+     259
+    ],
+    "NOT_RUN": [
+     270
+    ],
+    "NO_UNSTARTED_CASES": [
+     295
+    ],
+    "UNKNOWN_JOURNEY": [
+     308
+    ],
+    "FILTER_CONFLICT_": [
+     323
+    ],
+    "NO_PHYSICAL_HANDLER": [
+     326
+    ],
+    "FILTER_CONFLICT_NO_COMPATIBLE_PHOTO_JOURNEY": [
+     359
+    ],
+    "INCOMPATIBLE_REPLAY_STEPS": [
+     363
+    ]
+   }
+  },
+  {
+   "path": "campaign13/policy.test.mjs",
+   "sha256": "4af7e2fb01bd8d5e7699592d16fb0600f0da572916356199485cac93b2a5e2b1",
+   "lines": 30,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/quiet.mjs",
+   "sha256": "ff04d8ab204bfbd59a1c66da8a3c95778b01ccd8bdabd65c7b5bfde7522f5733",
+   "lines": 240,
+   "symbols": {
+    "event": [
+     18
+    ],
+    "rig": [
+     31
+    ],
+    "apply": [
+     147
+    ],
+    "screenshot.capture.alt-q": [
+     165,
+     198
+    ],
+    "SCREENSHOT_DESTINATION_DISABLED": [
+     176
+    ],
+    "SCREENSHOT_CAPTURE_BUSY": [
+     221
+    ],
+    "SAVE_QUEUE_FULL": [
+     222
+    ]
+   }
+  },
+  {
+   "path": "campaign13/receipt-check.mjs",
+   "sha256": "677a9de6152c701628f11f917761d96da35e7ef5963b4f4ea4f5f7b991aef763",
+   "lines": 29,
+   "symbols": {
+    "worker": [
+     16
+    ],
+    "operations": [
+     17,
+     18,
+     23,
+     27
+    ],
+    "google": [
+     22
+    ]
+   }
+  },
+  {
+   "path": "campaign13/recorder.test.mjs",
+   "sha256": "6712297ea1dfaa5c4b2bdb81d27a502978e2e8f143a4eb44f78907b9910f18f4",
+   "lines": 84,
+   "symbols": {
+    "worker": [
+     21,
+     82
+    ],
+    "operations": [
+     27,
+     28,
+     29,
+     39,
+     67,
+     72
+    ]
+   }
+  },
+  {
+   "path": "campaign13/render14.py",
+   "sha256": "f5d0c71058b6dfb9f1b4d69d42950d2a947bf7a876785a75504b5c6b5fccfb49",
+   "lines": 79,
+   "symbols": {
+    "run": [
+     10
+    ],
+    "ASSET_CHANGED": [
+     15
+    ],
+    "respond": [
+     22
+    ]
+   }
+  },
+  {
+   "path": "campaign13/report.schema.json",
+   "sha256": "fbefe96ff8d3854b9da8d814c2d16ed1708ae4e73d22584b4b6e0af05dd2397f",
+   "lines": 1,
+   "symbols": {
+    "REVIEW_PENDING": [
+     1
+    ],
+    "NOT_RUN": [
+     1
+    ]
+   }
+  },
+  {
+   "path": "campaign13/requirements.txt",
+   "sha256": "6656c2c1507723e97cb764db0530dbb977c96163b14901f29cacdfa650231646",
+   "lines": 8,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/requirements14.json",
+   "sha256": "1648b77b72cf5ff7aad1d55656357a4b31b637ae079d9d69bf4c2ba44701f334",
+   "lines": 194,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/research.py",
+   "sha256": "a6b50d345d61df0f6ca83c7c55e810a783962a152daf4bb7991f414587ff2cdd",
+   "lines": 976,
+   "symbols": {
+    "REDOWN_LAB": [
+     27
+    ],
+    "lock": [
+     37
+    ],
+    "LOCK_OWNER": [
+     42
+    ],
+    "RUN_LOCKED": [
+     55
+    ],
+    "command": [
+     59
+    ],
+    "Parser": [
+     67
+    ],
+    "parse_args": [
+     68
+    ],
+    "error": [
+     75
+    ],
+    "INVALID_ARGUMENTS": [
+     76
+    ],
+    "parser": [
+     79
+    ],
+    "config": [
+     191
+    ],
+    "preflight": [
+     196
+    ],
+    "plan": [
+     217
+    ],
+    "INVALID_TIME": [
+     224
+    ],
+    "TRUST_REQUIRED": [
+     233
+    ],
+    "REPLAY_CONFIGURATION": [
+     257
+    ],
+    "EXPLICIT_REAPPROVAL_REQUIRED": [
+     259
+    ],
+    "INVALID_REPLAY": [
+     265
+    ],
+    "NOT_RUN": [
+     271,
+     462,
+     514,
+     966
+    ],
+    "NO_REMAINING": [
+     274
+    ],
+    "CONTROLLED_SUITE_REQUIRED": [
+     288
+    ],
+    "SITE_UNQUALIFIED": [
+     290,
+     437
+    ],
+    "SITE_CAPABILITY": [
+     292
+    ],
+    "SITE_INCOMPATIBLE": [
+     294
+    ],
+    "FRESH_OPT_IN": [
+     296,
+     496,
+     517
+    ],
+    "OWNER_RECORDING_PRESERVED": [
+     298,
+     495,
+     518
+    ],
+    "EXISTING_REQUIRED": [
+     300,
+     497,
+     519
+    ],
+    "ATTACH_AFTER_RUN": [
+     302
+    ],
+    "state": [
+     335
+    ],
+    "run": [
+     346
+    ],
+    "update": [
+     363
+    ],
+    "guard": [
+     389
+    ],
+    "RUN_TIMEOUT": [
+     391,
+     401
+    ],
+    "wait": [
+     404
+    ],
+    "authorize": [
+     410
+    ],
+    "CONSENT_TIMEOUT": [
+     423
+    ],
+    "DISK_BUDGET": [
+     434
+    ],
+    "WINDOW_TIMEOUT": [
+     452
+    ],
+    "WRONG_ADDRESS": [
+     486
+    ],
+    "FOCUS_CHANGED": [
+     486
+    ],
+    "INTERRUPTED_CHECK_RECEIPTS": [
+     509
+    ],
+    "VERIFIER_BUSY": [
+     531
+    ],
+    "exercise": [
+     599
+    ],
+    "blocked": [
+     602
+    ],
+    "passed": [
+     605
+    ],
+    "INSTALL_OWNER_ATTESTED": [
+     623
+    ],
+    "EXPORT_PENDING": [
+     629
+    ],
+    "NO_OWNED_SESSION": [
+     629
+    ],
+    "RESTART_OR_RECEIPT_NOT_OBSERVED": [
+     634
+    ],
+    "NO_TERMINAL_AUTH": [
+     639
+    ],
+    "AUTH_BUDGET": [
+     641
+    ],
+    "UI_ONLY_ACCOUNT_OWNER_CONFIRMED": [
+     659
+    ],
+    "UI_READINESS_ONLY": [
+     662
+    ],
+    "NO_FILE_OBSERVED": [
+     680
+    ],
+    "LOCAL_ROUTE_OR_DIGEST": [
+     685
+    ],
+    "FRAME_MARKERS_REQUIRED": [
+     687
+    ],
+    "NATIVE_BYTES": [
+     700
+    ],
+    "UNEXPECTED_FILE": [
+     703
+    ],
+    "INDEPENDENT_RECONSTRUCTION_REQUIRED": [
+     704
+    ],
+    "dispatch": [
+     707
+    ],
+    "FILTER_CONFLICT_CUSTOM_REPLAY_OR_RECOVERY": [
+     723
+    ],
+    "CUSTOM_PROFILE": [
+     726
+    ],
+    "CUSTOM_REQUIRES_LEGACY_SITE": [
+     728
+    ],
+    "IMAGE_REPLAY_UNSUPPORTED": [
+     740
+    ],
+    "FILTER_REQUIRES_PHOTO_SITE": [
+     743
+    ],
+    "LEGACY_PROFILE": [
+     755
+    ],
+    "NO_ACTIVE_RUN": [
+     843
+    ],
+    "DOWNLOADS_DIRECTORY": [
+     859
+    ],
+    "MODE_UNKNOWN": [
+     863
+    ],
+    "WITNESS_FIELDS": [
+     872
+    ],
+    "SETUP_FIELDS": [
+     888
+    ],
+    "results": [
+     896
+    ],
+    "CASE_MISMATCH": [
+     929
+    ],
+    "HASH_MISMATCH": [
+     934
+    ],
+    "UNKNOWN_COMMAND": [
+     936
+    ],
+    "INTERACTIVE_GRANT_REQUIRED": [
+     951
+    ],
+    "REVIEW_PENDING": [
+     967
+    ]
+   }
+  },
+  {
+   "path": "campaign13/routes.py",
+   "sha256": "72804be3b67ae152f9aaa00b29a455d49415c4b99553d95562f3a8cb04eaa994",
+   "lines": 405,
+   "symbols": {
+    "Abort": [
+     8
+    ],
+    "error": [
+     12
+    ],
+    "Route": [
+     54
+    ],
+    "group": [
+     64
+    ],
+    "route": [
+     90
+    ],
+    "UNKNOWN_ROUTE": [
+     93
+    ],
+    "INACTIVE_ROUTE": [
+     95
+    ],
+    "menu_path": [
+     99
+    ],
+    "MENU_DISABLED": [
+     102
+    ],
+    "observed_choices": [
+     110
+    ],
+    "WRONG_CARD": [
+     116,
+     123
+    ],
+    "IMPORTED_RULES": [
+     121,
+     368
+    ],
+    "ROW_UNKNOWN": [
+     135
+    ],
+    "CHECK_UNKNOWN": [
+     138
+    ],
+    "GROUP_UNKNOWN": [
+     140
+    ],
+    "seconds": [
+     171
+    ],
+    "duration": [
+     175
+    ],
+    "DURATION_UNITS": [
+     178
+    ],
+    "DURATION_RANGE": [
+     181
+    ],
+    "timing": [
+     185
+    ],
+    "RETRY_BUDGET": [
+     201
+    ],
+    "Transitions": [
+     209
+    ],
+    "__init__": [
+     212,
+     287
+    ],
+    "ready": [
+     220
+    ],
+    "apply": [
+     226,
+     363
+    ],
+    "SETTINGS_CHANGED": [
+     236
+    ],
+    "SETTING_TIMEOUT": [
+     262
+    ],
+    "WRITE_UNCERTAIN": [
+     267,
+     274,
+     331,
+     370
+    ],
+    "RETRIES_EXHAUSTED": [
+     276
+    ],
+    "READBACK_MISMATCH": [
+     280,
+     384
+    ],
+    "Choices": [
+     284
+    ],
+    "settlement": [
+     298
+    ],
+    "observe": [
+     301
+    ],
+    "REVISION_UNKNOWN": [
+     313
+    ],
+    "begin": [
+     321
+    ],
+    "read": [
+     328
+    ],
+    "OWNERSHIP_CONFLICT": [
+     335
+    ],
+    "save": [
+     340
+    ],
+    "CONTROL_DISABLED": [
+     346
+    ],
+    "RESTORE_PENDING": [
+     354,
+     402
+    ],
+    "toggle": [
+     359
+    ],
+    "SELECTION_UNKNOWN": [
+     366
+    ],
+    "PROVIDER_UNCONFIRMED": [
+     378
+    ],
+    "restore": [
+     387
+    ],
+    "MENU_CHANGED": [
+     399
+    ]
+   }
+  },
+  {
+   "path": "campaign13/scenarios.mjs",
+   "sha256": "981f91e868d994bc7134b7c26ff442c4d1527442134a3c694d85ce18b9fb3dec",
+   "lines": 88,
+   "symbols": {
+    "generate": [
+     11
+    ],
+    "check": [
+     15
+    ],
+    "SCREENSHOT_DESTINATION_DISABLED": [
+     40
+    ]
+   }
+  },
+  {
+   "path": "campaign13/session.schema.json",
+   "sha256": "141aef767a71d3a006748a1fcaeadabaf35530b01bbf86b056e91318ee5322b2",
+   "lines": 1,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/shelf-check.mjs",
+   "sha256": "f46ef040b418a5651d4b684391d1ba76abe0a45a3702204febcd728041c3124e",
+   "lines": 130,
+   "symbols": {
+    "open.settings": [
+     59
+    ]
+   }
+  },
+  {
+   "path": "campaign13/site-check.mjs",
+   "sha256": "2ca8789d562496e8a3b3ce4b5325b26f9ad922e4da035e1424483ccd481dad03",
+   "lines": 24,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/site-pin.json",
+   "sha256": "f7c480b65955c2e27072e16dcbda113981424d8d11f6731f351478d53306b3d6",
+   "lines": 1116,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/site-template.json",
+   "sha256": "85b52ca327b5e698297eb51ada1f603875eff1917d49a36e5609b31cabda6375",
+   "lines": 7,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/sites.py",
+   "sha256": "4adb72805c1d34647343a6bf58b61aed05e36b1d4d54eb4ace114e54844d6475",
+   "lines": 241,
+   "symbols": {
+    "canonical": [
+     21
+    ],
+    "URL_SYNTAX": [
+     29
+    ],
+    "URL_BOUNDARY": [
+     44
+    ],
+    "URL_LOOKALIKE": [
+     46
+    ],
+    "allowed": [
+     50
+    ],
+    "defaults": [
+     55
+    ],
+    "make": [
+     59
+    ],
+    "read": [
+     99
+    ],
+    "REGISTRY_VERSION": [
+     105
+    ],
+    "REGISTRY_INVALID": [
+     112
+    ],
+    "website": [
+     120
+    ],
+    "SITE_NAME": [
+     141
+    ],
+    "SITE_CONTRACT": [
+     167
+    ],
+    "SITE_PIN": [
+     190
+    ],
+    "UNKNOWN_SITE": [
+     197
+    ],
+    "CONFIRM_REQUIRED": [
+     202
+    ],
+    "WEBSITE_ARGUMENTS": [
+     207
+    ],
+    "NoRedirect": [
+     219
+    ],
+    "redirect_request": [
+     220
+    ],
+    "verify": [
+     224
+    ],
+    "UNQUALIFIED_SITE": [
+     226
+    ],
+    "NONPUBLIC_SITE": [
+     232
+    ],
+    "FIXTURE_DIGEST": [
+     241
+    ]
+   }
+  },
+  {
+   "path": "campaign13/source-session.json",
+   "sha256": "1dc6d67a9f05a6286e39dced3425009d253186d53ab2a360d73e4066e0ad590d",
+   "lines": 1,
+   "symbols": {
+    "SOURCE_HTTP_ERROR": [
+     1
+    ]
+   }
+  },
+  {
+   "path": "campaign13/source.test.mjs",
+   "sha256": "aca2db41a5ad5e1ae6f9f4c3fbf7b2b77665f825ea3ba7e02ed54d13ff51ad74",
+   "lines": 92,
+   "symbols": {
+    "SOURCE_URL_UNSUPPORTED": [
+     17
+    ],
+    "SOURCE_REDIRECT_UNAVAILABLE": [
+     32,
+     34
+    ],
+    "SOURCE_PRIVATE_ADDRESS": [
+     33
+    ],
+    "SOURCE_HTTP_ERROR": [
+     35,
+     77
+    ],
+    "SOURCE_PARTIAL_REJECTED": [
+     36
+    ],
+    "SOURCE_LENGTH_MISMATCH": [
+     37
+    ],
+    "SOURCE_TOO_LARGE": [
+     38
+    ],
+    "SOURCE_HTML_REJECTED": [
+     39
+    ],
+    "SOURCE_EMPTY": [
+     40
+    ],
+    "SOURCE_TIMEOUT": [
+     41
+    ],
+    "SOURCE_PERMISSION_REQUIRED": [
+     43
+    ],
+    "SOURCE_ACCESS_CHECK_FAILED": [
+     46
+    ],
+    "worker": [
+     75,
+     79
+    ],
+    "operations": [
+     76,
+     78
+    ],
+    "browser": [
+     77
+    ]
+   }
+  },
+  {
+   "path": "campaign13/stream.schema.json",
+   "sha256": "27cf0ea5d033e0b975d908f37741d1559a879c3ca11aae83fb15511deb8d2859",
+   "lines": 43,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/test_campaigns.py",
+   "sha256": "058f082012f91f548aa0dfc455e04ae2e20102639e03e6de715e2c48999a51fe",
+   "lines": 287,
+   "symbols": {
+    "Planner": [
+     30
+    ],
+    "test_examples": [
+     31
+    ],
+    "test_inheritance": [
+     57
+    ],
+    "test_launchers": [
+     73
+    ],
+    "test_invalid": [
+     104
+    ],
+    "test_safe": [
+     142
+    ],
+    "test_recorder": [
+     156
+    ],
+    "REDOWN_RECORDER_TEST": [
+     160
+    ],
+    "SOURCE_HTTP_ERROR": [
+     170
+    ],
+    "Offline": [
+     180
+    ],
+    "__init__": [
+     181
+    ],
+    "guard": [
+     185
+    ],
+    "configure": [
+     188
+    ],
+    "restore": [
+     191
+    ],
+    "prepare": [
+     194
+    ],
+    "PROVIDER_UNAVAILABLE": [
+     196
+    ],
+    "SITE_UNAVAILABLE": [
+     198
+    ],
+    "candidate": [
+     200
+    ],
+    "act": [
+     204
+    ],
+    "Lanes": [
+     218
+    ],
+    "exercise": [
+     219
+    ],
+    "test_fifth": [
+     225
+    ],
+    "SOURCE_FAILURE_LIMIT_REACHED": [
+     231
+    ],
+    "test_reset_and_rates": [
+     236
+    ],
+    "test_limits": [
+     249
+    ],
+    "CANDIDATE_EXHAUSTED": [
+     251
+    ],
+    "ATTEMPT_LIMIT_REACHED": [
+     252
+    ],
+    "RECONCILIATION_REQUIRED": [
+     253
+    ],
+    "test_autoexport": [
+     259
+    ],
+    "test_reexport_rejects_corrupt_lane": [
+     273
+    ],
+    "LANE_INVALID": [
+     284
+    ],
+    "IMAGE_REPLAY_UNSUPPORTED": [
+     286
+    ]
+   }
+  },
+  {
+   "path": "campaign13/test_diagnostics.py",
+   "sha256": "75b280b0e407d0d7c8c1af917ac62e986630ee5112c6ec08237ebdb721ee2617",
+   "lines": 303,
+   "symbols": {
+    "Diagnostics": [
+     11
+    ],
+    "setUp": [
+     12
+    ],
+    "run_one": [
+     24
+    ],
+    "SITE_UNREACHABLE": [
+     28,
+     55,
+     254
+    ],
+    "export": [
+     37
+    ],
+    "test_stop_history_and_collision": [
+     43
+    ],
+    "NO_REPORT": [
+     45,
+     278
+    ],
+    "once": [
+     61
+    ],
+    "EXPORT_EXISTS": [
+     74
+    ],
+    "test_corruption_and_partial": [
+     78
+    ],
+    "RESTORE_PENDING": [
+     82,
+     120
+    ],
+    "test_five_passes_restore_failure_and_partial_next": [
+     94
+    ],
+    "interrupt": [
+     104
+    ],
+    "RESTORE_MISMATCH": [
+     110
+    ],
+    "test_history_compatibility": [
+     123
+    ],
+    "write": [
+     147
+    ],
+    "test_site_selection_and_snapshot": [
+     164
+    ],
+    "test_compatible_manifest_and_wrong_origin": [
+     185
+    ],
+    "Client": [
+     210
+    ],
+    "open": [
+     211
+    ],
+    "test_stop_during_wait_and_final_write_failure": [
+     235
+    ],
+    "pause": [
+     236
+    ],
+    "fail_report": [
+     246
+    ],
+    "test_pause_then_stop_before_first_gesture": [
+     256
+    ],
+    "wait": [
+     259
+    ],
+    "test_current_storage_failure_never_uses_older_report": [
+     273
+    ],
+    "RUN_STORAGE_UNAVAILABLE": [
+     276
+    ],
+    "test_failed_hash_and_corrupt_line_keep_useful_evidence": [
+     287
+    ],
+    "fail": [
+     290
+    ]
+   }
+  },
+  {
+   "path": "campaign13/test_engine.py",
+   "sha256": "e06e728b21e9359d4673b8dbfc6893e2f248cd7ab18c9828725c98a36d6639a6",
+   "lines": 232,
+   "symbols": {
+    "Contracts": [
+     10
+    ],
+    "setUp": [
+     11,
+     104
+    ],
+    "test_J41": [
+     16
+    ],
+    "test_J39": [
+     41
+    ],
+    "run": [
+     47,
+     51,
+     62,
+     65
+    ],
+    "test_J24": [
+     69
+    ],
+    "test_J35": [
+     87
+    ],
+    "GOOGLE_TOKEN_EXPIRED": [
+     90
+    ],
+    "GOOGLE_AUTH_CHANGED": [
+     92
+    ],
+    "GOOGLE_NETWORK": [
+     93
+    ],
+    "GOOGLE_ACCESS_DENIED": [
+     94
+    ],
+    "GOOGLE_QUOTA": [
+     95
+    ],
+    "GOOGLE_CHROME_SIGN_IN": [
+     96
+    ],
+    "GOOGLE_AUTH_REQUIRED": [
+     99
+    ],
+    "GOOGLE_SCOPE_REQUIRED": [
+     100
+    ],
+    "Frontends": [
+     103
+    ],
+    "test_J37": [
+     117
+    ],
+    "test_J36_J38_J40": [
+     142
+    ],
+    "Browser": [
+     152
+    ],
+    "__init__": [
+     155
+    ],
+    "ready": [
+     158
+    ],
+    "navigate": [
+     161
+    ],
+    "WRONG_ADDRESS": [
+     201,
+     203
+    ],
+    "Witnesses": [
+     206
+    ],
+    "test_J03_J04_J05_discrepancy": [
+     207
+    ],
+    "NOT_VISIBLE": [
+     216
+    ]
+   }
+  },
+  {
+   "path": "campaign13/test_isolation.py",
+   "sha256": "24625aa1f041c3df9a6c059cee72424440d16cb0e69793722d244a859395a359",
+   "lines": 276,
+   "symbols": {
+    "reproduce": [
+     12
+    ],
+    "init": [
+     17
+    ],
+    "native": [
+     24
+    ],
+    "status": [
+     29
+    ],
+    "Isolation": [
+     48
+    ],
+    "setUp": [
+     49
+    ],
+    "test_dropbox_focused_actions_and_cleanup": [
+     54
+    ],
+    "REVIEW_PENDING": [
+     66,
+     88,
+     118
+    ],
+    "test_dropbox_unavailable": [
+     71
+    ],
+    "test_onedrive_focused_actions_and_cleanup": [
+     76
+    ],
+    "test_onedrive_scope_and_totals": [
+     93
+    ],
+    "test_historical_routes": [
+     104
+    ],
+    "test_onedrive_unavailable": [
+     110
+    ],
+    "test_unchecked_google_mixed_menu_and_receipt_only": [
+     115
+    ],
+    "test_screens_only_native_never_touched": [
+     139
+    ],
+    "test_right_click_only_stop_no_screens": [
+     145
+    ],
+    "test_unauthorized_keeps_denominators": [
+     153
+    ],
+    "test_imported_rules_block_capture_only": [
+     161
+    ],
+    "IMPORTED_RULES": [
+     166
+    ],
+    "test_planner_intersections_and_replay": [
+     168
+    ],
+    "operator": [
+     200
+    ],
+    "test_native_aba_does_not_prevent_screen_restore": [
+     222
+    ],
+    "RESTORE_PENDING": [
+     227,
+     239,
+     256
+    ],
+    "OWNERSHIP_CONFLICT": [
+     231
+    ],
+    "test_screenshot_aba_even_with_equal_manifest": [
+     235
+    ],
+    "test_stop_before_write_and_interrupted_readback": [
+     243
+    ],
+    "WRITE_UNCERTAIN": [
+     258
+    ],
+    "test_unreadable_card_does_not_block_sibling": [
+     262
+    ],
+    "WRONG_CARD": [
+     264
+    ],
+    "test_unknown_authority_blocks_writes": [
+     271
+    ],
+    "PROVIDER_UNCONFIRMED": [
+     274
+    ]
+   }
+  },
+  {
+   "path": "campaign13/test_rounded.py",
+   "sha256": "906003341d8cba8e9927a0b9868dca40f3ff5ef144a49135784a2c1d129a5412",
+   "lines": 528,
+   "symbols": {
+    "Fixture": [
+     12
+    ],
+    "__init__": [
+     23
+    ],
+    "base": [
+     34
+    ],
+    "settings": [
+     37,
+     409
+    ],
+    "expansion": [
+     42
+    ],
+    "provider": [
+     47,
+     413
+    ],
+    "native": [
+     50
+    ],
+    "toggle": [
+     54
+    ],
+    "settlement": [
+     64
+    ],
+    "read": [
+     67
+    ],
+    "close": [
+     70
+    ],
+    "open": [
+     73
+    ],
+    "clear_search": [
+     76
+    ],
+    "tab": [
+     79
+    ],
+    "vision": [
+     82
+    ],
+    "key_safe": [
+     85
+    ],
+    "search": [
+     88,
+     422
+    ],
+    "escape": [
+     91
+    ],
+    "card": [
+     94
+    ],
+    "expanded": [
+     97
+    ],
+    "select": [
+     100
+    ],
+    "viewer": [
+     104
+    ],
+    "feedback": [
+     107
+    ],
+    "title": [
+     110
+    ],
+    "marker_evidence": [
+     113
+    ],
+    "reference": [
+     118
+    ],
+    "send": [
+     121
+    ],
+    "effect": [
+     126
+    ],
+    "native_photo": [
+     140
+    ],
+    "key": [
+     146
+    ],
+    "history": [
+     149
+    ],
+    "exercise": [
+     177
+    ],
+    "Campaign": [
+     281
+    ],
+    "test_sweep_recovery_and_thumbnails": [
+     282
+    ],
+    "FILE_LIMIT": [
+     297,
+     348,
+     477
+    ],
+    "REVIEW_PENDING": [
+     327,
+     392,
+     457,
+     526,
+     526
+    ],
+    "test_interrupted_singleton_and_prior_pending": [
+     333
+    ],
+    "RESTORE_PENDING": [
+     355,
+     492,
+     494
+    ],
+    "test_implicit_limits": [
+     358
+    ],
+    "test_mixed_and_repeated": [
+     388
+    ],
+    "test_owner_field_pattern_and_continuation": [
+     408
+    ],
+    "NOT_CHECKED": [
+     443
+    ],
+    "test_time_only_continues_past_failed_journey_and_exports": [
+     446
+    ],
+    "ACTIVE_LIMIT": [
+     454
+    ],
+    "test_local_a14": [
+     460
+    ],
+    "test_stop_settles": [
+     466
+    ],
+    "test_file_limit_preserves_receipts_and_restores": [
+     474
+    ],
+    "test_missing_terminal_result_preserves_write_and_exports": [
+     484
+    ],
+    "lost": [
+     485
+    ],
+    "OUTPUT_UNVERIFIED": [
+     488
+    ],
+    "test_known_rejection_continues": [
+     504
+    ],
+    "reject_first": [
+     507
+    ]
+   }
+  },
+  {
+   "path": "campaign13/test_xiv.py",
+   "sha256": "cdb4ec5f1da20a4fea1e03e509b005379dceb102c8da2390f7555088db66b828",
+   "lines": 851,
+   "symbols": {
+    "blob": [
+     13
+    ],
+    "sha": [
+     19
+    ],
+    "Site": [
+     23
+    ],
+    "test_new_pin_and_migration": [
+     24
+    ],
+    "test_blind": [
+     42
+    ],
+    "NOT_RUN": [
+     45,
+     749
+    ],
+    "test_title": [
+     52
+    ],
+    "test_wrap_filtered": [
+     70
+    ],
+    "test_geometry": [
+     77
+    ],
+    "rect": [
+     82
+    ],
+    "test_bad_release": [
+     110
+    ],
+    "PIN_MISMATCH": [
+     116
+    ],
+    "Clock": [
+     120
+    ],
+    "__init__": [
+     121,
+     135
+    ],
+    "now": [
+     124
+    ],
+    "wait": [
+     127
+    ],
+    "Settings": [
+     131
+    ],
+    "read": [
+     140
+    ],
+    "toggle": [
+     143
+    ],
+    "settlement": [
+     148
+    ],
+    "tx": [
+     151
+    ],
+    "Cases": [
+     159
+    ],
+    "test_flags_plan": [
+     160
+    ],
+    "test_plan_replay": [
+     184
+    ],
+    "RESTORE_PENDING": [
+     202,
+     204,
+     761
+    ],
+    "test_distinct_rows": [
+     207
+    ],
+    "test_fresh_row_scroll": [
+     228
+    ],
+    "test_menu": [
+     241
+    ],
+    "INACTIVE_ROUTE": [
+     259
+    ],
+    "test_no_delay_between_distinct_changes": [
+     262
+    ],
+    "test_late_history_match": [
+     270
+    ],
+    "OUTSIDE_ACTIVITY": [
+     284
+    ],
+    "test_nested_menu_ignores_old_popup": [
+     287
+    ],
+    "item": [
+     292
+    ],
+    "click": [
+     300,
+     369
+    ],
+    "test_slow_settle": [
+     318
+    ],
+    "test_no_blind_toggle": [
+     324
+    ],
+    "test_readiness": [
+     338
+    ],
+    "test_x11_provider_labels_are_scoped": [
+     345
+    ],
+    "test_menu_observed_projection_and_closed_failed_probe": [
+     360
+    ],
+    "MENU_MISSING": [
+     389
+    ],
+    "test_provider_only_deadline": [
+     396
+    ],
+    "CONFLICTING_PLAN": [
+     399
+    ],
+    "test_mask_discards_background": [
+     402
+    ],
+    "test_focus": [
+     410
+    ],
+    "FOCUS_CHANGED": [
+     415
+    ],
+    "test_installed_build": [
+     418
+    ],
+    "Proof": [
+     422
+    ],
+    "setUp": [
+     423,
+     666
+    ],
+    "test_local_pixels": [
+     443
+    ],
+    "WRONG_ROUTE": [
+     450
+    ],
+    "NOT_CHECKED": [
+     455
+    ],
+    "DOWNLOAD_PENDING": [
+     466
+    ],
+    "test_drive": [
+     469
+    ],
+    "CONTENT_SCOPE": [
+     484
+    ],
+    "GRANT_EXPIRED": [
+     486
+    ],
+    "SCOPE_DENIED": [
+     486
+    ],
+    "WRONG_ACCOUNT": [
+     491
+    ],
+    "CHECKSUM_MISSING": [
+     502
+    ],
+    "test_root_receipt_and_independent_clocks": [
+     505
+    ],
+    "IDENTITY_MISMATCH": [
+     539
+    ],
+    "RECEIPT_MISMATCH": [
+     545
+    ],
+    "SESSION_MISMATCH": [
+     593
+    ],
+    "test_session_batches": [
+     596
+    ],
+    "test_synthetic_future_witness": [
+     645
+    ],
+    "Future": [
+     646
+    ],
+    "preflight": [
+     649
+    ],
+    "snapshot": [
+     652
+    ],
+    "content": [
+     655
+    ],
+    "RunLifecycle": [
+     665
+    ],
+    "test_dated_summaries_keep_failures_and_gaps": [
+     693
+    ],
+    "REVIEW_PENDING": [
+     724
+    ],
+    "test_missing_action_cannot_be_reported_as_pass": [
+     734
+    ],
+    "SITE_UNREACHABLE": [
+     735,
+     747,
+     759
+    ],
+    "INCOMPLETE_CASE": [
+     743
+    ],
+    "test_failed_preflight_keeps_all_and_summary": [
+     746
+    ],
+    "test_stop_pending_no_replay": [
+     755
+    ],
+    "RECONCILE_FIRST": [
+     764
+    ],
+    "test_no_false_pending": [
+     768
+    ],
+    "CONTROL_UNKNOWN": [
+     770
+    ],
+    "test_round_limits": [
+     780
+    ],
+    "test_inspect_no_input": [
+     816
+    ],
+    "test_receipt_not_toast": [
+     830
+    ],
+    "OUTPUT_UNVERIFIED": [
+     839
+    ],
+    "test_linux_observer": [
+     844
+    ]
+   }
+  },
+  {
+   "path": "campaign13/vision.py",
+   "sha256": "aa30f6a430445111f013aa05f299680d3ab459b7bc226bff2598fc64765be984",
+   "lines": 207,
+   "symbols": {
+    "State": [
+     14
+    ],
+    "parse": [
+     22
+    ],
+    "TAB_CHANGED": [
+     30
+    ],
+    "PHOTO_POSITION": [
+     34
+    ],
+    "adjacent": [
+     38
+    ],
+    "center": [
+     46
+    ],
+    "inside": [
+     51
+    ],
+    "marker_mask": [
+     57
+    ],
+    "rectangles": [
+     67
+    ],
+    "AMBIGUOUS_GEOMETRY": [
+     99,
+     128
+    ],
+    "solid": [
+     108
+    ],
+    "unique": [
+     128
+    ],
+    "catalog": [
+     135
+    ],
+    "CARD_NOT_READY": [
+     183
+    ],
+    "expanded": [
+     186
+    ],
+    "SOURCE_UNAVAILABLE": [
+     188
+    ],
+    "PHOTO_NOT_READY": [
+     190
+    ],
+    "NO_VIEWER": [
+     191
+    ],
+    "NO_ORIGINAL": [
+     193
+    ],
+    "IMAGE_ASPECT": [
+     198
+    ],
+    "NO_READY_LIGHT": [
+     205
+    ]
+   }
+  },
+  {
+   "path": "campaign13/windows14.py",
+   "sha256": "39ce4abce59c3594b6d64ce1a05ccbaaffdb4005513188b5a271e3d69e63ddcc",
+   "lines": 1577,
+   "symbols": {
+    "Node": [
+     24
+    ],
+    "prepare": [
+     52
+    ],
+    "DESKTOP_UNAVAILABLE": [
+     56
+    ],
+    "INTERACTIVE_DESKTOP_REQUIRED": [
+     60
+    ],
+    "Observer": [
+     63
+    ],
+    "__init__": [
+     64,
+     227
+    ],
+    "title": [
+     80
+    ],
+    "DPI_CHANGED": [
+     83
+    ],
+    "nodes": [
+     88,
+     354
+    ],
+    "DOCUMENT_MISSING": [
+     105,
+     325,
+     362,
+     536,
+     1446,
+     1484
+    ],
+    "tab_focused": [
+     185
+    ],
+    "key_safe": [
+     196
+    ],
+    "FOCUS_UNKNOWN": [
+     203
+    ],
+    "hit": [
+     205
+    ],
+    "FOCUS_CHANGED": [
+     208,
+     338,
+     1443,
+     1483
+    ],
+    "TARGET_CHANGED": [
+     210,
+     346,
+     840
+    ],
+    "find": [
+     215
+    ],
+    "CONTROL_UNKNOWN": [
+     218,
+     324,
+     637
+    ],
+    "CONTROL_AMBIGUOUS": [
+     220
+    ],
+    "CONTROL_DISABLED": [
+     222,
+     424,
+     842
+    ],
+    "Physical": [
+     226
+    ],
+    "TAB_AMBIGUOUS": [
+     264
+    ],
+    "WRONG_ADDRESS": [
+     276
+    ],
+    "TAB_CHANGED": [
+     285
+    ],
+    "catalog": [
+     292
+    ],
+    "focus": [
+     301
+    ],
+    "poll": [
+     306
+    ],
+    "NO_VIEWER": [
+     326
+    ],
+    "NO_READY_LIGHT": [
+     327
+    ],
+    "NO_ORIGINAL": [
+     328
+    ],
+    "PHOTO_NOT_READY": [
+     329,
+     373,
+     1135
+    ],
+    "CARD_NOT_READY": [
+     330,
+     1036,
+     1050,
+     1063
+    ],
+    "MENU_MISSING": [
+     332,
+     1249
+    ],
+    "MENU_CHANGED": [
+     333,
+     735,
+     1255
+    ],
+    "MENU_AMBIGUOUS": [
+     334,
+     1250
+    ],
+    "HISTORY_UNKNOWN": [
+     335,
+     919
+    ],
+    "CATALOG_COUNT": [
+     336,
+     978
+    ],
+    "CHROME_ACCESSIBILITY_UNAVAILABLE": [
+     337,
+     1485
+    ],
+    "NO_WINDOW": [
+     339
+    ],
+    "ROW_UNKNOWN": [
+     340
+    ],
+    "GROUP_UNKNOWN": [
+     341
+    ],
+    "WRONG_CARD": [
+     342,
+     675
+    ],
+    "NATIVE_STATUS_UNKNOWN": [
+     343,
+     726
+    ],
+    "SCREEN_STATUS_UNKNOWN": [
+     344,
+     776
+    ],
+    "MENU_PENDING": [
+     345,
+     730
+    ],
+    "viewport": [
+     360
+    ],
+    "VIEWPORT_UNSAFE": [
+     364
+    ],
+    "frame": [
+     367
+    ],
+    "point": [
+     376
+    ],
+    "OUTSIDE_WINDOW": [
+     395
+    ],
+    "act": [
+     397
+    ],
+    "control": [
+     421
+    ],
+    "CONTROL_OFFSCREEN": [
+     424
+    ],
+    "scroll": [
+     427
+    ],
+    "show": [
+     435
+    ],
+    "CONTROL_NOT_VISIBLE": [
+     478,
+     846
+    ],
+    "panel_nodes": [
+     480
+    ],
+    "tab": [
+     483
+    ],
+    "target": [
+     484,
+     826
+    ],
+    "check": [
+     487,
+     644,
+     991,
+     1055,
+     1093,
+     1125
+    ],
+    "select": [
+     494,
+     1140
+    ],
+    "SELECTION_UNCONFIRMED": [
+     517,
+     664
+    ],
+    "visible": [
+     526,
+     1029,
+     1189
+    ],
+    "toolbar": [
+     544
+    ],
+    "open": [
+     554
+    ],
+    "PIN_REDOWN_OR_OPEN_SHELF": [
+     584
+    ],
+    "close": [
+     591
+    ],
+    "closed": [
+     592
+    ],
+    "CLOSE_CONTROL_UNKNOWN": [
+     620
+    ],
+    "expansion": [
+     627
+    ],
+    "button": [
+     628
+    ],
+    "settings": [
+     668
+    ],
+    "inspect": [
+     672,
+     1419
+    ],
+    "native_rows": [
+     718
+    ],
+    "native": [
+     738
+    ],
+    "observe": [
+     744,
+     785
+    ],
+    "UNSTABLE_READ": [
+     756,
+     813
+    ],
+    "screen_witness": [
+     769
+    ],
+    "read": [
+     779,
+     911
+    ],
+    "toggle": [
+     824
+    ],
+    "SETTINGS_CHANGED": [
+     830,
+     834,
+     844
+    ],
+    "settlement": [
+     851
+    ],
+    "provider": [
+     857
+    ],
+    "history": [
+     895
+    ],
+    "HISTORY_PAGE_STALE": [
+     904,
+     908
+    ],
+    "feedback": [
+     939
+    ],
+    "base": [
+     956
+    ],
+    "START_IN_CATALOG": [
+     958,
+     1039
+    ],
+    "CLEAR_SEARCH": [
+     961
+    ],
+    "SELECT_IMAGES_ALL_FORMATS": [
+     965
+    ],
+    "vision": [
+     981
+    ],
+    "MODE_UNKNOWN": [
+     987
+    ],
+    "search": [
+     998
+    ],
+    "ready": [
+     1005
+    ],
+    "clear_search": [
+     1020
+    ],
+    "card": [
+     1026
+    ],
+    "GRID_MISSING": [
+     1048
+    ],
+    "CARD_NEEDS_VISION": [
+     1079
+    ],
+    "stable": [
+     1085,
+     1252
+    ],
+    "STALE_FRAME": [
+     1089,
+     1328
+    ],
+    "expanded": [
+     1092
+    ],
+    "ORIGINAL_NEEDS_VISION": [
+     1117
+    ],
+    "viewer": [
+     1123
+    ],
+    "SOURCE_UNAVAILABLE": [
+     1128
+    ],
+    "escape": [
+     1150
+    ],
+    "returned": [
+     1155
+    ],
+    "xy": [
+     1164
+    ],
+    "native_photo": [
+     1167
+    ],
+    "commit": [
+     1184
+    ],
+    "adjacent": [
+     1196
+    ],
+    "lookup": [
+     1217
+    ],
+    "marker_evidence": [
+     1320
+    ],
+    "diagnostic": [
+     1335
+    ],
+    "observer": [
+     1360
+    ],
+    "LINUX_ACCESSIBILITY_UNAVAILABLE": [
+     1367
+    ],
+    "capabilities": [
+     1371
+    ],
+    "XDG_SESSION_TYPE": [
+     1375
+    ],
+    "attributed": [
+     1492
+    ],
+    "matches": [
+     1495
+    ],
+    "OUTSIDE_ACTIVITY": [
+     1522
+    ],
+    "receipts": [
+     1525
+    ],
+    "IDENTITY_MISMATCH": [
+     1550
+    ],
+    "HISTORY_ID_MISMATCH": [
+     1561
+    ]
+   }
+  },
+  {
+   "path": "campaign13/witness.py",
+   "sha256": "5d4e840d63be086be6a9c2b43e5ee49b21027443471e9be932bdb162154441d2",
+   "lines": 482,
+   "symbols": {
+    "Witness": [
+     19
+    ],
+    "preflight": [
+     22,
+     83,
+     229
+    ],
+    "snapshot": [
+     23,
+     47,
+     92,
+     267
+    ],
+    "content": [
+     24,
+     127,
+     316
+    ],
+    "onedrive_receipt": [
+     27
+    ],
+    "ONEDRIVE_RECEIPT_INVALID": [
+     37
+    ],
+    "output": [
+     40
+    ],
+    "UNCORRELATED_OUTPUT": [
+     43
+    ],
+    "LISTING_AMBIGUOUS": [
+     49
+    ],
+    "manifest": [
+     60
+    ],
+    "Local": [
+     75
+    ],
+    "__init__": [
+     78,
+     216
+    ],
+    "DOWNLOADS_DIRECTORY": [
+     81
+    ],
+    "WRONG_WITNESS": [
+     86
+    ],
+    "UNSAFE_PARENT": [
+     89
+    ],
+    "DOWNLOAD_PENDING": [
+     106
+    ],
+    "UNSAFE_OUTPUT": [
+     110,
+     131
+    ],
+    "OUTPUT_CHANGED": [
+     139,
+     151
+    ],
+    "IMAGE_BOUND": [
+     144,
+     185
+    ],
+    "client": [
+     155
+    ],
+    "GRANT_REQUIRED": [
+     157
+    ],
+    "get": [
+     161
+    ],
+    "REQUEST_LIMIT": [
+     167
+    ],
+    "GRANT_EXPIRED": [
+     195
+    ],
+    "SCOPE_DENIED": [
+     196
+    ],
+    "NOT_VISIBLE": [
+     197
+    ],
+    "RATE_LIMIT": [
+     198
+    ],
+    "DRIVE_UNAVAILABLE": [
+     199,
+     202
+    ],
+    "private_id": [
+     207
+    ],
+    "IDENTITY_REQUIRED": [
+     209
+    ],
+    "Drive": [
+     213
+    ],
+    "EXCLUSIVE_SLOT_REQUIRED": [
+     227
+    ],
+    "PARENT_REQUIRED": [
+     231
+    ],
+    "WRONG_ACCOUNT": [
+     236
+    ],
+    "WRONG_ROOT": [
+     239
+    ],
+    "WRONG_PARENT": [
+     252,
+     291
+    ],
+    "VISIBILITY_UNPROVEN": [
+     264
+    ],
+    "INVALID_STEM": [
+     269
+    ],
+    "PARTIAL_LISTING": [
+     283,
+     312,
+     335
+    ],
+    "CONTENT_SCOPE_REQUIRED": [
+     318
+    ],
+    "READBACK_CHANGED": [
+     324
+    ],
+    "delta": [
+     329
+    ],
+    "OUTSIDE_ACTIVITY": [
+     339
+    ],
+    "compare_png": [
+     343
+    ],
+    "VIEWPORT_MISMATCH": [
+     346
+    ],
+    "reconcile": [
+     356
+    ],
+    "WRONG_ROUTE": [
+     362
+    ],
+    "CHECKSUM_MISSING": [
+     366
+    ],
+    "MIME_MISMATCH": [
+     368,
+     373
+    ],
+    "NOT_CHECKED": [
+     376
+    ],
+    "BYTE_MISMATCH": [
+     384
+    ],
+    "correlate": [
+     388
+    ],
+    "SESSION_GAP": [
+     395
+    ],
+    "NO_OUTPUTS": [
+     409
+    ],
+    "REVIEW_PENDING": [
+     413
+    ],
+    "RECEIPT_MISMATCH": [
+     430
+    ],
+    "IDENTITY_MISMATCH": [
+     435,
+     440,
+     470
+    ]
+   }
+  }
+ ],
+ "producers": [
+  {
+   "id": "browser.capture.begin",
+   "phase": "capture.begin",
+   "producer": "browser",
+   "source": "browser.mjs",
+   "line": 61,
+   "mode": "heavy"
+  },
+  {
+   "id": "browser.api",
+   "phase": "api",
+   "producer": "browser",
+   "source": "browser.mjs",
+   "line": 64,
+   "mode": "both"
+  },
+  {
+   "id": "browser.api",
+   "phase": "api",
+   "producer": "browser",
+   "source": "browser.mjs",
+   "line": 67,
+   "mode": "both"
+  },
+  {
+   "id": "dropbox.api",
+   "phase": "api",
+   "producer": "dropbox",
+   "source": "dropbox.mjs",
+   "line": 73,
+   "mode": "both"
+  },
+  {
+   "id": "dropbox.api",
+   "phase": "api",
+   "producer": "dropbox",
+   "source": "dropbox.mjs",
+   "line": 202,
+   "mode": "both"
+  },
+  {
+   "id": "google.api.begin",
+   "phase": "api.begin",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 82,
+   "mode": "heavy"
+  },
+  {
+   "id": "google.api",
+   "phase": "api",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 91,
+   "mode": "both"
+  },
+  {
+   "id": "google.api",
+   "phase": "api",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 109,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 114,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 177,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 182,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 223,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 245,
+   "mode": "both"
+  },
+  {
+   "id": "google.folder",
+   "phase": "folder",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 376,
+   "mode": "heavy"
+  },
+  {
+   "id": "google.verified",
+   "phase": "verified",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 422,
+   "mode": "both"
+  },
+  {
+   "id": "worker.settings",
+   "phase": "settings",
+   "producer": "worker",
+   "source": "navigation.mjs",
+   "line": 39,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.settings",
+   "phase": "settings",
+   "producer": "worker",
+   "source": "navigation.mjs",
+   "line": 52,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.settings",
+   "phase": "settings",
+   "producer": "worker",
+   "source": "navigation.mjs",
+   "line": 71,
+   "mode": "heavy"
+  },
+  {
+   "id": "onedrive.api",
+   "phase": "api",
+   "producer": "onedrive",
+   "source": "onedrive-upload.mjs",
+   "line": 72,
+   "mode": "both"
+  },
+  {
+   "id": "onedrive.api",
+   "phase": "api",
+   "producer": "onedrive",
+   "source": "onedrive.mjs",
+   "line": 76,
+   "mode": "both"
+  },
+  {
+   "id": "operations.journal",
+   "phase": "journal",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 139,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.output",
+   "phase": "output",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 142,
+   "mode": "both"
+  },
+  {
+   "id": "operations.terminal",
+   "phase": "terminal",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 149,
+   "mode": "both"
+  },
+  {
+   "id": "browser.api",
+   "phase": "api",
+   "producer": "browser",
+   "source": "operations.mjs",
+   "line": 219,
+   "mode": "both"
+  },
+  {
+   "id": "operations.dispatch",
+   "phase": "dispatch",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 273,
+   "mode": "both"
+  },
+  {
+   "id": "browser.api",
+   "phase": "api",
+   "producer": "browser",
+   "source": "operations.mjs",
+   "line": 283,
+   "mode": "both"
+  },
+  {
+   "id": "operations.dispatch",
+   "phase": "dispatch",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 314,
+   "mode": "both"
+  },
+  {
+   "id": "operations.attempt",
+   "phase": "attempt",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 331,
+   "mode": "both"
+  },
+  {
+   "id": "operations.rejection",
+   "phase": "rejection",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 334,
+   "mode": "both"
+  },
+  {
+   "id": "operations.admitted",
+   "phase": "admitted",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 367,
+   "mode": "both"
+  },
+  {
+   "id": "operations.queue",
+   "phase": "queue",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 375,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.source",
+   "phase": "source",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 378,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.queue",
+   "phase": "queue",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 385,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.rejection",
+   "phase": "rejection",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 464,
+   "mode": "both"
+  },
+  {
+   "id": "operations.reconcile",
+   "phase": "reconcile",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 481,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.reconcile",
+   "phase": "reconcile",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 488,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.reconcile",
+   "phase": "reconcile",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 497,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.policy",
+   "phase": "policy",
+   "producer": "worker",
+   "source": "policy.mjs",
+   "line": 61,
+   "mode": "heavy"
+  },
+  {
+   "id": "recorder.gap",
+   "phase": "gap",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 176,
+   "mode": "both"
+  },
+  {
+   "id": "recorder.stop",
+   "phase": "stop",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 241,
+   "mode": "both"
+  },
+  {
+   "id": "recorder.start",
+   "phase": "start",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 278,
+   "mode": "both"
+  },
+  {
+   "id": "recorder.finalize",
+   "phase": "finalize",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 351,
+   "mode": "both"
+  },
+  {
+   "id": "recorder.gap",
+   "phase": "gap",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 362,
+   "mode": "both"
+  },
+  {
+   "id": "recorder.worker",
+   "phase": "worker",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 398,
+   "mode": "heavy"
+  },
+  {
+   "id": "recorder.worker",
+   "phase": "worker",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 402,
+   "mode": "heavy"
+  },
+  {
+   "id": "recorder.start",
+   "phase": "start",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 508,
+   "mode": "both"
+  },
+  {
+   "id": "worker.notification",
+   "phase": "notification",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 54,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.rejection",
+   "phase": "rejection",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 76,
+   "mode": "both"
+  },
+  {
+   "id": "worker.input",
+   "phase": "input",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 139,
+   "mode": "both"
+  },
+  {
+   "id": "worker.ticket",
+   "phase": "ticket",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 147,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.ticket",
+   "phase": "ticket",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 150,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.snapshot",
+   "phase": "snapshot",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 156,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.input",
+   "phase": "input",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 200,
+   "mode": "both"
+  },
+  {
+   "id": "worker.denied",
+   "phase": "denied",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 204,
+   "mode": "both"
+  },
+  {
+   "id": "browser.acquisition",
+   "phase": "acquisition",
+   "producer": "browser",
+   "source": "worker.mjs",
+   "line": 227,
+   "mode": "both"
+  },
+  {
+   "id": "browser.acquisition",
+   "phase": "acquisition",
+   "producer": "browser",
+   "source": "worker.mjs",
+   "line": 231,
+   "mode": "both"
+  },
+  {
+   "id": "shelf.render",
+   "phase": "render",
+   "producer": "shelf",
+   "source": "worker.mjs",
+   "line": 273,
+   "mode": "heavy"
+  },
+  {
+   "id": "shelf.settings",
+   "phase": "settings",
+   "producer": "shelf",
+   "source": "worker.mjs",
+   "line": 292,
+   "mode": "heavy"
+  },
+  {
+   "id": "recorder.stop",
+   "producer": "recorder",
+   "phase": "stop",
+   "mode": "both",
+   "source": "recorder.mjs",
+   "line": 345
+  },
+  {
+   "id": "recorder.expiry",
+   "producer": "recorder",
+   "phase": "expiry",
+   "mode": "both",
+   "source": "recorder.mjs",
+   "line": 345
+  }
+ ],
+ "coverage": [
+  {
+   "id": "J00",
+   "module": "worker.mjs",
+   "check": "package-identity.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "key, scope and all suggested commands",
+   "open": "installed identity, focus and assignment",
+   "journey": "Build, window and shortcut preflight",
+   "xivTier": "physical",
+   "xivPrerequisite": "dedicated foreground Windows profile",
+   "xivCommand": "run --journey J00",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J01",
+   "module": "google.mjs",
+   "check": "journey.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "one interactive grant in synthetic worker",
+   "open": "actual consent and second Connect",
+   "journey": "Fresh Connect and authorized readiness",
+   "xivTier": "operator",
+   "xivPrerequisite": "DISPOSABLE_CONSENT",
+   "xivCommand": "plan --journey J01",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J02",
+   "module": "google.mjs",
+   "check": "journey.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "cold native uses saved grant",
+   "open": "real browser restart",
+   "journey": "Shelf persistence and restart",
+   "xivTier": "operator",
+   "xivPrerequisite": "RESTART_OPERATOR",
+   "xivCommand": "plan --journey J02",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J03",
+   "module": "operations.mjs",
+   "check": "quiet.mjs",
+   "evidence": "fanout.json",
+   "assertion": "three Local subsets and single acquisition",
+   "open": "disk pixels and route",
+   "journey": "Local screenshot and physical file proof",
+   "xivTier": "physical",
+   "xivPrerequisite": "Local marked directory",
+   "xivCommand": "run --journey J03",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J04",
+   "module": "google.mjs",
+   "check": "journey.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "root versus managed bytes",
+   "open": "independent read-only Drive parent and checksum",
+   "journey": "Drive screenshot and parent evidence",
+   "xivTier": "physical",
+   "xivPrerequisite": "Google root and folder grants + content",
+   "xivCommand": "run --journey J04",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J05",
+   "module": "destinations.mjs",
+   "check": "quiet.mjs",
+   "evidence": "fanout.json",
+   "assertion": "mask 15 yields four siblings with one SHA",
+   "open": "physical four-way proof",
+   "journey": "Four-way single capture",
+   "xivTier": "physical",
+   "xivPrerequisite": "four verified routes + volume consent",
+   "xivCommand": "run --journey J05",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J06",
+   "module": "destinations.mjs",
+   "check": "quiet.mjs",
+   "evidence": "fanout.json",
+   "assertion": "disabled avoids capture",
+   "open": "after live reconnect",
+   "journey": "All destinations off",
+   "xivTier": "operator",
+   "xivPrerequisite": "OFF_NEGATIVE_OPERATOR",
+   "xivCommand": "plan --journey J06",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J07",
+   "module": "browser.mjs",
+   "check": "worker.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "one effect per selected leaf, replay fence",
+   "open": "native image/link/audio/video across platforms",
+   "journey": "Native menu and exact source bytes",
+   "xivTier": "physical",
+   "xivPrerequisite": "enabled menu + independent witness",
+   "xivCommand": "run --journey J07",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J08",
+   "module": "worker.mjs",
+   "check": "worker.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "separate native and capture routing",
+   "open": "physical mixed timing, manual upload absent",
+   "journey": "Interleaved menu and capture",
+   "xivTier": "physical",
+   "xivPrerequisite": "menu and saved choices",
+   "xivCommand": "run --journey J08",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J09",
+   "module": "worker.mjs",
+   "check": "quiet.mjs",
+   "evidence": "quiet-arms.json",
+   "assertion": "five inputs expose two rejection stages",
+   "open": "all physical burst schedules, changing frame comparison",
+   "journey": "Measured shortcut bursts",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J09",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J10",
+   "module": "operations.mjs",
+   "check": "quiet.mjs",
+   "evidence": "quiet-arms.json",
+   "assertion": "compare 30 s quiet, refresh, sixth input",
+   "open": "owner delay not reproduced",
+   "journey": "Delayed appearance and quiet controls",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J10",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J11",
+   "module": "config.mjs",
+   "check": "candidate.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "repeated Apply and Undo, paused provider choices",
+   "open": "full physical import and fault partitions",
+   "journey": "Manifest apply, pause, export and undo",
+   "xivTier": "operator",
+   "xivPrerequisite": "DISPOSABLE_MANIFEST",
+   "xivCommand": "plan --journey J11",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J12",
+   "module": "google.mjs",
+   "check": "google.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "no second PUT after lost acknowledgement",
+   "open": "real transport and reconnect",
+   "journey": "Transport and folder recovery",
+   "xivTier": "operator",
+   "xivPrerequisite": "FAULT_ONLY",
+   "xivCommand": "plan --journey J12",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J13",
+   "module": "operations.mjs",
+   "check": "candidate.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "no dispatch after volatile loss",
+   "open": "installed worker and browser interruptions",
+   "journey": "Volatile interruption recovery",
+   "xivTier": "operator",
+   "xivPrerequisite": "FAULT_ONLY",
+   "xivCommand": "plan --journey J13",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J14",
+   "module": "operations.mjs",
+   "check": "bench.mjs",
+   "evidence": "benchmark.jsonl",
+   "assertion": "105 serial mock saves, History 100",
+   "open": "long mixed desktop load",
+   "journey": "Sustained bounded batches",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J14",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J15",
+   "module": "notifications.mjs",
+   "check": "notifications.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "precedence and expiry",
+   "open": "does a human see a stale flash",
+   "journey": "Notification and History settlement",
+   "xivTier": "physical",
+   "xivPrerequisite": "visible success badge and History output",
+   "xivCommand": "run --journey J15",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J16",
+   "module": "policy.mjs",
+   "check": "policy.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "persistence and reset independent",
+   "open": "cold storage failure UI",
+   "journey": "Concurrency migration and reset",
+   "xivTier": "operator",
+   "xivPrerequisite": "RATE_RESET_OPERATOR",
+   "xivCommand": "plan --journey J16",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J17",
+   "module": "rate-ui.mjs",
+   "check": "policy.test.mjs",
+   "evidence": "generated.json",
+   "assertion": "fixed boundaries and malformed numbers",
+   "open": "installed Chrome API quota",
+   "journey": "Capture window matrix",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J17",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J18",
+   "module": "policy.mjs",
+   "check": "policy.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "shared native cap",
+   "open": "achievable menu speed",
+   "journey": "Native rate windows",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J18",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J19",
+   "module": "policy.mjs",
+   "check": "policy.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "separate counters",
+   "open": "mixed in-flight policy changes",
+   "journey": "Mixed lane contention",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J19",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J20",
+   "module": "reports.mjs",
+   "check": "shelf-check.mjs",
+   "evidence": "ui.json",
+   "assertion": "start stop and four downloads",
+   "open": "installed Shelf controls",
+   "journey": "Session controls and exports",
+   "xivTier": "operator",
+   "xivPrerequisite": "RECORDER_PERMISSION",
+   "xivCommand": "plan --journey J20",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J21",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "restart and deadline before late admission",
+   "open": "OS sleep, simultaneous windows",
+   "journey": "Expiry across restart",
+   "xivTier": "operator",
+   "xivPrerequisite": "EXPIRY_OPERATOR",
+   "xivCommand": "plan --journey J21",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J22",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "overflow gaps and 112 terminal records",
+   "open": "physical quota exhaustion",
+   "journey": "History rollover and pressure",
+   "xivTier": "operator",
+   "xivPrerequisite": "PRESSURE_ONLY",
+   "xivCommand": "plan --journey J22",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J23",
+   "module": "google.mjs",
+   "check": "auth.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "typed upload errors",
+   "open": "sanitization of every possible API failure",
+   "journey": "API redaction",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J24",
+   "module": "evidence.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "ties stay ambiguous, missing stream stays unmatched",
+   "open": "true clock skew across devices",
+   "journey": "Independent timestamp reconstruction",
+   "xivTier": "operator",
+   "xivPrerequisite": "ATTACH_AFTER_RUN",
+   "xivCommand": "reconcile REPORT.json SESSION.json",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J25",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "common envelope for four providers",
+   "open": "live provider parity",
+   "journey": "Provider-neutral session",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J26",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "equal native IDs do not merge",
+   "open": "tenant collision and adversarial scheduler",
+   "journey": "Overlapping native IDs",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J27",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "duplicate registration refused",
+   "open": "future adapter routing and backpressure",
+   "journey": "Adapter onboarding",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J28",
+   "module": "navigation.mjs",
+   "check": "navigation.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "one take per fresh window",
+   "open": "real activation, restricted tabs and remapping",
+   "journey": "Settings shortcut navigation",
+   "xivTier": "physical",
+   "xivPrerequisite": "dedicated foreground Windows profile",
+   "xivCommand": "run --journey J28",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J29",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "modes and paged JSONL agree",
+   "open": "full decision reconstruction",
+   "journey": "Mode reconstruction",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J30",
+   "module": "bench.mjs",
+   "check": "bench.mjs",
+   "evidence": "benchmark.jsonl",
+   "assertion": "serial constrained V8 comparison",
+   "open": "true 4 GB device, real IDB throughput",
+   "journey": "Recorder overhead",
+   "xivTier": "operator",
+   "xivPrerequisite": "BENCHMARK_ONLY",
+   "xivCommand": "plan --journey J30",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J31",
+   "module": "reports.mjs",
+   "check": "shelf-check.mjs",
+   "evidence": "ui.json",
+   "assertion": "no command on Settings navigation",
+   "open": "early download events across restart",
+   "journey": "Settlement and export isolation",
+   "xivTier": "operator",
+   "xivPrerequisite": "RECORDER_PERMISSION",
+   "xivCommand": "plan --journey J31",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J32",
+   "module": "launch.sh",
+   "check": "gui-check.py",
+   "evidence": "python.log",
+   "assertion": "Tk starts and handles missing setup",
+   "open": "Windows, turnkey installed login",
+   "journey": "Package bootstrap",
+   "xivTier": "physical",
+   "xivPrerequisite": "separate clean installation",
+   "xivCommand": "run --journey J32",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J33",
+   "module": "research.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "default mode preserves owner state",
+   "open": "verified live account readiness",
+   "journey": "Already Connected startup",
+   "xivTier": "physical",
+   "xivPrerequisite": "existing Drive session + visibility",
+   "xivCommand": "run --journey J33",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J34",
+   "module": "google.mjs",
+   "check": "auth.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "terminal PUT 401 invalidates without replay",
+   "open": "interactive expiry episode",
+   "journey": "Terminal auth recovery",
+   "xivTier": "operator",
+   "xivPrerequisite": "DISPOSABLE_RECONNECT",
+   "xivCommand": "plan --journey J34",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J35",
+   "module": "desktop.py",
+   "check": "auth.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "no generic error triggers login",
+   "open": "live cancellation and account mismatch",
+   "journey": "Non-auth circuit breaker",
+   "xivTier": "operator",
+   "xivPrerequisite": "AUTH_FAULT_ONLY",
+   "xivCommand": "plan --journey J35",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J36",
+   "module": "launcher.py",
+   "check": "gui-check.py",
+   "evidence": "python.log",
+   "assertion": "launcher defaults and blocked handoff",
+   "open": "existing connected Chrome window",
+   "journey": "Existing window handoff",
+   "xivTier": "physical",
+   "xivPrerequisite": "dedicated foreground Windows profile",
+   "xivCommand": "run --journey J36",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J37",
+   "module": "research.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "shared lock, selection and parsing",
+   "open": "cross-platform concurrent desktop clients",
+   "journey": "CLI, GUI and console parity",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J38",
+   "module": "desktop.py",
+   "check": "test_engine.py",
+   "evidence": "handoff.jsonl",
+   "assertion": "local window, URL and exact anchor",
+   "open": "public deployment and focus theft",
+   "journey": "Manual and automatic site verification",
+   "xivTier": "physical",
+   "xivPrerequisite": "dedicated foreground Windows profile",
+   "xivCommand": "run --journey J38",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J39",
+   "module": "custom.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "static trust, execution, timeout and crash",
+   "open": "malicious detached children outside contract",
+   "journey": "Trusted SDK",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J40",
+   "module": "evidence.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "late attachment preserves report",
+   "open": "installed owner session during recovery",
+   "journey": "Manual recording ownership",
+   "xivTier": "operator",
+   "xivPrerequisite": "OWNER_EXPORT_REQUIRED",
+   "xivCommand": "plan --journey J40",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  },
+  {
+   "id": "J41",
+   "module": "sites.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "persistence, URL and snapshots, simulated manual and automatic sites",
+   "open": "second live site and photo catalog",
+   "journey": "Website registry",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
+  }
+ ]
+}

@@ -4,6 +4,7 @@ import {createLocalPreference} from '../src/chrome/local-preference.mjs';
 import {downloadReceiptPreferenceKey,localDownloadChannel} from '../src/chrome/local-download-service.mjs';
 import {developmentalDomain,directoryUrlFiles,domainName,formatUrlExport,listExportInventory,metadataBudget,normalizedTags,objectUrls,simpleDirectoryUrls} from '../src/explorer/object-exports.mjs';
 import {canEmbedTags} from '../src/explorer/download-archive.mjs';
+import {numberedFilename} from '../src/explorer/file-api.mjs';
 
 const labels={original:'Download',tags:'Download with Tags',metadata:'Download with All Metadata'};
 const settingLabels={urls:'Show Get URL in right-click menu',tags:'Show Download with Tags in right-click menu',metadata:'Show Download with Metadata in right-click menu',nest:'Nest under Download'};
@@ -167,12 +168,23 @@ export function createExplorerExports({api,esc,dialog,closeDialog,onPreferencesC
     const jobId=crypto.randomUUID();
     const name=entries?'Selected files':entry?.displayName??entry?.key.split('/').at(-1)??source.prefix.split('/').filter(Boolean).at(-1)??source.bucketName;
     const direct=entry&&(mode==='original'||mode==='tags'&&!forceCompanion&&canEmbedTags(entry));
-    const handle=await window.showSaveFilePicker({suggestedName:direct?name:name+'.zip'});
+    const requestedName=direct?name:name+'.zip';
+    const fold=value=>value.normalize('NFC').toLowerCase();
+    const recentNames=new Set([...jobs.values()].filter(job=>['verified','partial','uncertain'].includes(job.state)).map(job=>fold(job.name)));
+    let suggestedName=requestedName;
+    for(let index=1;index<64&&recentNames.has(fold(suggestedName));index++){
+      const candidate=numberedFilename(requestedName,index);
+      if(candidate.length>255)break;
+      suggestedName=candidate;
+    }
+    // The authorized handle identifies a single file. Chrome's picker owns
+    // any collision confirmation and the user's explicit chosen filename.
+    const handle=await window.showSaveFilePicker({suggestedName});
     const file=await handle.getFile();
     await current.stageDownloadHandle(jobId,handle);
     let job;
     try{
-      job=await background('admit',{input:{jobId,source,mode,forceCompanion,entry,entries,
+      job=await background('admit',{input:{jobId,source,mode,forceCompanion,entry,entries,requestedName,
         initialFile:{name:file.name,size:file.size,lastModified:file.lastModified}}});
     }catch(error){
       await current.discardDownloadHandle(jobId).catch(()=>{});

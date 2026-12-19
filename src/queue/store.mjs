@@ -54,16 +54,34 @@ function searchKeys(record){
 }
 
 export const normalizeHistoryQuery = value => value?.normalize('NFC').toLowerCase().trim().replace(/\s+/gu,' ') ?? '';
-function websiteHostname(raw){
-  if(typeof raw!=='string'||!/^https?:\/\//i.test(raw))return '';
-  try{
-    const url=new URL(raw);
-    return url.username||url.password?'':url.hostname;
-  }catch{return '';}
+function parseHistoryQuery(value){
+  const query=normalizeHistoryQuery(value);
+  const filename=[];
+  let site;
+  for(const token of query.split(' ')){
+    if(!token.startsWith('site:')){filename.push(token);continue;}
+    const host=token.slice(5);
+    const dns=/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+    const numeric=/^(?:0x[0-9a-f]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|[0-9]+)){1,3}$/;
+    if(site||host.length>253||!dns.test(host)||numeric.test(host))
+      throw Object.assign(new TypeError('Enter one site: followed by a hostname, such as site:example.com.'),{code:'HISTORY_INVALID_SITE_QUERY'});
+    site=host;
+  }
+  return {phrase:filename.join(' '),site};
 }
-function matchesHistory({filename,hostUrl,sourceUrl}, query){
-  return [filename,websiteHostname(hostUrl),websiteHostname(sourceUrl)]
-    .some(field=>typeof field==='string'&&normalizeHistoryQuery(field).includes(query));
+function websiteHostname(raw){
+  if(typeof raw!=='string')return '';
+  const authority=/^https?:\/\/([^/?#\\]+)/i.exec(raw)?.[1];
+  if(!authority||authority.includes('@')||raw.includes('\\'))return '';
+  try{return new URL(raw).hostname;}catch{return '';}
+}
+function matchesHistory({filename,hostUrl,sourceUrl}, {phrase,site}){
+  if(phrase&&(typeof filename!=='string'||!normalizeHistoryQuery(filename).includes(phrase)))return false;
+  if(!site)return true;
+  return [hostUrl,sourceUrl].some(value=>{
+    const host=websiteHostname(value);
+    return host===site||host.endsWith('.'+site);
+  });
 }
 
 export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = globalThis.navigator?.locks,
@@ -328,12 +346,13 @@ export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = gl
     count: () => run(['records'], 'readonly', s => request(s.records.count())),
     page({page = 1, from, end, query, kind, signal} = {}) {
       if (!capValid(page)) throw Error('HISTORY_INVALID_PAGE');
-      const normalized=normalizeHistoryQuery(query);
+      if(signal?.aborted)return Promise.reject(signal.reason);
+      const filter=parseHistoryQuery(query);
       return run(['records'], 'readonly', async s => {
         signal?.throwIfAborted();
         const index=s.records.index(kind?'kind':'chronology');
         const range=selection({from,end,kind}),items=[];
-        if(normalized){
+        if(filter.site||filter.phrase){
           const last=[],offset=(page-1)*PAGE_SIZE;
           let total=0,rangeEmpty=true;
           // Scan retained metadata in display order. Legacy records need no index
@@ -341,7 +360,7 @@ export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = gl
           function visit(record){
             signal?.throwIfAborted();
             rangeEmpty=false;
-            if(!matchesHistory(record,normalized))return;
+            if(!matchesHistory(record,filter))return;
             const {searchKeys,...item}=record;
             if(total%PAGE_SIZE===0)last.length=0;
             last.push(item);

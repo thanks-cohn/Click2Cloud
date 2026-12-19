@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "tier": "deterministic diagnostic and recorded loopback oracles",
+  "uploadOnlyAndRoundtripBytes": 310004,
+  "preexistingFilesVerified": 3,
+  "unexpectedPublicationWrites": 0,
+  "installedSession": "BLOCKED/NATIVE_ENDPOINT_MISSING",
+  "failureOwner": "redown_live_lab/transport.py:ExtensionClient",
+  "independentAgent": "OPEN"
+}

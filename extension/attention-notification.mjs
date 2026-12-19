@@ -1,3 +1,4 @@
+import {selectScreenshotQuote} from './screenshot-quotes.mjs';
 // Reversible presentation adapter. Never owns a save, credential, timer or notification identity.
 const labels=Object.freeze({google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox',cloudflare:'Cloudflare R2'});
 const codes=new Set(['AUTH_CANCELLED','AUTH_REQUIRED','AUTH_REVOKED','AUTH_SCOPE_REQUIRED','AUTH_SIGNED_OUT','REAUTH_REQUIRED','TOKEN_EXPIRED','AUTHORIZATION_REVOKED','OAUTH_CANCELLED','OAUTH_CANCELLED_OR_UNAVAILABLE','INSUFFICIENT_SCOPE','PROVIDER_AUTH_POLICY_DENIED','AUTH_SESSION_CHANGED']);
@@ -53,6 +54,8 @@ export function cloudflareMessageAuthorization(value){
 }
 export function createAttentionPresentation(document,{enabled=true}={}){
  const mounted=new WeakMap();
+ const captureQuotes=new WeakMap();
+ let previousCaptureQuote;
  const assets={};
  for(const [kind,file] of [['attention','cluddy-attention.png'],['still-open','cluddy-still-open.png'],['capture','cluddy-screenshot.png']]){
   try{if(enabled){const image=document.createElement('img');image.src=new URL('./icons/'+file,import.meta.url).href;assets[kind]=image;}}catch{}
@@ -67,7 +70,7 @@ export function createAttentionPresentation(document,{enabled=true}={}){
   surface.classList.remove('attention-notice');surface.classList.remove('still-open-notice');surface.classList.remove('capture-notice');
   text.hidden=false;
  }
- function paint(surface,text,notice,dismiss){
+ function paint(surface,text,notice,dismiss,onFailure=()=>{}){
   const detail=presentationDetails(notice);
   const available=()=>{const asset=assets[detail?.kind??'attention'];return !!(enabled&&detail&&asset?.complete&&asset.naturalWidth>0);};
   const previous=mounted.get(surface);
@@ -93,13 +96,16 @@ export function createAttentionPresentation(document,{enabled=true}={}){
    }
    for(const cls of capture?['capture-cloud']:stillOpen?['still-open-cloud']:['attention-cloud-body','attention-question-mark']){
     const img=node('img',cls);img.alt='';img.width=76;img.height=80;
-    img.addEventListener('error',()=>{if(mounted.get(surface)?.content===content)restore(surface,text);},{once:true});
+    img.addEventListener('error',()=>{if(mounted.get(surface)?.content===content){restore(surface,text);onFailure();}},{once:true});
     img.src=asset.src;art.append(img);
    }
-   const copy=node('div','attention-copy');copy.append(node('h2','attention-title',detail.title));
+   const copy=node('div','attention-copy');copy.append(node('h2','attention-title',notice.preview?'Sample · '+detail.title:detail.title));
    if(capture){
     const subtitle=node('p','attention-body capture-subtitle');
-    const quote=node('span','capture-quote',"This one's going into the cringe collection.");
+    let selected=captureQuotes.get(notice);
+    if(selected===undefined){selected=selectScreenshotQuote(Math.random,undefined,previousCaptureQuote);captureQuotes.set(notice,selected);}
+    previousCaptureQuote=selected;
+    const quote=node('span','capture-quote',selected);
     const progress=node('span','capture-progress',detail.body==='Saving screenshot to Local…'?'Saving…':'Uploading…');
     // The existing live region retains the complete original progress message.
     quote.setAttribute('aria-hidden','true');progress.setAttribute('aria-label',detail.body);

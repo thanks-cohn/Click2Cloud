@@ -1,0 +1,1 @@
+{"chain":"native","correlation":"fixture-remote","revision":"901b66a59b2bd563aeb31a062b7a02ae38c03b1a","scope":"Scenario identity across runs; native operation identity is verified inside each run.","validated":["iii:native-identity","iii:native-delivery"]}

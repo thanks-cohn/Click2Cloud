@@ -1,3 +1,4 @@
+import {passiveObservation} from '../core/boundary-observation.mjs';
 import {closeOwnedAuthPopup} from './chrome-auth-popup.mjs';
 export const CLIENT_ID='59535938bc4cc093003b4385a7e2b005';
 // Owner-confirmed registered profile (2026-11-07). No unregistered offline_access.
@@ -156,7 +157,7 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
    throw failure(code,e.diagnostic);
   }
   if(await fence()!==claimed.state||(await read())?.sessionId!==candidate.sessionId)throw failure('OAUTH_CANCELLED');
-  try{await onConnected({sessionId:candidate.sessionId});}catch{/* Notification failure cannot undo verified authentication. */}
+  passiveObservation(onConnected,{sessionId:candidate.sessionId});
   const result=await status();
   if(await fence()!==claimed.state)throw failure('OAUTH_CANCELLED');
   return {...result,setupSession:candidate.sessionId};

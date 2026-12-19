@@ -1,0 +1,66 @@
+diff --git a/src/manifest/service.mjs b/src/manifest/service.mjs
+index 34966f53..07716035 100644
+--- a/src/manifest/service.mjs
++++ b/src/manifest/service.mjs
+@@ -12,6 +12,13 @@ export function createManifestStore({load=async()=>(await chrome.storage.local.g
+ export function createManifestService({current,readCurrent,store,locations,oauth,authorize,confirm,applyCurrent,version,preferences}){
+  const read=readCurrent??(()=>current.read());
+  const get=async(id)=>{const saved=await store.read();if(!saved.draft||saved.draft.id!==id)fail('MANIFEST_DRAFT_CHANGED');return saved;};
++ // Experiment only: resolve a staged preimage against the durable CURRENT receipt.
++ const receiptBackedUndo=async(saved,revision)=>{
++  const pending=saved.pendingUndo;
++  if(pending?.after!==revision)return saved.undo;
++  const receipt=await current.findRetry(pending.idempotencyKey);
++  return receipt?.fingerprint===pending.fingerprint&&receipt.after===pending.after?pending:saved.undo;
++ };
+  const allTargets=w=>[...new Map([...w.simple,...w.nested,...w.depth,...(w.defaultTarget?[{target:w.defaultTarget}]:[])].map(r=>[targetKey(r.target),r.target])).values()];
+  const authorized=async(actor,method,params,bindings)=>{if(await authorize({actor,method,params,scope:method==='provisionMenuManifest'?'provision':'configure',bindings})!==true)fail('PERMISSION_DENIED');};
+  const creationUnsettled=d=>!!d.approvedPlan&&(!d.progress||d.progress.length!==d.approvedPlan.length||d.progress.some(r=>r.state!=='completed'));
+@@ -20,7 +27,7 @@ export function createManifestService({current,readCurrent,store,locations,oauth
+   const d=saved.draft;
+   await authorized(actor,'discardMenuManifest',{draftId:d.id},{targets:allTargets(manifestTargets(d.manifest,d.mapping)),preferences:d.manifest.preferences.localPreferences});
+   if(creationUnsettled(d))fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');
+-  const u=saved.undo;
++  const u=saved.pendingUndo??saved.undo;
+   if(u&&(u.draftId===d.id||(!u.draftId&&!d.lastReceipt&&(d.preview?.expectedRevision===u.after-1||u.pendingPreferences)))){
+    const receipt=await current.findRetry(u.idempotencyKey);
+    if(!receipt||receipt.fingerprint!==u.fingerprint||u.pendingPreferences)fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');
+@@ -67,15 +74,15 @@ export function createManifestService({current,readCurrent,store,locations,oauth
+   }
+   if(method==='inspectManifestBindings')return inspect(await get(params.draftId),params,actor);
+   if(method==='undoMenuManifest'){
+-   const s=await store.read(),u=s.undo;if(!u)fail('MANIFEST_UNDO_UNAVAILABLE');
+-   const state=await read();if(!await current.findRetry(u.idempotencyKey)||params.expectedRevision!==state.product.revision||state.product.revision!==u.after)fail('REVISION_CONFLICT');
++   const s=await store.read(),state=await read(),u=await receiptBackedUndo(s,state.product.revision);if(!u)fail('MANIFEST_UNDO_UNAVAILABLE');
++   if(!await current.findRetry(u.idempotencyKey)||params.expectedRevision!==state.product.revision||state.product.revision!==u.after)fail('REVISION_CONFLICT');
+    await authorized(actor,method,params,{prior:state,restored:u.configuration,preferences:u.preferences,currentPreferences:u.preferences?await preferences?.read():undefined});
+    if(await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');
+    const configs=Object.fromEntries(Object.entries(u.configuration.configs).map(([k,v])=>[k,{...v,revision:state.configs[k].revision}]));
+    const receipt=await current.commitProduct({product:{...u.configuration.product,revision:state.product.revision},configs,expectedRevision:state.product.revision,idempotencyKey:actor+':manifest-undo:'+params.idempotencyKey,fingerprint:JSON.stringify(params)});
+    let preferencesRestored=true;
+    if(u.preferences)try{preferencesRestored=await preferences?.write(u.preferences)===true;}catch{preferencesRestored=false;}
+-   s.undo=null;await store.write(s);return {configuration:await read(),receipt,preferencesRestored,native:await applyCurrent({refreshDepth:true,refreshDepthReadiness:true,depthBudget:{maxRequests:256,maxFolders:4096}})};
++   s.undo=null;delete s.pendingUndo;await store.write(s);return {configuration:await read(),receipt,preferencesRestored,native:await applyCurrent({refreshDepth:true,refreshDepthReadiness:true,depthBudget:{maxRequests:256,maxFolders:4096}})};
+   }
+   if(method==='commitMenuManifest'){
+    const id=actor+':manifest:'+params.idempotencyKey;
+@@ -84,7 +91,7 @@ export function createManifestService({current,readCurrent,store,locations,oauth
+     if(replay.fingerprint!==await digest(params))fail('IDEMPOTENCY_CONFLICT');
+     const configuration=await read();
+     await authorized(actor,method,params,configuration);
+-    const saved=await store.read().catch(()=>null),undo=saved?.undo;
++    const saved=await store.read().catch(()=>null),undo=saved&&await receiptBackedUndo(saved,configuration.product.revision);
+     if(undo?.idempotencyKey!==id||!undo.pendingPreferences)
+      return {configuration,receipt:{...replay,replayed:true},native:{state:'partial',code:'RECONCILE_NATIVE_MENU'}};
+     await authorized(actor,method,params,{incoming:undo.pendingPreferences,prior:await preferences?.read()});
+@@ -141,8 +148,9 @@ export function createManifestService({current,readCurrent,store,locations,oauth
+   const pendingPreferences=replaceAll?d.manifest.preferences.localPreferences:undefined;
+   const priorPreferences=pendingPreferences?await preferences?.read():undefined;
+   if(priorPreferences)await authorized(actor,method,params,priorPreferences);
+-  saved.undo={draftId:d.id,...(priorPreferences?{preferences:priorPreferences,pendingPreferences}:{}),configuration:{product:state.product,configs:state.configs},after:state.product.revision+1,idempotencyKey:actor+':manifest:'+params.idempotencyKey,fingerprint};await store.write(saved);
++  saved.pendingUndo={draftId:d.id,...(priorPreferences?{preferences:priorPreferences,pendingPreferences}:{}),configuration:{product:state.product,configs:state.configs},after:state.product.revision+1,idempotencyKey:actor+':manifest:'+params.idempotencyKey,fingerprint};await store.write(saved);
+   const receipt=await current.commitProduct({...candidate.configuration,expectedRevision:params.expectedRevision,idempotencyKey:actor+':manifest:'+params.idempotencyKey,fingerprint});
++  saved.undo=saved.pendingUndo;delete saved.pendingUndo;
+   let preferencesRestored=true;
+   if(pendingPreferences){
+    try{preferencesRestored=await preferences?.write(pendingPreferences)===true;}catch{preferencesRestored=false;}

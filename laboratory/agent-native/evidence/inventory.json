@@ -1,0 +1,26 @@
+{
+  "sourceRevision": "be70f58ff281bd06b69f342f80fae965db506c0d",
+  "productionFiles": 304,
+  "productionPathsByRoot": {
+    "extension/": 113,
+    "right2cloud-module/src/": 8,
+    "src/": 183
+  },
+  "ownJavaScriptFiles": 237,
+  "namedSymbols": 2604,
+  "namedSymbolsLinkedExactly": 123,
+  "namedSymbolsOnMappedFiles": 1372,
+  "linkedProductionPaths": 79,
+  "workingsFingerprints": 293,
+  "workingsBehaviors": 95,
+  "workingsTransitions": 64,
+  "workingsEntrypoints": 10,
+  "diagnosticTokens": 904,
+  "diagnosticTokensLinkedFromCurrentRules": 3,
+  "diagnosticPathTokenPairs": 1624,
+  "historicalGuiJourneyIds": 64,
+  "trackedTests": 114,
+  "trackedScripts": 90,
+  "pythonPackageAndTests": 24,
+  "pythonLaunchers": 4
+}

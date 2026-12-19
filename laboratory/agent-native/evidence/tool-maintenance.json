@@ -1,0 +1,20 @@
+{
+  "active-validation": {
+    "elapsedMs": 180.641,
+    "exitCode": 0,
+    "userMs": 138.101,
+    "systemMs": 35.942
+  },
+  "query-tests": {
+    "elapsedMs": 1837.605,
+    "exitCode": 0,
+    "userMs": 1452.429,
+    "systemMs": 350.791
+  },
+  "readiness-tests": {
+    "elapsedMs": 98.195,
+    "exitCode": 0,
+    "userMs": 81.144,
+    "systemMs": 16.168
+  }
+}

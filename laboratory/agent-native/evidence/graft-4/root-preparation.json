@@ -1,0 +1,103 @@
+[
+  {
+    "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "scenario": "sibling despite pending state",
+    "code": "READY",
+    "trace": [
+      "ordinary"
+    ]
+  },
+  {
+    "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "scenario": "live-ready clean root",
+    "code": "READY",
+    "trace": [
+      "pointer",
+      "ordinary"
+    ]
+  },
+  {
+    "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "scenario": "live-ready terminal or dangling pointer plus product flag",
+    "code": "NO_PENDING_SETUP",
+    "trace": [
+      "pointer",
+      "admit",
+      "pointer"
+    ]
+  },
+  {
+    "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "scenario": "root with unfinished pointer",
+    "code": "SETUP_PENDING",
+    "trace": [
+      "pointer",
+      "resume"
+    ]
+  },
+  {
+    "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "scenario": "preflight authorization revoked",
+    "code": "AUTHORIZATION_REVOKED",
+    "trace": [
+      "pointer"
+    ]
+  },
+  {
+    "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "scenario": "genuine incomplete setup",
+    "code": "SETUP_PENDING",
+    "trace": [
+      "pointer",
+      "resume"
+    ]
+  },
+  {
+    "revision": "b205c7c82828fa7a53111d10e6883937b1555549",
+    "scenario": "sibling despite pending state",
+    "code": "READY",
+    "trace": [
+      "ordinary"
+    ]
+  },
+  {
+    "revision": "b205c7c82828fa7a53111d10e6883937b1555549",
+    "scenario": "live-ready clean root",
+    "code": "READY",
+    "trace": [
+      "ordinary"
+    ]
+  },
+  {
+    "revision": "b205c7c82828fa7a53111d10e6883937b1555549",
+    "scenario": "live-ready terminal or dangling pointer plus product flag",
+    "code": "READY",
+    "trace": [
+      "ordinary"
+    ]
+  },
+  {
+    "revision": "b205c7c82828fa7a53111d10e6883937b1555549",
+    "scenario": "root with unfinished pointer",
+    "code": "READY",
+    "trace": [
+      "ordinary"
+    ]
+  },
+  {
+    "revision": "b205c7c82828fa7a53111d10e6883937b1555549",
+    "scenario": "preflight authorization revoked",
+    "code": "AUTHORIZATION_REVOKED",
+    "trace": [
+      "ordinary"
+    ]
+  },
+  {
+    "revision": "b205c7c82828fa7a53111d10e6883937b1555549",
+    "scenario": "genuine incomplete setup",
+    "code": "WORKER_SETUP_REQUIRED",
+    "trace": [
+      "ordinary"
+    ]
+  }
+]

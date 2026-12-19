@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: ordinary folder admission freezes visibility and retry resumes the stable child ID
+ok 1 - ordinary folder admission freezes visibility and retry resumes the stable child ID
+  ---
+  duration_ms: 52.150326
+  type: 'test'
+  ...
+# Subtest: the same exact upload path has only one durable publication owner
+ok 2 - the same exact upload path has only one durable publication owner
+  ---
+  duration_ms: 2.412075
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 195.524905

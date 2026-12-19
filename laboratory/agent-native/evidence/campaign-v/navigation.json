@@ -1,0 +1,322 @@
+{
+  "samplesPerQuery": 3,
+  "pageSize": 15,
+  "scope": "Comparative single-CLI navigation. Accuracy checks expected owner and direct record in page, not human elapsed time.",
+  "questions": [
+    {
+      "question": "Malformed retry hints and cap/jitter behavior",
+      "term": "transferRetryDelay",
+      "expectedOwner": "src/chrome/transfer-outcome.mjs",
+      "campaign4": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign4",
+          "lookup",
+          "transferRetryDelay",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          0.7496,
+          0.7882,
+          0.8666
+        ],
+        "medianSeconds": 0.7882,
+        "exit": 0,
+        "pageKeys": [
+          "records",
+          "status",
+          "total",
+          "truncated"
+        ],
+        "responseBytes": 3233,
+        "sourceInPage": true,
+        "directReviewInPage": false
+      },
+      "campaign5": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign5",
+          "lookup",
+          "transferRetryDelay",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          1.4687,
+          1.43,
+          1.4285
+        ],
+        "medianSeconds": 1.43,
+        "exit": 0,
+        "pageKeys": [
+          "limit",
+          "offset",
+          "revision",
+          "rows",
+          "total",
+          "tree"
+        ],
+        "responseBytes": 3938,
+        "sourceInPage": true,
+        "directReviewInPage": true
+      }
+    },
+    {
+      "question": "Worker callback that updates Basic cards",
+      "term": "redown-basic-status",
+      "expectedOwner": "extension/app.mjs",
+      "campaign4": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign4",
+          "lookup",
+          "redown-basic-status",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          0.8922,
+          0.91,
+          0.6859
+        ],
+        "medianSeconds": 0.8922,
+        "exit": 0,
+        "pageKeys": [
+          "records",
+          "status",
+          "total",
+          "truncated"
+        ],
+        "responseBytes": 1759,
+        "sourceInPage": true,
+        "directReviewInPage": false
+      },
+      "campaign5": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign5",
+          "lookup",
+          "redown-basic-status",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          1.2556,
+          1.3269,
+          1.3521
+        ],
+        "medianSeconds": 1.3269,
+        "exit": 0,
+        "pageKeys": [
+          "limit",
+          "offset",
+          "revision",
+          "rows",
+          "total",
+          "tree"
+        ],
+        "responseBytes": 52023,
+        "sourceInPage": true,
+        "directReviewInPage": true
+      }
+    },
+    {
+      "question": "Provider status API to its auth owner",
+      "term": "providers.getStatus",
+      "expectedOwner": "src/basic/lib/api.js",
+      "campaign4": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign4",
+          "lookup",
+          "providers.getStatus",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          0.7106,
+          0.7488,
+          0.8699
+        ],
+        "medianSeconds": 0.7488,
+        "exit": 1,
+        "pageKeys": [
+          "records",
+          "status",
+          "total",
+          "truncated"
+        ],
+        "responseBytes": 72,
+        "sourceInPage": false,
+        "directReviewInPage": false
+      },
+      "campaign5": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign5",
+          "lookup",
+          "providers.getStatus",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          1.3662,
+          1.5711,
+          1.8396
+        ],
+        "medianSeconds": 1.5711,
+        "exit": 0,
+        "pageKeys": [
+          "limit",
+          "offset",
+          "revision",
+          "rows",
+          "total",
+          "tree"
+        ],
+        "responseBytes": 49515,
+        "sourceInPage": true,
+        "directReviewInPage": true
+      }
+    },
+    {
+      "question": "Camera choices cross-account binding",
+      "term": "createScreenshotConnections",
+      "expectedOwner": "src/screenshot/connections.mjs",
+      "campaign4": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign4",
+          "lookup",
+          "createScreenshotConnections",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          0.9188,
+          0.8141,
+          0.793
+        ],
+        "medianSeconds": 0.8141,
+        "exit": 0,
+        "pageKeys": [
+          "records",
+          "status",
+          "total",
+          "truncated"
+        ],
+        "responseBytes": 4138,
+        "sourceInPage": true,
+        "directReviewInPage": false
+      },
+      "campaign5": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign5",
+          "lookup",
+          "createScreenshotConnections",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          2.3232,
+          1.6224,
+          1.8965
+        ],
+        "medianSeconds": 1.8965,
+        "exit": 0,
+        "pageKeys": [
+          "limit",
+          "offset",
+          "revision",
+          "rows",
+          "total",
+          "tree"
+        ],
+        "responseBytes": 18279,
+        "sourceInPage": true,
+        "directReviewInPage": true
+      }
+    },
+    {
+      "question": "Base v4 stale-marker root dispatch comparison",
+      "term": "prepareCloudflareSave",
+      "expectedOwner": "extension/background.mjs",
+      "campaign4": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign4",
+          "lookup",
+          "prepareCloudflareSave",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          1.3192,
+          0.8868,
+          0.9373
+        ],
+        "medianSeconds": 0.9373,
+        "exit": 0,
+        "pageKeys": [
+          "records",
+          "status",
+          "total",
+          "truncated"
+        ],
+        "responseBytes": 5027,
+        "sourceInPage": true,
+        "directReviewInPage": false
+      },
+      "campaign5": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign5",
+          "lookup",
+          "prepareCloudflareSave",
+          "--limit",
+          "15"
+        ],
+        "elapsedSeconds": [
+          1.3982,
+          1.434,
+          1.7063
+        ],
+        "medianSeconds": 1.434,
+        "exit": 0,
+        "pageKeys": [
+          "limit",
+          "offset",
+          "revision",
+          "rows",
+          "total",
+          "tree"
+        ],
+        "responseBytes": 18497,
+        "sourceInPage": true,
+        "directReviewInPage": true
+      }
+    }
+  ]
+}

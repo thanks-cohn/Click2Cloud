@@ -1,0 +1,106 @@
+{
+  "sandbox": {
+    "project": "testexampleprojectxx",
+    "account": "acct_Examplesandbox",
+    "livemode": false,
+    "product": "prod_Examplesandbox",
+    "active": true,
+    "prices": [
+      {
+        "id": "price_Examplesandbox",
+        "product": "prod_Examplesandbox",
+        "livemode": false,
+        "active": true,
+        "type": "one_time",
+        "amount": 699,
+        "currency": "usd"
+      }
+    ],
+    "endpoint": "https://testexampleprojectxx.supabase.co/functions/v1/stripe-licensing-webhook-v1",
+    "events": [
+      "checkout.session.completed",
+      "checkout.session.expired",
+      "checkout.session.async_payment_succeeded",
+      "checkout.session.async_payment_failed",
+      "charge.refunded",
+      "refund.created",
+      "refund.updated",
+      "refund.failed",
+      "charge.dispute.created",
+      "charge.dispute.updated",
+      "charge.dispute.closed",
+      "charge.dispute.funds_withdrawn",
+      "charge.dispute.funds_reinstated"
+    ],
+    "apiVersion": "2025-04-30.basil",
+    "enabled": true,
+    "issuer": "https://testexampleprojectxx.supabase.co/functions/v1/licensing-guest-lab-v1",
+    "audience": "redown-unlimited",
+    "kid": "sandbox-es256-v1",
+    "root": "2222222222222222222222222222222222222222222222222222222222222222",
+    "leaf": "4444444444444444444444444444444444444444444444444444444444444444",
+    "verifiedSender": "sandbox@tinker.services",
+    "access": "qa-only",
+    "schema": "licensing",
+    "secrets": {
+      "STRIPE_SECRET_KEY": "sandbox/STRIPE_SECRET_KEY/v1",
+      "STRIPE_WEBHOOK_SECRET": "sandbox/STRIPE_WEBHOOK_SECRET/v1",
+      "LICENSING_DB_URL": "sandbox/LICENSING_DB_URL/v1",
+      "RESEND_API_KEY": "sandbox/RESEND_API_KEY/v1",
+      "LEASE_SIGNER": "sandbox/LEASE_SIGNER/v1",
+      "RECOVERY_KEK": "sandbox/RECOVERY_KEK/v1"
+    }
+  },
+  "live": {
+    "project": "liveexampleprojectxx",
+    "account": "acct_Examplelive",
+    "livemode": true,
+    "product": "prod_Examplelive",
+    "active": true,
+    "prices": [
+      {
+        "id": "price_Examplelive",
+        "product": "prod_Examplelive",
+        "livemode": true,
+        "active": true,
+        "type": "one_time",
+        "amount": 100,
+        "currency": "usd"
+      }
+    ],
+    "endpoint": "https://liveexampleprojectxx.supabase.co/functions/v1/stripe-licensing-webhook-v1",
+    "events": [
+      "checkout.session.completed",
+      "checkout.session.expired",
+      "checkout.session.async_payment_succeeded",
+      "checkout.session.async_payment_failed",
+      "charge.refunded",
+      "refund.created",
+      "refund.updated",
+      "refund.failed",
+      "charge.dispute.created",
+      "charge.dispute.updated",
+      "charge.dispute.closed",
+      "charge.dispute.funds_withdrawn",
+      "charge.dispute.funds_reinstated"
+    ],
+    "apiVersion": "2025-04-30.basil",
+    "enabled": true,
+    "issuer": "https://liveexampleprojectxx.supabase.co/functions/v1/licensing-guest-lab-v1",
+    "audience": "redown-unlimited",
+    "kid": "live-es256-v1",
+    "root": "1111111111111111111111111111111111111111111111111111111111111111",
+    "leaf": "3333333333333333333333333333333333333333333333333333333333333333",
+    "verifiedSender": "redown@tinker.services",
+    "access": "owner-only",
+    "schema": "licensing",
+    "secrets": {
+      "STRIPE_SECRET_KEY": "live/STRIPE_SECRET_KEY/v1",
+      "STRIPE_WEBHOOK_SECRET": "live/STRIPE_WEBHOOK_SECRET/v1",
+      "LICENSING_DB_URL": "live/LICENSING_DB_URL/v1",
+      "RESEND_API_KEY": "live/RESEND_API_KEY/v1",
+      "LEASE_SIGNER": "live/LEASE_SIGNER/v1",
+      "RECOVERY_KEK": "live/RECOVERY_KEK/v1"
+    }
+  }
+}

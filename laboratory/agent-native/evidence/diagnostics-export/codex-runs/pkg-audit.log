@@ -1,0 +1,9 @@
+Same key, ID, OAuth configuration, commands and permissions. Only version changed in manifest.
+Verified 26 Mini files and 164 kit payload files plus kit.json
+Extension source 56cfcfa8285d0855ef4c3ebeb571160518f3162c
+Member manifest 364b491df13d74117d57941b7c6c60e46978cf257c2f3aabd5dcf7bf40fa155e
+Kit source 0ca75472a46f3b40e0a62c9b306be5ff9b583d72
+Kit manifest bafef04a4d50c5d02f9c00dbededda3e69883d30e2eaff240773773b9a7eaa17
+Receipt 7157c3f57b972ee87d987e38d122d43ddf4af1d95a46184639b7f3269a11d9bb
+Observed release cf918c37c0312f0fe53f27fc525073f658ad824d2e0030c2e3a39a8bb489b93a
+{'phase': 'package', 'utc': '2026-12-14T13:14:00Z', 'seconds': 0.19, 'aggregate': 1057.249, 'code': 0}

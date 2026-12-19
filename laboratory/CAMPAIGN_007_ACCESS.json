@@ -1,0 +1,838 @@
+{
+  "schemaVersion": 1,
+  "assignment": "laboratory/CODEX_CAMPAIGN_007.md",
+  "baselineRevision": "d82902fe4e1ab608644efc1b4fc0b64d471f9d0a",
+  "reviewedSourceRevision": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+  "sourceFingerprintScope": "Campaign 007 tested shipping checkpoint; evidence and tooling can be committed afterward.",
+  "changedPathsAtReviewedRevision": [
+    ".gitattributes",
+    "11.25.2026/live-python-lab/python/redown_live_lab/cli.py",
+    "11.25.2026/live-python-lab/python/redown_live_lab/download_output.py",
+    "11.25.2026/live-python-lab/python/redown_live_lab/location_audit.py",
+    "11.25.2026/live-python-lab/python/redown_live_lab/owner_campaign.py",
+    "11.25.2026/live-python-lab/python/redown_live_lab/runner.py",
+    "docs/evidence/reliability-ratchet/system-map.json",
+    "extension/app.css",
+    "extension/app.html",
+    "extension/app.mjs",
+    "extension/background.mjs",
+    "extension/explorer-exports.mjs",
+    "extension/explorer-layout.mjs",
+    "extension/first-cloud-state.mjs",
+    "extension/manifest.json",
+    "extension/pdf-preview.mjs",
+    "extension/saved-media-player.mjs",
+    "extension/theme-first-paint.js",
+    "laboratory/CODEX_CAMPAIGN_007_HANDOFF.md",
+    "laboratory/agent-native/campaign-006-snapshot.py",
+    "laboratory/agent-native/campaign-007-snapshot.py",
+    "laboratory/agent-native/notification-isolation-006.mjs",
+    "laboratory/agent-native/notification-resource.mjs",
+    "laboratory/agent-native/source_index.py",
+    "laboratory/campaign-007-transfer.py",
+    "package-lock.json",
+    "package.json",
+    "scripts/build-extension.mjs",
+    "scripts/test-0328-browser.mjs",
+    "scripts/test-alpha1-onyx-browser.mjs",
+    "scripts/test-filename-search-browser.mjs",
+    "scripts/test-graft-2-browser.mjs",
+    "scripts/verify-python-lab.mjs",
+    "src/aesthetic/host.mjs",
+    "src/api/service.mjs",
+    "src/build-info.mjs",
+    "src/chrome/local-download-service.mjs",
+    "src/chrome/local-upload-batch.mjs",
+    "src/chrome/local-upload-plan.mjs",
+    "src/chrome/local-upload-service.mjs",
+    "src/chrome/python-lab/session.mjs",
+    "src/explorer/file-api.mjs",
+    "src/explorer/image-preview.mjs",
+    "src/explorer/r2-adapter.mjs",
+    "src/explorer/vendor/pdfjs/LICENSE",
+    "src/explorer/vendor/pdfjs/pdf.min.mjs",
+    "src/explorer/vendor/pdfjs/pdf.worker.min.mjs",
+    "src/persistence/current-store.mjs",
+    "src/persistence/recovery-manifest.mjs",
+    "src/queue/zip.mjs",
+    "tests/aesthetic.test.mjs",
+    "tests/alpha1-build.test.mjs",
+    "tests/explorer-upload.test.mjs",
+    "tests/first-cloud-notification.test.mjs",
+    "tests/restoration-files.test.mjs"
+  ],
+  "entries": [
+    {
+      "id": "transfers.r2.upload",
+      "decisionIds": [
+        "C007-01",
+        "C007-03",
+        "C007-05",
+        "C007-06",
+        "C007-19",
+        "C007-20",
+        "C007-26"
+      ],
+      "customerAction": "Upload files, a folder, or collected folders",
+      "owner": {
+        "path": "src/chrome/local-upload-service.mjs",
+        "symbol": "dispatchFile",
+        "stateAuthority": "CURRENT, durable batch/claims and signed Worker receipt"
+      },
+      "callers": [
+        {
+          "path": "extension/explorer-upload.mjs",
+          "symbol": "wireExplorerUpload"
+        },
+        {
+          "path": "extension/background.mjs",
+          "symbol": "localUploadBatches"
+        },
+        {
+          "path": "src/chrome/python-lab/session.mjs",
+          "symbol": "submit"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "contractRef": "src/explorer/file-api.mjs",
+          "entry": "dispatchFile",
+          "before": "Shelf and Python shared dispatch with duplicate receipt validation",
+          "after": "One receipt matcher. Shelf persists numbered destination before existing conditional skip publication. Native exact-path grant uses the same upload owner.",
+          "prerequisites": "Exact R2 account, selected prefix, OAuth session, validated file identity and original operation ID",
+          "sideEffects": "CURRENT, durable batch/claims and signed Worker receipt"
+        }
+      ],
+      "inputsAndResultsRef": "src/explorer/file-api.mjs",
+      "protectedBoundaries": [
+        "Exact R2 account, selected prefix, OAuth session, validated file identity and original operation ID"
+      ],
+      "tests": [
+        {
+          "path": "tests/restoration-files.test.mjs",
+          "command": "node --test tests/restoration-files.test.mjs tests/explorer-upload.test.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/suite-regressions.txt"
+        },
+        {
+          "path": "scripts/test-0328-browser.mjs",
+          "command": "C2C_CAMPAIGN_PICKERS=1 node scripts/test-0328-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/explorer-pickers.json"
+        }
+      ],
+      "gap": "Simultaneous external publication may force a safe conflict. Existing exact frozen native upload keys cannot widen to other remote keys.",
+      "status": "PARTIAL",
+      "implementationCommit": "a90851e2da93bf3d931e3edc79064795f5ec3545",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "extension/explorer-exports.mjs",
+        "src/chrome/local-download-service.mjs",
+        "src/chrome/local-upload-batch.mjs",
+        "src/chrome/local-upload-plan.mjs",
+        "src/chrome/local-upload-service.mjs",
+        "src/explorer/file-api.mjs",
+        "src/explorer/r2-adapter.mjs",
+        "src/persistence/current-store.mjs",
+        "tests/explorer-upload.test.mjs",
+        "tests/restoration-files.test.mjs"
+      ]
+    },
+    {
+      "id": "transfers.r2.download",
+      "decisionIds": [
+        "C007-01",
+        "C007-03",
+        "C007-06",
+        "C007-19",
+        "C007-20",
+        "C007-22",
+        "C007-26"
+      ],
+      "customerAction": "Download single file, selected files, or folder",
+      "owner": {
+        "path": "src/explorer/r2-adapter.mjs",
+        "symbol": "readStream",
+        "stateAuthority": "R2 identity and bounded, conditionally fetched stream"
+      },
+      "callers": [
+        {
+          "path": "src/chrome/local-download-service.mjs",
+          "symbol": "createLocalDownloads"
+        },
+        {
+          "path": "src/chrome/python-lab/session.mjs",
+          "symbol": "download"
+        },
+        {
+          "path": "extension/explorer-exports.mjs",
+          "symbol": "transfer"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "contractRef": "src/api/service.d.ts",
+          "entry": "readStream",
+          "before": "Both sinks received an oversized chunk before the final size check",
+          "after": "Shared adapter rejects the first chunk that would exceed the exact object size. Distinct authorized local sinks remain.",
+          "prerequisites": "Session-bound R2 read scope, exact key and strong validator. Explicit file handle or native output",
+          "sideEffects": "R2 identity and bounded, conditionally fetched stream"
+        }
+      ],
+      "inputsAndResultsRef": "src/api/service.d.ts",
+      "protectedBoundaries": [
+        "Session-bound R2 read scope, exact key and strong validator. Explicit file handle or native output"
+      ],
+      "tests": [
+        {
+          "path": "tests/explorer-upload.test.mjs",
+          "command": "node --test tests/explorer-upload.test.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/suite-regressions.txt"
+        },
+        {
+          "path": "scripts/test-0328-browser.mjs",
+          "command": "C2C_CAMPAIGN_PICKERS=1 node scripts/test-0328-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/explorer-pickers.json"
+        }
+      ],
+      "gap": "Physical browser save picker and installed extension remain open.",
+      "status": "PARTIAL",
+      "implementationCommit": "74a2123ce896eadd5c087a0c6cdbe1f6db684bed",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "extension/background.mjs",
+        "src/chrome/local-download-service.mjs",
+        "src/chrome/local-upload-service.mjs",
+        "src/chrome/python-lab/session.mjs",
+        "src/explorer/file-api.mjs",
+        "src/explorer/r2-adapter.mjs",
+        "tests/explorer-upload.test.mjs"
+      ]
+    },
+    {
+      "id": "transfers.local.naming",
+      "decisionIds": [
+        "C007-05",
+        "C007-06",
+        "C007-20",
+        "C007-22",
+        "C007-26"
+      ],
+      "customerAction": "Preserve previous files when retaining downloads",
+      "owner": {
+        "path": "src/chrome/local-download-service.mjs",
+        "symbol": "admit",
+        "stateAuthority": "CURRENT exact browser job, granted save handle and final Chrome filename"
+      },
+      "callers": [
+        {
+          "path": "extension/explorer-exports.mjs",
+          "symbol": "transfer"
+        },
+        {
+          "path": "src/queue/zip.mjs",
+          "symbol": "saveDownload"
+        },
+        {
+          "path": "11.25.2026/live-python-lab/python/redown_live_lab/owner_campaign.py",
+          "symbol": "freeze_selection"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "src/explorer/file-api.mjs",
+          "entry": "admit",
+          "before": "Existing exact Save picker and native exclusive publication",
+          "after": "Recent jobs inform file suggestions. Chrome retains deliberate filename choice; History uses native uniquify. Read-only Python stores planned local names separately from exact R2 keys.",
+          "prerequisites": "Exact Save handle cannot inspect sibling files. Native hard link rejects external same-target writers.",
+          "sideEffects": "CURRENT exact browser job, granted save handle and final Chrome filename"
+        }
+      ],
+      "inputsAndResultsRef": "src/explorer/file-api.mjs",
+      "protectedBoundaries": [
+        "Exact Save handle cannot inspect sibling files. Native hard link rejects external same-target writers."
+      ],
+      "tests": [
+        {
+          "path": "scripts/verify-python-lab.mjs",
+          "command": "REDOWN_OWNER_FIXTURE_FILES=3 node scripts/verify-python-lab.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/native-collisions.json"
+        },
+        {
+          "path": "scripts/test-0328-browser.mjs",
+          "command": "C2C_CAMPAIGN_PICKERS=1 node scripts/test-0328-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/explorer-pickers.json"
+        }
+      ],
+      "gap": "Windows device and filesystem-specific guarantees remain open. External destination collision fails safely.",
+      "status": "PARTIAL",
+      "implementationCommit": "c2b63c22f0eb912c752351fb6a646023cd44c858",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "11.25.2026/live-python-lab/python/redown_live_lab/download_output.py",
+        "11.25.2026/live-python-lab/python/redown_live_lab/location_audit.py",
+        "11.25.2026/live-python-lab/python/redown_live_lab/owner_campaign.py",
+        "11.25.2026/live-python-lab/python/redown_live_lab/runner.py",
+        "scripts/verify-python-lab.mjs",
+        "src/queue/zip.mjs"
+      ]
+    },
+    {
+      "id": "qualification.native",
+      "decisionIds": [
+        "C007-02",
+        "C007-03",
+        "C007-04",
+        "C007-15",
+        "C007-16",
+        "C007-17",
+        "C007-20",
+        "C007-21",
+        "C007-25",
+        "C007-26"
+      ],
+      "customerAction": "Use the authorized Python CLI to qualify transfers",
+      "owner": {
+        "path": "laboratory/campaign-007-transfer.py",
+        "symbol": "run",
+        "stateAuthority": "Private run manifest, native CLI journal and exact package evidence"
+      },
+      "callers": [
+        {
+          "path": "scripts/verify-python-lab.mjs",
+          "symbol": "pythonProcess"
+        },
+        {
+          "path": "11.25.2026/live-python-lab/python/redown_live_lab/owner_campaign.py",
+          "symbol": "execute_window"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "existing-cli",
+          "contractRef": "laboratory/CODEX_CAMPAIGN_007_RUNBOOK.md",
+          "entry": "run",
+          "before": "Timed CLI measured from preparation and offered separate directional commands",
+          "after": "Qualification supports deterministic mixed-size corpus, bounded smoke and transfer-clock-based sustained workload.",
+          "prerequisites": "One active lab slot. Provider mutation requires explicit scope and budget.",
+          "sideEffects": "Private run manifest, native CLI journal and exact package evidence"
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/CODEX_CAMPAIGN_007_RUNBOOK.md",
+      "protectedBoundaries": [
+        "One active lab slot. Provider mutation requires explicit scope and budget."
+      ],
+      "tests": [
+        {
+          "path": "scripts/verify-python-lab.mjs",
+          "command": "node scripts/verify-python-lab.mjs --campaign-007",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/native-smoke.json"
+        }
+      ],
+      "gap": "Live provider and physical Windows remain open. Controlled sustained checkpoint is tracked separately.",
+      "status": "PARTIAL",
+      "implementationCommit": "0f0fc845812c087297161a2af36927a06044edc2",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "laboratory/campaign-007-transfer.py",
+        "scripts/verify-python-lab.mjs"
+      ]
+    },
+    {
+      "id": "explorer.text",
+      "decisionIds": [
+        "C007-07",
+        "C007-23"
+      ],
+      "customerAction": "Open complete supported UTF-8 text from Explorer",
+      "owner": {
+        "path": "extension/app.mjs",
+        "symbol": "previewText",
+        "stateAuthority": "Shelf preview epoch and authenticated object validator"
+      },
+      "callers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "openEntry"
+        },
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "readFileChunk"
+        },
+        {
+          "path": "extension/background.mjs",
+          "symbol": "activePreviewReads"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "scoped-api",
+          "contractRef": "src/api/service.d.ts",
+          "entry": "previewText",
+          "before": "Resident JSON preview stopped at 512 KiB",
+          "after": "Read at most 32 verified 64 KiB ranges, decode UTF-8 incrementally and preserve one scroll surface up to 2 MiB.",
+          "prerequisites": "Read-only selected Cloudflare source, no HTML execution, existing Download fallback",
+          "sideEffects": "Shelf preview epoch and authenticated object validator"
+        }
+      ],
+      "inputsAndResultsRef": "src/api/service.d.ts",
+      "protectedBoundaries": [
+        "Read-only selected Cloudflare source, no HTML execution, existing Download fallback"
+      ],
+      "tests": [
+        {
+          "path": "scripts/test-alpha1-onyx-browser.mjs",
+          "command": "C2C_ALPHA_JOURNEY=campaign-007-documents node scripts/test-alpha1-onyx-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/documents-final.json"
+        }
+      ],
+      "gap": "Actual installed MV3 remains open.",
+      "status": "PARTIAL",
+      "implementationCommit": "95b9733aa52b7387c1dfd847686d112a9dc2c2ac",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "extension/app.mjs",
+        "extension/background.mjs",
+        "scripts/test-0328-browser.mjs",
+        "src/api/service.mjs"
+      ]
+    },
+    {
+      "id": "explorer.pdf",
+      "decisionIds": [
+        "C007-08",
+        "C007-09",
+        "C007-23"
+      ],
+      "customerAction": "Open, scroll and zoom a bounded PDF or choose Download",
+      "owner": {
+        "path": "extension/pdf-preview.mjs",
+        "symbol": "mountPdfPreview",
+        "stateAuthority": "Shelf preview controller, range-bound object and one locally packaged worker"
+      },
+      "callers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "previewPdf"
+        },
+        {
+          "path": "src/explorer/image-preview.mjs",
+          "symbol": "previewRange"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "laboratory/CAMPAIGN_007_PDF.md",
+          "entry": "openEntry",
+          "before": "PDF uses Download",
+          "after": "PDF opens the bounded canvas preview and offers Download.",
+          "prerequisites": "Existing authenticated readFileChunk authority and local MV3 worker.",
+          "sideEffects": "Transient browser worker and canvas, cancelled with the Shelf preview."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/CAMPAIGN_007_PDF.md",
+      "protectedBoundaries": [
+        "Untrusted document actions and network fetch cannot receive R2 authority."
+      ],
+      "tests": [
+        {
+          "path": "scripts/test-alpha1-onyx-browser.mjs",
+          "command": "C2C_ALPHA_JOURNEY=campaign-007-pdf node scripts/test-alpha1-onyx-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/pdf-shelf.json"
+        },
+        {
+          "path": "laboratory/campaign-007-pdf-probe.mjs",
+          "command": "node laboratory/campaign-007-pdf-probe.mjs src/explorer/vendor/pdfjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/pdf-render-only.json"
+        }
+      ],
+      "gap": "Installed Chrome blocked at the Shelf URL. The sample read all bounded ranges before first paint. Installed compatibility and worker memory remain open.",
+      "status": "PARTIAL",
+      "implementationCommit": "9561c3cbefd24b10a540e9c1f1aeb83608a31e44",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "extension/app.mjs",
+        "extension/app.css",
+        "extension/pdf-preview.mjs",
+        "src/explorer/image-preview.mjs",
+        "src/explorer/vendor/pdfjs/pdf.min.mjs",
+        "src/explorer/vendor/pdfjs/pdf.worker.min.mjs",
+        "src/explorer/vendor/pdfjs/LICENSE",
+        "scripts/build-extension.mjs",
+        "scripts/test-alpha1-onyx-browser.mjs"
+      ]
+    },
+    {
+      "id": "shelf.video",
+      "decisionIds": [
+        "C007-10",
+        "C007-11",
+        "C007-12"
+      ],
+      "customerAction": "Expand or restore an Explorer or History video inside the Shelf",
+      "owner": {
+        "path": "extension/saved-media-player.mjs",
+        "symbol": "createSavedMediaPlayer",
+        "stateAuthority": "Existing player session, Blob URL and video element"
+      },
+      "callers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "openEntry"
+        },
+        {
+          "path": "extension/history-v2-cards.mjs",
+          "symbol": "createHistoryCards"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "contractRef": "src/explorer/saved-media.mjs",
+          "entry": "createSavedMediaPlayer",
+          "before": "Immersive video inherited a 65dvh cap",
+          "after": "Expand keeps the same playing source and browser controls; hides title and Download; Escape restores the prior view.",
+          "prerequisites": "Shelf only, stable DOM and scoped object/media reads",
+          "sideEffects": "Existing player session, Blob URL and video element"
+        }
+      ],
+      "inputsAndResultsRef": "src/explorer/saved-media.mjs",
+      "protectedBoundaries": [
+        "Shelf only, stable DOM and scoped object/media reads"
+      ],
+      "tests": [
+        {
+          "path": "scripts/test-alpha1-onyx-browser.mjs",
+          "command": "C2C_ALPHA_JOURNEY=campaign-007-documents node scripts/test-alpha1-onyx-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/documents-final.json"
+        }
+      ],
+      "gap": "Installed and physical playback remain open.",
+      "status": "PARTIAL",
+      "implementationCommit": "6463463f8872daf1013e98bebc330dba3da8be48",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "extension/app.css",
+        "extension/saved-media-player.mjs",
+        "scripts/test-alpha1-onyx-browser.mjs"
+      ]
+    },
+    {
+      "id": "shelf.aesthetic",
+      "decisionIds": [
+        "C007-13"
+      ],
+      "customerAction": "Choose Onyx Finish and Light/Dark",
+      "owner": {
+        "path": "src/aesthetic/host.mjs",
+        "symbol": "createAestheticHost",
+        "stateAuthority": "Existing aesthetic preference and separate product color mode"
+      },
+      "callers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "rememberShelfPaint"
+        },
+        {
+          "path": "extension/theme-first-paint.js",
+          "symbol": "aestheticReady"
+        },
+        {
+          "path": "src/persistence/recovery-manifest.mjs",
+          "symbol": "recoveryManifest"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "contractRef": "tests/aesthetic.test.mjs",
+          "entry": "createAestheticHost",
+          "before": "Legacy themes restored as selectable choices",
+          "after": "Only Onyx Arcade is selectable. Valid finishes, palette history, cursor, notifications and functional preferences survive.",
+          "prerequisites": "No configuration or authentication changes during visual migration.",
+          "sideEffects": "Existing aesthetic preference and separate product color mode"
+        }
+      ],
+      "inputsAndResultsRef": "tests/aesthetic.test.mjs",
+      "protectedBoundaries": [
+        "No configuration or authentication changes during visual migration."
+      ],
+      "tests": [
+        {
+          "path": "scripts/test-alpha1-onyx-browser.mjs",
+          "command": "C2C_ALPHA_JOURNEY=first-paint node scripts/test-alpha1-onyx-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/first-paint.json"
+        }
+      ],
+      "gap": "Ordinary installed update and physical Windows remain open.",
+      "status": "PARTIAL",
+      "implementationCommit": "c5b87ac1a4cfc740fbdc715b7796f42947c7799e",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "extension/app.html",
+        "extension/app.mjs",
+        "extension/theme-first-paint.js",
+        "scripts/test-filename-search-browser.mjs",
+        "scripts/test-graft-2-browser.mjs",
+        "src/aesthetic/host.mjs",
+        "src/persistence/recovery-manifest.mjs",
+        "tests/aesthetic.test.mjs"
+      ]
+    },
+    {
+      "id": "shelf.first-cloud",
+      "decisionIds": [
+        "C007-14",
+        "C007-24"
+      ],
+      "customerAction": "Display eligible first cloud onboarding",
+      "owner": {
+        "path": "extension/first-cloud-state.mjs",
+        "symbol": "createFirstCloudTracker",
+        "stateAuthority": "Existing serialized redownFirstCloudTutorialV1 record"
+      },
+      "callers": [
+        {
+          "path": "src/screenshot/connections.mjs",
+          "symbol": "createScreenshotConnections"
+        },
+        {
+          "path": "extension/first-cloud-notification.mjs",
+          "symbol": "mountFirstCloudTutorial"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "showTrueRemoteWelcome"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "contractRef": "tests/first-cloud-notification.test.mjs",
+          "entry": "createFirstCloudTracker",
+          "before": "R2 and Basic could both make the tutorial pending",
+          "after": "First verified R2 and persisted R2 pending consume the one-shot; Basic-first retains existing pending behavior.",
+          "prerequisites": "Verified chronological connection metadata and committed notification preference. No authority change.",
+          "sideEffects": "Existing serialized redownFirstCloudTutorialV1 record"
+        }
+      ],
+      "inputsAndResultsRef": "tests/first-cloud-notification.test.mjs",
+      "protectedBoundaries": [
+        "Verified chronological connection metadata and committed notification preference. No authority change."
+      ],
+      "tests": [
+        {
+          "path": "scripts/test-graft-2-browser.mjs",
+          "command": "C2C_GRAFT_ARTWORK=1 node scripts/test-graft-2-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/graft-browser.json"
+        }
+      ],
+      "gap": "Installed/restart and full Cloudflare Welcome Home event-order matrix remain open.",
+      "status": "PARTIAL",
+      "implementationCommit": "e0e5b0d01bc4ef18a6eca66eb4dfc7064a04af4d",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "extension/first-cloud-state.mjs",
+        "scripts/test-graft-2-browser.mjs",
+        "tests/first-cloud-notification.test.mjs"
+      ]
+    },
+    {
+      "id": "explorer.search-ui",
+      "decisionIds": [
+        "C007-14"
+      ],
+      "customerAction": "Open filename search from compact toolbar without binding",
+      "owner": {
+        "path": "extension/explorer-layout.mjs",
+        "symbol": "installExplorerLayout",
+        "stateAuthority": "Existing single input layout and search owner"
+      },
+      "callers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "explorerLayoutUI"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "scripts/test-filename-search-browser.mjs",
+          "entry": "installExplorerLayout",
+          "before": "Opening Search could move Refresh into More at narrow widths",
+          "after": "Refresh keeps its slot when it fits. Nested magnifier SVG opens search without submitting.",
+          "prerequisites": "Existing Enter-only search, scope, cache, resize, split, keyboard bindings and pagination.",
+          "sideEffects": "Existing single input layout and search owner"
+        }
+      ],
+      "inputsAndResultsRef": "scripts/test-filename-search-browser.mjs",
+      "protectedBoundaries": [
+        "Existing Enter-only search, scope, cache, resize, split, keyboard bindings and pagination."
+      ],
+      "tests": [
+        {
+          "path": "scripts/test-filename-search-browser.mjs",
+          "command": "node scripts/test-filename-search-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/search-browser.json"
+        }
+      ],
+      "gap": "Actual installed extension browser remains open.",
+      "status": "PARTIAL",
+      "implementationCommit": "4fd33d4ec02e8c07d7025f72997c0025dd33e02c",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "extension/explorer-layout.mjs",
+        "scripts/test-filename-search-browser.mjs"
+      ]
+    },
+    {
+      "id": "shelf.cloudflare-retry",
+      "decisionIds": [
+        "C007-14"
+      ],
+      "customerAction": "Read Cloudflare setup status and act on guidance",
+      "owner": {
+        "path": "extension/cloudflare-setup-view.mjs",
+        "symbol": "setupRetryFeedback",
+        "stateAuthority": "Background initialization retry state and native exact-target readiness"
+      },
+      "callers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "setupStatusMarkup"
+        },
+        {
+          "path": "extension/background.mjs",
+          "symbol": "nativeInitializationState"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "contractRef": "tests/cloudflare-setup-ui.test.mjs",
+          "entry": "setupRetryFeedback",
+          "before": "Generic retry sentence shown in card and status",
+          "after": "Generic retry sentence absent. Inactive R2, terminal outcomes and actions remain visible.",
+          "prerequisites": "Retry scheduler, OAuth, Worker scope, native menu activation and receipt paths are independent.",
+          "sideEffects": "Background initialization retry state and native exact-target readiness"
+        }
+      ],
+      "inputsAndResultsRef": "tests/cloudflare-setup-ui.test.mjs",
+      "protectedBoundaries": [
+        "Retry scheduler, OAuth, Worker scope, native menu activation and receipt paths are independent."
+      ],
+      "tests": [
+        {
+          "path": "scripts/test-alpha1-onyx-browser.mjs",
+          "command": "C2C_ALPHA_JOURNEY=campaign-007-setup node scripts/test-alpha1-onyx-browser.mjs",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/setup-after.json"
+        }
+      ],
+      "gap": "Physical account and extension update validation still open.",
+      "status": "PARTIAL",
+      "implementationCommit": "d82902fe4e1ab608644efc1b4fc0b64d471f9d0a",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "AGENTS.md",
+        "extension/app.mjs",
+        "extension/cloudflare-setup-view.mjs",
+        "laboratory/CODEX_CAMPAIGN_007.md",
+        "laboratory/LEDGER.md",
+        "reasons/thissucks.md",
+        "tests/cloudflare-setup-ui.test.mjs"
+      ]
+    },
+    {
+      "id": "regression.inherited",
+      "decisionIds": [
+        "C007-14",
+        "C007-17",
+        "C007-18",
+        "C007-25"
+      ],
+      "customerAction": "Continue operations when optional feedback cannot settle",
+      "owner": {
+        "path": "src/screenshot/capture.mjs",
+        "symbol": "createScreenshotCapture",
+        "stateAuthority": "Signed or local saved bytes, operation accounting and two in-flight capture slots"
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "screenshotHost"
+        },
+        {
+          "path": "extension/shelf-notifications.mjs",
+          "symbol": "createShelfNotifications"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "contractRef": "laboratory/P0-NOTIFICATION-BOUNDARY-REFERENCE.md",
+          "entry": "createScreenshotCapture",
+          "before": "Inherited two-slot fix and durable receipts",
+          "after": "Separate baseline and candidate controls reopen real fixture bytes while optional ACKs are held.",
+          "prerequisites": "No release or changed eligibility due to notification rendering. Live authority and physical checks are separate.",
+          "sideEffects": "Signed or local saved bytes, operation accounting and two in-flight capture slots"
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/P0-NOTIFICATION-BOUNDARY-REFERENCE.md",
+      "protectedBoundaries": [
+        "No release or changed eligibility due to notification rendering. Live authority and physical checks are separate."
+      ],
+      "tests": [
+        {
+          "path": "laboratory/agent-native/notification-isolation-006.mjs",
+          "command": "node laboratory/agent-native/notification-isolation-006.mjs . EXACT_SHA",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-007/notice-isolation.json"
+        }
+      ],
+      "gap": "Issue #22 owner acceptance remains open. Baseline/candidate resources are controlled only.",
+      "status": "PARTIAL",
+      "implementationCommit": "8acf2a9a3719d5516a487be90525f939deafbef0",
+      "lastReviewedCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "affectedPaths": [
+        "laboratory/agent-native/campaign-006-snapshot.py",
+        "laboratory/agent-native/campaign-007-snapshot.py",
+        "laboratory/agent-native/notification-isolation-006.mjs",
+        "laboratory/agent-native/notification-resource.mjs",
+        "scripts/test-graft-2-browser.mjs"
+      ]
+    }
+  ]
+}

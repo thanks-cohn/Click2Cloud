@@ -1,0 +1,148 @@
+{
+  "chrome": "159.0.8154.107",
+  "date": "2026-12-16",
+  "page": "http://page.test:18421/",
+  "sources": [
+    "http://images.test:18421/picture.png",
+    "http://images.test:18421/redirect"
+  ],
+  "pageFetchDirect": "TypeError",
+  "responseAllowsOrigin": false,
+  "fixtureSha256": {
+    "picture.png": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+    "picture.webp": "8a2b885b09128a179b2a1a99110dafdd3a988382e2f5e48756da56ec4a6f35f7",
+    "picture.jpg": "0af299be18fa70a5e83a840524efa568760dc0bff0106af04ed33a818a4d456f",
+    "loading.mp4": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4"
+  },
+  "external": {
+    "url": "https://go.dev/blog/gopher/header.jpg",
+    "sha256": "1672e0d50ab773c93301a929c2c824a9c2f6e2f6f155f45f8044b9af8b436e0d"
+  },
+  "base": {
+    "commit": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+    "nativeLocalDirect": {
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    "nativeLocal302": "302 observed, no following request or disk file observed",
+    "requests": [
+      "127.0.0.1 - - [16/Dec/2026 17:28:25] \"GET /picture.png HTTP/1.1\" 200 -",
+      "127.0.0.1 - - [16/Dec/2026 17:28:33] \"GET /redirect HTTP/1.1\" 302 -"
+    ]
+  },
+  "upgrade": {
+    "beforeVersion": "0.1.15",
+    "beforeRows": [],
+    "beforeFileObserved": false,
+    "afterVersion": "0.1.17",
+    "after": [
+      {
+        "id": "a1eaac34-5945-4dfa-922d-8c1f680a6d76",
+        "gestureId": "9a59addf-a901-49ae-b297-1dd86bc6fc93",
+        "kind": "native",
+        "state": "complete",
+        "code": null,
+        "stage": null,
+        "started": 1797464148737,
+        "updated": 1797464148817,
+        "durationMs": 80,
+        "outputs": [
+          {
+            "bytes": 290,
+            "diskSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "id": "a1eaac34-5945-4dfa-922d-8c1f680a6d76-1",
+            "provider": "local",
+            "position": "redown",
+            "evidence": "browser-source-digest",
+            "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "state": "complete",
+            "targetMatches": true
+          }
+        ]
+      }
+    ]
+  },
+  "miniManual": {
+    "source": "415ef101e84c47df41000b7f2c790821b90c57d9",
+    "closedTabAtUTC": "23:34:55",
+    "order": [
+      "delayed body",
+      "delayed headers",
+      "direct MP4 after restoring site access"
+    ],
+    "rows": [
+      {
+        "id": "deac49f1-4cbe-4400-a396-fbe0b10d9671",
+        "gestureId": "68ea1ffe-0793-47d8-b5a6-e5a8439dc0ad",
+        "kind": "native",
+        "state": "complete",
+        "code": null,
+        "stage": null,
+        "started": 1797464093600,
+        "updated": 1797464125688,
+        "durationMs": 32088,
+        "outputs": [
+          {
+            "bytes": 290,
+            "diskSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "id": "deac49f1-4cbe-4400-a396-fbe0b10d9671-1",
+            "provider": "local",
+            "position": "redown",
+            "evidence": "browser-source-digest",
+            "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "state": "complete",
+            "targetMatches": true
+          }
+        ]
+      },
+      {
+        "id": "629f422f-32ca-4df1-a07c-bbd187aea887",
+        "gestureId": "06b7e178-a055-47a2-bfc0-6ae2ea5cacc8",
+        "kind": "native",
+        "state": "complete",
+        "code": null,
+        "stage": null,
+        "started": 1797464087789,
+        "updated": 1797464120121,
+        "durationMs": 32332,
+        "outputs": [
+          {
+            "bytes": 290,
+            "diskSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "id": "629f422f-32ca-4df1-a07c-bbd187aea887-1",
+            "provider": "local",
+            "position": "redown",
+            "evidence": "browser-source-digest",
+            "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "state": "complete",
+            "targetMatches": true
+          }
+        ]
+      },
+      {
+        "id": "8e510866-3092-40a7-adb5-a62efb84d26d",
+        "gestureId": "e3da6c4e-7b20-43ef-b24c-09be9ca2595a",
+        "kind": "native",
+        "state": "complete",
+        "code": null,
+        "stage": null,
+        "started": 1797464074468,
+        "updated": 1797464074693,
+        "durationMs": 225,
+        "outputs": [
+          {
+            "bytes": 1942,
+            "diskSha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+            "id": "8e510866-3092-40a7-adb5-a62efb84d26d-1",
+            "provider": "local",
+            "position": "redown",
+            "evidence": "browser-source-digest",
+            "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+            "state": "complete",
+            "targetMatches": true
+          }
+        ]
+      }
+    ]
+  }
+}

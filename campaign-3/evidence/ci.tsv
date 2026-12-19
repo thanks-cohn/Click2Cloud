@@ -1,0 +1,8 @@
+screenshot-browser	Compare palette and layout browser evidence
+screenshot-browser	Installed Chrome File Explorer against local Worker and R2 emulator
+screenshot-browser	Installed Chrome P1 appearance
+screenshot-browser	Installed Chrome Rename against local Worker and R2 emulator
+screenshot-browser	Installed Chrome screenshot save and retry
+unit	CURRENT persistence and native-authority regression
+unit	Live History burst regression
+unit	REDOWN P1 Shelf appearance and isolation

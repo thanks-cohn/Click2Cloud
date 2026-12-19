@@ -1,0 +1,35 @@
+{
+  "testId": "ANC-API-01",
+  "tier": "trusted dispatcher in-process; fake IndexedDB-backed real store and scripted boundary dependencies",
+  "build": {
+    "extensionVersion": "3.35.9",
+    "productVersion": "1.0.9",
+    "releaseStage": "Alpha 1",
+    "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+    "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "methods": [
+    {
+      "method": "setHistoryPreferences",
+      "cases": [
+        {
+          "actor": "fixture-editor",
+          "requestedVersion": "3+1.1",
+          "result": "completed",
+          "code": "OK",
+          "authorization": [
+            "request",
+            "resolved",
+            "request"
+          ]
+        }
+      ],
+      "outcome": "FAIL"
+    }
+  ],
+  "status": "FAIL",
+  "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'request',\n    'resolved',\n+   'request'\n  ]\n"
+}

@@ -1,0 +1,208 @@
+Selected test runner lines. First regression, focused controls, isolation, first and final extracted pairs. Test names from final suites.
+
+python1
+ERROR: test_interrupted_singleton_and_prior_pending (test_rounded.Campaign.test_interrupted_singleton_and_prior_pending)
+FAIL: test_owner_field_pattern_and_continuation (test_rounded.Campaign.test_owner_field_pattern_and_continuation)
+FAIL: test_sweep_recovery_and_thumbnails (test_rounded.Campaign.test_sweep_recovery_and_thumbnails)
+Ran 65 tests in 22.897s
+FAILED (failures=2, errors=1)
+
+node1
+ℹ {"total":100,"accepted":36,"settledOnReturn":36,"rejected":64,"highWater":36,"peakDecodedBytes":1048612,"pending":{"local":0,"google":0,"screenshot":0,"screenshotDrive":0},"local":24,"google":12,"milliseconds":4000,"maxRssKiB":255352}
+ℹ {"total":500,"accepted":36,"settledOnReturn":36,"rejected":464,"highWater":36,"peakDecodedBytes":2097188,"pending":{"local":0,"google":0,"screenshot":0,"screenshotDrive":0},"local":24,"google":12,"milliseconds":2727,"maxRssKiB":281856}
+ℹ tests 58
+ℹ suites 0
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36923.026617
+
+triage
+FAIL: test_owner_field_pattern_and_continuation (test_rounded.Campaign.test_owner_field_pattern_and_continuation)
+Ran 3 tests in 4.822s
+FAILED (failures=1)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2093.77838
+
+iso
+FAIL: test_unreadable_card_does_not_block_sibling (test_isolation.Isolation.test_unreadable_card_does_not_block_sibling)
+Ran 12 tests in 10.203s
+FAILED (failures=1)
+
+pycandidate
+Ran 76 tests in 43.257s
+OK
+
+jscandidate
+ℹ {"total":100,"accepted":36,"settledOnReturn":36,"rejected":64,"highWater":36,"peakDecodedBytes":1048612,"pending":{"local":0,"google":0,"screenshot":0,"screenshotDrive":0},"local":24,"google":12,"milliseconds":5306,"maxRssKiB":257836}
+ℹ {"total":500,"accepted":36,"settledOnReturn":36,"rejected":464,"highWater":36,"peakDecodedBytes":1048612,"pending":{"local":0,"google":0,"screenshot":0,"screenshotDrive":0},"local":24,"google":12,"milliseconds":2512,"maxRssKiB":285048}
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32892.266391
+
+pyfinal
+test_compatible_manifest_and_wrong_origin (test_diagnostics.Diagnostics.test_compatible_manifest_and_wrong_origin)
+test_corruption_and_partial (test_diagnostics.Diagnostics.test_corruption_and_partial)
+test_current_storage_failure_never_uses_older_report (test_diagnostics.Diagnostics.test_current_storage_failure_never_uses_older_report)
+test_failed_hash_and_corrupt_line_keep_useful_evidence (test_diagnostics.Diagnostics.test_failed_hash_and_corrupt_line_keep_useful_evidence)
+test_five_passes_restore_failure_and_partial_next (test_diagnostics.Diagnostics.test_five_passes_restore_failure_and_partial_next)
+test_history_compatibility (test_diagnostics.Diagnostics.test_history_compatibility)
+test_pause_then_stop_before_first_gesture (test_diagnostics.Diagnostics.test_pause_then_stop_before_first_gesture)
+test_site_selection_and_snapshot (test_diagnostics.Diagnostics.test_site_selection_and_snapshot)
+test_stop_during_wait_and_final_write_failure (test_diagnostics.Diagnostics.test_stop_during_wait_and_final_write_failure)
+test_stop_history_and_collision (test_diagnostics.Diagnostics.test_stop_history_and_collision)
+test_J24 (test_engine.Contracts.test_J24)
+test_J35 (test_engine.Contracts.test_J35)
+test_J39 (test_engine.Contracts.test_J39)
+test_J41 (test_engine.Contracts.test_J41)
+test_J36_J38_J40 (test_engine.Frontends.test_J36_J38_J40)
+test_J37 (test_engine.Frontends.test_J37)
+test_J03_J04_J05_discrepancy (test_engine.Witnesses.test_J03_J04_J05_discrepancy)
+test_imported_rules_block_capture_only (test_isolation.Isolation.test_imported_rules_block_capture_only)
+test_native_aba_does_not_prevent_screen_restore (test_isolation.Isolation.test_native_aba_does_not_prevent_screen_restore)
+test_planner_intersections_and_replay (test_isolation.Isolation.test_planner_intersections_and_replay)
+test_right_click_only_stop_no_screens (test_isolation.Isolation.test_right_click_only_stop_no_screens)
+test_screens_only_native_never_touched (test_isolation.Isolation.test_screens_only_native_never_touched)
+test_screenshot_aba_even_with_equal_manifest (test_isolation.Isolation.test_screenshot_aba_even_with_equal_manifest)
+test_stop_before_write_and_interrupted_readback (test_isolation.Isolation.test_stop_before_write_and_interrupted_readback)
+test_unauthorized_keeps_denominators (test_isolation.Isolation.test_unauthorized_keeps_denominators)
+test_unchecked_google_mixed_menu_and_receipt_only (test_isolation.Isolation.test_unchecked_google_mixed_menu_and_receipt_only)
+test_unknown_authority_blocks_writes (test_isolation.Isolation.test_unknown_authority_blocks_writes)
+test_unreadable_card_does_not_block_sibling (test_isolation.Isolation.test_unreadable_card_does_not_block_sibling)
+test_file_limit_preserves_receipts_and_restores (test_rounded.Campaign.test_file_limit_preserves_receipts_and_restores)
+test_implicit_limits (test_rounded.Campaign.test_implicit_limits)
+test_interrupted_singleton_and_prior_pending (test_rounded.Campaign.test_interrupted_singleton_and_prior_pending)
+test_known_rejection_continues (test_rounded.Campaign.test_known_rejection_continues)
+test_local_a14 (test_rounded.Campaign.test_local_a14)
+test_missing_terminal_result_preserves_write_and_exports (test_rounded.Campaign.test_missing_terminal_result_preserves_write_and_exports)
+test_mixed_and_repeated (test_rounded.Campaign.test_mixed_and_repeated)
+test_owner_field_pattern_and_continuation (test_rounded.Campaign.test_owner_field_pattern_and_continuation)
+test_stop_settles (test_rounded.Campaign.test_stop_settles)
+test_sweep_recovery_and_thumbnails (test_rounded.Campaign.test_sweep_recovery_and_thumbnails)
+test_time_only_continues_past_failed_journey_and_exports (test_rounded.Campaign.test_time_only_continues_past_failed_journey_and_exports)
+test_distinct_rows (test_xiv.Cases.test_distinct_rows)
+test_flags_plan (test_xiv.Cases.test_flags_plan)
+test_focus (test_xiv.Cases.test_focus)
+test_fresh_row_scroll (test_xiv.Cases.test_fresh_row_scroll)
+test_installed_build (test_xiv.Cases.test_installed_build)
+test_late_history_match (test_xiv.Cases.test_late_history_match)
+test_mask_discards_background (test_xiv.Cases.test_mask_discards_background)
+test_menu (test_xiv.Cases.test_menu)
+test_menu_observed_projection_and_closed_failed_probe (test_xiv.Cases.test_menu_observed_projection_and_closed_failed_probe)
+test_nested_menu_ignores_old_popup (test_xiv.Cases.test_nested_menu_ignores_old_popup)
+test_no_blind_toggle (test_xiv.Cases.test_no_blind_toggle)
+test_no_delay_between_distinct_changes (test_xiv.Cases.test_no_delay_between_distinct_changes)
+test_plan_replay (test_xiv.Cases.test_plan_replay)
+test_provider_only_deadline (test_xiv.Cases.test_provider_only_deadline)
+test_readiness (test_xiv.Cases.test_readiness)
+test_slow_settle (test_xiv.Cases.test_slow_settle)
+test_x11_provider_labels_are_scoped (test_xiv.Cases.test_x11_provider_labels_are_scoped)
+test_drive (test_xiv.Proof.test_drive)
+test_local_pixels (test_xiv.Proof.test_local_pixels)
+test_root_receipt_and_independent_clocks (test_xiv.Proof.test_root_receipt_and_independent_clocks)
+test_session_batches (test_xiv.Proof.test_session_batches)
+test_synthetic_future_witness (test_xiv.Proof.test_synthetic_future_witness)
+test_dated_summaries_keep_failures_and_gaps (test_xiv.RunLifecycle.test_dated_summaries_keep_failures_and_gaps)
+test_failed_preflight_keeps_all_and_summary (test_xiv.RunLifecycle.test_failed_preflight_keeps_all_and_summary)
+test_inspect_no_input (test_xiv.RunLifecycle.test_inspect_no_input)
+test_linux_observer (test_xiv.RunLifecycle.test_linux_observer)
+test_missing_action_cannot_be_reported_as_pass (test_xiv.RunLifecycle.test_missing_action_cannot_be_reported_as_pass)
+test_no_false_pending (test_xiv.RunLifecycle.test_no_false_pending)
+test_receipt_not_toast (test_xiv.RunLifecycle.test_receipt_not_toast)
+test_round_limits (test_xiv.RunLifecycle.test_round_limits)
+test_stop_pending_no_replay (test_xiv.RunLifecycle.test_stop_pending_no_replay)
+test_bad_release (test_xiv.Site.test_bad_release)
+test_blind (test_xiv.Site.test_blind)
+test_geometry (test_xiv.Site.test_geometry)
+test_new_pin_and_migration (test_xiv.Site.test_new_pin_and_migration)
+test_title (test_xiv.Site.test_title)
+test_wrap_filtered (test_xiv.Site.test_wrap_filtered)
+Ran 76 tests in 19.472s
+OK
+
+jsfinal
+✔ native menus expose selected routes and let a connected account prepare its folder on first save (5.724038ms)
+✔ beginner screenshot follows individual and mixed checkbox intent, reports unavailable, exports and returns to defaults on Undo (33.146333ms)
+✔ serial Native ACK, Google subtree rejection, stale revision and zero actions (2.27678ms)
+✔ portable projection has deterministic hashes and rejects conflicts or missing references (22.858779ms)
+✔ path limits preserve deep portable intent and reject traversal, aliases and cross-platform hazards (1.999057ms)
+✔ both typed Manifest lifecycles persist exact active and Undo across restart and second apply (24.440768ms)
+✔ 100 rapid four-choice gestures account for every single-output acceptance or rejection (1793.763863ms)
+ℹ {"total":100,"accepted":36,"settledOnReturn":36,"rejected":64,"highWater":36,"peakDecodedBytes":1048612,"pending":{"local":0,"google":0,"screenshot":0,"screenshotDrive":0},"local":24,"google":12,"milliseconds":1791,"maxRssKiB":257956}
+✔ 500 rapid four-choice gestures account for every single-output acceptance or rejection (1335.097142ms)
+ℹ {"total":500,"accepted":36,"settledOnReturn":36,"rejected":464,"highWater":36,"peakDecodedBytes":1048612,"pending":{"local":0,"google":0,"screenshot":0,"screenshotDrive":0},"local":24,"google":12,"milliseconds":1334,"maxRssKiB":285028}
+✔ mixed screenshot acquires once and Local settles before failing Google outputs (17.106693ms)
+✔ an unsettled prior draft and failed follow-up Apply leave the earlier Undo intact (11.638025ms)
+✔ startup settles a durable pre-effect interruption without acquiring or dispatching another asset (1.147712ms)
+✔ reconciliation cannot replace a newer rejection using an older preparing snapshot (1.685187ms)
+✔ 0.1.8 choices migrate once, including all-off. Menu edits never rewrite advanced routes or Undo (20.267094ms)
+✔ a folder-only screenshot manifest prepares for its own account with native Drive disabled (8.220369ms)
+✔ Regular v1 Drive locations retain their exact export and separate actor outcomes (3.303001ms)
+✔ a missing OAuth configuration never starts Chrome OAuth or traffic (3.201619ms)
+✔ explicit consent, scoped actor/root, deliberate folder and exact publication proofs (61.493122ms)
+✔ lost folder create reply reconciles exact persisted ID without a second creation (7.305394ms)
+✔ lost final ACK rereads exact matching object, with restart and no second PUT (4.109039ms)
+✔ wrong scope, changed actor, incomplete discovery, malicious session and same-length corruption fail closed (7.088976ms)
+✔ the original writable managed folder is reused, with no name-only adoption or second creation (2.543146ms)
+✔ a 401 renews once passively while quota, permission and transient network faults never discard a valid connection (1408.470237ms)
+✔ Drive folder create conflict is not success without exact reservation readback (4.373038ms)
+✔ an About failure is distinct from an inaccessible root and never becomes a connection (0.53759ms)
+✔ a cold connection reuses its grant and publishes General without a root metadata read (2.501019ms)
+✔ folder deleted between saves recovers on the same click (5.426487ms)
+✔ folder trashed between saves recovers on the same click (3.491187ms)
+✔ Chrome consent → screenshot-only folder → cold native root and folder → verified bytes with Shelf closed (139.14368ms)
+✔ short and full large data URL evidence preserves the exact digest tier (37.338758ms)
+✔ aligned history prefix, JPEG and screenshot, including an ambiguous Chrome reply (25.561905ms)
+✔ partial length, wrong prefix, full same-size mismatch and missing size stay distinct (77.414898ms)
+✔ browser disk full and explicit cancellation settle as separate failed outcomes (15.128003ms)
+✔ every decision row is reachable and uses a unique ID and message (3.604499ms)
+✔ warnings take precedence over successful settings, connection and capture messages (0.539577ms)
+✔ newer activity owns the popup and expiry, duplicate and late results stay quiet (2.586508ms)
+✔ packaged Mini retains the public OAuth identity and includes new runtime directories automatically (289.901444ms)
+✔ actual worker listener delivers each native choice once and separates replay, screenshots and logout (1903.07985ms)
+✔ J34 J35 upload 401 preserves single submission and typed state (49.876822ms)
+✔ J34 J35 upload 403 preserves single submission and typed state (1.676608ms)
+✔ J34 J35 upload 404 preserves single submission and typed state (1.564024ms)
+✔ J34 J35 upload 409 preserves single submission and typed state (1.640025ms)
+✔ J34 J35 upload 429 preserves single submission and typed state (0.87095ms)
+✔ J34 J35 upload 500 preserves single submission and typed state (1.018548ms)
+✔ independent intervals, eviction, restart, snapshot and entire-range Forget (5445.971381ms)
+✔ a failed write keeps the actual durable prefix and exposes the boundary (16.690951ms)
+✔ a capped export snapshots the rolling range atomically while the producer continues (440.455976ms)
+✔ UTF-8 byte cap and simultaneous light coverage stay independent (1247.09369ms)
+✔ persistent expansion covers rerenders and new History rows, respects visibility and collapse (5.300034ms)
+✔ multi-shelf coalescing, delayed registration, minimized restart, X, no status mutations (106.495784ms)
+✔ ambiguous, navigated or stale identities never create or target an unrelated window (1872.145406ms)
+✔ acknowledged projection follows both checkbox revision and current authorization (5.421172ms)
+✔ an explicit console command supersedes a poll and ignores its late reply (0.658994ms)
+✔ XIV §16 custom positions survive projection without becoming an enabled route (24.444711ms)
+✔ XIV §17 paused effective export omits intent, resume and no-op retain the right single Undo (22.659705ms)
+✔ J28 window-scoped consumption, repeat, rejection and expiry (1.382528ms)
+✔ Chrome lifecycle, cold worker, rapid commands and two independent windows (1.697704ms)
+✔ J03–07 J17 generated routes and fixed windows (19.033297ms)
+✔ J16 J18 J19 typed limits, shared native window, persistence, reset and independent budgets (1.366902ms)
+✔ J20 J22 J23 J25 J26 J27 J29 light (121.474365ms)
+✔ J20 J22 J23 J25 J26 J27 J29 heavy (90.020429ms)
+✔ J21 J31 expiry, restart and settlement without new admission (3.532753ms)
+✔ J22 overload cannot silently pass (289.550239ms)
+ℹ tests 62
+ℹ suites 0
+ℹ pass 62
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19219.480441

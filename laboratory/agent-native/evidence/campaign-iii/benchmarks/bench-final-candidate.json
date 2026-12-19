@@ -1,0 +1,584 @@
+[
+  {
+    "id": "orient",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "current",
+      "orient"
+    ],
+    "seconds": 1.0113,
+    "exit": 0,
+    "bytes": 909,
+    "peakChildrenRssKiB": 81440,
+    "sha256": "09afc3444328afe9c462a846f9d2f0148f2174aa36d58efa01752a1432c9162b",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": null,
+    "firstIds": [],
+    "instrument": null
+  },
+  {
+    "id": "orient",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "current",
+      "orient"
+    ],
+    "seconds": 0.9078,
+    "exit": 0,
+    "bytes": 909,
+    "peakChildrenRssKiB": 81440,
+    "sha256": "09afc3444328afe9c462a846f9d2f0148f2174aa36d58efa01752a1432c9162b",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": null,
+    "firstIds": [],
+    "instrument": null
+  },
+  {
+    "id": "reverse",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "state:menuManifestState.undo",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.8121,
+    "exit": 0,
+    "bytes": 4018,
+    "peakChildrenRssKiB": 123152,
+    "sha256": "3fa8c4a56036446e66499dc18598906c2695f0b81d21a254076df6954bbec452",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 1,
+    "firstIds": [
+      "cap:manifest-undo"
+    ],
+    "instrument": "manifest"
+  },
+  {
+    "id": "reverse",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "state:menuManifestState.undo",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.7863,
+    "exit": 0,
+    "bytes": 4018,
+    "peakChildrenRssKiB": 123152,
+    "sha256": "3fa8c4a56036446e66499dc18598906c2695f0b81d21a254076df6954bbec452",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 1,
+    "firstIds": [
+      "cap:manifest-undo"
+    ],
+    "instrument": "manifest"
+  },
+  {
+    "id": "history",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "C2C-MANIFEST-UNDO",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.6915,
+    "exit": 0,
+    "bytes": 4018,
+    "peakChildrenRssKiB": 123152,
+    "sha256": "3fa8c4a56036446e66499dc18598906c2695f0b81d21a254076df6954bbec452",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 1,
+    "firstIds": [
+      "cap:manifest-undo"
+    ],
+    "instrument": "manifest"
+  },
+  {
+    "id": "history",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "C2C-MANIFEST-UNDO",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.6884,
+    "exit": 0,
+    "bytes": 4018,
+    "peakChildrenRssKiB": 123152,
+    "sha256": "3fa8c4a56036446e66499dc18598906c2695f0b81d21a254076df6954bbec452",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 1,
+    "firstIds": [
+      "cap:manifest-undo"
+    ],
+    "instrument": "manifest"
+  },
+  {
+    "id": "fault",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "cap:current-ack",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.7269,
+    "exit": 0,
+    "bytes": 6325,
+    "peakChildrenRssKiB": 123152,
+    "sha256": "2453e27e5a7c9f98045de915dbfafba5916de02c9f442a11cfabf56fe67d641d",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 1,
+    "firstIds": [
+      "cap:current-ack"
+    ],
+    "instrument": "manifest-readback"
+  },
+  {
+    "id": "fault",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "cap:current-ack",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.729,
+    "exit": 0,
+    "bytes": 6325,
+    "peakChildrenRssKiB": 123152,
+    "sha256": "2453e27e5a7c9f98045de915dbfafba5916de02c9f442a11cfabf56fe67d641d",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 1,
+    "firstIds": [
+      "cap:current-ack"
+    ],
+    "instrument": "manifest-readback"
+  },
+  {
+    "id": "no-match",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "UNKNOWN_RED_EXACT_9451",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.7341,
+    "exit": 1,
+    "bytes": 834,
+    "peakChildrenRssKiB": 123152,
+    "sha256": "0efdca283cd7df42ad2243adbe83a0f4f90d8b249537d6231d32dc77764893d4",
+    "manualSteps": 1,
+    "status": "no-match-in-index",
+    "total": 0,
+    "firstIds": [],
+    "instrument": null
+  },
+  {
+    "id": "no-match",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "UNKNOWN_RED_EXACT_9451",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.7651,
+    "exit": 1,
+    "bytes": 834,
+    "peakChildrenRssKiB": 123152,
+    "sha256": "0efdca283cd7df42ad2243adbe83a0f4f90d8b249537d6231d32dc77764893d4",
+    "manualSteps": 1,
+    "status": "no-match-in-index",
+    "total": 0,
+    "firstIds": [],
+    "instrument": null
+  },
+  {
+    "id": "ambiguity",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "operationId",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.8292,
+    "exit": 2,
+    "bytes": 14062,
+    "peakChildrenRssKiB": 123152,
+    "sha256": "388573ebba0639f6e014c5788c27cd9a025e231ca3dad97f42d4becb3714c941",
+    "manualSteps": 1,
+    "status": "ambiguous",
+    "total": 6,
+    "firstIds": [
+      "cap:current-ack",
+      "cap:native-save",
+      "cap:cloudflare-root",
+      "cap:screenshot-manifest",
+      "cap:trusted-api"
+    ],
+    "instrument": "manifest-readback"
+  },
+  {
+    "id": "ambiguity",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "operationId",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.8277,
+    "exit": 2,
+    "bytes": 14062,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "388573ebba0639f6e014c5788c27cd9a025e231ca3dad97f42d4becb3714c941",
+    "manualSteps": 1,
+    "status": "ambiguous",
+    "total": 6,
+    "firstIds": [
+      "cap:current-ack",
+      "cap:native-save",
+      "cap:cloudflare-root",
+      "cap:screenshot-manifest",
+      "cap:trusted-api"
+    ],
+    "instrument": "manifest-readback"
+  },
+  {
+    "id": "safe-probe",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "cap:transfer-recovery",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.9185,
+    "exit": 0,
+    "bytes": 1681,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "79d49ee11c3eee7d2ac30b600484ea714d4e42c6da27cb3d0ba8e52aec24b4de",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 1,
+    "firstIds": [
+      "cap:transfer-recovery"
+    ],
+    "instrument": "transfer"
+  },
+  {
+    "id": "safe-probe",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "cap:transfer-recovery",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.7574,
+    "exit": 0,
+    "bytes": 1681,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "79d49ee11c3eee7d2ac30b600484ea714d4e42c6da27cb3d0ba8e52aec24b4de",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 1,
+    "firstIds": [
+      "cap:transfer-recovery"
+    ],
+    "instrument": "transfer"
+  },
+  {
+    "id": "invalidation",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "impact",
+      "src/chrome/receipt-delivery.mjs",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.1315,
+    "exit": 0,
+    "bytes": 986,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "96f35661408bfdaf541b80a1d26851fc0464f3b48d27dd8f94f079d01dc8b5bb",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 2,
+    "firstIds": [
+      "iii:native-identity",
+      "iii:native-delivery"
+    ],
+    "instrument": null
+  },
+  {
+    "id": "invalidation",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "impact",
+      "src/chrome/receipt-delivery.mjs",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.1254,
+    "exit": 0,
+    "bytes": 986,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "96f35661408bfdaf541b80a1d26851fc0464f3b48d27dd8f94f079d01dc8b5bb",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 2,
+    "firstIds": [
+      "iii:native-identity",
+      "iii:native-delivery"
+    ],
+    "instrument": null
+  },
+  {
+    "id": "holdout",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "NO_PENDING_SETUP",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.7369,
+    "exit": 0,
+    "bytes": 3751,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "68f0f6adaad88464264b0ac8c27f5e658f1898739d32427e22e878a26892ebab",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 2,
+    "firstIds": [
+      "cap:cloudflare-root",
+      "cap:installed-chrome"
+    ],
+    "instrument": "root-cohort"
+  },
+  {
+    "id": "holdout",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "NO_PENDING_SETUP",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.7536,
+    "exit": 0,
+    "bytes": 3751,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "68f0f6adaad88464264b0ac8c27f5e658f1898739d32427e22e878a26892ebab",
+    "manualSteps": 1,
+    "status": "ok",
+    "total": 2,
+    "firstIds": [
+      "cap:cloudflare-root",
+      "cap:installed-chrome"
+    ],
+    "instrument": "root-cohort"
+  },
+  {
+    "id": "legacy-symbol-corrected",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "current",
+      "get",
+      "operationId",
+      "--type",
+      "symbol",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.8418,
+    "exit": 2,
+    "bytes": 2162,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "1fb7b119d719407db5afe2ea7ef8bd1b972a80d4660784e326660373a69eed9d",
+    "manualSteps": 1,
+    "status": "ambiguous",
+    "total": 29,
+    "firstIds": [
+      "13a7b56ef81857c7c1cd",
+      "94146b53aac2f8de1390",
+      "64d324a0d69891c8eee6",
+      "1273401d31d52c048ba4",
+      "0f00f99bd386085f60f3"
+    ],
+    "instrument": null
+  },
+  {
+    "id": "legacy-symbol-corrected",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "current",
+      "get",
+      "operationId",
+      "--type",
+      "symbol",
+      "--limit",
+      "5"
+    ],
+    "seconds": 1.1348,
+    "exit": 2,
+    "bytes": 2162,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "1fb7b119d719407db5afe2ea7ef8bd1b972a80d4660784e326660373a69eed9d",
+    "manualSteps": 1,
+    "status": "ambiguous",
+    "total": 29,
+    "firstIds": [
+      "13a7b56ef81857c7c1cd",
+      "94146b53aac2f8de1390",
+      "64d324a0d69891c8eee6",
+      "1273401d31d52c048ba4",
+      "0f00f99bd386085f60f3"
+    ],
+    "instrument": null
+  },
+  {
+    "id": "unfamiliar-explorer",
+    "mode": "first",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "createDirectorySearch",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.8418,
+    "exit": 2,
+    "bytes": 5373,
+    "peakChildrenRssKiB": 123220,
+    "sha256": "ad068c138f1762a2e79c350721c76a70cee0331d982d72d3fc1370fbffefbe56",
+    "manualSteps": 1,
+    "status": "ambiguous",
+    "total": 1,
+    "firstIds": [
+      "cap:explorer-search"
+    ],
+    "instrument": "explorer"
+  },
+  {
+    "id": "unfamiliar-explorer",
+    "mode": "repeat",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "campaign3",
+      "plan",
+      "createDirectorySearch",
+      "--limit",
+      "5"
+    ],
+    "seconds": 0.9475,
+    "exit": 2,
+    "bytes": 5373,
+    "peakChildrenRssKiB": 123332,
+    "sha256": "ad068c138f1762a2e79c350721c76a70cee0331d982d72d3fc1370fbffefbe56",
+    "manualSteps": 1,
+    "status": "ambiguous",
+    "total": 1,
+    "firstIds": [
+      "cap:explorer-search"
+    ],
+    "instrument": "explorer"
+  }
+]

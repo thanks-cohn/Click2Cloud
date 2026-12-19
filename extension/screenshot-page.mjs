@@ -56,11 +56,16 @@ const screenshotMessages={
  SCOPE_UNAUTHORIZED:'This Cloudflare account is unavailable or unauthorized.'
 };
 export const screenshotMessage=(code,fallback)=>screenshotMessages[code]??fallback;
+// Presentation severity only: an unresolved Local download is not a confirmed failure.
+export function screenshotFeedbackIsError({local,state,confirmed,retryable,recorded}){
+ if(local===true&&['pending','unknown'].includes(state))return false;
+ return state!=='uploading'&&(!confirmed||retryable>0||recorded===false);
+}
 export function screenshotFeedback({state,confirmed,total,retryable,code,recorded,transient,destinations=[],storageFullDestinations=[],local,hasLocal}){
  if(local){
   if(state==='uploading')return 'Saving screenshot to Local…';
   if(confirmed===total&&confirmed>0)return 'Screenshot saved to Downloads.';
-  if(['pending','unknown','partial'].includes(state))return 'Check Downloads for the screenshot status.';
+  if(['pending','unknown','partial'].includes(state))return 'You can check your screenshot in Downloads.';
   return screenshotMessage(code,'The screenshot could not be saved. Check Downloads for any attempted files.');
  }
  if(state==='uploading')return `Screenshot captured. Uploading to ${total} ${total===1?'folder':'folders'}…`;
@@ -414,7 +419,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
  async function mount(parent){
   stop();
   const page=element('section');page.className='page screenshot-page';
-  page.innerHTML='<h1>Screenshots</h1><div class="muted" data-keys></div><label>Default screenshot destination <select data-default-target size="6" disabled><option value="">Choose a destination</option><option value="local">Local</option></select></label><div data-default-folder></div><p data-default-status role="status"></p><h2>Add Screenshot Rule</h2><form id="screenshot-form"><fieldset><legend>Website</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button><p role="status"></p></form><section><h2>Saved Screenshot Rules</h2><p class="muted">All active cards that match the website and shortcut contribute their destinations.</p><div data-cards></div><div class="screenshot-pagination" data-pages></div><p data-rule-status role="status"></p></section>';
+  page.innerHTML='<h1>Screenshots</h1><div id="screenshot-capture-status" class="muted" role="status"></div><div class="muted" data-keys></div><label>Default screenshot destination <select data-default-target size="6" disabled><option value="">Choose a destination</option><option value="local">Local</option></select></label><div data-default-folder></div><p data-default-status role="status"></p><h2>Add Screenshot Rule</h2><form id="screenshot-form"><fieldset><legend>Website</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button><p role="status"></p></form><section><h2>Saved Screenshot Rules</h2><p class="muted">All active cards that match the website and shortcut contribute their destinations.</p><div data-cards></div><div class="screenshot-pagination" data-pages></div><p data-rule-status role="status"></p></section>';
   parent.replaceChildren(page);
   const form=page.querySelector('form'),cards=page.querySelector('[data-cards]'),pager=page.querySelector('[data-pages]'),feedback=page.querySelector('[data-rule-status]');
   const budgetStatus=element('p');budgetStatus.setAttribute('role','status');feedback.before(budgetStatus);

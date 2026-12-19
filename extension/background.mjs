@@ -10,7 +10,7 @@ import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../s
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt,localSaveReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
 import {createScreenshotConnections,screenshotConnectionKeys} from '../src/screenshot/connections.mjs';
-import {createFirstCloudTracker} from './first-cloud-state.mjs';
+import {createFirstCloudTracker,firstCloudKey,pendingFirstCloud} from './first-cloud-state.mjs';
 import {basicDestinationKeys} from '../src/basic/lib/destinations.js';
 import {createScreenshotBackground} from './screenshot-background.mjs';
 import {exportOptions,exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
@@ -29,9 +29,9 @@ import {attachFilenameSearch} from '../src/explorer/search-file-api.mjs';
 import {createShelfAttention,createShelfHistoryToggle,shelfHistoryCommand,shelfExplorerSearchCommand} from '../src/chrome/provider-panel.mjs';
 import {createDailyBadge} from '../src/chrome/daily-badge.mjs';
 import {storageFull} from '../src/chrome/storage-full.mjs';
-import {createClosedShelfSaveNotice} from '../src/chrome/save-notice.mjs';
+import {createClosedShelfSaveNotice,createInitializationNotice} from '../src/chrome/save-notice.mjs';
 import {createPreparationNotice,preparationNoticeChannel} from '../src/chrome/preparation-notice.mjs';
-import {createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.mjs';
+import {notificationEligible,createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.mjs';
 import {createProjectileFeedback} from '../src/aesthetic/projectile.mjs';
 import {screenshotShortcutSetupKey} from '../src/chrome/command-bindings.mjs';
 import {appSenderDecision} from '../src/chrome/trusted-sender.mjs';
@@ -40,7 +40,7 @@ import {createPythonLab,labChannel} from '../src/chrome/python-lab/session.mjs';
 import {createRightClickObservation} from '../src/chrome/python-lab/right-click.mjs';
 import {sourceFromClick} from '../right2cloud-module/src/index.mjs';
 import {createChromeRegistrar} from '../src/chrome/registrar.mjs';
-import {operationIdentity} from '../src/core/boundary-observation.mjs';
+import {operationIdentity,passiveObservation} from '../src/core/boundary-observation.mjs';
 import {createCurrentStore} from '../src/persistence/current-store.mjs';
 import {createEngine} from '../src/core/engine.mjs';
 import {createEngineApi,toolRegistry} from '../src/api/service.mjs';
@@ -65,7 +65,7 @@ import {sourceURL} from '../src/cloudflare/public-address.mjs';
 import {levelHidden} from '../src/modes/nested/index.mjs';
 import {uploadError,uploadId} from '../src/chrome/local-upload-plan.mjs';
 import {createCloudflareSaveContinuity} from '../src/chrome/cloudflare-save-continuity.mjs';
-import {createLocalUploadService,uploadCode} from '../src/chrome/local-upload-service.mjs';
+import {createLocalUploadService,uploadCode,r2ReadScopes} from '../src/chrome/local-upload-service.mjs';
 import {observeReceiptDelivery,receiptDataURL} from '../src/chrome/receipt-delivery.mjs';
 import {createLocalDownloads,downloadReceiptPreferenceKey,localDownloadChannel} from '../src/chrome/local-download-service.mjs';
 import {createLocalSaveDownloads,localDownloadsChannel} from '../src/chrome/local-save-downloads.mjs';
@@ -116,9 +116,11 @@ const shelfHistory=createShelfHistoryToggle({chrome,
  feedback:(windowId,code)=>{
  void chrome.runtime.sendMessage({channel:'shelf-history-feedback',windowId,code}).catch(()=>{});
 }});
-const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed});
-const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
- observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
+const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed,allowed:()=>notificationEligible(visualFeedback,'preparing-worker')});
+const observeNotice=code=>diagnostics.emit({stage:'chrome.save-notice',
+ outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':code==='CUSTOM_NOTICE_OVERLOAD'?'skipped':'failed',code,operationId:operationIdentity()});
+const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,observe:observeNotice});
+const initializationNotice=createInitializationNotice({chrome,preferences:visualFeedback,observe:observeNotice});
 // Window and tab IDs are scoped to one browser session, including worker restarts.
 const localNoticeSessionKey='redownLocalNoticeSessionV1';
 let localNoticeSession;
@@ -218,13 +220,9 @@ const initializationRetryable=new Set([
  'CLOUDFLARE_RESPONSE_INVALID','SERVICE_UNAVAILABLE','BUCKET_CREATE_UNCONFIRMED','SETUP_PROBE_REQUIRES_INSPECTION',
  'R2_CONFIRMED_INACTIVE','READINESS_RECONCILE_REQUIRED','READINESS_WRITE_UNVERIFIED','SETUP_COMPLETION_PENDING','WORKERS_SUBDOMAIN_UNAVAILABLE'
 ]);
-function showCloudflareInitialization(title,message){
- try{
-  void chrome.notifications?.create('cloudflare-initialization',{
-   type:'basic',iconUrl:chrome.runtime.getURL('extension/icons/redown-success-48.png'),title,message
-  }).catch(()=>{});
- }catch{/* Optional feedback is independent of setup. */}
-}
+visualFeedback.subscribe(()=>{
+ if(!notificationEligible(visualFeedback,'preparing-worker'))preparationNotice.clear();
+});
 async function ensureInitializationAlarm(){
  if(!chrome.alarms?.get)return;
  const saved=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
@@ -324,8 +322,10 @@ async function resumeInitialization(){
    await chrome.storage.local.set({[cloudflareInitializationRetry]:{...attempt,stopped:true,stopCode}});
    await chrome.alarms.clear(cloudflareInitializationAlarm);
   }
+  // Chrome's optional notice follows the committed retry decision. The Shelf
+  // receives the same result regardless of notification permissions or policy.
   if(!nativeSaveReady&&!retrying&&result.state!=='completed'&&result.code!=='NO_PENDING_SETUP')
-   showCloudflareInitialization('Cloudflare setup paused','Check Cloudflare in ReDown Remotes for the next step.');
+   initializationNotice.show('Cloudflare setup paused','Check Cloudflare in ReDown Remotes for the next step.');
   void chrome.runtime.sendMessage({channel:'cloudflare-initialization-result',result:{
    state:needsAck?'pending':result.state,code:stopCode,stage:result.stage,retrying,nativeSaveReady
   }}).catch(()=>{});
@@ -724,7 +724,7 @@ const oauthForApi={...oauth,connect:setupConsent=>{
   }finally{
     const accounts=status.accounts??[];
     await Promise.all((accounts.length?accounts.map(a=>({provider:'cloudflare',accountId:a.id})):[{provider:'cloudflare'}]).map(scope=>fileApi.invalidateDirectorySearch(scope,{purge:true})));
-    revoking=false;scheduleNative('NATIVE_DISCONNECT');try{await chrome.runtime.sendMessage({channel:'connection-changed'});}catch{}
+    revoking=false;scheduleNative('NATIVE_DISCONNECT');passiveObservation(()=>chrome.runtime.sendMessage({channel:'connection-changed'}));
   }
 }};
 const recoveryCrawl=createRecoveryCrawl({fileApi,recovery,isAuthorized:async t=>{const s=await oauth.status();return s.state==='CONNECTED'&&s.accounts.some(a=>a.id===t.accountId)&&t.connectionId==='cloudflare:'+t.accountId;}});
@@ -805,7 +805,7 @@ async function recordDownloadReceipt(job){
 }
 const localDownloads=createLocalDownloads({current,authority:setupOauth.authority,
  makeFileApi:expectedSession=>createClick2CloudFileApi({send,http:{boundedFetch:fetch,
-  request:(path,options)=>setupOauth.request(path,{...options,expectedSession,requiredScopes:['workers-r2.read','workers-r2-bucket-item.read'],
+  request:(path,options)=>setupOauth.request(path,{...options,expectedSession,requiredScopes:r2ReadScopes,
    onSend:()=>{assertConnected();options.signal?.throwIfAborted();}})}}),
  allowExport:async mode=>exportOptions((await chrome.storage.local.get(exportPreferenceKey))[exportPreferenceKey])[mode],
  receiptEnabled:async()=>((await chrome.storage.local.get(downloadReceiptPreferenceKey))[downloadReceiptPreferenceKey]===true),
@@ -849,7 +849,7 @@ const pythonLab=createPythonLab({runtime:chrome.runtime,storage:chrome.storage.l
  // fences. The relay never owns either OAuth or signed Worker credentials.
  fileApi:(expectedSession,beforeRequest)=>createClick2CloudFileApi({send,http:{
   request:(path,options)=>{beforeRequest();return setupOauth.request(path,{...options,expectedSession,
-   requiredScopes:['workers-r2.read','workers-r2-bucket-item.read']});},
+   requiredScopes:r2ReadScopes});},
   boundedFetch:fetch
  }})
 });
@@ -999,7 +999,7 @@ chrome.runtime.onConnect?.addListener(port=>{
   });
  });
 });
-const activeTextReads=new Map();
+const activePreviewReads=new Map();
 chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   if(message?.channel===labChannel){
     if(!appSenderDecision(chrome.runtime,sender).accepted){respond({ok:false,code:'LAB_SENDER_DENIED'});return false;}
@@ -1176,19 +1176,19 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   if(!senderDecision.accepted){respond({version:'3+1.1',state:'blocked',code:'UNTRUSTED_APP_SENDER',diagnostic:{stage:'sender-validation',reason:senderDecision.reason}});return false;}
   const readOwner=sender.documentId??sender.tab?.id??sender.url;
   if(uploadId(message.cancelReadId)){
-    activeTextReads.get(JSON.stringify([readOwner,message.cancelReadId]))?.abort();
+    activePreviewReads.get(JSON.stringify([readOwner,message.cancelReadId]))?.abort();
     respond(null);
     return false;
   }
   let readKey,readController;
-  if(message.method==='readFile'&&message.params?.textPreview&&uploadId(message.readId)){
+  if((message.method==='readFile'&&message.params?.textPreview||message.method==='readFileChunk')&&uploadId(message.readId)){
     readKey=JSON.stringify([readOwner,message.readId]);
-    if(activeTextReads.size>=4||activeTextReads.has(readKey)){
+    if(activePreviewReads.size>=4||activePreviewReads.has(readKey)){
       respond({version:'3+1.1',state:'blocked',code:'RESOURCE_BUSY'});
       return false;
     }
     readController=new AbortController();
-    activeTextReads.set(readKey,readController);
+    activePreviewReads.set(readKey,readController);
   }
   // Returning literal true keeps Chrome's response channel alive across startup
   // and async API work. Every accepted request settles through this one owner.
@@ -1200,7 +1200,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   storageAccess.then(async()=>{
     try{const result=await api.invoke({version:message.version,method:message.method,params:message.params},'gui',{signal:readController?.signal,windowId:sender.tab?.windowId??(Number.isInteger(message.windowId)?message.windowId:undefined)});return result&&typeof result==='object'&&typeof result.state==='string'?result:failed('ENGINE_RESPONSE_INVALID','invoke');}
     catch(error){return failed('ENGINE_INVOCATION_FAILED','invoke',error);}
-  },error=>failed('STORAGE_ACCESS_UNAVAILABLE','credential-storage',error)).then(respond).finally(()=>{if(readKey)activeTextReads.delete(readKey);});return true;
+  },error=>failed('STORAGE_ACCESS_UNAVAILABLE','credential-storage',error)).then(respond).finally(()=>{if(readKey)activePreviewReads.delete(readKey);});return true;
 });
 chrome.action.onClicked.addListener(tab=>{void attention.manual(tab);});
 void chrome.sidePanel?.setOptions({path:'extension/app.html',enabled:true}).catch(()=>{});
@@ -1252,6 +1252,21 @@ async function nativeReady(){
  if(!e.pending&&e.acknowledgedGeneration===state.generation.desired&&e.acknowledgedGeneration!==null&&engine.matchesCurrent(e.desired,state))return e.lastOutcome;
  return scheduleNative('NATIVE_CLICK');
 }
+// Retire confirmed-disabled one-shot occurrences even if no Shelf is open.
+const welcomePendingKey='redownWelcomePendingV1';
+function consumeDisabledOnboarding(changes){
+ if(!visualFeedback.confirmed)return;
+ const keys=[!notificationEligible(visualFeedback,'welcome')&&welcomePendingKey,
+  !notificationEligible(visualFeedback,'first-cloud')&&firstCloudKey].filter(key=>key&&(!changes||changes[key]));
+ if(!keys.length)return;
+ void chrome.storage.local.get(keys).then(saved=>{
+  const retired={};
+  if(keys.includes(welcomePendingKey)&&saved[welcomePendingKey]===true)retired[welcomePendingKey]=false;
+  if(keys.includes(firstCloudKey)&&pendingFirstCloud(saved[firstCloudKey]))retired[firstCloudKey]={state:'dismissed'};
+  if(Object.keys(retired).length)return chrome.storage.local.set(retired);
+ }).catch(()=>{});
+}
+visualFeedback.subscribe(()=>consumeDisabledOnboarding());
 for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.addListener(details=>{
  scheduleNative('NATIVE_STARTUP');void dailyBadge.refresh();
  if(details?.reason==='install'){
@@ -1262,6 +1277,7 @@ for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.
 });
 chrome.storage.onChanged?.addListener((changes,area)=>{
  if(area!=='local')return;
+ if(changes[welcomePendingKey]||changes[firstCloudKey])consumeDisabledOnboarding(changes);
  if(screenshotConnectionKeys.some(key=>changes[key]))void firstCloud.observe().catch(()=>{});
  if([...screenshotConnectionKeys,...basicDestinationKeys].some(key=>changes[key]))
   void Promise.resolve().then(()=>screenshotHost().completeDefault()).catch(()=>{});

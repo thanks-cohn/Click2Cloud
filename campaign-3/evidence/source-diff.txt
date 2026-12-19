@@ -1,0 +1,5 @@
+M	redown-mini/src/manifest.json
+M	redown-mini/src/premium-contract.mjs
+M	redown-mini/src/premium-ui.mjs
+M	redown-mini/src/premium.mjs
+M	redown-mini/src/shelf.html

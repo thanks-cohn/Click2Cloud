@@ -1,0 +1,1 @@
+{"schemaVersion": 1, "producer": "driver", "context": "76af38bb08174785b161d5b91253467b", "sequence": 1, "run": "20261212-105512-11288bad", "phase": "finished", "utc": "2026-12-12T10:55:12.051309+00:00", "epochMs": 1797072912051.3086, "monotonicNs": 3560383818623, "uncertaintyNs": 547, "precisionNs": 1.0, "blocker": "CONFIRM_DEDICATED_INSTALL"}

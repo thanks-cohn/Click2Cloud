@@ -1,0 +1,9 @@
+diff --git a/package.json b/package.json
+index 22037ae3..384c6bde 100644
+--- a/package.json
++++ b/package.json
+@@ -28,3 +28,4 @@
+     "playwright-core": "1.57.0"
+   }
+ }
++

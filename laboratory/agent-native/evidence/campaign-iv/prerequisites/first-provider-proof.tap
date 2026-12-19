@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: google: real byte payload and independent metadata/hash proof precede confirmation
+ok 1 - google: real byte payload and independent metadata/hash proof precede confirmation
+  ---
+  duration_ms: 55.857861
+  type: 'test'
+  ...
+# Subtest: dropbox: real byte payload and independent metadata/hash proof precede confirmation
+ok 2 - dropbox: real byte payload and independent metadata/hash proof precede confirmation
+  ---
+  duration_ms: 3.075144
+  type: 'test'
+  ...
+# Subtest: onedrive: real byte payload and independent metadata/hash proof precede confirmation
+ok 3 - onedrive: real byte payload and independent metadata/hash proof precede confirmation
+  ---
+  duration_ms: 3.33732
+  type: 'test'
+  ...
+# Subtest: onedrive: final ambiguous commit is sent once and never automatically replayed
+ok 4 - onedrive: final ambiguous commit is sent once and never automatically replayed
+  ---
+  duration_ms: 1.35711
+  type: 'test'
+  ...
+# Subtest: google: absent server SHA256 falls back to exact streamed byte readback
+ok 5 - google: absent server SHA256 falls back to exact streamed byte readback
+  ---
+  duration_ms: 2.425553
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118.310511

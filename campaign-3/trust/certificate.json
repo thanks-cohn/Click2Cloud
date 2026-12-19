@@ -1,0 +1,19 @@
+{
+  "body": {
+    "kind": "leaf",
+    "iss": "https://dclyjjweytusnipwmpwe.supabase.co/functions/v1/redown-v2",
+    "env": "live",
+    "aud": "redown-unlimited",
+    "kid": "live-es256-v1",
+    "seq": 1,
+    "start": 1797625140,
+    "end": 1805401200,
+    "jwk": {
+      "kty": "EC",
+      "x": "yJZFbgJjZDHApM9DGrmkurjj5D-uYBSyjdkD6lmrBhA",
+      "y": "qZbx8XMkeaHD0290FGcrrEI2KE-SEhseQZey1iJObKM",
+      "crv": "P-256"
+    }
+  },
+  "sig": "mYrE8utJkUnGfQvNQIj96vNXFybhpbLUZESGCkzC5btM9MG71-AQZFgMO153em8pk1LRwscaGcvrZokwX0zxFg"
+}

@@ -1,0 +1,293 @@
+{
+  "environment": "Chromium 156 loopback. Synthetic data, DPR 1, 280 and 520 px, dark/light Midnight Violet.",
+  "profiles": [
+    {
+      "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "label": "base",
+      "cells": [
+        {
+          "width": 280,
+          "theme": "dark",
+          "main": "←\n→\n↑\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(16, 44, 61)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 280,
+          "manager": {
+            "outcome": "opened",
+            "width": 244,
+            "heading": "Destinations",
+            "scrollWidth": 244
+          }
+        },
+        {
+          "width": 520,
+          "theme": "dark",
+          "main": "←\n→\n↑\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(16, 44, 61)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 520,
+          "manager": {
+            "outcome": "opened",
+            "width": 484,
+            "heading": "Destinations",
+            "scrollWidth": 484
+          }
+        },
+        {
+          "width": 280,
+          "theme": "light",
+          "main": "←\n→\n↑\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(243, 246, 249)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 280,
+          "manager": {
+            "outcome": "opened",
+            "width": 244,
+            "heading": "Destinations",
+            "scrollWidth": 244
+          }
+        },
+        {
+          "width": 520,
+          "theme": "light",
+          "main": "←\n→\n↑\n⟳\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(243, 246, 249)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 520,
+          "manager": {
+            "outcome": "opened",
+            "width": 484,
+            "heading": "Destinations",
+            "scrollWidth": 484
+          }
+        }
+      ],
+      "captures": [
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/base-v4/dark-280-explorer.png",
+          "sha256": "82a3619de511b2b2c600a586e8dffc1f8d5cb0be9c5f4da53a12ef4ec1df39b7"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/base-v4/dark-280-manage.png",
+          "sha256": "bca4ef904cfee09fed5ff20f026495deacff7c997d44e8ffc306aa1967194e55"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/base-v4/dark-520-explorer.png",
+          "sha256": "0b053cd504b50361dc36c9f409f74944c618beb49df9973ebdaab434fe726336"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/base-v4/dark-520-manage.png",
+          "sha256": "206023995e28d29f6253f2c540c1e0460536fe1be1c656be72e8428442143bea"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/base-v4/light-280-explorer.png",
+          "sha256": "9c0f5289ee1de9a3a3bd8a3ec7cefeae1c4c6174931a256b8530fbb7fc020f65"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/base-v4/light-280-manage.png",
+          "sha256": "cedcd7260f0b376d504c51fd306007a7469e6c5b757e4a2d7f38603c3146a766"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/base-v4/light-520-explorer.png",
+          "sha256": "2903991d2b7224b9ba75fc6f88c4fdb6da57924103b1908371dc99547e642a74"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/base-v4/light-520-manage.png",
+          "sha256": "a32a156e398386e58744fd3a4dc529729c448fe1c95399440ff8a79fbff52bf3"
+        }
+      ]
+    },
+    {
+      "revision": "964cd289e9df142099592e6313293e109e3cece3",
+      "label": "incoming",
+      "cells": [
+        {
+          "width": 280,
+          "theme": "dark",
+          "main": "←\n→\n↑\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(128, 90, 212)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 280,
+          "manager": {
+            "outcome": "opened",
+            "width": 244,
+            "heading": "Destinations",
+            "scrollWidth": 244
+          }
+        },
+        {
+          "width": 520,
+          "theme": "dark",
+          "main": "←\n→\n↑\n⟳\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(128, 90, 212)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 520,
+          "manager": {
+            "outcome": "opened",
+            "width": 484,
+            "heading": "Destinations",
+            "scrollWidth": 484
+          }
+        },
+        {
+          "width": 280,
+          "theme": "light",
+          "main": "←\n→\n↑\n⟳\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(243, 246, 249)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 280,
+          "manager": {
+            "outcome": "opened",
+            "width": 244,
+            "heading": "Destinations",
+            "scrollWidth": 244
+          }
+        },
+        {
+          "width": 520,
+          "theme": "light",
+          "main": "←\n→\n↑\n⟳\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(243, 246, 249)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 520,
+          "manager": {
+            "outcome": "opened",
+            "width": 484,
+            "heading": "Destinations",
+            "scrollWidth": 484
+          }
+        }
+      ],
+      "captures": [
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/incoming/dark-280-explorer.png",
+          "sha256": "aae62db82bc86a25bfff8904e3d30c9ed280911cb691277cfcec4305495fe5c0"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/incoming/dark-280-manage.png",
+          "sha256": "22128901bc55b5c7f267e3c6795822f84cfb65ef39713ba04f5db7101a2afbb1"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/incoming/dark-520-explorer.png",
+          "sha256": "3f18f0681af0e9be982dfb2e867c874010511ff74740538fb204bc3255730376"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/incoming/dark-520-manage.png",
+          "sha256": "51a4b6f5293b828ef6cb1ca33f1b72510bf6dd71ad20dd0e06053b19fcc6d48b"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/incoming/light-280-explorer.png",
+          "sha256": "72e18e208e5cf77eb58a1148d8bb8cea5351019d0981da9f04d7625426414bd3"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/incoming/light-280-manage.png",
+          "sha256": "418596c6b78cb652a2e0fcae9f818e8236b762f8386d56c874ac9292d4f2ce5e"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/incoming/light-520-explorer.png",
+          "sha256": "05cadec6107e41493ec1df9957e4823785e4fc9a253fa7cfb42b45736cbdea47"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/incoming/light-520-manage.png",
+          "sha256": "61445cf709a03db19fee7a01861d511c97b4ccaa73bd77ca82716a0b88532200"
+        }
+      ]
+    },
+    {
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "label": "candidate",
+      "cells": [
+        {
+          "width": 280,
+          "theme": "dark",
+          "main": "←\n→\n↑\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(128, 90, 212)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 280,
+          "manager": {
+            "outcome": "opened",
+            "width": 244,
+            "heading": "Destinations",
+            "scrollWidth": 244
+          }
+        },
+        {
+          "width": 520,
+          "theme": "dark",
+          "main": "←\n→\n↑\n⟳\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(128, 90, 212)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 520,
+          "manager": {
+            "outcome": "opened",
+            "width": 484,
+            "heading": "Destinations",
+            "scrollWidth": 484
+          }
+        },
+        {
+          "width": 280,
+          "theme": "light",
+          "main": "←\n→\n↑\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(243, 246, 249)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 280,
+          "manager": {
+            "outcome": "opened",
+            "width": 244,
+            "heading": "Destinations",
+            "scrollWidth": 244
+          }
+        },
+        {
+          "width": 520,
+          "theme": "light",
+          "main": "←\n→\n↑\n⟳\nMore\nChoose an account and bucket in the navigation pane.\n0 items",
+          "header": "rgb(243, 246, 249)",
+          "footer": "rgba(0, 0, 0, 0)",
+          "scrollWidth": 520,
+          "manager": {
+            "outcome": "opened",
+            "width": 484,
+            "heading": "Destinations",
+            "scrollWidth": 484
+          }
+        }
+      ],
+      "captures": [
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/candidate/dark-280-explorer.png",
+          "sha256": "aae62db82bc86a25bfff8904e3d30c9ed280911cb691277cfcec4305495fe5c0"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/candidate/dark-280-manage.png",
+          "sha256": "22128901bc55b5c7f267e3c6795822f84cfb65ef39713ba04f5db7101a2afbb1"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/candidate/dark-520-explorer.png",
+          "sha256": "3f18f0681af0e9be982dfb2e867c874010511ff74740538fb204bc3255730376"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/candidate/dark-520-manage.png",
+          "sha256": "51a4b6f5293b828ef6cb1ca33f1b72510bf6dd71ad20dd0e06053b19fcc6d48b"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/candidate/light-280-explorer.png",
+          "sha256": "72e18e208e5cf77eb58a1148d8bb8cea5351019d0981da9f04d7625426414bd3"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/candidate/light-280-manage.png",
+          "sha256": "418596c6b78cb652a2e0fcae9f818e8236b762f8386d56c874ac9292d4f2ce5e"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/candidate/light-520-explorer.png",
+          "sha256": "05cadec6107e41493ec1df9957e4823785e4fc9a253fa7cfb42b45736cbdea47"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/graft-4-i2/visual/candidate/light-520-manage.png",
+          "sha256": "61445cf709a03db19fee7a01861d511c97b4ccaa73bd77ca82716a0b88532200"
+        }
+      ]
+    }
+  ]
+}

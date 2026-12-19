@@ -1,0 +1,32 @@
+PASS /workspace/scratch/tmpsfkyw57n/guard-pass/evidence.json
+FAIL /workspace/scratch/tmpsfkyw57n/extra-member/evidence.json
+FAIL /workspace/scratch/tmpsfkyw57n/changed-protected-member/evidence.json
+FAIL /workspace/scratch/tmpsfkyw57n/wrong-worker-digest/evidence.json
+FAIL /workspace/scratch/tmpsfkyw57n/wrong-version/evidence.json
+PASS /workspace/scratch/tmpsfkyw57n/20/evidence.json
+{
+  "historical-or-current-19": true,
+  "historical-or-current-20": true,
+  "historical-or-current-21": true,
+  "guard-pass": {
+    "outcome": "PASS",
+    "reason": null
+  },
+  "extra-member": {
+    "outcome": "FAIL",
+    "reason": "Unexpected package member"
+  },
+  "changed-protected-member": {
+    "outcome": "FAIL",
+    "reason": "Package member differs from the supported receipt: extension/manifest.json"
+  },
+  "wrong-worker-digest": {
+    "outcome": "FAIL",
+    "reason": "Package identity or version is stale"
+  },
+  "wrong-version": {
+    "outcome": "FAIL",
+    "reason": "Package identity or version is stale"
+  },
+  "package-20": "PASS"
+}

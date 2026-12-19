@@ -1,0 +1,56 @@
+diff --git a/redown-mini/src/manifest.json b/redown-mini/src/manifest.json
+index f2176230..897a909f 100644
+--- a/redown-mini/src/manifest.json
++++ b/redown-mini/src/manifest.json
+@@ -2,7 +2,7 @@
+   "manifest_version": 3,
+   "name": "ReDown",
+   "description": "Save selected files and visible-tab screenshots to Local, Google Drive, Dropbox or OneDrive.",
+-  "version": "0.1.17",
++  "version": "0.1.18.2",
+   "minimum_chrome_version": "116",
+   "incognito": "not_allowed",
+   "icons": {
+@@ -22,6 +22,7 @@
+   },
+   "permissions": [
+     "activeTab",
++    "alarms",
+     "webRequest",
+     "scripting",
+     "contextMenus",
+diff --git a/redown-mini/src/shelf.html b/redown-mini/src/shelf.html
+index fa1cd01c..baabe583 100644
+--- a/redown-mini/src/shelf.html
++++ b/redown-mini/src/shelf.html
+@@ -7,6 +7,7 @@
+   <link rel="icon" href="icon.png">
+   <link rel="stylesheet" href="shelf.css">
+   <script type="module" src="shelf.mjs"></script>
++  <script type="module" src="premium-ui.mjs"></script>
+ </head>
+ <body>
+ <main class="shell">
+@@ -127,6 +128,7 @@
+   <section id="settings" class="page" role="tabpanel" aria-labelledby="t-settings" hidden>
+     <h2>Settings<span class="heading-dot">.</span></h2>
+     <div class="settings-stack">
++      <article class="setting-card" id="premium"><h3>ReDown Premium</h3><p id="premium-status">Checking installation…</p><details><summary>Private enrollment</summary><p style="overflow-wrap:anywhere" id="installation-id"></p><button id="premium-enroll">Verify QA assignment</button></details><button id="premium-quote">Check price</button> <button hidden id="premium-buy">Unlock</button><p><input type="password" autocomplete="off" placeholder="RDN-…" aria-label="License key" id="premium-code"> <button id="premium-redeem">Redeem</button></p></article>
+ 
+       <article class="setting-card destinations" id="menu-choices">
+         <h2>Right Click +</h2>
+diff --git a/redown-mini/src/worker.mjs b/redown-mini/src/worker.mjs
+index e218f56f..68bdb318 100644
+--- a/redown-mini/src/worker.mjs
++++ b/redown-mini/src/worker.mjs
+@@ -313,3 +313,10 @@ export function start(api, options = {}) {
+ }
+ 
+ if (globalThis.chrome?.runtime?.id) start(globalThis.chrome);
++
++// Isolated licensing maintenance. Never participates in a save decision.
++import {premium} from './premium.mjs'
++globalThis.chrome?.alarms?.onAlarm.addListener(alarm=>{
++ if(alarm.name==='premium-maintenance')premium('tick').catch(()=>{})
++})
++globalThis.chrome?.alarms?.get('premium-maintenance').then(a=>{if(!a) chrome.alarms.create('premium-maintenance',{periodInMinutes:1})}).catch(()=>{})

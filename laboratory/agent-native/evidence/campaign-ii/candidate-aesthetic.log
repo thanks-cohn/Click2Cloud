@@ -1,0 +1,5 @@
+
+> click2cloud@1.0.15 check:cluddy
+> node scripts/check-cluddy-qualification.mjs
+
+Cluddy aesthetic asset qualification passed (29 masks, 16 eligible).

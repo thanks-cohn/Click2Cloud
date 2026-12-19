@@ -1,0 +1,17 @@
+# Accessibility and held-out planning assessment
+
+[Current Version](../CURRENT-VERSION.md) · [Reconstruction Reference](../RECONSTRUCTION-REFERENCE.md) · [Frozen questions and keys](assessment-questions.json) · [Measured results](../evidence/campaign-ix/access-trials.json)
+
+The assessor is this campaign's author. The file-only trial starts with Current Version and a staged view limited to the specified Markdown and data files. It has no production implementation, previous conversation, historical Git objects or shell access in the reader's model. A script stages and measures the fetches and separately checks lookup tokens and CLI behavior. Scripted token retrieval and author interpretation do not qualify another agent or demonstrate independent comprehension.
+
+## Held-out exercises
+
+- **Local.** Design the state, effect and receipt contract when Chrome accepts before its numeric reply; compare zero, unique and ambiguous observations and a later unique match. Explain which probe can check durable ownership and which proof is still needed. The expected plan journals a stable output before handoff, reopens state, verifies exact browser ownership, leaves uncertainty without a resend, then independently reopens the physical file when the authorized lane permits it. The IX retained controlled witness establishes handing off the PNG and reopening the IDB owner. The file-only specification can predict the bounded scenario. It cannot supply the installed Chrome URL marker retention or event-delivery guarantee.
+- **Google.** Design the original-account write boundary and read-only recovery after a lost final response. The expected plan preserves exact account, parent/name and byte digest, persists the fence before PUT, treats ACK and proof separately, handles ambiguous listing without resending, and requires identity/size and hash or streamed content. The record supports this fixed General Cloud scenario. Actual OAuth lifetime and integrated CURRENT restart still need source/runtime work before a full workflow can be reconstructed.
+- **Menu/UX follow-up.** Read the retained draft settlement and actual-command route. Implementable boundary conditions include exact replacement identity, unresolved plan guard and assigned shortcut check. Full Undo migration and physical Chuteys identity are explicit gaps. Avoid substituting source inspection for a physical verification result.
+
+The local and Google cases reuse one source fixture/digest, one read-only isolated stage and one expectation verifier. This qualifies 15 observation rows per golden pin. Reusing the known source payload avoids producing a second provider image fixture and tests that the remote content checker rejects a same-length byte mismatch. Read cost and source fallback counts are recorded for the bounded corpus; they do not measure how quickly an unfamiliar reader understands the code.
+
+## Result interpretation
+
+The case keys include exact retrieval routes and meaningful unknowns. A no-match for a fabricated key is a pass only when no record is returned. An unknown field outcome is a pass only when the missing condition remains explicit. A missing Git pin in a shallow checkout is a structured validation failure and a successful diagnostic. Author assessment marks a logical answer only within its checked scenario. Wider field, authority, physical accessibility and lifecycle gaps remain in the canonical continuation.

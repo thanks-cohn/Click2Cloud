@@ -1,5 +1,20 @@
 # Click2Cloud — V3+1 /scaffold Chrome Product
 
+> **Campaign IV precedence (2026-12-18, rdata-plus-final-polish):** Active commercial work on this branch is Campaign IV. The Regular/Mini/research material below describes historical versions and must not be treated as the next implementation order. Follow [the current owner-approved Codex request](CAMPAIGN-IV/CODEX-REQUEST.md) and [supersession register](CAMPAIGN-IV/SUPERSESSION.md) for any conflict. Historical original text follows unchanged.
+
+**[Download Research Kit 0.1.13](laboratory/agent-native/evidence/autonomous-research/redown-mini-0.1.13-research-kit.zip)** · [Launch with Mini 0.1.11](laboratory/agent-native/campaign13/README.md) · [Verification and limitations](laboratory/agent-native/evidence/autonomous-research/) · [Previous kit](laboratory/agent-native/evidence/simplify4gui/). The reference below describes Regular.
+
+[Current Version and engineering qualification](laboratory/agent-native/CURRENT-VERSION.md) links the local research checkpoint, package proof, and Reconstruction Reference.
+
+## Current engineering entry point
+
+Historical Campaign I.2 produced the internal **1.0.14 Alpha 1** candidate with Chrome extension **3.35.14**, source `987fe3d4c228443814f7a1f2206c15a64f14d1fe`. See the [Campaign I.2 engineering reference](laboratory/agent-native/CAMPAIGN-I2.md), [Base v4 comparison](docs/engineering/base-v4-divergence.md), [campaign evidence](docs/engineering/graft-4-campaign-i2.md) and [issue register](bugs-and-issues/README.md). [AGENTS.md](AGENTS.md) records the owner’s scope and protected boundaries.
+
+> **Historical material below.** Earlier “current”, “authoritative” and “implement” wording records prior campaigns. Follow the current engineering entry point and owner instructions above.
+
+
+## Historical project context
+
 > **FINAL RELEASE-SCOPE DOCUMENTS — November 20, 2026:**
 > - **[0.3.21 FINAL Codex request](next-codex/NEXT_RUN_DEDUPLICATED_CODE_AUDIT_AND_RULES_2026-11-19.md)** — current, clean, authoritative next run: screenshot feature, Search/Get URL fixes, Bit o' Polish five palettes, Minimal UI cleanup, History shortcut, Destinations polish and tests. **NO Auto-Reroute**.
 > - **[0.3.21 FINAL Screenshot Logic](screenshot-logic-final/README.md)** and **[exact test matrix](screenshot-logic-final/TEST_MATRIX.md)** — one Chrome screenshot signal driven by BOTH Alt+Q and Ctrl+Shift+Y defaults; ordinary website→R2-folder cards; one capture/upload; additive Worker fan-out, dedup and receipts. This REPLACES the historical `/screenshot-logic/` directory.

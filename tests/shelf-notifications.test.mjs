@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createTransientNotice,shelfNoticeText} from '../extension/shelf-notifications.mjs';
+import {returningTrueRemoteGreeting} from '../extension/welcome-home-notification.mjs';
 
 test('the redundant review sentence is removed while the outcome is retained',()=>{
   assert.equal(shelfNoticeText('Review the current panel or History for details.'),'');
@@ -104,4 +105,30 @@ test('capture holds for three seconds on early confirmation or Success, but not 
  const close=capture('four');close();assert.equal(displayed,null);
  capture('five');notices.interruptCapture();assert.equal(displayed,null);
  capture('six');tick(3000);notices.clearCapture();assert.equal(displayed,null);
+});
+
+
+test('reconnect notice persists without a timer and clears without affecting later notices',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ let now=0,displayed;
+ const notices=createTransientNotice({clock:()=>now,paint:n=>{displayed=n;}});
+ const dismiss=notices.show('Reconnect to browse. Saved locations are preserved.',{reconnect:true,category:'connectionLost'});
+ assert.equal(displayed.expiresAt,Infinity);assert.equal(displayed.reconnect,true);
+ now=60000;t.mock.timers.tick(60000);notices.expire();assert(displayed);
+ notices.show('Saved.',{duration:10000});dismiss();assert.equal(displayed.text,'Saved.');
+ t.mock.timers.tick(10000);assert.equal(displayed,null);
+});
+
+
+test('first True Remote onboarding suppresses only the returning greeting, even if dismissed before the login reply',()=>{
+ const seen=new Set(),readSeen=id=>seen.has(id);
+ const connected={state:'CONNECTED',accounts:[{id:'account-a'}]};
+ assert.equal(returningTrueRemoteGreeting(connected,readSeen),false,'connected reply before first welcome');
+ seen.add('account-a');
+ assert.equal(returningTrueRemoteGreeting(connected,readSeen,true),false,'first welcome dismissed before connected reply');
+ assert.equal(returningTrueRemoteGreeting(connected,readSeen),true,'subsequent login after onboarding');
+ assert.equal(returningTrueRemoteGreeting({...connected,state:'VERIFYING'},readSeen),false);
+ assert.equal(returningTrueRemoteGreeting({...connected,accounts:[]},readSeen),false);
+ assert.equal(returningTrueRemoteGreeting({...connected,accounts:[{id:'account-a'},{id:'new-account'}]},readSeen),false,'unknown account onboarding wins');
+ assert.equal(returningTrueRemoteGreeting(connected,()=>{throw Error('storage unavailable');}),false);
 });

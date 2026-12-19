@@ -1,0 +1,1128 @@
+{
+  "runtime": "deadeed78990e575a176eb30af06b02936d2f271",
+  "baselineKnowledgeRevision": "348cac0326c4099a95f5f437772bc1de0db89fc1",
+  "candidateKnowledgeRevision": "7b7621bf7ba1f27b9d438b1eca9283d14d045b5c",
+  "summary": {
+    "A": {
+      "complete": 15,
+      "trials": 15,
+      "bytes": 6800,
+      "firstWallMs": [
+        37.094,
+        2.716,
+        3.158
+      ],
+      "warmMedianWallMs": 4.066,
+      "medianCpuMs": 3.449,
+      "maxRssKiB": 31280
+    },
+    "B": {
+      "complete": 0,
+      "trials": 15,
+      "bytes": 33835,
+      "firstWallMs": [
+        84.479,
+        58.915,
+        56.87
+      ],
+      "warmMedianWallMs": 68.6665,
+      "medianCpuMs": 61.979,
+      "maxRssKiB": 17592
+    },
+    "C": {
+      "complete": 15,
+      "trials": 15,
+      "bytes": 35240,
+      "firstWallMs": [
+        37.093,
+        40.377,
+        39.653
+      ],
+      "warmMedianWallMs": 42.9835,
+      "medianCpuMs": 40.12,
+      "maxRssKiB": 14080
+    }
+  },
+  "trials": [
+    {
+      "task": "command-dispatch",
+      "condition": "A",
+      "iteration": 0,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotHost().onCommand",
+        "-e",
+        "runner.start(command,tab)",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension"
+      ],
+      "stdoutBytes": 365,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 37.094,
+      "cpuMs": 61.198,
+      "peakRssKiB": 31280
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "B",
+      "iteration": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "extension/screenshot-background.mjs"
+      ],
+      "stdoutBytes": 5167,
+      "stderrBytes": 0,
+      "missing": [
+        "screenshotHost().onCommand",
+        "runner.start(command,tab)"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 84.479,
+      "cpuMs": 84.051,
+      "peakRssKiB": 17592
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "C",
+      "iteration": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 37.093,
+      "cpuMs": 36.835,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "rules-state",
+      "condition": "A",
+      "iteration": 0,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotRulesV1",
+        "-e",
+        "storage.get(screenshotPreference)",
+        "-e",
+        "storage.set({[screenshotPreference]",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "src/screenshot/rules.mjs"
+      ],
+      "stdoutBytes": 520,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 2.716,
+      "cpuMs": 2.425,
+      "peakRssKiB": 12416
+    },
+    {
+      "task": "rules-state",
+      "condition": "B",
+      "iteration": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "get",
+        "screenshotRulesV1",
+        "--type",
+        "state"
+      ],
+      "stdoutBytes": 766,
+      "stderrBytes": 0,
+      "missing": [
+        "storage.get",
+        "storage.set"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 58.915,
+      "cpuMs": 58.543,
+      "peakRssKiB": 17588
+    },
+    {
+      "task": "rules-state",
+      "condition": "C",
+      "iteration": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "state:screenshotRulesV1",
+        "--topology"
+      ],
+      "stdoutBytes": 1174,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 40.377,
+      "cpuMs": 40.151,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "authorization-route",
+      "condition": "A",
+      "iteration": 0,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "basic.deliver(input)",
+        "-e",
+        "createBasicScreenshotTransport",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension/screenshot-background.mjs",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 475,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 3.158,
+      "cpuMs": 2.954,
+      "peakRssKiB": 12416
+    },
+    {
+      "task": "authorization-route",
+      "condition": "B",
+      "iteration": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 834,
+      "stderrBytes": 0,
+      "missing": [
+        "extension/screenshot-background.mjs",
+        "basic.deliver(input)",
+        "createBasicScreenshotTransport"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 56.87,
+      "cpuMs": 56.571,
+      "peakRssKiB": 17584
+    },
+    {
+      "task": "authorization-route",
+      "condition": "C",
+      "iteration": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 39.653,
+      "cpuMs": 36.22,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "B",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "extension/screenshot-background.mjs"
+      ],
+      "stdoutBytes": 5167,
+      "stderrBytes": 0,
+      "missing": [
+        "screenshotHost().onCommand",
+        "runner.start(command,tab)"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 59.443,
+      "cpuMs": 58.204,
+      "peakRssKiB": 17592
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "C",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 38.585,
+      "cpuMs": 38.273,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "A",
+      "iteration": 1,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotHost().onCommand",
+        "-e",
+        "runner.start(command,tab)",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension"
+      ],
+      "stdoutBytes": 365,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 29.818,
+      "cpuMs": 41.649,
+      "peakRssKiB": 28180
+    },
+    {
+      "task": "rules-state",
+      "condition": "B",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "get",
+        "screenshotRulesV1",
+        "--type",
+        "state"
+      ],
+      "stdoutBytes": 766,
+      "stderrBytes": 0,
+      "missing": [
+        "storage.get",
+        "storage.set"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 67.381,
+      "cpuMs": 57.099,
+      "peakRssKiB": 17476
+    },
+    {
+      "task": "rules-state",
+      "condition": "C",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "state:screenshotRulesV1",
+        "--topology"
+      ],
+      "stdoutBytes": 1174,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 51.68,
+      "cpuMs": 51.38,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "rules-state",
+      "condition": "A",
+      "iteration": 1,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotRulesV1",
+        "-e",
+        "storage.get(screenshotPreference)",
+        "-e",
+        "storage.set({[screenshotPreference]",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "src/screenshot/rules.mjs"
+      ],
+      "stdoutBytes": 520,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 3.082,
+      "cpuMs": 2.907,
+      "peakRssKiB": 12416
+    },
+    {
+      "task": "authorization-route",
+      "condition": "B",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 834,
+      "stderrBytes": 0,
+      "missing": [
+        "extension/screenshot-background.mjs",
+        "basic.deliver(input)",
+        "createBasicScreenshotTransport"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 59.978,
+      "cpuMs": 59.659,
+      "peakRssKiB": 17584
+    },
+    {
+      "task": "authorization-route",
+      "condition": "C",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 41.204,
+      "cpuMs": 40.494,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "authorization-route",
+      "condition": "A",
+      "iteration": 1,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "basic.deliver(input)",
+        "-e",
+        "createBasicScreenshotTransport",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension/screenshot-background.mjs",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 475,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 2.779,
+      "cpuMs": 2.7,
+      "peakRssKiB": 12416
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "C",
+      "iteration": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 38.011,
+      "cpuMs": 36.925,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "A",
+      "iteration": 2,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotHost().onCommand",
+        "-e",
+        "runner.start(command,tab)",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension"
+      ],
+      "stdoutBytes": 365,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 46.991,
+      "cpuMs": 79.19,
+      "peakRssKiB": 31104
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "B",
+      "iteration": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "extension/screenshot-background.mjs"
+      ],
+      "stdoutBytes": 5167,
+      "stderrBytes": 0,
+      "missing": [
+        "screenshotHost().onCommand",
+        "runner.start(command,tab)"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 135.992,
+      "cpuMs": 113.979,
+      "peakRssKiB": 17588
+    },
+    {
+      "task": "rules-state",
+      "condition": "C",
+      "iteration": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "state:screenshotRulesV1",
+        "--topology"
+      ],
+      "stdoutBytes": 1174,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 52.006,
+      "cpuMs": 47.573,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "rules-state",
+      "condition": "A",
+      "iteration": 2,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotRulesV1",
+        "-e",
+        "storage.get(screenshotPreference)",
+        "-e",
+        "storage.set({[screenshotPreference]",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "src/screenshot/rules.mjs"
+      ],
+      "stdoutBytes": 520,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 3.646,
+      "cpuMs": 3.042,
+      "peakRssKiB": 12416
+    },
+    {
+      "task": "rules-state",
+      "condition": "B",
+      "iteration": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "get",
+        "screenshotRulesV1",
+        "--type",
+        "state"
+      ],
+      "stdoutBytes": 766,
+      "stderrBytes": 0,
+      "missing": [
+        "storage.get",
+        "storage.set"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 72.345,
+      "cpuMs": 61.979,
+      "peakRssKiB": 17588
+    },
+    {
+      "task": "authorization-route",
+      "condition": "C",
+      "iteration": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 83.521,
+      "cpuMs": 72.389,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "authorization-route",
+      "condition": "A",
+      "iteration": 2,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "basic.deliver(input)",
+        "-e",
+        "createBasicScreenshotTransport",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension/screenshot-background.mjs",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 475,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 3.752,
+      "cpuMs": 3.476,
+      "peakRssKiB": 12416
+    },
+    {
+      "task": "authorization-route",
+      "condition": "B",
+      "iteration": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 834,
+      "stderrBytes": 0,
+      "missing": [
+        "extension/screenshot-background.mjs",
+        "basic.deliver(input)",
+        "createBasicScreenshotTransport"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 70.14,
+      "cpuMs": 69.814,
+      "peakRssKiB": 17576
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "A",
+      "iteration": 3,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotHost().onCommand",
+        "-e",
+        "runner.start(command,tab)",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension"
+      ],
+      "stdoutBytes": 365,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 26.436,
+      "cpuMs": 53.104,
+      "peakRssKiB": 28108
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "B",
+      "iteration": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "extension/screenshot-background.mjs"
+      ],
+      "stdoutBytes": 5167,
+      "stderrBytes": 0,
+      "missing": [
+        "screenshotHost().onCommand",
+        "runner.start(command,tab)"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 69.952,
+      "cpuMs": 69.588,
+      "peakRssKiB": 17588
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "C",
+      "iteration": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 39.003,
+      "cpuMs": 38.725,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "rules-state",
+      "condition": "A",
+      "iteration": 3,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotRulesV1",
+        "-e",
+        "storage.get(screenshotPreference)",
+        "-e",
+        "storage.set({[screenshotPreference]",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "src/screenshot/rules.mjs"
+      ],
+      "stdoutBytes": 520,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 2.786,
+      "cpuMs": 2.482,
+      "peakRssKiB": 12416
+    },
+    {
+      "task": "rules-state",
+      "condition": "B",
+      "iteration": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "get",
+        "screenshotRulesV1",
+        "--type",
+        "state"
+      ],
+      "stdoutBytes": 766,
+      "stderrBytes": 0,
+      "missing": [
+        "storage.get",
+        "storage.set"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 76.859,
+      "cpuMs": 68.481,
+      "peakRssKiB": 17588
+    },
+    {
+      "task": "rules-state",
+      "condition": "C",
+      "iteration": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "state:screenshotRulesV1",
+        "--topology"
+      ],
+      "stdoutBytes": 1174,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 51.947,
+      "cpuMs": 46.981,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "authorization-route",
+      "condition": "A",
+      "iteration": 3,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "basic.deliver(input)",
+        "-e",
+        "createBasicScreenshotTransport",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension/screenshot-background.mjs",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 475,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 6.216,
+      "cpuMs": 3.449,
+      "peakRssKiB": 12416
+    },
+    {
+      "task": "authorization-route",
+      "condition": "B",
+      "iteration": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 834,
+      "stderrBytes": 0,
+      "missing": [
+        "extension/screenshot-background.mjs",
+        "basic.deliver(input)",
+        "createBasicScreenshotTransport"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 77.07,
+      "cpuMs": 66.486,
+      "peakRssKiB": 17584
+    },
+    {
+      "task": "authorization-route",
+      "condition": "C",
+      "iteration": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 46.292,
+      "cpuMs": 44.482,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "B",
+      "iteration": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "extension/screenshot-background.mjs"
+      ],
+      "stdoutBytes": 5167,
+      "stderrBytes": 0,
+      "missing": [
+        "screenshotHost().onCommand",
+        "runner.start(command,tab)"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 64.857,
+      "cpuMs": 64.564,
+      "peakRssKiB": 17588
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "C",
+      "iteration": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 38.027,
+      "cpuMs": 37.786,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "command-dispatch",
+      "condition": "A",
+      "iteration": 4,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotHost().onCommand",
+        "-e",
+        "runner.start(command,tab)",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension"
+      ],
+      "stdoutBytes": 365,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 20.439,
+      "cpuMs": 39.303,
+      "peakRssKiB": 29736
+    },
+    {
+      "task": "rules-state",
+      "condition": "B",
+      "iteration": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "get",
+        "screenshotRulesV1",
+        "--type",
+        "state"
+      ],
+      "stdoutBytes": 766,
+      "stderrBytes": 0,
+      "missing": [
+        "storage.get",
+        "storage.set"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 61.539,
+      "cpuMs": 60.321,
+      "peakRssKiB": 17588
+    },
+    {
+      "task": "rules-state",
+      "condition": "C",
+      "iteration": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "state:screenshotRulesV1",
+        "--topology"
+      ],
+      "stdoutBytes": 1174,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 44.763,
+      "cpuMs": 40.12,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "rules-state",
+      "condition": "A",
+      "iteration": 4,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "screenshotRulesV1",
+        "-e",
+        "storage.get(screenshotPreference)",
+        "-e",
+        "storage.set({[screenshotPreference]",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "src/screenshot/rules.mjs"
+      ],
+      "stdoutBytes": 520,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 4.38,
+      "cpuMs": 3.764,
+      "peakRssKiB": 12416
+    },
+    {
+      "task": "authorization-route",
+      "condition": "B",
+      "iteration": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "anchor",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 834,
+      "stderrBytes": 0,
+      "missing": [
+        "extension/screenshot-background.mjs",
+        "basic.deliver(input)",
+        "createBasicScreenshotTransport"
+      ],
+      "complete": false,
+      "exit": 0,
+      "wallMs": 59.927,
+      "cpuMs": 59.356,
+      "peakRssKiB": 17580
+    },
+    {
+      "task": "authorization-route",
+      "condition": "C",
+      "iteration": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "extension/screenshot-background.mjs",
+        "--topology"
+      ],
+      "stdoutBytes": 2937,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 39.66,
+      "cpuMs": 39.492,
+      "peakRssKiB": 14080
+    },
+    {
+      "task": "authorization-route",
+      "condition": "A",
+      "iteration": 4,
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "-F",
+        "-e",
+        "basic.deliver(input)",
+        "-e",
+        "createBasicScreenshotTransport",
+        "deadeed78990e575a176eb30af06b02936d2f271",
+        "--",
+        "extension/screenshot-background.mjs",
+        "src/basic/host.mjs"
+      ],
+      "stdoutBytes": 475,
+      "stderrBytes": 0,
+      "missing": [],
+      "complete": true,
+      "exit": 0,
+      "wallMs": 2.995,
+      "cpuMs": 2.86,
+      "peakRssKiB": 12416
+    }
+  ]
+}

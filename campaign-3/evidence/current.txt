@@ -1,0 +1,41 @@
+REPRODUCED baseline-six-config-rows-absent-native-583
+PASS C2C-PERSIST-1-fresh-versus-established-absence-direct-read-and-write
+PASS C2C-PERSIST-1-six-rows-absent-native-583-remaining-approval-history-preserved
+PASS C2C-PERSIST-2-complete-atomic-boundary-and-restart-proof
+PASS C2C-PERSIST-3-missing-generation-intact-native-stale-and-corruption
+PASS C2C-PERSIST-4-journal-only-checkpoint-only-no-fake-defaults
+PASS C2C-PERSIST-4-every-put-and-precommit-aborts-leave-old-state
+PASS C2C-PERSIST-4-after-commit-response-loss-idempotent-retry-and-concurrency
+PASS C2C-PERSIST-4-open-faults-versionchange-no-silent-reinitialization
+PASS C2C-PERSIST-5-50-store-reopens-no-state-or-approval-change
+PASS C2C-PERSIST-6-preview-complete-external-backup-preserve-apply-ACK-idempotency
+PASS C2C-PERSIST-6-native-partial-no-source-conflicts-stale-preview-preservation-failure
+PASS C2C-PERSIST-7-bounded-corruption-properties-no-mutation
+PASS C2C-PERSIST-4-real-browser-Worker-termination-during-and-after-transaction
+PASS C2C-PERSIST-4-first-commit-and-checkpoint-fault-coverage
+PASS C2C-PERSIST-6-complete-local-journal-recovery-and-surviving-conflicts
+PASS C2C-PERSIST-6-interrupted-external-boundary-rejects-mixed-Depth-policy
+PASS C2C-PERSIST-3-native-clear-and-save-block-after-authority-loss
+FAIL C2C-PERSIST-performance-direct-read-before-after Error: INVALID_STATE
+    at fail (/baseline/src/api/config.mjs:3:46)
+    at productState (/baseline/src/api/config.mjs:17:366)
+    at Object.commitProduct (/baseline/src/persistence/current-store.mjs:154:22)
+FAIL C2C-PERSIST-4-0.3.12-to-0.3.13-to-fixed-same-origin-upgrade Error: INVALID_STATE
+    at fail (/v012/src/api/config.mjs:3:46)
+    at productState (/v012/src/api/config.mjs:17:366)
+    at Object.commitProduct (/v012/src/persistence/current-store.mjs:154:22)
+PASS C2C-PERSIST-3-concurrent-config-change-invalidates-compiled-menu-before-generation-advance
+PASS C2C-PERSIST-6-partial-journal-same-revision-disagreement-is-conflict
+PASS C2C-PERSIST-6-opaque-filesystem-handle-preserved-in-original-IDB
+PASS C2C-PERSIST-5-health-backup-status-does-not-create-absent-database
+PASS composition-and-local-MP4-survive-50-reopens-before-real-browser-crash
+FAIL ratchet-baseline-post-commit-reconcile-hides-durable-restoration Error: Local state operation was not confirmed.
+    at error (/src/persistence/current-store.mjs:20:33)
+    at missing (/src/persistence/current-store.mjs:80:53)
+    at loadState (/src/persistence/current-store.mjs:81:137)
+PASS ratchet-owner-confirmed-rebuild
+PASS ratchet-rebuild-blocks-missing-copy-revoked-authority-and-changed-native-proof
+PASS ratchet-committed-rebuild-retains-visible-result-when-native-reconcile-unavailable
+REPRODUCED ratchet-baseline-rebuild-replaces-out-of-grant-native-account
+PASS ratchet-rebuild-account-scope-includes-replaced-native-history
+PASS ratchet-health-discovery-trace-support-zero-durable-mutation

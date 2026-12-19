@@ -1,0 +1,9 @@
+{
+  "seq": 1,
+  "jwk": {
+    "kty": "EC",
+    "x": "yJZFbgJjZDHApM9DGrmkurjj5D-uYBSyjdkD6lmrBhA",
+    "y": "qZbx8XMkeaHD0290FGcrrEI2KE-SEhseQZey1iJObKM",
+    "crv": "P-256"
+  }
+}

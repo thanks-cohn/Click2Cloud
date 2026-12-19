@@ -1,0 +1,13 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: net::ERR_BLOCKED_BY_CLIENT at chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html
+Call log:
+  - navigating to "chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html", waiting until "load"
+
+    at /workspace/scratch/redown-001/runtime/scripts/test-graft-2-browser.mjs:84:13 {
+  name: 'Error'
+}
+
+Node.js v24.22.1

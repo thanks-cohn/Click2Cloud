@@ -1,0 +1,146 @@
+{
+  "proof": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "verify",
+        "--runtime",
+        "/workspace/scratch/redown-003-runtime"
+      ],
+      "exit": 0,
+      "wallMs": 268.635,
+      "cpuMs": 226.533,
+      "peakRssKiB": 42824,
+      "stdoutBytes": 5248,
+      "stderrBytes": 0
+    },
+    "result": {
+      "claims": {
+        "SS-BIND-002": "PASS",
+        "SS-FAIL-CLOSED-002": "PASS",
+        "SS-ROUTE-002": "PASS",
+        "SS-STATE-002": "PASS"
+      },
+      "knowledgeInputSha256": "7246bcca85aa71968414573e8535fe1f0343667ebaf1c694047eec2c5798c0c9",
+      "knowledgeRevision": "285cd1cec48cb0200079e22dc31bc43d0fa96126",
+      "obligations": {
+        "SS-BIND-002": {
+          "attemptId": "61d06d3c-5401-4b39-baa4-05e2709ee1af",
+          "obligationSha256": "ffc622f2c8e432fc942647ff089f25e9cf508bcf15147c230968dde8b71e19b6",
+          "testId": "SS-SHORTCUT-01"
+        },
+        "SS-FAIL-CLOSED-002": {
+          "attemptId": "61d06d3c-5401-4b39-baa4-05e2709ee1af",
+          "obligationSha256": "a09a113ab05cab6152e03f766a57535c1464752019c7a5123d5764be756c4924",
+          "testId": "SS-SHORTCUT-01"
+        },
+        "SS-ROUTE-002": {
+          "attemptId": "61d06d3c-5401-4b39-baa4-05e2709ee1af",
+          "obligationSha256": "d09c0ebc3bc94f14c1b2b38ad3b672eb495b2764f8dc13721f3ee0dda0a8a69d",
+          "testId": "SS-SHORTCUT-01"
+        },
+        "SS-STATE-002": {
+          "attemptId": "61d06d3c-5401-4b39-baa4-05e2709ee1af",
+          "obligationSha256": "ceb6343fda00e1c818205508fb8f4afcaac55101793edf76df8d0739ec87926f",
+          "testId": "SS-SHORTCUT-01"
+        }
+      },
+      "oracleSha256": "898f019d63451c0bd96f4df4bcd775c3887d93a0a24d9dca5556727b7016d9cf",
+      "package": {
+        "apiRegistry": {
+          "methods": 82,
+          "version": "3+1.1"
+        },
+        "build": {
+          "apiVersion": "3+1.1",
+          "extensionVersion": "3.35.9",
+          "productVersion": "1.0.9",
+          "releaseStage": "Alpha 1",
+          "remoteProtocol": "click2cloud-remote-2",
+          "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+          "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+          "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+        },
+        "errors": [],
+        "manifest": {
+          "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+          "version": "3.35.9",
+          "version_name": "1.0.9"
+        },
+        "members": 306,
+        "normalizedTreeSha256": "35a2456aa47d2eb290f2afc11f693d0f192dec4f027051e6d47b3f92367f98f9",
+        "packageTreeSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392"
+      },
+      "receipts": {
+        "SS-SHORTCUT-01": {
+          "attemptId": "61d06d3c-5401-4b39-baa4-05e2709ee1af",
+          "command": [
+            "node",
+            "/workspace/scratch/redown-campaign-003/laboratory/agent-native/shortcut-probe.mjs",
+            "/workspace/scratch/redown-003-runtime"
+          ],
+          "cpuMs": null,
+          "elapsedMs": 114,
+          "exitCode": 0,
+          "fixture": "tests/fixtures/images/picture.png",
+          "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "mockBoundaries": [
+            "Chrome tabs/commands",
+            "local storage",
+            "delivery"
+          ],
+          "peakResidentBytes": null,
+          "priorAttemptId": null,
+          "probeSha256": "c7b0d30c2b11895492fc50d3741c7ab86021f425e4e4f213e308fae204435348",
+          "reason": null,
+          "startedAt": "2026-12-06T13:06:02Z",
+          "status": "PASS",
+          "stderr": "",
+          "stderrPath": "SS-SHORTCUT-01.stderr.txt",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "{\n  \"testId\": \"SS-SHORTCUT-01\",\n  \"tier\": \"direct production modules with synthetic browser, storage and delivery\",\n  \"build\": {\n    \"extensionVersion\": \"3.35.9\",\n    \"productVersion\": \"1.0.9\",\n    \"releaseStage\": \"Alpha 1\",\n    \"revision\": \"deadeed78990e575a176eb30af06b02936d2f271\",\n    \"sourceDigest\": \"6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3\",\n    \"workerCodeDigest\": \"ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI\",\n    \"apiVersion\": \"3+1.1\",\n    \"remoteProtocol\": \"click2cloud-remote-2\"\n  },\n  \"fixtureSha256\": \"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44\",\n  \"attemptId\": \"61d06d3c-5401-4b39-baa4-05e2709ee1af\",\n  \"attempts\": [\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 2,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 2,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    }\n  ],\n  \"unassignedChromeBindingFixture\": true,\n  \"permittedSharedFirstCommand\": true,\n  \"staleEditRejected\": true,\n  \"reopenedDefaultAndOtherCardPreserved\": true,\n  \"corruptRules\": {\n    \"state\": \"blocked\",\n    \"code\": \"SCREENSHOT_RULES_UNAVAILABLE\",\n    \"captures\": 0,\n    \"deliveries\": 0,\n    \"writes\": 0\n  },\n  \"status\": \"PASS\"\n}\n",
+          "stdoutPath": "SS-SHORTCUT-01.json",
+          "stdoutSha256": "209332764bba3548c15574de3d0078b0fa482def21ba59f65e8ee38dcfa5cce4",
+          "testId": "SS-SHORTCUT-01",
+          "tier": "controlled",
+          "timeoutSeconds": 30
+        }
+      },
+      "runnerSha256": "613e6473eecebb5b87f96bbfea1d72362ee9c97fad5cf50c0cc086eb27a0715c",
+      "schemaVersion": 1,
+      "status": "PASS",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271"
+    }
+  },
+  "researchTests": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "laboratory/agent-native",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit": 0,
+      "wallMs": 1413.41,
+      "cpuMs": 1413.371,
+      "peakRssKiB": 24780,
+      "stdoutBytes": 0,
+      "stderrBytes": 3280
+    },
+    "stderr": "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators) ... ok\ntest_bidirectional_edges_distinguish_sources_and_proposals (test_query.QueryTests.test_bidirectional_edges_distinguish_sources_and_proposals) ... ok\ntest_brief_orientation_keeps_all_domain_names (test_query.QueryTests.test_brief_orientation_keeps_all_domain_names) ... ok\ntest_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths) ... ok\ntest_exact_ambiguous_absent_and_bounded (test_query.QueryTests.test_exact_ambiguous_absent_and_bounded) ... ok\ntest_exact_reference_impact_and_synthetic_staleness (test_query.QueryTests.test_exact_reference_impact_and_synthetic_staleness) ... ok\ntest_retrieval_returns_side_effecting_command_as_data (test_query.QueryTests.test_retrieval_returns_side_effecting_command_as_data) ... ok\ntest_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging) ... ok\ntest_complete_evidence_without_owner_cannot_pass (test_readiness.ReadinessTests.test_complete_evidence_without_owner_cannot_pass) ... ok\ntest_contradictory_duplicate_and_retry_laundering (test_readiness.ReadinessTests.test_contradictory_duplicate_and_retry_laundering) ... ok\ntest_gap_and_stale_evidence_are_not_coverage (test_readiness.ReadinessTests.test_gap_and_stale_evidence_are_not_coverage) ... ok\ntest_owner_exception_never_passes_required_cell (test_readiness.ReadinessTests.test_owner_exception_never_passes_required_cell) ... ok\ntest_separate_acceptance_and_authorization (test_readiness.ReadinessTests.test_separate_acceptance_and_authorization) ... ok\ntest_unpinned_attestation_and_wrong_artifact_fail (test_readiness.ReadinessTests.test_unpinned_attestation_and_wrong_artifact_fail) ... ok\ntest_wrong_scope_and_policy_change (test_readiness.ReadinessTests.test_wrong_scope_and_policy_change) ... ok\ntest_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation) ... ok\ntest_contradicted_missing_and_wrong_type_observations (test_topology.ProofTests.test_contradicted_missing_and_wrong_type_observations) ... ok\ntest_positive_and_skipped_or_failed_execution (test_topology.ProofTests.test_positive_and_skipped_or_failed_execution) ... ok\ntest_wrong_artifact_fixture_probe_and_stale_receipt (test_topology.ProofTests.test_wrong_artifact_fixture_probe_and_stale_receipt) ... ok\ntest_corrupt_records_are_rejected (test_topology.TopologyTests.test_corrupt_records_are_rejected) ... ok\ntest_cycles_depth_and_pages (test_topology.TopologyTests.test_cycles_depth_and_pages) ... ok\ntest_projection_uses_only_before_identity (test_topology.TopologyTests.test_projection_uses_only_before_identity) ... ok\ntest_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference) ... ok\ntest_state_direction_and_reverse_dispatch (test_topology.TopologyTests.test_state_direction_and_reverse_dispatch) ... ok\ntest_synthetic_rename_add_delete (test_topology.TopologyTests.test_synthetic_rename_add_delete) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 1.324s\n\nOK\n"
+  },
+  "tools": {
+    "node": "24.22.1",
+    "npm": "11.9.0",
+    "python": "3.12.14"
+  },
+  "frozenBuild": "\nadded 35 packages in 2s\nnpm notice\nnpm notice New major version of npm available! 11.9.0 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n\n> click2cloud@1.0.9 build:extension\n> node scripts/build-extension.mjs\n\n{\"extension\":\"/workspace/scratch/redown-003-runtime/dist/click2cloud/\",\"extensionId\":\"ajppphdiamdobknpamcheohmdbdbeoal\",\"oauthRedirect\":\"https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/cloudflare\"}\n\n> click2cloud@1.0.9 check:api-docs\n> node scripts/check-api-command-docs.mjs\n\nVerified 82 API methods and 3 shortcut commands.\n\nreal\t0m2.365s\nuser\t0m1.987s\nsys\t0m0.693s\n"
+}

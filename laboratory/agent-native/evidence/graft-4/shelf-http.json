@@ -1,0 +1,1032 @@
+{
+  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+  "command": "node laboratory/agent-native/graft4-shelf-probe.mjs <built pinned checkout>",
+  "scope": "packaged Shelf served via loopback, synthetic Chrome and provider ports",
+  "options": [
+    "onyx",
+    "platinum",
+    "gunmetal",
+    "obsidian",
+    "azure",
+    "midnight-violet"
+  ],
+  "rows": [
+    {
+      "theme": "light",
+      "finish": "onyx",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "onyx",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "onyx",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "onyx",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgb(237, 240, 245) rgb(237, 240, 245) rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgba(0, 0, 0, 0) rgb(237, 240, 245) rgb(237, 240, 245)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(37, 59, 77)",
+        "border": "rgb(145, 201, 237)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(145, 201, 237)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "onyx",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgb(237, 240, 245) rgb(237, 240, 245) rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgba(0, 0, 0, 0) rgb(237, 240, 245) rgb(237, 240, 245)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(37, 59, 77)",
+        "border": "rgb(145, 201, 237)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(145, 201, 237)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "onyx",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgb(237, 240, 245) rgb(237, 240, 245) rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgba(0, 0, 0, 0) rgb(237, 240, 245) rgb(237, 240, 245)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(37, 59, 77)",
+        "border": "rgb(145, 201, 237)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(145, 201, 237)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "platinum",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "platinum",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "platinum",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "platinum",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "platinum",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "platinum",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "gunmetal",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "gunmetal",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "gunmetal",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "gunmetal",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(52, 61, 71)",
+        "border": "rgb(242, 245, 249) rgb(242, 245, 249) rgb(230, 179, 237)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "footer": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(230, 179, 237) rgb(242, 245, 249) rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "tab": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(242, 245, 249)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "gunmetal",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(52, 61, 71)",
+        "border": "rgb(242, 245, 249) rgb(242, 245, 249) rgb(230, 179, 237)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "footer": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(230, 179, 237) rgb(242, 245, 249) rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "tab": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(242, 245, 249)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "gunmetal",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(52, 61, 71)",
+        "border": "rgb(242, 245, 249) rgb(242, 245, 249) rgb(230, 179, 237)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "footer": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(230, 179, 237) rgb(242, 245, 249) rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "tab": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(242, 245, 249)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "obsidian",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "obsidian",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "obsidian",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "obsidian",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(23, 25, 30)",
+        "border": "rgb(245, 245, 247) rgb(245, 245, 247) rgb(245, 198, 109)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "footer": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 198, 109) rgb(245, 245, 247) rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "tab": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(245, 245, 247)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "obsidian",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(23, 25, 30)",
+        "border": "rgb(245, 245, 247) rgb(245, 245, 247) rgb(245, 198, 109)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "footer": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 198, 109) rgb(245, 245, 247) rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "tab": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(245, 245, 247)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "obsidian",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(23, 25, 30)",
+        "border": "rgb(245, 245, 247) rgb(245, 245, 247) rgb(245, 198, 109)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "footer": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 198, 109) rgb(245, 245, 247) rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "tab": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(245, 245, 247)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "azure",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "azure",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "azure",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "azure",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(22, 37, 56)",
+        "border": "rgb(240, 246, 255) rgb(240, 246, 255) rgb(116, 242, 222)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "footer": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(116, 242, 222) rgb(240, 246, 255) rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "tab": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(240, 246, 255)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "azure",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(22, 37, 56)",
+        "border": "rgb(240, 246, 255) rgb(240, 246, 255) rgb(116, 242, 222)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "footer": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(116, 242, 222) rgb(240, 246, 255) rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "tab": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(240, 246, 255)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "azure",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(22, 37, 56)",
+        "border": "rgb(240, 246, 255) rgb(240, 246, 255) rgb(116, 242, 222)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "footer": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(116, 242, 222) rgb(240, 246, 255) rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "tab": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(240, 246, 255)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "midnight-violet",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "midnight-violet",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "midnight-violet",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "midnight-violet",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(56, 60, 70)",
+        "border": "rgb(203, 209, 220)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(203, 209, 220)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "midnight-violet",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(56, 60, 70)",
+        "border": "rgb(203, 209, 220)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(203, 209, 220)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "midnight-violet",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(56, 60, 70)",
+        "border": "rgb(203, 209, 220)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(203, 209, 220)"
+      }
+    }
+  ],
+  "camera": [
+    {
+      "width": 280,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 209.8670654296875,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 209.8670654296875,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 280,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 209.80587768554688,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 209.8670654296875,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 280,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 209.8670654296875,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 209.8670654296875,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 520,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 115.13775634765625,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 115.22486877441406,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 520,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 115.2186279296875,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 115.224853515625,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 520,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 115.13748168945312,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 115.224853515625,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    }
+  ],
+  "placement": [
+    {
+      "width": 280,
+      "visibleOutlines": 29,
+      "fieldClipped": true
+    },
+    {
+      "width": 520,
+      "visibleOutlines": 29,
+      "fieldClipped": true
+    }
+  ],
+  "decoration": {
+    "ambient": 1,
+    "visibleOutlines": 29,
+    "viewport": 520
+  },
+  "errors": [],
+  "limitations": "Real Chromium rendering over loopback. Synthetic browser/Basic/Cloudflare ports. Camera select-default returns a synthetic failure; no storage change. No actual logout overlap or motion cost. Six camera failure cases are Dark Midnight Violet."
+}

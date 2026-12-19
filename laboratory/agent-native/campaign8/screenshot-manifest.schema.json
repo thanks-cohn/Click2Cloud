@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Screenshot Manifest v1 as-implemented structural view",
+  "$comment": "Non-shipping structure at Base v4 and 1.0.20. Executable rules enforce byte size, URL/target canonicalization, indices, target shape associated with defaultOrigin and settings budgets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "rules"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "active",
+          "websites",
+          "destinations"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "websites": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "all"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "domain",
+                        "host",
+                        "url"
+                      ]
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "destinations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/target"
+            }
+          },
+          "shortcut": {
+            "enum": [
+              null,
+              "screenshot.capture.alt-q",
+              "screenshot.capture.ctrl-shift-y"
+            ]
+          }
+        }
+      }
+    },
+    "dedup": {
+      "type": "boolean",
+      "default": true
+    },
+    "diagnosticsEnabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "defaultHandled": {
+      "type": "boolean",
+      "default": false
+    },
+    "defaultTarget": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/target"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "automaticRule": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "defaultRule": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "defaultOrigin": {
+      "const": "first-connection"
+    },
+    "activeCardLimit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    }
+  },
+  "$defs": {
+    "target": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider"
+          ],
+          "properties": {
+            "provider": {
+              "const": "local"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "accountId"
+          ],
+          "properties": {
+            "provider": {
+              "const": "google"
+            },
+            "accountId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "location": {
+              "enum": [
+                "general-cloud",
+                "redown-folder"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "accountId"
+          ],
+          "properties": {
+            "provider": {
+              "const": "dropbox"
+            },
+            "accountId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "rootId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "location": {
+              "enum": [
+                "general-cloud",
+                "redown-folder"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "accountId",
+            "rootId"
+          ],
+          "properties": {
+            "provider": {
+              "const": "onedrive"
+            },
+            "accountId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "rootId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "location": {
+              "enum": [
+                "general-cloud",
+                "redown-folder"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "accountId",
+            "bucketName"
+          ],
+          "properties": {
+            "provider": {
+              "const": "cloudflare"
+            },
+            "accountId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bucketName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "prefix": {
+              "type": "string",
+              "default": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$id": "urn:redown:campaign-viii:screenshot-manifest:v1:structure",
+  "dependentRequired": {
+    "defaultOrigin": [
+      "defaultRule"
+    ]
+  },
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "defaultRule",
+          "defaultTarget"
+        ]
+      }
+    }
+  ]
+}

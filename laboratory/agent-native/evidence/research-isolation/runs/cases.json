@@ -1,0 +1,550 @@
+[
+  {
+    "label": "controlled",
+    "run": "20261214-152604-e718d111",
+    "package": "71588f92d14ca2595ee7a883e4c0439ffb6ffd45e033dc900e4e86ebacbee6d5",
+    "buildHash": "922fb685ca357bddb0670c95e3cd0ec1b7fbd319e24baa22b9f85bf034de423f",
+    "tier": "controlled",
+    "planned": 1,
+    "cases": {
+      "REVIEW_PENDING": 1
+    },
+    "issued": 18,
+    "verified": 0,
+    "pending": 0,
+    "restoration": "VERIFIED",
+    "blocker": null,
+    "recorder": "MATCHED",
+    "matches": 18,
+    "session": "0716bc51-0089-4334-8760-cacfa62e3f64",
+    "receipts": 18,
+    "peakObservedPending": 0,
+    "actions": [
+      {
+        "kind": "original",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      }
+    ]
+  },
+  {
+    "label": "controlled-final",
+    "run": "20261214-181852-dc575ea3",
+    "package": "46d8aa61403318d9f9c652f795713b3edcfb729b898546bcd6f15d28b8eefb94",
+    "buildHash": "82695406b623e7bb56e1d5771ae3125b8b8aab74244c195794ea7f0814e77d5a",
+    "tier": "controlled",
+    "planned": 1,
+    "cases": {
+      "REVIEW_PENDING": 1
+    },
+    "issued": 18,
+    "verified": 0,
+    "pending": 0,
+    "restoration": "VERIFIED",
+    "blocker": null,
+    "recorder": "MATCHED",
+    "matches": 18,
+    "session": "d74831b3-9516-485a-b456-9b5e65463710",
+    "receipts": 18,
+    "peakObservedPending": 0,
+    "actions": [
+      {
+        "kind": "original",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "general-cloud"
+        ],
+        "verdict": "REVIEW_PENDING"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "redown-folder"
+        ],
+        "verdict": "REVIEW_PENDING"
+      }
+    ]
+  },
+  {
+    "label": "local-native",
+    "run": "20261214-150933-5414d603",
+    "package": null,
+    "buildHash": "922fb685ca357bddb0670c95e3cd0ec1b7fbd319e24baa22b9f85bf034de423f",
+    "tier": "physical",
+    "planned": 1,
+    "cases": {
+      "BLOCKED": 1
+    },
+    "issued": 0,
+    "verified": 0,
+    "pending": 0,
+    "restoration": "UNCHANGED",
+    "blocker": "PIN_REDOWN_OR_ASSIGN_CTRL_SHIFT_H",
+    "recorder": "PARTIAL",
+    "matches": 0,
+    "session": "f85c440b-a00e-43c5-96aa-a747aec39f50",
+    "receipts": 0,
+    "peakObservedPending": 0,
+    "actions": []
+  },
+  {
+    "label": "native",
+    "run": "20261214-152106-5a9f7c8b",
+    "package": "71588f92d14ca2595ee7a883e4c0439ffb6ffd45e033dc900e4e86ebacbee6d5",
+    "buildHash": "922fb685ca357bddb0670c95e3cd0ec1b7fbd319e24baa22b9f85bf034de423f",
+    "tier": "physical",
+    "planned": 1,
+    "cases": {
+      "PARTIAL": 1
+    },
+    "issued": 3,
+    "verified": 3,
+    "pending": 0,
+    "restoration": "RESTORE_PENDING",
+    "blocker": "STOPPED",
+    "recorder": "MATCHED",
+    "matches": 3,
+    "session": "4566c988-eb7f-4225-be73-bef32f9c7321",
+    "receipts": 3,
+    "peakObservedPending": 0,
+    "actions": [
+      {
+        "kind": "original",
+        "routes": [
+          "general"
+        ],
+        "verdict": "PASS"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "redown"
+        ],
+        "verdict": "PASS"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "general"
+        ],
+        "verdict": "PASS"
+      }
+    ]
+  },
+  {
+    "label": "native-final",
+    "run": "20261214-181858-d148dc26",
+    "package": "46d8aa61403318d9f9c652f795713b3edcfb729b898546bcd6f15d28b8eefb94",
+    "buildHash": "82695406b623e7bb56e1d5771ae3125b8b8aab74244c195794ea7f0814e77d5a",
+    "tier": "physical",
+    "planned": 1,
+    "cases": {
+      "PASS": 1
+    },
+    "issued": 4,
+    "verified": 4,
+    "pending": 0,
+    "restoration": "VERIFIED",
+    "blocker": null,
+    "recorder": "MATCHED",
+    "matches": 4,
+    "session": "5e00588c-fd4b-4f01-a5b0-99ac331e0e93",
+    "receipts": 4,
+    "peakObservedPending": 0,
+    "actions": [
+      {
+        "kind": "original",
+        "routes": [
+          "general"
+        ],
+        "verdict": "PASS"
+      },
+      {
+        "kind": "original",
+        "routes": [
+          "redown"
+        ],
+        "verdict": "PASS"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "general"
+        ],
+        "verdict": "PASS"
+      },
+      {
+        "kind": "thumbnail",
+        "routes": [
+          "redown"
+        ],
+        "verdict": "PASS"
+      }
+    ]
+  },
+  {
+    "label": "pinned",
+    "run": "20261214-151131-5fc63c6a",
+    "package": null,
+    "buildHash": "922fb685ca357bddb0670c95e3cd0ec1b7fbd319e24baa22b9f85bf034de423f",
+    "tier": "physical",
+    "planned": 1,
+    "cases": {
+      "PARTIAL": 1
+    },
+    "issued": 1,
+    "verified": 0,
+    "pending": 1,
+    "restoration": "RESTORE_PENDING",
+    "blocker": "RESTORE_PENDING",
+    "recorder": "PARTIAL",
+    "matches": 0,
+    "session": "bb970e32-85d0-4b61-ace2-ad76a4db5f48",
+    "receipts": 1,
+    "peakObservedPending": 1,
+    "actions": [
+      {
+        "kind": "original",
+        "routes": [
+          "general"
+        ],
+        "verdict": "PENDING"
+      }
+    ]
+  },
+  {
+    "label": "recover-native",
+    "run": "20261214-181559-c65e0869",
+    "package": "71588f92d14ca2595ee7a883e4c0439ffb6ffd45e033dc900e4e86ebacbee6d5",
+    "buildHash": "922fb685ca357bddb0670c95e3cd0ec1b7fbd319e24baa22b9f85bf034de423f",
+    "tier": "physical",
+    "planned": 1,
+    "cases": {
+      "PASS": 1
+    },
+    "issued": 0,
+    "verified": 0,
+    "pending": 0,
+    "restoration": "VERIFIED",
+    "blocker": null,
+    "recorder": "UNKNOWN",
+    "matches": null,
+    "session": null,
+    "receipts": 0,
+    "peakObservedPending": 0,
+    "actions": []
+  },
+  {
+    "label": "recovery",
+    "run": "20261214-151921-a1374740",
+    "package": null,
+    "buildHash": "922fb685ca357bddb0670c95e3cd0ec1b7fbd319e24baa22b9f85bf034de423f",
+    "tier": "physical",
+    "planned": 1,
+    "cases": {
+      "PASS": 1
+    },
+    "issued": 0,
+    "verified": 0,
+    "pending": 0,
+    "restoration": "VERIFIED",
+    "blocker": null,
+    "recorder": "UNKNOWN",
+    "matches": null,
+    "session": null,
+    "receipts": 0,
+    "peakObservedPending": 0,
+    "actions": []
+  },
+  {
+    "label": "restored",
+    "run": "20261214-151449-0d9813b9",
+    "package": null,
+    "buildHash": "922fb685ca357bddb0670c95e3cd0ec1b7fbd319e24baa22b9f85bf034de423f",
+    "tier": "physical",
+    "planned": 1,
+    "cases": {
+      "PARTIAL": 1
+    },
+    "issued": 0,
+    "verified": 0,
+    "pending": 0,
+    "restoration": "RESTORE_PENDING",
+    "blocker": "STOPPED",
+    "recorder": "PARTIAL",
+    "matches": 0,
+    "session": "1172d53b-c039-41ee-a5a9-e6ff6ea4f9e2",
+    "receipts": 0,
+    "peakObservedPending": 1,
+    "actions": []
+  },
+  {
+    "label": "screens",
+    "run": "20261214-181700-6a4d27fc",
+    "package": "46d8aa61403318d9f9c652f795713b3edcfb729b898546bcd6f15d28b8eefb94",
+    "buildHash": "82695406b623e7bb56e1d5771ae3125b8b8aab74244c195794ea7f0814e77d5a",
+    "tier": "physical",
+    "planned": 1,
+    "cases": {
+      "PASS": 1
+    },
+    "issued": 2,
+    "verified": 2,
+    "pending": 0,
+    "restoration": "VERIFIED",
+    "blocker": null,
+    "recorder": "MATCHED",
+    "matches": 2,
+    "session": "b1709c8c-77de-412a-aeb3-eb6ae640eb4c",
+    "receipts": 2,
+    "peakObservedPending": 0,
+    "actions": [
+      {
+        "kind": "screenshot",
+        "routes": [
+          "general"
+        ],
+        "verdict": "PASS"
+      },
+      {
+        "kind": "screenshot",
+        "routes": [
+          "redown"
+        ],
+        "verdict": "PASS"
+      }
+    ]
+  }
+]

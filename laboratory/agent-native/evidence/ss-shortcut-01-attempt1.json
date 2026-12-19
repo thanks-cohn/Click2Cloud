@@ -1,0 +1,62 @@
+{
+  "testId": "SS-SHORTCUT-01",
+  "tier": "direct production modules with synthetic browser, storage and delivery",
+  "build": {
+    "extensionVersion": "3.35.9",
+    "productVersion": "1.0.9",
+    "releaseStage": "Alpha 1",
+    "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+    "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+  "attempts": [
+    {
+      "command": "screenshot.capture.alt-q",
+      "matched": 1,
+      "outputs": 1,
+      "chromeCaptureCalls": 1,
+      "independentlyHashedOutputs": 1,
+      "observedState": "confirmed"
+    },
+    {
+      "command": "screenshot.capture.ctrl-shift-y",
+      "matched": 2,
+      "outputs": 1,
+      "chromeCaptureCalls": 1,
+      "independentlyHashedOutputs": 1,
+      "observedState": "confirmed"
+    },
+    {
+      "command": "screenshot.capture.ctrl-shift-y",
+      "matched": 2,
+      "outputs": 2,
+      "chromeCaptureCalls": 1,
+      "independentlyHashedOutputs": 2,
+      "observedState": "confirmed"
+    },
+    {
+      "command": "screenshot.capture.alt-q",
+      "matched": 1,
+      "outputs": 1,
+      "chromeCaptureCalls": 1,
+      "independentlyHashedOutputs": 1,
+      "observedState": "confirmed"
+    },
+    {
+      "command": "screenshot.capture.ctrl-shift-y",
+      "matched": 1,
+      "outputs": 1,
+      "chromeCaptureCalls": 1,
+      "independentlyHashedOutputs": 1,
+      "observedState": "confirmed"
+    }
+  ],
+  "unassignedChromeBindingFixture": true,
+  "permittedSharedFirstCommand": true,
+  "staleEditRejected": true,
+  "reopenedDefaultAndOtherCardPreserved": true,
+  "status": "PASS"
+}

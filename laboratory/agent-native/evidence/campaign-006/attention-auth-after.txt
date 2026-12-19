@@ -1,0 +1,33 @@
+✔ single refresh on expired token rotates credentials; simultaneous reads share refresh (47.632931ms)
+✔ temporary refresh outage retains the session; invalid_grant alone requires reconnect (7.692197ms)
+✔ read retries once only for actual auth rejection; generic403 never refreshes (5.665708ms)
+✔ rejected write is never replayed, while a valid refresh is preserved (2.482278ms)
+✔ diagnosis distinguishes grants, token challenge, wrong account, inactive R2, policy and unknown403 without raw text (1.226598ms)
+✔ wrong account is rejected locally and does not send a request with another account token (0.451278ms)
+✔ token issuance followed by temporary identity failure remains pending and can recover read-only (20.88097ms)
+✔ persisted callback can finish in restarted owner; duplicate callback exchanges one code only (7.763099ms)
+✔ Shelf gesture keeps existing open policy while OFF and rejected-open fallback stay OS-silent (1.75793ms)
+✔ repeated concurrent attention failures stay OS-silent and retain the latest existing Shelf state (1.248898ms)
+✔ R2 unavailable, unknown403 and outage never provision or navigate an activation site (15.42948ms)
+✔ native listener calls the Shelf gesture hook before awaiting cold boot (10.562192ms)
+✔ notification preference uses canonical config API independently of provider visibility and has no arbitrary batch ceiling (98.14938ms)
+✔ the browser navigation callback and launch result share the verified OAuth result (32.357161ms)
+✔ Cloudflare closes a proven popup, coalesces four Connect clicks, and ignores the retired callback (4.170545ms)
+✔ Cloudflare failed replacement keeps verified credentials and logout fences a held exchange (5.618115ms)
+▶ REDOWN-NOTICE-ISOLATION: Shelf attention attempts commit without waiting for badge or renderer acknowledgement
+  ✔ badge (0.743819ms)
+  ✔ renderer (0.288846ms)
+✔ REDOWN-NOTICE-ISOLATION: Shelf attention attempts commit without waiting for badge or renderer acknowledgement (2.564753ms)
+✔ REDOWN-NOTICE-ISOLATION: verified OAuth completion is independent of the connected presentation hook (3.453262ms)
+✔ PKCE login uses verified scopes and exact redirect; verifies identity before safe connected status (50.800106ms)
+✔ OAuth state mismatch never exchanges code; denied identity remains authenticated pending verification (9.888908ms)
+✔ Connect retires a previous Chrome-owned window and Cancel fences its late callback (5.177634ms)
+✔ a legacy main token without verified account identity returns disconnected and requires normal login (1.172402ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 531.206304

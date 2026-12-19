@@ -1,0 +1,33 @@
+✔ complete fixtures and every missing profile field (4.751531ms)
+✔ reject environment (0.453349ms)
+✔ reject mode (1.360858ms)
+✔ reject project (0.683789ms)
+✔ reject account (0.707704ms)
+✔ reject price (0.180035ms)
+✔ reject mixedProduct (0.219464ms)
+✔ reject archived (0.226855ms)
+✔ reject recurring (0.339781ms)
+✔ reject currency (0.567928ms)
+✔ reject amount (0.330318ms)
+✔ reject duplicate (0.462562ms)
+✔ reject endpoint (0.259173ms)
+✔ reject events (0.195859ms)
+✔ reject api (0.143312ms)
+✔ reject public (0.133357ms)
+✔ reject gate (0.158834ms)
+✔ reject issuer (0.388053ms)
+✔ reject signer (0.28463ms)
+✔ reject trust (0.282647ms)
+✔ reject secret (0.213996ms)
+✔ reject missingSecret (0.123983ms)
+✔ reject sender (0.10878ms)
+✔ private QA -> owner live -> QA -> live, rotation, late $1 after $6.99 and rollback (0.997822ms)
+✔ CLI fails without leaking unknown keys, secret values or invalid JSON (156.605309ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 310.220425

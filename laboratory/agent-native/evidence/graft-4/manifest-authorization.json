@@ -1,0 +1,26 @@
+{
+  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+  "command": "node laboratory/agent-native/graft4-manifest-probe.mjs <clean disposable checkout>",
+  "scope": "One trusted API instance; simulated actors, old-draft denial and scope revoked between two synthetic exact plan actions.",
+  "results": [
+    {
+      "case": "named-replacement-race",
+      "deniedOldGrant": "PERMISSION_DENIED",
+      "concurrentStates": [
+        "MANIFEST_DRAFT_CHANGED",
+        "OK"
+      ],
+      "currentWrites": 0
+    },
+    {
+      "case": "mid-plan-revocation",
+      "attemptedActions": 1,
+      "secondAction": "AUTHORIZATION_REVOKED",
+      "unsettled": true,
+      "currentWrites": 0
+    }
+  ],
+  "tests": 3,
+  "passed": 3,
+  "limitation": "No separate MV3 sender or real Shelf actor profiles. Provider create adapter records exact calls without network."
+}

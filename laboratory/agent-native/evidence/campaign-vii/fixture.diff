@@ -1,0 +1,15 @@
+--- scripts/test-shelf-extension.mjs	2026-12-10 02:11:27.445884820 -0600
++++ scripts/.campaign-vii-shelf.mjs	2026-12-10 02:12:55.952635111 -0600
+@@ -19,11 +19,10 @@
+ try{
+  assert.equal(BUILD_INFO.revision,revision,'Build is stale: run npm run build:extension at this commit.');
+  const executablePath=process.env.C2C_CHROME_EXECUTABLE??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
+- context=await chromium.launchPersistentContext(profile,{...(executablePath?{executablePath}:{channel:'chrome'}),headless:process.env.C2C_HEADLESS==='1',ignoreDefaultArgs:['--disable-extensions'],args:[...(process.platform==='linux'?['--no-sandbox']:[]),'--enable-unsafe-extension-debugging',`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]});
++ context=await chromium.launchPersistentContext(profile,{...(executablePath?{executablePath}:{channel:'chrome'}),headless:process.env.C2C_HEADLESS==='1',ignoreDefaultArgs:['--disable-extensions'],args:[...(process.platform==='linux'?['--no-sandbox']:[]),`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]});
+  evidence.browser=context.browser().version();evidence.platform=process.platform;
+  const cdp=await context.browser().newBrowserCDPSession();
+  let worker=context.serviceWorkers().find(w=>w.url().startsWith(`chrome-extension://${expectedId}/`));
+- if(!worker){try{await cdp.send('Extensions.loadUnpacked',{path:extension});}catch(e){if(/disabled by the administrator/i.test(e.message)){evidence.result='BLOCKED';evidence.blocker='UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR';process.exitCode=2;}else throw e;}}
+  if(evidence.result!=='BLOCKED'){
+   worker??=await context.waitForEvent('serviceworker',{predicate:w=>w.url().startsWith(`chrome-extension://${expectedId}/`),timeout:15000});
+   await worker.evaluate(()=>globalThis.click2cloud.ready);

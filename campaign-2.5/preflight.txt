@@ -1,0 +1,35 @@
+2026-12-18T11:29:37.714Z sandbox configuration only
+PASS test balance
+PASS account
+PASS active sandbox product
+PASS active sandbox one-time USD 699 price/product
+PASS webhook list API pinned by request
+PASS single exact endpoint, complete list
+inherits account API true
+PASS enabled sandbox endpoint
+PASS legacy completed only
+endpoint API default/unknown
+PASS licensing-guest-lab-v1 v5 active, gateway JWT off
+PASS licensing-guest-lab-v1 index.ts legacy Git blob
+PASS licensing-guest-lab-v1 crypto-reference.mjs legacy Git blob
+PASS licensing-guest-lab-v1 two source files
+PASS licensing-recovery-lab-v1 v4 active, gateway JWT off
+PASS licensing-recovery-lab-v1 index.ts legacy Git blob
+PASS licensing-recovery-lab-v1 crypto-reference.mjs legacy Git blob
+PASS licensing-recovery-lab-v1 two source files
+PASS licensing-license-mail-lab-v1 v4 active, gateway JWT off
+PASS licensing-license-mail-lab-v1 index.ts legacy Git blob
+PASS licensing-license-mail-lab-v1 crypto-reference.mjs legacy Git blob
+PASS licensing-license-mail-lab-v1 two source files
+PASS stripe-licensing-webhook-v1 v2 active, gateway JWT off
+PASS stripe-licensing-webhook-v1 index.ts legacy Git blob
+PASS stripe-licensing-webhook-v1 crypto-reference.mjs legacy Git blob
+PASS stripe-licensing-webhook-v1 two source files
+PASS licensing-v1 v2 active, gateway JWT off
+PASS licensing-v1 index.ts legacy Git blob
+PASS licensing-v1 crypto-reference.mjs legacy Git blob
+PASS licensing-v1 two source files
+PASS legacy SQL rls (Vault presence only)
+PASS legacy SQL binding (Vault presence only)
+PASS legacy SQL signer (Vault presence only)
+PASS legacy SQL hook (Vault presence only)

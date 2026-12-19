@@ -1,0 +1,3 @@
+Offline registry audit. Sandbox issuer https://gkgckwnnecaeyugpyrnt.supabase.co/functions/v1/redown-v2
+Required event set checkout.session.completed, checkout.session.expired, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, charge.refunded, refund.created, refund.updated, refund.failed, charge.dispute.created, charge.dispute.updated, charge.dispute.closed, charge.dispute.funds_withdrawn, charge.dispute.funds_reinstated
+BLOCKED no production pin. No network calls or writes.

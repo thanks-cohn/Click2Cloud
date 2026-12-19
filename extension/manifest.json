@@ -3,8 +3,8 @@
   "icons": {"16": "extension/icons/redown-16.png", "32": "extension/icons/redown-32.png", "48": "extension/icons/redown-48.png", "128": "extension/icons/redown-128.png"},
   "name": "REDOWN",
   "short_name": "REDOWN",
-  "version": "3.35.8",
-  "version_name": "1.0.8",
+  "version": "3.35.21",
+  "version_name": "1.0.21",
   "description": "REDOWN \u2014 cloud Explorer and secure V3+1 native save destinations.",
   "permissions": [
     "contextMenus",
@@ -74,8 +74,8 @@
     "default_path": "extension/app.html"
   },
   "web_accessible_resources": [{
-    "resources": ["extension/icons/redown-console-r.png", "extension/icons/success-cloud-mascot.png",
-      "extension/preparation-notice.mjs", "extension/storage-full-notification.mjs", "extension/icons/storage-full-mascot.png", "src/chrome/preparation-notice.mjs",
+    "resources": ["extension/icons/redown-console-r.png", "extension/icons/success-cloud-mascot.png", "extension/icons/wow.png",
+      "extension/preparation-notice.mjs", "extension/storage-full-notification.mjs", "extension/icons/storage-full.png", "src/chrome/preparation-notice.mjs",
       "src/explorer/loading-visuals/cloudy.mjs", "src/explorer/loading-visuals/cloudy-monochrome.mjs",
       "src/explorer/loading-visuals/cloudy-lcd.mjs", "src/explorer/loading-visuals/cloudy-console.mjs"],
     "matches": ["https://*/*", "http://*/*"]

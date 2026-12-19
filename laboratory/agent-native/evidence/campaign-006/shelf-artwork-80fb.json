@@ -1,0 +1,93 @@
+{
+  "baseline": false,
+  "installed": false,
+  "checks": {
+    "notificationMasterCount": 1,
+    "sampleCycles": 8,
+    "optionalWelcome": "Visible nonmodal Welcome preserves focus and navigation. Committed master OFF suppresses a fresh occurrence.",
+    "shelfDiagnostic": "Plain technical feedback renders with Debug ON and is withdrawn on committed Debug OFF.",
+    "shelfNotifications": "Saved inheritance and explicit ON/OFF; active dismissal, deduplication, provider authorization, screenshot opt-out, one-shots and isolated sample",
+    "pager": {
+      "visible": true,
+      "pointer": "auto",
+      "dock": "manage-slot",
+      "page": 1,
+      "total": "/ 4",
+      "printedTotal": "\"OF 4\""
+    },
+    "paginationSizes": [
+      25,
+      25,
+      25,
+      8
+    ],
+    "filenameMatches": "28 results",
+    "pagerThemes": [],
+    "bottomCollapse": {
+      "before": {
+        "header": 165.1875,
+        "summary": 250.1875,
+        "scroll": 10003,
+        "max": 10003,
+        "height": 404.0625
+      },
+      "after": {
+        "header": 165.1875,
+        "summary": 250.1875,
+        "scroll": 10003,
+        "max": 10003,
+        "height": 217.0625
+      }
+    },
+    "gallery": {
+      "cycles": 3,
+      "initialReads": 1,
+      "additionalReads": 0
+    },
+    "disclosures": "First and middle Media, bottom keyboard, first touch, Basic wrong-account guidance and folder representative",
+    "motionLoadFailure": "Black after failed image request, visible motion recovered on later viewport entry",
+    "artwork": {
+      "during": {
+        "added": 0,
+        "peak": 1
+      },
+      "scrollCounts": {
+        "added": 1,
+        "peak": 1,
+        "mounted": 1,
+        "contained": true
+      },
+      "beforeActivity": {
+        "Nodes": 49492,
+        "LayoutDuration": 0,
+        "TaskDuration": 0.000028,
+        "JSHeapUsedSize": 23761720
+      },
+      "afterActivity": {
+        "Nodes": 22636,
+        "LayoutDuration": 0.071262,
+        "TaskDuration": 1.132148,
+        "JSHeapUsedSize": 7516980
+      },
+      "fonts": [
+        "\"ReDown Rubik Broken Fax\", monospace",
+        "\"ReDown Geist Pixel\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      ]
+    },
+    "coldPreferences": "Failed cold read left One-shot state untouched and mounted no popup; Settings retry confirmed saved OFF and retired both occurrences",
+    "stillRequests": []
+  },
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "build": {
+    "extensionVersion": "3.35.10",
+    "productVersion": "1.0.10",
+    "releaseStage": "Alpha 1",
+    "revision": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+    "sourceDigest": "d77fb6806aee5fb28819c4b6b804999ccb634ac16ad429367ee2808b0e9a07b2",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "result": "PASS"
+}

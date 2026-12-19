@@ -1,0 +1,243 @@
+{
+  "scope": "Packaged Chromium Shelf with mocked remote-result messages, no writes or receipts",
+  "start": {
+    "debug": "on",
+    "status": {
+      "text": "",
+      "visible": false,
+      "top": 0,
+      "height": 0
+    },
+    "floating": {
+      "text": "",
+      "visible": false,
+      "top": 0,
+      "height": 0
+    },
+    "footer": {
+      "text": "Manage DestinationsRepair Me",
+      "visible": true,
+      "top": 731,
+      "height": 49
+    },
+    "main": {
+      "visible": true,
+      "top": 66,
+      "height": 665
+    },
+    "outlines": 29
+  },
+  "one": {
+    "debug": "on",
+    "status": {
+      "text": "Saving remotely · transfer",
+      "visible": true,
+      "top": 754,
+      "height": 26
+    },
+    "floating": {
+      "text": "Saving remotely…",
+      "visible": true,
+      "top": 668.8125,
+      "height": 28.1875
+    },
+    "footer": {
+      "text": "Manage DestinationsRepair Me",
+      "visible": true,
+      "top": 705,
+      "height": 49
+    },
+    "main": {
+      "visible": true,
+      "top": 66,
+      "height": 639
+    },
+    "outlines": 29
+  },
+  "two": {
+    "debug": "on",
+    "status": {
+      "text": "Saving remotely · transfer",
+      "visible": true,
+      "top": 754,
+      "height": 26
+    },
+    "floating": {
+      "text": "Saving remotely…",
+      "visible": true,
+      "top": 668.8125,
+      "height": 28.1875
+    },
+    "footer": {
+      "text": "Manage DestinationsRepair Me",
+      "visible": true,
+      "top": 705,
+      "height": 49
+    },
+    "main": {
+      "visible": true,
+      "top": 66,
+      "height": 639
+    },
+    "outlines": 29
+  },
+  "uncertain": {
+    "debug": "on",
+    "status": {
+      "text": "ReDown is checking whether this file was saved.",
+      "visible": true,
+      "top": 754,
+      "height": 26
+    },
+    "floating": {
+      "text": "ReDown is checking whether this file was saved.",
+      "visible": true,
+      "top": 668.8125,
+      "height": 28.1875
+    },
+    "footer": {
+      "text": "Manage DestinationsRepair Me",
+      "visible": true,
+      "top": 705,
+      "height": 49
+    },
+    "main": {
+      "visible": true,
+      "top": 66,
+      "height": 639
+    },
+    "outlines": 29
+  },
+  "debugOff": {
+    "debug": "off",
+    "status": {
+      "text": "ReDown is checking whether this file was saved.",
+      "visible": false,
+      "top": 0,
+      "height": 0
+    },
+    "floating": {
+      "text": "ReDown is checking whether this file was saved.",
+      "visible": true,
+      "top": 694.8125,
+      "height": 28.1875
+    },
+    "footer": {
+      "text": "Manage DestinationsRepair Me",
+      "visible": true,
+      "top": 731,
+      "height": 49
+    },
+    "main": {
+      "visible": true,
+      "top": 66,
+      "height": 665
+    },
+    "outlines": 29
+  },
+  "noticesOff": {
+    "debug": "off",
+    "status": {
+      "text": "Saving remotely · transfer",
+      "visible": false,
+      "top": 0,
+      "height": 0
+    },
+    "floating": {
+      "text": "",
+      "visible": false,
+      "top": 0,
+      "height": 0
+    },
+    "footer": {
+      "text": "Manage DestinationsRepair Me",
+      "visible": true,
+      "top": 731,
+      "height": 49
+    },
+    "main": {
+      "visible": true,
+      "top": 66,
+      "height": 665
+    },
+    "outlines": 0
+  },
+  "offWithDebug": {
+    "debug": "on",
+    "status": {
+      "text": "Saving remotely · transfer",
+      "visible": true,
+      "top": 754,
+      "height": 26
+    },
+    "floating": {
+      "text": "",
+      "visible": false,
+      "top": 0,
+      "height": 0
+    },
+    "footer": {
+      "text": "Manage DestinationsRepair Me",
+      "visible": true,
+      "top": 705,
+      "height": 49
+    },
+    "main": {
+      "visible": true,
+      "top": 66,
+      "height": 639
+    },
+    "outlines": 0
+  },
+  "longTasks": [
+    {
+      "start": 1975.7000000001863,
+      "duration": 74
+    },
+    {
+      "start": 2053.0999999996275,
+      "duration": 257
+    },
+    {
+      "start": 2552.4000000003725,
+      "duration": 53
+    },
+    {
+      "start": 2791.5999999996275,
+      "duration": 1110
+    },
+    {
+      "start": 3901.5999999996275,
+      "duration": 57
+    },
+    {
+      "start": 3993.9000000003725,
+      "duration": 419
+    },
+    {
+      "start": 4750.799999999814,
+      "duration": 131
+    },
+    {
+      "start": 4895.200000000186,
+      "duration": 81
+    },
+    {
+      "start": 5106.4000000003725,
+      "duration": 674
+    },
+    {
+      "start": 5860,
+      "duration": 299
+    },
+    {
+      "start": 6199.0999999996275,
+      "duration": 196
+    },
+    {
+      "start": 6401.5999999996275,
+      "duration": 187
+    }
+  ],
+  "errors": []
+}

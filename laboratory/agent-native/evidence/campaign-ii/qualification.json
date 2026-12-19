@@ -1,0 +1,96 @@
+{
+  "baselineCheckout": "631687132d2696c5873f1807e13451f9673e0603",
+  "blocked": [
+    {
+      "gate": "installed Chrome and Windows/native",
+      "id": "II-B08-B09",
+      "reason": "Inherited managed installation policy blocker. Branded Chrome and permitted Windows native fixture unavailable in this executor.",
+      "status": "BLOCKED"
+    },
+    {
+      "gate": "live provider matched exact root and sibling",
+      "id": "II-B01",
+      "reason": "No owner-authorized live cohort in Campaign II.",
+      "status": "BLOCKED"
+    }
+  ],
+  "browser": {
+    "archiveStrict": {
+      "FAIL": 2,
+      "PASS": 28,
+      "REPRODUCED": 2
+    },
+    "blocked": "Strict standalone crash-restart gated by strict failures; separate positive continuity subprocess restart passed.",
+    "continuity": "PASS",
+    "failures": [
+      "C2C-PERSIST-4-0.3.12-to-0.3.13-to-fixed-same-origin-upgrade",
+      "ratchet-baseline-post-commit-reconcile-hides-durable-restoration"
+    ],
+    "logSha256": "dd8629c654412886ac56c722c92377e6abe54fc9dc9b9d1a00d1f98805246253",
+    "restorationSha256": "5ddb18ee429a6390df7b463997df596fe0a01a8cc5d884266aa56da99b80b683",
+    "tier": "controlled Chromium with actual IndexedDB and injected native witness"
+  },
+  "environment": {
+    "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+    "cpuLimit": "200000 100000",
+    "diskBudget": "512 MiB free gate per selected probe, <1 MiB raw output, 30 s wall clock",
+    "memoryCgroupBytes": 8589934592,
+    "node": "v24.22.1",
+    "observedEnvironmentMemoryPeakBytes": 1791643648,
+    "platform": "Linux x86_64",
+    "timezone": "UTC for isolated fixtures"
+  },
+  "incomingRuntime": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "runtime": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+  "schemaVersion": 1,
+  "suites": {
+    "aesthetic": {
+      "raw": "candidate-aesthetic.log",
+      "sha256": "50b50c4f67f2f89fd5ad0bd2a14008f79aa7d1898d987233be0fc6adf9ca0ab9",
+      "status": "PASS"
+    },
+    "api": {
+      "raw": "candidate-api.log",
+      "sha256": "1dc0abece5e7cdec47091e2abab301bbead7d98cae46ba8b6c58ddac0c361952",
+      "status": "PASS"
+    },
+    "build": {
+      "raw": "candidate-build.log",
+      "sha256": "060fd689082da92fa977928c58f507abcb22eb6561b29387ae92cf4ec0471c3e",
+      "status": "PASS"
+    },
+    "focused-candidate": {
+      "command": "npm run test:focused",
+      "sha256": "4e313aa9aa2aa88ad5bca1e3040c90a1d39d7765a7f18f030a4a85b77468e756",
+      "summary": {
+        "duration_ms": "89811.008333",
+        "fail": "0",
+        "pass": "864",
+        "skipped": "0",
+        "tests": "864"
+      }
+    },
+    "full-baseline": {
+      "command": "npm test",
+      "sha256": "2035dfbae3370eee7ca56ea7ff3c3ff15fab8211032e050824da497146532b44",
+      "summary": {
+        "duration_ms": "100369.955062",
+        "fail": "0",
+        "pass": "1119",
+        "skipped": "0",
+        "tests": "1119"
+      }
+    },
+    "full-candidate": {
+      "command": "npm test",
+      "sha256": "c092a3d46bfc31b0cfe79070a87ad9562566e1e89aecb8ca990affe400ccb153",
+      "summary": {
+        "duration_ms": "99887.993571",
+        "fail": "0",
+        "pass": "1119",
+        "skipped": "0",
+        "tests": "1119"
+      }
+    }
+  }
+}

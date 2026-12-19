@@ -28,7 +28,7 @@ function validateKey(target, file, relativePath, mode) {
   }
 }
 
-export async function planLocalUpload({source, files, mode, signal, isolateInvalid=false, yieldBatch = () => new Promise(resolve=>setTimeout(resolve,0))}) {
+export async function planLocalUpload({source, files, mode, signal, isolateInvalid=false, numberCollisions=false, yieldBatch = () => new Promise(resolve=>setTimeout(resolve,0))}) {
   const target = normalizeTarget(source);
   if (!Number.isSafeInteger(files?.length) || files.length<0 || files.length > maximumUploadFiles)
     throw uploadError('UPLOAD_BATCH_LIMIT', 'Select up to 10,000 files per upload.');
@@ -40,13 +40,15 @@ export async function planLocalUpload({source, files, mode, signal, isolateInval
     const item={relativePath,name:file.name,size:file.size,key:null};
     try{
       item.key=validateKey(target,file,relativePath,mode);
-      const identity=isolateInvalid?item.key.normalize('NFC').toLowerCase():item.key;
-      const previous=paths.get(identity);
-      if(previous){
-        if(isolateInvalid)previous.invalidCode='UPLOAD_DUPLICATE_PATH';
-        throw uploadError('UPLOAD_DUPLICATE_PATH','More than one selected file has the same destination path. No files were uploaded.');
+      if(!numberCollisions){
+        const identity=isolateInvalid?item.key.normalize('NFC').toLowerCase():item.key;
+        const previous=paths.get(identity);
+        if(previous){
+          if(isolateInvalid)previous.invalidCode='UPLOAD_DUPLICATE_PATH';
+          throw uploadError('UPLOAD_DUPLICATE_PATH','More than one selected file has the same destination path. No files were uploaded.');
+        }
+        paths.set(identity,item);
       }
-      paths.set(identity,item);
     }catch(error){
       if(!isolateInvalid)throw error;
       item.invalidCode=error.code??'UPLOAD_PATH_INVALID';

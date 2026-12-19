@@ -1,0 +1,28 @@
+{
+  "sandbox": {
+    "LICENSING_ENVIRONMENT": "sandbox",
+    "SUPABASE_PROJECT_ID": "testexampleprojectxx",
+    "STRIPE_ACCOUNT_ID": "acct_Examplesandbox",
+    "STRIPE_PRODUCT_ID": "prod_Examplesandbox",
+    "STRIPE_PRICE_ID": "price_Examplesandbox",
+    "AMOUNT_MINOR": 699,
+    "CURRENCY": "usd",
+    "PURCHASE_ENABLED": false,
+    "SIGNING_KID": "sandbox-es256-v1",
+    "TRUST_ROOT_SHA256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "MAIL_FROM": "sandbox@tinker.services"
+  },
+  "live": {
+    "LICENSING_ENVIRONMENT": "live",
+    "SUPABASE_PROJECT_ID": "liveexampleprojectxx",
+    "STRIPE_ACCOUNT_ID": "acct_Examplelive",
+    "STRIPE_PRODUCT_ID": "prod_Examplelive",
+    "STRIPE_PRICE_ID": "price_Examplelive",
+    "AMOUNT_MINOR": 100,
+    "CURRENCY": "usd",
+    "PURCHASE_ENABLED": false,
+    "SIGNING_KID": "live-es256-v1",
+    "TRUST_ROOT_SHA256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "MAIL_FROM": "redown@tinker.services"
+  }
+}

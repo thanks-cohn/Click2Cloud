@@ -1,0 +1,92 @@
+{
+  "version": "0.1.9",
+  "branch": "redown-mini-google-only",
+  "inputRevision": "2b2c68f830744deb29dcb05aea732f42fd12c772",
+  "runtimeRevision": "0b1c6562e757d980e9519a849be90bbb8e6b25d4",
+  "donorRevision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+  "entrypoint": "laboratory/agent-native/campaign12/XII.3.md",
+  "status": "Controlled candidate. Installed Chrome and live Google remain unverified.",
+  "artifact": "redown-mini-0.1.9-unpacked.zip",
+  "zipSha256": "1c4f7c4b80bc75976fc765182303989abe59280e9a7bda2fb8dd84f3aabc9b65",
+  "buildReceipt": "build-receipt.json",
+  "verification": {
+    "node": {
+      "pass": 109,
+      "fail": 0,
+      "log": "tests.log.gz"
+    },
+    "regularParserCases": 12,
+    "controlledBrowser": "shelf.json",
+    "installed": "installed.json",
+    "checkout": "checkout.json",
+    "pyautogui": "instrument updated, physical run unavailable",
+    "liveChromeOAuth": "unverified",
+    "liveExtensionUpload": "unverified",
+    "separateDriveConnector": "Private delivery of the installable ZIP. Drive returned the same size and SHA-256 as the build. This uses a different grant from Chrome."
+  },
+  "navigation": [
+    {
+      "id": "XII3-AUTH",
+      "kind": "contract",
+      "title": "Chrome OAuth grant, Drive About account identity, root alias, no root metadata request",
+      "source": "redown-mini/src/google.mjs",
+      "test": "google.test.mjs"
+    },
+    {
+      "id": "XII3-FOLDER",
+      "kind": "contract",
+      "title": "Independent Screenshots and Right Click + folder preparation and recovery",
+      "source": "redown-mini/src/api.mjs",
+      "test": "journey.test.mjs"
+    },
+    {
+      "id": "XII3-ROUTES",
+      "kind": "contract",
+      "title": "All-off migration, manifest priority, actor selection, pause, resume and Undo",
+      "source": "redown-mini/src/destinations.mjs",
+      "test": "candidate.test.mjs"
+    },
+    {
+      "id": "XII3-NOTICES",
+      "kind": "contract",
+      "title": "Notification IF / ELSE decisions, expiry and closed Shelf feedback",
+      "source": "redown-mini/src/notifications.mjs",
+      "test": "notifications.test.mjs",
+      "catalog": "laboratory/agent-native/campaign12/NOTIFICATIONS.md"
+    },
+    {
+      "id": "XII3-PROVIDER",
+      "kind": "script",
+      "title": "Full worker using controlled Drive HTTP, Chrome events and source bytes",
+      "run": "node --test laboratory/agent-native/campaign12/journey.test.mjs"
+    },
+    {
+      "id": "XII3-SHELF",
+      "kind": "script",
+      "title": "Headless Chromium Shelf, navigation, no reflow, manifest actions",
+      "run": "node laboratory/agent-native/campaign12/shelf.mjs"
+    },
+    {
+      "id": "XII3-PACK",
+      "kind": "script",
+      "title": "Recursive packaging with new nested assets and credential exclusions",
+      "run": "node --test laboratory/agent-native/campaign12/package-identity.test.mjs"
+    },
+    {
+      "id": "XII3-PHYSICAL",
+      "kind": "journey",
+      "title": "PyAutoGUI tab walk from focused Providers using local heading images",
+      "run": "py -3 -B laboratory/agent-native/campaign11/physical.py shelf CALIBRATION_DIRECTORY"
+    },
+    {
+      "id": "XII3-LOGIN-404",
+      "kind": "task",
+      "title": "GOOGLE_OBJECT_NOT_FOUND on 0.1.8 Connect. Repair present, owner profile unverified. See pilot for the About versus folder distinction."
+    },
+    {
+      "id": "XII3-INSTALL",
+      "kind": "task",
+      "title": "Managed Chromium extension installation blocked. Run the Chrome pilot on an authorized profile."
+    }
+  ]
+}

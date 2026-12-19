@@ -1,0 +1,418 @@
+{
+  "schemaVersion": 1,
+  "campaignId": "001",
+  "studiedRuntimeRevision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+  "tasks": [
+    {
+      "id": "X-NEXT-01",
+      "priority": 0,
+      "state": "BLOCKED",
+      "prerequisites": "Policy-permitted disposable Chrome profile with isolated synthetic HTTP fixture and owned download root.",
+      "nextCommand": "bash laboratory/agent-native/campaign10/installed.sh \"$(mktemp -d)\"",
+      "nextProcedure": "Qualify loaded Shelf and ordinary browser-native shortcuts and context-menu actions; reopen real files and then repeat after idle and restart.",
+      "evidence": [
+        "laboratory/agent-native/campaign10/catalog.json",
+        "laboratory/agent-native/campaign10/CONTRACT.md"
+      ],
+      "blocker": "Current managed Chromium wildcard ExtensionInstallBlocklist denies unpacked Mini. Physical gesture and file proof unobserved."
+    },
+    {
+      "id": "X-NEXT-02",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Exact .14, .21 and Mini artifacts and Local conformance fixture.",
+      "nextCommand": "python3 -B laboratory/agent-native/campaign10/records.py get X-NATIVE",
+      "nextProcedure": "Trace original readSource eligibility, exact redirects and scheme constraints. Freeze media/filename/auth cases before broadening Mini fetch behavior.",
+      "evidence": [
+        "laboratory/agent-native/campaign10/catalog.json",
+        "laboratory/agent-native/campaign10/CONTRACT.md"
+      ],
+      "blocker": "Original source limits and active gesture/document eligibility outside HTTP(S) Local cells are unknown."
+    },
+    {
+      "id": "X-NEXT-03",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Exact Google IX Local-independent schedules, original Basic host and portable binding contracts.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-GOOGLE-PUBLICATION --kind contract",
+      "nextProcedure": "The offline publication lane is implemented. Extract the exact durable managed-folder discovery and creation owner, current account and canonical parent proof, then run its separate oracle through the existing publication plan.",
+      "evidence": [
+        "laboratory/agent-native/campaign10/catalog.json",
+        "laboratory/agent-native/campaign10/CONTRACT.md",
+        "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md"
+      ],
+      "blocker": "Real Google registration, callback and live account effects require separate authorization."
+    },
+    {
+      "id": "VIII-NEXT-03",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Maintain Base v4 path/hunk accounting. First review live binding, Depth placement and transfer/recovery causal edges.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py campaign5 queue --revision 92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "nextProcedure": "Use the branch-pinned direct ledger and the unresolved profile rows. Preserve owner-specific access boundaries and earlier failures.",
+      "evidence": [
+        "laboratory/agent-native/CAMPAIGN-VIII.md",
+        "laboratory/agent-native/campaign8/logic.jsonl"
+      ],
+      "blocker": "See scoped evidence and acquisition boundary in the behavioral reference."
+    },
+    {
+      "id": "VIII-NEXT-02",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Basic families and exact R2 readback need per-lane restart, revocation and receipt coverage.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate VIII-SS-RETRY --kind logic",
+      "nextProcedure": "Start from the shared Local byte oracle and test one exact remote binding per provider before mixed partial outcomes.",
+      "evidence": [
+        "laboratory/agent-native/CAMPAIGN-VIII.md",
+        "laboratory/agent-native/campaign8/logic.jsonl"
+      ],
+      "blocker": "See scoped evidence and acquisition boundary in the behavioral reference."
+    },
+    {
+      "id": "VIII-NEXT-01",
+      "priority": 0,
+      "state": "OPEN",
+      "prerequisites": "Physical toolbar open and submitted appearance writes need distinct observations.",
+      "nextCommand": "py -3 laboratory/agent-native/campaign7/owner_status.py",
+      "nextProcedure": "Use the owner status collector only if the installed card is available. Preserve worker registration, panel readiness and local bytes as separate witnesses.",
+      "evidence": [
+        "laboratory/agent-native/CAMPAIGN-VIII.md",
+        "laboratory/agent-native/campaign8/logic.jsonl"
+      ],
+      "blocker": "See scoped evidence and acquisition boundary in the behavioral reference."
+    },
+    {
+      "id": "N07",
+      "priority": 0,
+      "state": "BLOCKED",
+      "prerequisites": "Authorized installed Chrome QA profile, synthetic web origin, scope-approved provider or existing Local completion path.",
+      "nextCommand": "C2C_GRAFT_INSTALLED=1 C2C_CHROME_EXECUTABLE=/path/to/authorized/chrome C2C_GRAFT_EVIDENCE=/new/path node scripts/test-graft-2-browser.mjs",
+      "nextProcedure": "Verify a successful baseline before development reload. Compare already-open, refreshed and new tabs in a disposable profile. Repeat for ordinary packaged update when available. Capture visible DOM, actual results, notice ACK and no duplicates. Do not change reinjection, delivery or launch policy.",
+      "evidence": [
+        "laboratory/agent-native/evidence/graft-installed-attempt1.txt",
+        "laboratory/agent-native/evidence/notice-browser.txt",
+        "1.0.9/NOTIFICATIONS.md"
+      ],
+      "blocker": "Installed extension page returned ERR_BLOCKED_BY_CLIENT on available host. Owner old-tab incident and slow fallback may be distinct."
+    },
+    {
+      "id": "UI-TRANS-01",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Pinned normal build. Native owner-side symptom reproduction requires exact artifact, Chrome, theme, viewport and test profile.",
+      "nextCommand": "C2C_NAV_WIDTH=700 node laboratory/agent-native/navigation-probe.mjs <built-runtime>",
+      "nextProcedure": "Re-run default 1200 and 700 layouts. Capture native frames under the actual owner settings. Preserve separate Settings late-remount and pre-mount stale-content findings. Seek implementation authorization only with visit-specific regression oracle.",
+      "evidence": [
+        "laboratory/agent-native/OWNER-ADDENDUM.md",
+        "laboratory/agent-native/evidence/ui-trans-01-attempt3.json",
+        "laboratory/agent-native/evidence/ui-trans-01-attempt4.json"
+      ],
+      "blocker": "Original Providers-to-Screenshots visual symptom was not reproduced in the controlled fixture. Real paint and owner profile evidence remain open."
+    },
+    {
+      "id": "SS-SHORTCUT-01",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Pinned screenshot corpus. Later implementation requires owner policy for opt-out, actual Alt+Q conflict, inactive/no default and repeated invitations.",
+      "nextCommand": "node laboratory/agent-native/shortcut-probe.mjs <built-runtime>",
+      "nextProcedure": "Run installed native key fixture in dedicated lab. Freeze eligibility and exact Yes/No/dismissal expectations, then reuse existing rule writer with original ID/revision and explicit Chrome handoff.",
+      "evidence": [
+        "laboratory/agent-native/OWNER-ADDENDUM.md",
+        "laboratory/agent-native/evidence/ss-shortcut-01-attempt1.json"
+      ],
+      "blocker": "Invitation is unimplemented. Native collision and persistence across physical Chrome lifecycle require installed profiles."
+    },
+    {
+      "id": "ANC-CORE-02",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Authorized native Chrome runner, OS input tooling and exact synthetic corpus.",
+      "nextCommand": "C2C_CHROME_EXECUTABLE=/path/to/authorized/chrome C2C_SHELF_EVIDENCE_DIR=/new/path node scripts/test-shelf-extension.mjs",
+      "nextProcedure": "On the authorized disposable runner, pass the installed Shelf baseline on the exact package. Then deliver one first Simple save with Shelf closed and delayed readiness; bind the original callback to independently read exact destination bytes, one truthful notice and the later repeat. Only then broaden to Narrow and Depth.",
+      "evidence": [
+        "1.0.9/evidence/right-click-replays.json",
+        "1.0.9/evidence/final-tests.json",
+        "laboratory/agent-native/evidence/full-attempt1.txt.gz"
+      ],
+      "blocker": "Prior installed Shelf trial was denied. Campaign 003 confirmed the wildcard Chromium install block and absence of a ReDown allowlist exception. Controlled components and local workerd do not resolve the native prerequisite."
+    },
+    {
+      "id": "D09",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Pinned Downloads fixture and prior requirements.",
+      "nextCommand": "python3 laboratory/agent-native/query.py get D09 --type rule",
+      "nextProcedure": "Confirm 30 runtime versus historical 40 under controlled page boundaries, then obtain the owner rule before any implementation. Keep History 25 and anchoring separate.",
+      "evidence": [
+        "1.0.9/RULE-CONFLICTS.md",
+        "1.0.9/decision-rows.tsv"
+      ],
+      "blocker": "Historical policy conflict remains unresolved."
+    },
+    {
+      "id": "A06",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Controlled fixture for fast lifecycle replay and physical Chrome profiles for performance/retention.",
+      "nextCommand": "node --test tests/history-unavailable-scenes.test.mjs",
+      "nextProcedure": "Verify three-element hard cap, one 250 ms timeout, late callbacks, scroll directions, view boundaries, hidden/reduced motion, rapid gallery cycles and teardown. Measure CPU/RSS and synthetic low disk; distinguish cache from leaks.",
+      "evidence": [
+        "1.0.9/RULE-CONFLICTS.md",
+        "laboratory/agent-native/evidence/graft-http.json",
+        "laboratory/agent-native/evidence/campaign-002/graft-artwork.json",
+        "laboratory/agent-native/evidence/campaign-002/graft-pointer-control.json"
+      ],
+      "blocker": "Campaign 002 retained the legacy HTTP artwork assertion failure. Pointer control passed after measuring a pre-pointer harness scroll. Physical memory, CPU, low disk and sustained churn remain unqualified."
+    },
+    {
+      "id": "ANC-API-02",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "82 fixed registry methods, historical map and scoped fixture dependencies.",
+      "nextCommand": "python3 laboratory/agent-native/query.py coverage",
+      "nextProcedure": "Use Campaign 003 coverage to find the 46 remaining source/schema-only methods. Start with scoped inspectRemoteReceipt against existing provider and independent result-readback tests. Reuse the manifest and History anchors for exact target, cursor and receipt applicability. Distinguish method and route assertions. Trace authoritative schemas, permissions, response authorization, effects and independent reads. Keep 64 GUI locators at group-candidate tier until case-level proof exists. Add meaningful callbacks and provenance incrementally.",
+      "evidence": [
+        "laboratory/agent-native/ACCESS.md",
+        "laboratory/agent-native/evidence/trusted-api-attempt2.json",
+        "laboratory/agent-native/evidence/campaign-003/controlled.json"
+      ],
+      "blocker": "Missing real per-method runtime route and independent state/byte oracles for many cells."
+    },
+    {
+      "id": "ANC-LIVE-01",
+      "priority": 1,
+      "state": "BLOCKED",
+      "prerequisites": "Six physical test hosts, same artifact, dedicated QA accounts and explicit scoped operations for each live provider.",
+      "nextCommand": "python3 -B laboratory/agent-native/run-controlled.py <built-runtime> <new-result-directory>",
+      "nextProcedure": "Start with portable controlled test bundle. Qualify upload-only, independent pre-existing download and roundtrip under independently verified hashes. Keep live mutations isolated from production/customer data.",
+      "evidence": [
+        "laboratory/agent-native/LAB.md",
+        "1.0.9/TRANSFERS.md",
+        "laboratory/agent-native/evidence/portable-run/report.json"
+      ],
+      "blocker": "Dedicated account identities, approved targets and physical machine configurations unavailable."
+    },
+    {
+      "id": "ANC-LEGACY-01",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Pinned and historical Chromium test fixtures and exact start-up evidence.",
+      "nextCommand": "C2C_CHROME_EXECUTABLE=/usr/bin/chromium node scripts/test-release-0320-browser.mjs",
+      "nextProcedure": "Retain the heading locator timeout. Compare initial DOM/theme and navigation harness expectations against both historical and current builds before attributing a production defect.",
+      "evidence": [
+        "laboratory/agent-native/evidence/legacy-browser-attempt1.txt",
+        "1.0.9/evidence/final-tests.json"
+      ],
+      "blocker": "Legacy harness failed at initial heading; deeper journey outcomes unknown."
+    },
+    {
+      "id": "ANC-STI-02",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Independent fresh agent and evaluator with independently frozen held-out tasks and factual rubric.",
+      "nextCommand": "python3 -B laboratory/agent-native/sti_compare.py <new-result-directory>",
+      "nextProcedure": "Give one fresh agent only the checkout and AGENTS pointer. Require coherent orientation, rules/owners/dependencies, historical repairs, exact commands or blockers, independently interpreted results and change impact. Capture public outputs, time and resources. Follow with a real knowledge revision change under identical production.",
+      "evidence": [
+        "laboratory/agent-native/STI-001.md",
+        "laboratory/agent-native/evidence/sti-active-summary.json",
+        "laboratory/agent-native/evidence/hot-revision.json"
+      ],
+      "blocker": "Current aliases were evaluated only on the author-known fixed cohort. Independent cold and hot exercises remain open."
+    },
+    {
+      "id": "ANC-RRI-02",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Owner-approved support/age matrix, historical calibration cases, independently verified human attestation and actual physical/live evidence.",
+      "nextCommand": "python3 -B laboratory/agent-native/readiness.py laboratory/agent-native/evidence/readiness-baseline-input.json --brief",
+      "nextProcedure": "Calibrate policy weights/gates, retain all mandatory cells, verify source/package/test and owner origin independently, and run required separate security review before release evaluation.",
+      "evidence": [
+        "laboratory/agent-native/READINESS.md",
+        "laboratory/agent-native/evidence/readiness-baseline-report.json"
+      ],
+      "blocker": "Provisional policy, no qualifying owner sign-off, physical/live and security matrix incomplete."
+    },
+    {
+      "id": "RD-01",
+      "priority": 3,
+      "state": "DEFERRED",
+      "prerequisites": "Owner confirms historical and current applicability, identity, period, replica and privacy decisions.",
+      "nextCommand": "git grep -in -F rdata.txt deadeed78990e575a176eb30af06b02936d2f271 -- src extension right2cloud-module/src",
+      "nextProcedure": "Recheck active program evidence, then design synthetic ledger replay for historical owner boundaries. Exit 1 from git grep means no matching filename in scoped current source, not comprehensive behavior evidence.",
+      "evidence": [
+        "laboratory/agent-native/LAB.md",
+        "11.25.2026/RDATA_CONTINUITY_SPECIFICATION.md"
+      ],
+      "blocker": "No active shipping implementation identified. Production changes and live operations require a separately authorized task."
+    },
+    {
+      "id": "IX-NEXT-LOCAL",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-LOCAL-OWNERSHIP",
+      "nextProcedure": "Use VIII joint profile and IX adapter witnesses; qualify Chrome stop before ID in authorized physical lane.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-GOOGLE",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-GOOGLE-PUBLICATION",
+      "nextProcedure": "Join Google General Cloud adapter fence to CURRENT restart and one exact managed folder; preserve account lifetime report.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-PROVIDERS",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate basic-providers",
+      "nextProcedure": "Extend per-lane exact identity, restart, cancellation and bytes for Dropbox and OneDrive.",
+      "evidence": [
+        "laboratory/agent-native/CAMPAIGN-VIII.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-R2",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-R2-DIRECT",
+      "nextProcedure": "Separate direct PUT and Worker scoped effects. Reuse pinned bytes and readback; retain root issue.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-MIXED",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate VIII-SS-RETRY",
+      "nextProcedure": "Extend settled versus uncertain outputs across Local, Basic and R2 with planned mixed and missing-source variants.",
+      "evidence": [
+        "laboratory/agent-native/CAMPAIGN-VIII.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-LIFECYCLE",
+      "priority": 0,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current issues P0-toolbar",
+      "nextProcedure": "Continue separate toolbar P0 and appearance late writes. Use existing collector only in authorized profile.",
+      "evidence": [
+        "laboratory/agent-native/CURRENT-VERSION.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-NATIVE",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-NATIVE-AUTHORITY",
+      "nextProcedure": "Review desired generation and exact ancestor ACK by mode and gesture. Preserve physical observation boundary.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-MANIFEST",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-MANIFEST-SETTLEMENT",
+      "nextProcedure": "Inventory and reconcile both format contracts, draft/Undo conflicts and legacy data. Retain displaced preimage witness.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-UX",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-SHELF-LOCATORS",
+      "nextProcedure": "Verify surface, locator, assignment, view transitions and all sanctioned assets before owner judgment of Chuteys.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-EXPLORER",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current get enterExplorer --type api",
+      "nextProcedure": "Trace Explorer placement, picker/upload and file operation authority from UI owner to receipt/readback.",
+      "evidence": [
+        "laboratory/agent-native/REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-RESULTS",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-LOCAL-OWNERSHIP",
+      "nextProcedure": "Trace Queue/History/Downloads lifetime, dismissal, verified/unknown distinction and recovery across real owner stores.",
+      "evidence": [
+        "laboratory/agent-native/REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-TRUST",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current get recoverOperations --type api",
+      "nextProcedure": "Cross-check source registry, actual package tools, scoped sender, effects and per-method authority coverage.",
+      "evidence": [
+        "laboratory/agent-native/REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-LAB",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate python",
+      "nextProcedure": "Trace installed native scope and Recorder discovery limits; use typed existing instruments.",
+      "evidence": [
+        "laboratory/agent-native/REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-IDENTITY",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current reference --section Identity",
+      "nextProcedure": "Keep .21 identity pending IX research/compatibility closure; preserve exact disposable .22 receipts.",
+      "evidence": [
+        "laboratory/agent-native/CURRENT-VERSION.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    }
+  ]
+}

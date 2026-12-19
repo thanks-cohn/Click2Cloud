@@ -1,0 +1,16 @@
+{
+  checked_at: '2026-12-18 16:33:24.623418+00',
+  admissions: 0,
+  orders: 1
+}
+{
+  settled: true,
+  completed: 1,
+  ready: true,
+  sent: true,
+  tries: 1,
+  slots: 2,
+  buyer: true
+}
+PASS paid Stripe test session linked to order
+PASS settlement, provider acceptance and two active slots. Verify inbox and installed UI separately.

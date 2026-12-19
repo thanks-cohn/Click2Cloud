@@ -1,0 +1,164 @@
+{
+  "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+  "sourceRevision": "0f0fc845812c087297161a2af36927a06044edc2",
+  "extensionVersion": "3.35.11",
+  "remoteCloudflareWrites": 0,
+  "checks": [
+    {
+      "name": "native invocation and extension sender fences",
+      "state": "PASS"
+    },
+    {
+      "name": "Campaign 007 sustained controlled mixed transfer window",
+      "attempts": {
+        "upload": 1085
+      },
+      "benchmark": {
+        "activeTransferMs": 2694283,
+        "bytesPerSecond": 569604.9304,
+        "bytesWithinWindow": 1537933312,
+        "cutoffReached": true,
+        "distinctCompletionsAfterWindow": 0,
+        "filesPerMinute": 24.0889,
+        "filesWithinWindow": 1084,
+        "independentSha256WithinWindow": 1084,
+        "latencyMsP50": 1138,
+        "latencyMsP95": 9564,
+        "measuredMs": 2700000,
+        "measuredTransferPhaseMs": 2700190,
+        "metric": "independently verified upload/download pairs",
+        "mode": "round-trip",
+        "plannedFiles": 1400,
+        "preparationMs": 3025,
+        "result": "INCOMPLETE",
+        "windowBasis": "post-admission-transfer",
+        "windowSeconds": 2700
+      },
+      "environment": {
+        "architecture": "x86_64",
+        "commit": "0f0fc845812c087297161a2af36927a06044edc2",
+        "engineVersion": "3+1.1",
+        "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+        "extensionVersion": "3.35.11",
+        "platform": "Linux",
+        "platformRelease": "6.18.64",
+        "protocol": "1.0.0",
+        "python": "3.12.14",
+        "runnerVersion": "0.3.32.6",
+        "sdkVersion": "0.3.32.6",
+        "sourceDigest": "23fdb78307ff723263f7d0ad1108aac236e45f5cd4fa589da3ff6a07adaf7212"
+      },
+      "fixtureManifestSha256": "75d4b28049ca4f86d7f96c79caf6719c4137663c6666fb83f05c18b93d5c99b1",
+      "fixtureSeed": 7,
+      "localReopenedSha256": {
+        "bytes": 1537933312,
+        "files": 1084
+      },
+      "mismatchedPaths": [],
+      "mode": "round-trip",
+      "outcomes": {
+        "PASS": 1084,
+        "PENDING": 316
+      },
+      "plannedBytes": 1990553600,
+      "plannedFiles": 1400,
+      "policy": {
+        "audit": {
+          "operations": 104,
+          "providerRequests": 39,
+          "seconds": 300,
+          "trafficBytes": 13565952
+        },
+        "benchmarkSeconds": 3000,
+        "budget": {
+          "diskBytes": 8388608,
+          "files": 1402,
+          "operations": 2912,
+          "providerRequests": 370199,
+          "seconds": 3300,
+          "trafficBytes": 10050220032
+        },
+        "costMicros": 5000000,
+        "execution": "timed",
+        "inactivitySeconds": 120,
+        "requestSeconds": 30,
+        "transferSeconds": 300,
+        "uploadSeconds": 300,
+        "verificationSeconds": 300
+      },
+      "remoteReadSha256": {
+        "bytes": 1537933312,
+        "files": 1084
+      },
+      "resources": {
+        "end": {
+          "anonymousResidentBytes": 21430272,
+          "availablePhysicalBytes": 8751640576,
+          "freeDiskBytes": 968396800,
+          "peakWorkingSetBytes": 31506432,
+          "workingSetBytes": 26492928
+        },
+        "localDiskReserveBytes": 4194304,
+        "minimumObserved": {
+          "availablePhysicalBytes": 6363828224,
+          "freeDiskBytes": 968396800
+        },
+        "peakObserved": {
+          "anonymousResidentBytes": 21430272,
+          "peakWorkingSetBytes": 31506432,
+          "workingSetBytes": 26492928
+        },
+        "physicalAndCommitReserveBytes": 33554432,
+        "sampleCount": 297,
+        "sampleIntervalSeconds": 5,
+        "start": {
+          "anonymousResidentBytes": 14729216,
+          "availablePhysicalBytes": 9433767936,
+          "freeDiskBytes": 5038522368,
+          "peakWorkingSetBytes": 23388160,
+          "workingSetBytes": 19726336
+        }
+      },
+      "result": "PASS",
+      "schema": "redown.campaign-007-qualification/1",
+      "sizeDistribution": {
+        "0": 175,
+        "4096": 175,
+        "32768": 175,
+        "65536": 175,
+        "262144": 175,
+        "524288": 175,
+        "2097152": 175,
+        "8388608": 175
+      },
+      "terminationReason": "CAMPAIGN_TRANSFER_DEADLINE",
+      "uploadFinalSha256": {
+        "bytes": 1537933312,
+        "files": 1084
+      },
+      "usage": {
+        "audit": {
+          "operations": 9,
+          "providerRequests": 9,
+          "trafficBytes": 264638
+        },
+        "modeledCostMicros": 252518,
+        "session": {
+          "files": 1085,
+          "operations": 2178,
+          "providerRequests": 15185,
+          "trafficBytes": 7723485630
+        },
+        "transfer": {
+          "files": 1085,
+          "operations": 2169,
+          "providerRequests": 15176,
+          "trafficBytes": 7723220992
+        }
+      },
+      "window": "f0c981f5-f63b-4a73-857a-cecf9170cb84"
+    }
+  ],
+  "packageSourceDigest": "23fdb78307ff723263f7d0ad1108aac236e45f5cd4fa589da3ff6a07adaf7212",
+  "state": "PASS"
+}

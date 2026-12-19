@@ -124,3 +124,45 @@ test('Cloudflare failed replacement keeps verified credentials and logout fences
  assert.equal((await restarted.status()).state,'DISCONNECTED');
  assert.equal(f.local.click2cloudOAuth,undefined);
 });
+
+test('REDOWN-NOTICE-ISOLATION: Shelf attention attempts commit without waiting for badge or renderer acknowledgement', {timeout:3000},async t=>{
+ const {setTimeout:delay}=await import('node:timers/promises');
+ for(const fault of ['badge','renderer'])await t.test(fault,async()=>{
+  const slots={},events=[];
+  let release;
+  const pending=new Promise(resolve=>{release=resolve;});
+  const chrome={runtime:{sendMessage(message){
+   events.push(message.channel);
+   return fault==='renderer'?pending:Promise.resolve();
+  }},storage:{session:{async get(key){return {[key]:slots[key]};},async set(values){Object.assign(slots,values);}}}};
+  const shelf=createShelfAttention({chrome,preference:()=>false,notify(){
+   events.push('badge');
+   return fault==='badge'?pending:Promise.resolve();
+  }});
+  const attempt=shelf.attend('cloudflare',undefined,{code:'CHOOSE_DESTINATION'});
+  try{
+   const result=await Promise.race([attempt,delay(250,'waiting-for-optional-recipient',{ref:false})]);
+   assert.deepEqual(result,{state:'badge-only',code:'AUTO_ATTENTION_DISABLED'},fault);
+   assert.equal(slots.shelfAttention.code,'CHOOSE_DESTINATION');
+   assert.deepEqual(slots.shelfAttention.opening,result);
+   assert.deepEqual(events,['badge','shelf-attention']);
+  }finally{release();await attempt;}
+ });
+});
+
+test('REDOWN-NOTICE-ISOLATION: verified OAuth completion is independent of the connected presentation hook',{timeout:3000},async()=>{
+ const {setTimeout:delay}=await import('node:timers/promises');
+ const f=fixture(async url=>url.endsWith('/oauth2/token')?token():Response.json({success:true,result:[{id:'a'}]}));
+ let release;
+ const held=new Promise(resolve=>{release=resolve;});
+ let observed=0;
+ const oauth=createCloudflareOAuth({chrome:f.chrome,fetch:f.fetch,onConnected(){observed++;return held;}});
+ const connection=oauth.connect();
+ try{
+  const result=await Promise.race([connection,delay(500,{state:'waiting'},{ref:false})]);
+  assert.equal(result.state,'CONNECTED');
+  assert.equal(observed,1);
+  assert.deepEqual((await oauth.authority()).accounts.map(account=>account.id),['a']);
+  assert.equal(f.calls.filter(call=>call.u.endsWith('/oauth2/token')).length,1);
+ }finally{release();await connection;}
+});

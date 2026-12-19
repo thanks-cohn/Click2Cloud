@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
 import {appendFileSync,openAsBlob} from 'node:fs';
-import {cp,mkdir,mkdtemp,open,readFile,rm,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,open,readFile,readdir,rm,statfs,writeFile} from 'node:fs/promises';
 import {createConnection} from 'node:net';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -40,6 +40,8 @@ const report={evidenceClass:'python-native-loopback-workerd-r2-fixture',sourceRe
 const evidence=join(temp,'fixture-summary.json');
 const faults=process.env.REDOWN_RELIABILITY_FAULTS==='1';
 const ownerCount=Number(process.env.REDOWN_OWNER_FIXTURE_FILES??0);
+const sustained007=process.argv[2]==='--campaign-007-sustained';
+const campaign007=process.argv[2]==='--campaign-007'||sustained007;
 const children=new Set();
 let worker,lab,executeFault=null,r2Puts=0,workerWrites=0,providerReads=0,current,history;
 let stageFaults=0,publicationFaults=0,readFaults=0;
@@ -49,17 +51,20 @@ await mkdir(stateRoot,{mode:0o700});
 await mkdir(spoolRoot);
 
 function receipt(name,data={}){report.checks.push({name,state:'PASS',...data});}
-function pythonCommand(module,argv,stdio='pipe') {
- const setup='import runpy,sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__")';
- const child=spawn(python,[...pythonArguments,'-c',setup,pythonRoot,module,...argv],
+function pythonProcess(args,role,stdio='pipe') {
+ const child=spawn(python,[...pythonArguments,...args],
   {env:childEnv,cwd:temp,stdio,windowsHide:true});
  const registry=process.env.REDOWN_FIXTURE_PROFILE_REGISTRY;
  if(registry&&child.pid)try{
-  appendFileSync(registry,JSON.stringify({pid:child.pid,role:module.endsWith('.native_host')?'python-native-host':'python-cli'})+'\n');
+  appendFileSync(registry,JSON.stringify({pid:child.pid,role})+'\n');
  }catch{report.resourceRoleRegistrationFailures=(report.resourceRoleRegistrationFailures??0)+1;}
  children.add(child);
  child.once('close',()=>children.delete(child));
  return child;
+}
+function pythonCommand(module,argv,stdio='pipe') {
+ const setup='import runpy,sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__")';
+ return pythonProcess(['-c',setup,pythonRoot,module,...argv],module.endsWith('.native_host')?'python-native-host':'python-cli',stdio);
 }
 function childResult(child) {
  return new Promise((resolve,reject)=>{
@@ -266,7 +271,10 @@ try{
  });
  const revision=(await childResult(spawn('git',['rev-parse','HEAD'],{cwd:repository}))).stdout.trim();
  report.sourceRevision=revision;
- lab=createPythonLab({runtime,storage,build:{...BUILD_INFO,revision,labEvidenceClass:report.evidenceClass},
+ const packageInfo=(await import(pathToFileURL(resolve('dist/click2cloud/src/build-info.mjs'))).catch(()=>null))?.BUILD_INFO;
+ const built=packageInfo?.revision===revision?packageInfo:BUILD_INFO;
+ if(built.sourceDigest)report.packageSourceDigest=built.sourceDigest;
+ lab=createPythonLab({runtime,storage,build:{...built,revision,labEvidenceClass:report.evidenceClass},
   permission:async()=>true,opfsCapability:()=>true,
   authority:oauth.authority,buckets:async()=>({buckets:[{name:bucketName}],cursor:''}),
   checkBucket:async()=>true,workerPrefix:async()=>plan.prefixScope,checkUpload:service.checkDestination,
@@ -275,7 +283,64 @@ try{
    http:{boundedFetch:fetch,request(path,options){beforeRequest();return oauth.request(path,{...options,expectedSession});}}}),
   spoolDirectory:async()=>opfs()
  });
- if(ownerCount){
+ if(campaign007){
+  const wrapper=join(repository,'laboratory','campaign-007-transfer.py');
+  const corpus=join(temp,'campaign-007-corpus'),manifest=join(corpus,'manifest.json');
+  const call=async(args,expected=0)=>{
+   const response=await childResult(pythonProcess(['-B',wrapper,...args],'python-cli'));
+   assert.equal(response.code,expected,response.stdout+'\n'+response.stderr);
+   return response.stdout;
+  };
+  if(sustained007){
+   // The 1,400-file corpus, emulator objects and retained copies can each
+   // reach 2 GB. Leave at least 512 MiB for other local files and journaling.
+   const disk=await statfs(temp);
+   assert(disk.bavail*disk.bsize>=6_600_000_000,'Sustained fixture needs 6.6 GB of free disk');
+  }
+  await call(['prepare',corpus,...(sustained007?['--files','1400']:[])]);
+  const fixture=JSON.parse(await readFile(manifest,'utf8'));
+  const select=async(mode,extra={})=>{
+   const session=await bind(mode,null,{ceilings:campaignDefaults,minutes:sustained007?75:15,...extra});
+   await cli(['pair','--code',session.pairCode]);
+  };
+  async function qualify(mode){
+   const value=JSON.parse(await call(['run',mode,'--manifest',manifest,'--output','c007-'+mode,
+    '--live','--approve-cost-usd','0.20']));
+   const result=JSON.parse(await readFile(value.qualification,'utf8'));
+   const expected={files:fixture.files.length,bytes:fixture.bytes};
+   assert.equal(result.result,'PASS');
+   assert.equal(result.benchmark.windowBasis,'post-admission-transfer');
+   assert.deepEqual(result.remoteReadSha256,expected);
+   if(mode!=='download')assert.deepEqual(result.uploadFinalSha256,expected);
+   if(mode!=='upload')assert.deepEqual(result.localReopenedSha256,expected);
+   return result;
+  }
+  await select('read-write');
+  if(sustained007){
+   const response=await childResult(pythonProcess(['-B',wrapper,'run','round-trip','--manifest',manifest,
+    '--output','c007-sustained','--profile','sustained','--live','--approve-cost-usd','5'],'python-cli'));
+   const value=JSON.parse(response.stdout);
+   if(!value.qualification)throw Error(response.stdout+'\n'+response.stderr);
+   const result=JSON.parse(await readFile(value.qualification,'utf8'));
+   report.checks.push({name:'Campaign 007 sustained controlled mixed transfer window',...result});
+   report.state=result.result;
+   if(report.state!=='PASS')process.exitCode=2;
+  }else{
+   receipt('Campaign 007 upload-only smoke with independent final object SHA-256',await qualify('upload'));
+   await lab.ui('end');
+   await select('read-write');
+   receipt('Campaign 007 round-trip smoke with independent remote and reopened local SHA-256',await qualify('round-trip'));
+   await lab.ui('end');
+   const prefix='other/campaign-007-read-only/';
+   for(const {path} of fixture.files)await bucket.put(prefix+path,await readFile(join(corpus,'input',path)));
+   const priorPuts=r2Puts,priorWrites=workerWrites;
+   await select('read-only',{readSelection:{prefix,maxReadAttempts:fixture.files.length+2},ceilings:{...campaignDefaults,files:0}});
+   const result=await qualify('download');
+   assert.equal(r2Puts,priorPuts);assert.equal(workerWrites,priorWrites);
+   receipt('Campaign 007 download-only smoke with pre-existing corpus and zero transfer writes',{...result,transferWrites:0});
+   report.state='PASS';
+  }
+ }else if(ownerCount){
   assert(Number.isSafeInteger(ownerCount)&&ownerCount>0);
   const initial=await bind('read-write',null,{ceilings:campaignDefaults,minutes:75});
   await cli(['pair','--code',initial.pairCode]);
@@ -466,25 +531,36 @@ try{
     {matched:ownerCount,additionalPublicationWrites:0});
    await lab.ui('end');
    const preexisting='other/read-only-fixture/';
-   await Promise.all([
-    bucket.put(preexisting+'nested/two.txt','two'),
-    bucket.put(preexisting+'one.txt','one'),
-    bucket.put(preexisting+'empty.bin','')
-   ]);
-   const selected=await bind('read-only',null,{readSelection:{prefix:preexisting,maxReadAttempts:5},
+   const originals=new Map([['empty.bin',''],['nested/two.txt','two'],['one.txt','one'],
+    ['nested/Report.txt','original case'],['nested/report.txt','case-distinct file'],['nested/report (1).txt','existing numeric suffix']]);
+   await Promise.all([...originals].map(([path,content])=>bucket.put(preexisting+path,content)));
+   const selected=await bind('read-only',null,{readSelection:{prefix:preexisting,maxReadAttempts:originals.size+2},
     ceilings:{...campaignDefaults,files:0},minutes:75});
    await cli(['pair','--code',selected.pairCode]);
    const priorPuts=r2Puts,priorWrites=workerWrites;
-   const downloadOnly=await cli(['download-selection','--output','preexisting','--expect-files','3','--retain-downloads',
+   const downloadOnly=await cli(['download-selection','--output','preexisting','--expect-files',String(originals.size),'--retain-downloads',
     '--inventory-requests','10','--inventory-traffic-bytes','65536','--execution-seconds','120','--live','--approve-cost-usd','1']);
    assert.equal(downloadOnly.target.prefix,preexisting);
-   assert.equal(downloadOnly.downloadStatesInWindow.PASS,3);
-   assert.equal(downloadOnly.usage.readAttempts,3);
+   assert.equal(downloadOnly.downloadStatesInWindow.PASS,originals.size);
+   assert.equal(downloadOnly.usage.readAttempts,originals.size);
    assert.equal(downloadOnly.benchmark.independentSha256WithinWindow,0);
-   assert.equal((await cli(['check-downloads','--run',downloadOnly.receiptBundle])).checkedFiles,3);
+   assert.equal((await cli(['check-downloads','--run',downloadOnly.receiptBundle])).checkedFiles,originals.size);
+   // Compare the reopened disk directly with the known pre-existing fixture,
+   // independently of hashes and paths supplied by the transfer receipt.
+   const retained=join(downloadOnly.receiptBundle,'retained-downloads','owner','1','transfer');
+   const paths=(await readdir(retained,{recursive:true,withFileTypes:true})).filter(entry=>entry.isFile());
+   assert.equal(paths.length,originals.size);
+   const independent=[];
+   for(const [path,content] of originals){
+    const localPath=path==='nested/report.txt'?'nested/report (2).txt':path;
+    const bytes=await readFile(join(retained,localPath));
+    assert.equal(bytes.length,Buffer.byteLength(content));
+    assert.equal(sha(bytes),sha(content));
+    independent.push({path,localPath,size:bytes.length,sha256:sha(bytes)});
+   }
    assert.equal(r2Puts,priorPuts);assert.equal(workerWrites,priorWrites);
    receipt('A separate read-only selection freezes existing remote keys and verifies reopened local files',
-    {matched:3,independentSourceHash:false,reopenedDiskHashes:3,additionalPublicationWrites:0});
+    {matched:originals.size,independentFixtureFiles:independent,reopenedDiskHashes:originals.size,additionalPublicationWrites:0});
   }
   report.state='PASS';
  }else{

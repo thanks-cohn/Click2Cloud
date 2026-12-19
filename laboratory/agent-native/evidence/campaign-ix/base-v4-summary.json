@@ -1,0 +1,616 @@
+{
+  "schemaVersion": 1,
+  "auditedCheckpoint": "cbd682d5faf2c9defc79332af208aa8efb0e995d",
+  "deltaAlgorithm": "Standing NUL-safe net diff with rename/copy detection, paths/modes/blobs, zero-context exact hunk spans and per-family classifications.",
+  "archive": {
+    "path": "base-v4-ratchet.json.gz",
+    "bytes": 268272,
+    "sha256": "01212aa4443cf50daea8114e81055dbf394fb8045af5ee6d16934366ca2d437b",
+    "compression": "gzip JSON",
+    "entries": "rows.<comparison-name>; file, blob, mode and hunk IDs by path"
+  },
+  "summaries": {
+    "baseToAuditedCheckpoint": {
+      "after": "cbd682d5faf2c9defc79332af208aa8efb0e995d",
+      "before": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "familyLinkedPaths": 896,
+      "hunkClasses": {
+        "derived-output": 990,
+        "unresolved-mechanism": 101,
+        "unreviewed-nonshipping": 294
+      },
+      "hunks": 1385,
+      "inventorySha256": "0bdc6d72dc39da69ff3e8fab0c06dc4bd6312924b819082428ed8b172017d1b0",
+      "pathClasses": {
+        "binary-or-opaque": 217,
+        "derived-output": 460,
+        "unresolved-mechanism": 39,
+        "unreviewed-nonshipping": 180
+      },
+      "paths": 896,
+      "statuses": {
+        "A": 827,
+        "C": 19,
+        "M": 50
+      },
+      "trees": [
+        "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+        "51594cdd7634e269ed25c6268db0af2d763cb1af"
+      ]
+    },
+    "baseToGoldenEngineering": {
+      "after": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "before": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "familyLinkedPaths": 822,
+      "hunkClasses": {
+        "derived-output": 912,
+        "unresolved-mechanism": 101,
+        "unreviewed-nonshipping": 242
+      },
+      "hunks": 1255,
+      "inventorySha256": "457d6277b17f055909febc63f4e3fde82d4c9dfd4fdd16794073e0c086984ab3",
+      "pathClasses": {
+        "binary-or-opaque": 205,
+        "derived-output": 429,
+        "unresolved-mechanism": 39,
+        "unreviewed-nonshipping": 149
+      },
+      "paths": 822,
+      "statuses": {
+        "A": 756,
+        "C": 17,
+        "M": 49
+      },
+      "trees": [
+        "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+        "07b5904f8503594512fce8f777e4c5f6c6df58d1"
+      ]
+    },
+    "baseToGoldenUX": {
+      "after": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "before": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "familyLinkedPaths": 151,
+      "hunkClasses": {
+        "derived-output": 78,
+        "unresolved-mechanism": 100,
+        "unreviewed-nonshipping": 106
+      },
+      "hunks": 284,
+      "inventorySha256": "7693b2c7792f7aaab48d8d6b5e9c419a8f119917510f06f24f6d4ea51bd29403",
+      "pathClasses": {
+        "binary-or-opaque": 31,
+        "derived-output": 28,
+        "unresolved-mechanism": 38,
+        "unreviewed-nonshipping": 54
+      },
+      "paths": 151,
+      "statuses": {
+        "A": 100,
+        "C": 4,
+        "M": 47
+      },
+      "trees": [
+        "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+        "31436d15b58ffebc926b86bbed78f13c46f37458"
+      ]
+    },
+    "baseToIncoming": {
+      "after": "279df7bc001c2427b6d6b9ecf09f997562bf276c",
+      "before": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "familyLinkedPaths": 864,
+      "hunkClasses": {
+        "derived-output": 977,
+        "unresolved-mechanism": 101,
+        "unreviewed-nonshipping": 273
+      },
+      "hunks": 1351,
+      "inventorySha256": "c2e69cf1c39722ca23b801e5579711fae73922fdef9beb82d3e2a3bc4f7788b2",
+      "pathClasses": {
+        "binary-or-opaque": 214,
+        "derived-output": 447,
+        "unresolved-mechanism": 39,
+        "unreviewed-nonshipping": 164
+      },
+      "paths": 864,
+      "statuses": {
+        "A": 795,
+        "C": 19,
+        "M": 50
+      },
+      "trees": [
+        "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+        "04f55ab5e24dd3f0b6e2040a6fc26f7bb313754a"
+      ]
+    },
+    "baseToRejected": {
+      "after": "1ba5066c28a98105995fab4bf67f164852eae62a",
+      "before": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "familyLinkedPaths": 45,
+      "hunkClasses": {
+        "derived-output": 76,
+        "unresolved-mechanism": 278,
+        "unreviewed-nonshipping": 54
+      },
+      "hunks": 408,
+      "inventorySha256": "468a85b9a1762ddb68df8a4cc3ecb93a5d580b31f3ae1e117c2c3159e1ba505d",
+      "pathClasses": {
+        "derived-output": 20,
+        "unresolved-mechanism": 51,
+        "unreviewed-nonshipping": 12
+      },
+      "paths": 83,
+      "statuses": {
+        "A": 16,
+        "C": 9,
+        "M": 58
+      },
+      "trees": [
+        "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+        "18917f2d4f12a32bfb73a1a733582a2464838a85"
+      ]
+    },
+    "incomingToAuditedCheckpoint": {
+      "after": "cbd682d5faf2c9defc79332af208aa8efb0e995d",
+      "before": "279df7bc001c2427b6d6b9ecf09f997562bf276c",
+      "familyLinkedPaths": 46,
+      "hunkClasses": {
+        "derived-output": 14,
+        "unreviewed-nonshipping": 54
+      },
+      "hunks": 68,
+      "inventorySha256": "02284369413d27e0bba1bb33cece773e1be4ba3a5f3202eef34662ea979fb0ff",
+      "pathClasses": {
+        "binary-or-opaque": 3,
+        "derived-output": 14,
+        "unreviewed-nonshipping": 29
+      },
+      "paths": 46,
+      "statuses": {
+        "A": 31,
+        "C": 1,
+        "M": 14
+      },
+      "trees": [
+        "04f55ab5e24dd3f0b6e2040a6fc26f7bb313754a",
+        "51594cdd7634e269ed25c6268db0af2d763cb1af"
+      ]
+    }
+  },
+  "changedHunkAttachments": [
+    {
+      "path": "AGENTS.md",
+      "hunks": [
+        "hunk:6c95e3a16ac72342e4a2a0"
+      ],
+      "dispositionIds": [
+        "IX-AUTHORITY"
+      ]
+    },
+    {
+      "path": "README.md",
+      "hunks": [
+        "hunk:3410e7cacd80727d330b4b"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "RELEASE-REGISTER.md",
+      "hunks": [
+        "hunk:5b52e21ed72d33c1f34592",
+        "hunk:cdf117baf61cc566b3618a"
+      ],
+      "dispositionIds": [
+        "IX-AUTHORITY"
+      ]
+    },
+    {
+      "path": "laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md",
+      "hunks": [
+        "hunk:1b907a64e98d283894fa6b"
+      ],
+      "dispositionIds": [
+        "IX-AUTHORITY"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/CURRENT-VERSION.md",
+      "hunks": [
+        "hunk:a882274a6b57905e8b6328"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/DOCUMENTATION.md",
+      "hunks": [
+        "hunk:4f911098c3e82096908fca",
+        "hunk:8454ae7283f72db342eb9e",
+        "hunk:a3d7a4e51462e80e577946",
+        "hunk:9d5e7824990b532823b718",
+        "hunk:40f9c2319d448c73a15b2a",
+        "hunk:46c78f6040ad84ab964478",
+        "hunk:880eb2d011a792e32340b7"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "hunks": [
+        "hunk:ccafc7a3b4beda0907efe1"
+      ],
+      "dispositionIds": [
+        "IX-EXTRACTION"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/Script_belongs_here.index.json",
+      "hunks": [
+        "hunk:c690a3d88c39360d29c962"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign2/refresh.py",
+      "hunks": [
+        "hunk:101ed33397e8919db4d464"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign5/semantic-review.json",
+      "hunks": [
+        "hunk:d58f1b865b37b05f42789d"
+      ],
+      "dispositionIds": [
+        "IX-EXTRACTION"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/conservation.py",
+      "hunks": [
+        "hunk:35bbfe747151e87ef33dbd",
+        "hunk:c62560b1fb5861809e4e57",
+        "hunk:63f170a56410779e0c5861",
+        "hunk:cf4ce7bb9fbff57c7697e0"
+      ],
+      "dispositionIds": [
+        "IX-CONSERVE"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/ASSESSMENT.md",
+      "hunks": [
+        "hunk:5cd8ad636decfb810b2dbb"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/admission.json",
+      "hunks": [
+        "hunk:6ac25d9244b60cb73bbc74"
+      ],
+      "dispositionIds": [
+        "IX-CONSERVE"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/assessment-questions.json",
+      "hunks": [
+        "hunk:844d7db281398f80715cc1"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/conservation.py",
+      "hunks": [
+        "hunk:c7e5606d21498462758499"
+      ],
+      "dispositionIds": [
+        "IX-CONSERVE"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/contracts.jsonl",
+      "hunks": [
+        "hunk:90c6e7b8c00daedd76bee6"
+      ],
+      "dispositionIds": [
+        "IX-EXTRACTION"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/fields.tsv",
+      "hunks": [
+        "hunk:219712deebaa5b2248d64e"
+      ],
+      "dispositionIds": [
+        "IX-EXTRACTION"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/knowledge.py",
+      "hunks": [
+        "hunk:a6292999e9b4129a2cf290"
+      ],
+      "dispositionIds": [
+        "IX-EXTRACTION"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/pins.py",
+      "hunks": [
+        "hunk:ca9c41115a698b8385d9d0"
+      ],
+      "dispositionIds": [
+        "IX-GOLDEN"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/probe.mjs",
+      "hunks": [
+        "hunk:44e888e1865776c2042d04"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/references.py",
+      "hunks": [
+        "hunk:2dd912ba6f65c52d2d9e70"
+      ],
+      "dispositionIds": [
+        "IX-GOLDEN"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/replay.py",
+      "hunks": [
+        "hunk:9df3f9705e37dba5e614b2"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/scope.tsv",
+      "hunks": [
+        "hunk:845552bd218f9e3413951a"
+      ],
+      "dispositionIds": [
+        "IX-EXTRACTION"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/vectors.json",
+      "hunks": [
+        "hunk:651377ccdab6090fcdbefd"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/continuation.json",
+      "hunks": [
+        "hunk:60281e9aa6f8fae4bbebf1"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/current_version.py",
+      "hunks": [
+        "hunk:f3ec9135f127a0f02d9c2d",
+        "hunk:c4c5e75c661723f9d931e5",
+        "hunk:edd3f06bd1cca3bdcaa605",
+        "hunk:6692ce24aed71a8b98b898",
+        "hunk:295058af9bfa8423d28da4"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/documentation-review.json",
+      "hunks": [
+        "hunk:a7150dbfcc6b28b95c83c4",
+        "hunk:de71a0aeedadb972839bb6",
+        "hunk:162b7c932a4c6eaeda03fe",
+        "hunk:5e79e45e89217b0876d0d9",
+        "hunk:34a3272a1f06da0c3dbc62",
+        "hunk:78dd58d57ef8b3df567c88",
+        "hunk:a8a64f606fa626048d9810",
+        "hunk:a753160b28c67ee531129c",
+        "hunk:48df014dcf71f952103ace"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/access-first.json",
+      "hunks": [
+        "hunk:66616f0c872c9e61bfeed5"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/access-pre-rebuild.json",
+      "hunks": [
+        "hunk:8604ac17fd29ec1cbb7cb3"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/access-trials.json",
+      "hunks": [
+        "hunk:4a46ca575a0ea0d6ba4da8"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/documentation.json.gz",
+      "hunks": [],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/golden-trees.json",
+      "hunks": [
+        "hunk:108e2d7626c6b59d88f08e"
+      ],
+      "dispositionIds": [
+        "IX-GOLDEN"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/incoming-manifest.json.gz",
+      "hunks": [],
+      "dispositionIds": [
+        "IX-CONSERVE"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/local-google-first.json",
+      "hunks": [
+        "hunk:12805197ff799ac8b914ca"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/local-google-first.jsonl",
+      "hunks": [
+        "hunk:62d78402fe260cf09ee171"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/output-manifest.json",
+      "hunks": [
+        "hunk:e9b9c4259c9ea193400d6e"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/qualification.json",
+      "hunks": [
+        "hunk:bb8f0a2123e97fca318311"
+      ],
+      "dispositionIds": [
+        "IX-GATES"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/runtime-and-baseline-logs.zip",
+      "hunks": [],
+      "dispositionIds": [
+        "IX-GATES"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/temporal-engineering.json",
+      "hunks": [
+        "hunk:74dfd37a392c4a62daec7d"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/temporal-engineering.jsonl",
+      "hunks": [
+        "hunk:69a24c685b41203334ddcd"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/temporal-ux.json",
+      "hunks": [
+        "hunk:3dd2267682a7db338555a1"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/temporal-ux.jsonl",
+      "hunks": [
+        "hunk:102de07849676070f1d1b9"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/vectors-first.json",
+      "hunks": [
+        "hunk:cc5f123e3161d95437525f"
+      ],
+      "dispositionIds": [
+        "IX-TEMPORAL"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/graft4_knowledge.py",
+      "hunks": [
+        "hunk:19d7b331dfeedb34ec5e49",
+        "hunk:2236e8be5f202fd2aecc71",
+        "hunk:6c521edbd01c9f428604d6",
+        "hunk:a0c4003c05f685539c7cdb"
+      ],
+      "dispositionIds": [
+        "IX-ACCESS"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/test_campaign9.py",
+      "hunks": [
+        "hunk:c3659ddc4b39686de03578"
+      ],
+      "dispositionIds": [
+        "IX-CONSERVE"
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/version-catalog.json",
+      "hunks": [
+        "hunk:19b1205b6d3e08eaebc1d7"
+      ],
+      "dispositionIds": [
+        "IX-AUTHORITY"
+      ]
+    }
+  ],
+  "status": "101 protected shipping hunks still carry unresolved-mechanism census status; scope classifications do not assert review completeness.",
+  "deliveryNote": "The later attestation commit adds final evidence and admission rows. Recompute against its exact Git revision with campaign9/references.py ratchet."
+}

@@ -9,12 +9,62 @@ export const feedbackSwitches = Object.freeze({
   toolbar:'Toolbar transmission',
   notifications:'Show success notifications',
 });
+export const noticeSwitches = Object.freeze({
+  notificationMaster:'Show notifications',
+  welcome:'Welcome',
+  firstCloud:'Your First Cloud',
+  screenshotCaptured:'Screenshot Captured',
+  storageFull:'Storage Full',
+  authorizeToSave:'Authorize to Save',
+  stillOpen:'Still Open',
+  connectionLost:'Oh, Cloud!',
+  welcomeHome:'Welcome Home!',
+});
+const defaultDebugPopups = true;
+
+export function notificationAllowed(preference, category, diagnosticFallback = false) {
+  const {confirmed,value} = preference??{};
+  return confirmed === true && value != null && typeof value === 'object' && value.notificationMaster !== false &&
+    (!category || value[category] !== false) &&
+    (category && !diagnosticFallback || value.debugPopups !== false);
+}
+
+// Stable presentation types. Null denotes a technical notice without a customer category.
+export const notificationTypes = Object.freeze({
+  'verified-save':'notifications',
+  'configuration-saved':'notifications',
+  'storage-full':'storageFull',
+  'welcome':'welcome',
+  'true-remote-welcome':'welcome',
+  'first-cloud':'firstCloud',
+  'screenshot-captured':'screenshotCaptured',
+  'authorize-to-save':'authorizeToSave',
+  'still-open':'stillOpen',
+  'connection-lost':'connectionLost',
+  'welcome-home':'welcomeHome',
+  'provider-hello':'welcomeHome',
+  'shelf-diagnostic':null,
+  'preparing-worker':null,
+  'initialization-paused':null,
+});
+
+/** @param {ReturnType<typeof createVisualFeedbackPreference>} preference
+ * @param {keyof typeof notificationTypes} type
+ */
+export function notificationEligible(preference, type) {
+  return Object.hasOwn(notificationTypes,type) && notificationAllowed(preference,notificationTypes[type]);
+}
+
 export const flightDurations = Object.freeze({slow:850,normal:475,fast:250});
 const colorModes = ['random','theme'];
 
 export function normalizeVisualFeedback(value) {
   const flags = Object.fromEntries(Object.keys(feedbackSwitches).map(key => [key,value?.[key] !== false]));
-  return Object.freeze({...flags,
+  const notices = Object.fromEntries(Object.keys(noticeSwitches).map(key => [key,value?.[key] !== false]));
+  const debugPopupChoice = value?.debugPopupChoice ?? (typeof value?.debugPopups === 'boolean' ? value.debugPopups : 'default');
+  return Object.freeze({...flags,...notices,
+    debugPopupChoice:typeof debugPopupChoice === 'boolean' ? debugPopupChoice : 'default',
+    debugPopups:typeof debugPopupChoice === 'boolean' ? debugPopupChoice : defaultDebugPopups,
     notificationsWhileOpen:value?.notificationsWhileOpen!==false,
     notificationHover:value?.notificationHover!==false,
     notificationStyle:value?.notificationStyle==='classic'?'classic':'cloud',
@@ -26,5 +76,6 @@ export function normalizeVisualFeedback(value) {
 }
 
 export function createVisualFeedbackPreference(storage) {
-  return createLocalPreference(storage,visualFeedbackKey,normalizeVisualFeedback);
+  return createLocalPreference(storage,visualFeedbackKey,normalizeVisualFeedback,({debugPopupChoice,debugPopups,...stored}) =>
+    debugPopupChoice === 'default' ? stored : {...stored,debugPopups});
 }

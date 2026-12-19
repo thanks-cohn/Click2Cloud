@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: Chrome acceptance is pending and native completion, interruption and cancellation update one owned record
+ok 1 - Chrome acceptance is pending and native completion, interruption and cancellation update one owned record
+  ---
+  duration_ms: 43.376061
+  type: 'test'
+  ...
+# Subtest: a worker restart before the download ID acknowledgment reconciles original ownership without another dispatch
+ok 2 - a worker restart before the download ID acknowledgment reconciles original ownership without another dispatch
+  ---
+  duration_ms: 5.104694
+  type: 'test'
+  ...
+# Subtest: A reused Chrome download ID cannot confirm a Local save without its ownership marker
+ok 3 - A reused Chrome download ID cannot confirm a Local save without its ownership marker
+  ---
+  duration_ms: 2.332635
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.93516

@@ -138,3 +138,225 @@ Isolated dependency-stubbed source harness: 5/5 grouped scenarios passed (long-l
 
 ### Experiment 19 — Owner promotion authorization (December 4, 2026)
 Owner initially saw Authorize to Save after reloading; then reconnected and reported working. Owner explicitly requested main promotion and a ready-to-install ZIP. Initial acceptance only; no timed endurance trace or full browser qualification. Preserve exact runtime 2b7b28c; previous main 393a429 is backed up and retained as a merge parent. Separate Welcome/First Cloud notification overlap remains open. See 1.0.8/OWNER-ALPHA-PROMOTION.md.
+
+## Graft-2 baseline audit • ffdd2ee0
+
+The [release ledger](../laboratory/LEDGER.md) records the source audit and baseline build. The [access map](../laboratory/GRAFT-2-ACCESS-MAP.json) identifies the existing presentation, History and protected operation owners before repair. Track the four gates using the [decision register](../laboratory/GRAFT-2-RELEASE-DECISIONS.md). Physical Windows and live-provider qualification remain open.
+
+### Graft-2 notification repair (N01–N06)
+
+One saved visual-feedback record now determines automatic popup admission and cleanup across Shelf, top-frame and OS surfaces. Debug inheritance stays unset across unrelated saves. Presentation has no authority over transfer outcomes or diagnostic recording. See the [release ledger](../laboratory/LEDGER.md) for the focused matrix and the baseline wording and Storage Full asset failures.
+
+### Graft-2 pagination repair (P01)
+
+The 83-result baseline had four pages in the store and a zero-opacity, noninteractive dock on screen. The original form now occupies normal layout in the existing footer beside Manage. The [release ledger](../laboratory/LEDGER.md) records the measured result and the managed Chromium restriction on installed verification.
+
+### Graft-2 History search repair (S01–S02)
+
+The same History store and both paging scans now use filename substrings plus an explicit optional `site:` filter. Invalid syntax is rejected before IndexedDB opens and appears as inline guidance in History. See the [release ledger](../laboratory/LEDGER.md) for the baseline 55 versus 28 filename-only result and the focused coverage.
+
+### Graft-2 History scroll and artwork repair (A01–A06)
+
+The baseline bottom-card jump matched native scroll clamping exactly and loaded a still PNG. Disclosures now correct only the observed layout shift, bounded by the space lost to one disclosure. Artwork uses the existing History observer and settle timeout with just black and provider motion. The [release ledger](../laboratory/LEDGER.md) records coordinates, asset inventory and lifecycle evidence.
+
+### Graft-2 second notification audit
+
+The captured screenshot baseline failure followed the owner's copy correction in `551bfe0d`. Independent tree and SHA-256 comparison showed the workings baseline was stale by 18 omitted paths and 16 changed hashes. The [release ledger](../laboratory/LEDGER.md) documents both causes, the page renderer verification, and the native setup notice's position after the durable retry decision.
+
+### Graft-2 verified handoff • 9a5337d3
+
+The [final qualification](../laboratory/LEDGER.md) records the exact build, 1,054 passing tests, visual before/after, nine-theme pagination, retained receipt and gallery behavior, and the matched Cloudflare notification comparison. Zero native create calls under either opt-out led to the same authorized recovery and byte-verified save as native display enabled. The historical playback and screenshot-URL browser fixture failures reproduced at the exact baseline. Managed Chromium blocked installed proof, and Windows resource and live-provider checks remain open.
+
+
+### N07 — installed update and existing-tab success notice delivery
+
+Owner reports closed-Shelf notice absent on existing website after extension reload, but present on new website. Stale/invalidated content script or protocol mismatch suspected, not confirmed. See release work order N07 for actual upgrade reproduction and required ON/OFF proof. Do not revert the preference owner or add unnecessary runtime machinery.
+
+
+### 1.0.9 — eliminate rediscovery waste
+
+Owner requires transparency, established terminology, reuse before boilerplate, reproducible STI measurements. See 1.0.9 work order, permanent vision, STI practice and research protocol. Documentation-only assignment checkpoint; no measured improvement or new runtime claimed.
+
+
+### STI-RULES — behavioral transparency and regression memory
+
+Require independently verified expected/source/observed rule tables, routing and precedence plus sibling collision/error/regression records with exact source, test, and historical patch references. Preserve previous failure triggers as regression evidence; no assumption a patch permanently removed a defect. See verified behavioral tables contract and 1.0.9 work order. Documentation only; findings/qualification pending.
+
+
+### STI-API and N08 — rule reachability and notification consistency
+
+Owner requires efficient rule-to-API lookup, reverified applicability, standardized existing notification contract including debug, and deterministic response to committed Settings changes. Investigate and correct confirmed N07/N08 failures without duplicate machinery or unnecessary overhead. See binding supplement; no runtime changes or new PASS claimed.
+
+
+### AUD-01–08 / N08 — keep notification signals isolated
+
+Owner confirms existing signals occur where and when intended. Settings must govern presentation only. Repair proven divergences using existing preferences and presenters, preserve actual Worker/transfer/receipt/recovery/diagnostic behavior. Prove paired ON/OFF operation equivalence and actual visibility; test inherited 650 ms offer versus delayed artwork separately from N07 old-tab symptom. Apply phased execution, fixed inventories, compact canonical reference, reproducible bounded STI scoring and explicit historical version allocation. No speculative runtime expansion or claimed fix in this documentation checkpoint.
+
+
+### N08 — owner scope correction: preserve existing notifications
+
+The owner explicitly rejects simplification/removal as an N08 objective. Existing notifications, visual identity and necessary presentation complexity are approved; Settings must simply control whether they appear. Preserve machinery, triggers, routes, assets, animations, timing and styles. Repair only confirmed Settings-wiring or N07 delivery defects with the smallest justified change; broader refactoring needs separate approval. Prior simplification language is superseded. No runtime edits.
+
+
+### R01–R09 — final owner-approved preservation, version first and branch-only handoff
+
+Existing branded fallback must obey category/master rather than debug; keep genuine technical popup gating and entire approved visual experience. Do not build machinery for development reloads or expand Python access during audit. Discovery does not authorize reconstruction. Sync candidate version first, maintain exact historical identity with status qualifiers, freeze benchmark revision and incrementally revalidate. Push only assigned branch, no publication or historical workflow changes. Actual runtime repair and qualification pending.
+
+### V09 — version-first build
+
+Bumped only active product and manifest identity and its existing packaging assertions. Full details and exact checks live in [the laboratory ledger](../laboratory/LEDGER.md#109-phase-0--version-synchronization-v09). Product 1.0.9 / Chrome 3.35.9 remains Alpha 1, with unchanged protocol and Worker identity. Historical labels and workflows stayed intact.
+
+### N07/N08 — separate artwork fallback from diagnostic admission
+
+The existing console dispatcher treated the Classic asset selected after Cloud art failure as a diagnostic fallback. The reproduced failure disappeared when the existing claim recognized the Success category. Master, Success, sender, document and deadline checks still apply. The 650 ms offer can expire before two slow sequential artwork loads finish. The [notification audit](../1.0.9/NOTIFICATIONS.md) records both the controlled limitation and the blocked installed lifecycle check. We kept the existing timings and deferred any attribution to the owner’s observed reload case.
+
+### STI-RULES — current decisions and inherited conflict
+
+The behavioral audit links current rules to their source owner, actual interface and fixture. Downloads passed its existing 30/page assertions; the historical 40/page requirement remains an owner-policy conflict, independent of the repaired pager. Keep the source and historical evidence visible until an owner decision changes the requirement.
+
+### STI-API — follow the path that actually owns the bytes
+
+The trusted registry, browser transfer ports, Basic provider messages and native Python session are distinct contracts. A fresh [transfer crosswalk](../1.0.9/TRANSFERS.md) traces the existing owners and their evidence. Pre-existing download-only was verified with fixed expected paths and hashes independently of publication. The only verification code change adds those assertions to the existing native loopback fixture.
+
+### STI-VERSION — hold original labels and chronological order together
+
+Exact Git commits, parent edges and scoped contract observations now sit behind the [provenance reference](../1.0.9/PROVENANCE.md). The normalized timeline includes verified parallel history and retains distinct labels for experimental work, verified integration and publication. The first source-backed order preserves unknown semantic history rather than imputing it from a release number.
+
+### STI research — accuracy and retrieval cost are different outcomes
+
+The [matched retrieval trial](../1.0.9/sti/README.md) found more complete traces with the new index in this executor. It also retrieved more bytes and false leads. Preserve both observations, the two remaining indexed task misses and the measured incremental review cost. The deterministic demonstration leaves independent-agent evaluation open.
+
+### V09 follow-up — generated reliability contract fixture
+
+The full qualification caught a stale build identity in the existing ratchet artifact. Synchronizing that field with the packaged candidate keeps the active owner invariant test aligned with the same source-derived contract. The runtime and benchmark source pin stay valid.
+
+### 1.0.9 candidate qualification
+
+The full and focused suites passed on serial reruns. Controlled notification, independent transfer, History and right-click readiness evidence, plus the inherited release-browser timeout and installed Chrome blocker, are linked from [qualification](../1.0.9/QUALIFICATION.md). The final exact build is a branch candidate awaiting physical Chrome and live-provider acceptance.
+
+### Agent-native campaign 001 — Phase 0
+
+The previous trace census captures named lexical declarations but leaves dynamic edges and most direct invocations unresolved. Freeze its denominators and retain its observed failures. Campaign writes are confined to engineering records and verification tooling. Study `deadeed78990e575a176eb30af06b02936d2f271` from staging `131973f`; build in a disposable worktree because the builder recursively copies source roots and regenerates `dist`. See [scope and checks](../laboratory/agent-native/CAMPAIGN-001.md).
+
+### Agent-native campaign 001 — addendum observations
+
+The frame probe initially failed on a hidden overflow-menu item and retained that attempt. Fixed the harness and measured distinct Settings effects before mount and after rapid re-entry. These do not identify the cause of the owner's Providers → Screenshots report. The screenshot runner distinguishes matched cards, native capture invocations and verified output bytes. A common destination with dedup off published two outputs from one fixture capture. See the [commands, raw results and future gates](../laboratory/agent-native/OWNER-ADDENDUM.md).
+
+### Agent-native campaign 001 — retrieval and route evidence
+
+Broad lexical search did not reliably distinguish an API method from its Python availability or a journey locator from actual executed proof. The offline query returns typed results with runtime and knowledge identities. The new API probe initially omitted response authorization from its expected path, then checked all three stages and passed 13 cases across eight methods. No transport or installed parity follows from the direct fixture. [Access guide](../laboratory/agent-native/ACCESS.md)
+
+### Agent-native campaign 001 — measurement and closeout
+
+Exact aliases retrieved both historically missed fixed-cue tasks. The raw comparisons record revision and limits. Fixture success still leaves installed N07, the reported Screenshots flash, the future invitation and physical/live gates open. The readiness evaluator retains first failures and distinguishes qualified artifacts, owner authorization and launch. [Evidence and next steps](../laboratory/agent-native/CAMPAIGN-001.md)
+
+### Agent-native campaign 002
+
+The earlier index located screenshot code but could not answer which dependency was reached through the command, storage key or delivery callback. The reviewed [topology and proof](../laboratory/agent-native/CAMPAIGN-002.md) derive both directions once, disclose uncovered paths and reject stale claim inputs. The matched benchmark favors exact Git search for already-known strings. Keep the structured lookup for explicit dependency and verification context. The unmodified History artwork test failed before the intended middle disclosure observation. A measured pre-pointer scroll and an assertion-preserving pointer control explain the harness discrepancy in this environment. Native closed-Shelf delivery, the separately reproduced Settings re-entry race and owner acceptance remain open.
+
+### Agent-native campaign 003 — proof foundation
+
+The same screenshot oracle used to pass a claim edited to expect two captures even though every observed attempt captured once. The expected fields now come from the claim being evaluated. A UUID issued by the existing runner binds the observation to a fresh attempt. [Both controls and the execution record](../laboratory/agent-native/CAMPAIGN-003.md) preserve the defect and its correction without changing product code.
+
+### Agent-native campaign 003 — CURRENT and authorization
+
+A configuration commit can be durable while native application is partial. The direct controlled comparison captures the stored revision, journal and independent transaction digest. The same established-loss fixture demonstrates that configuration and login status take different paths, avoiding another setup/eviction operation for the dispatcher study. [CURRENT and authorization evidence](../laboratory/agent-native/CAMPAIGN-003.md#current-and-authorization)
+
+### Agent-native campaign 003 — native, manifest and receipt slices
+
+The cold-worker path compares retained native acknowledgement and obtains current Chrome callbacks. The manifest fixture records the exact indexed destination and the synthetic callback. The receipt fixture separates first verified accounting from presentation failure. [Campaign evidence and native gates](../laboratory/agent-native/CAMPAIGN-003.md#worker-lifecycle-and-native-saves)
+
+### Agent-native campaign 003 — measured handoff
+
+The broader graph made CURRENT and native callback dependencies retrievable, with additional witness-file reads and output bytes. Exact fixed-cue Git search was cheaper and often more complete. The fresh-agent fixture showed which paths transferred and where alternate receipt semantics mattered. Retain the fixed-cue misses, installed blocker and physical/live gaps. [Measured costs and preservation](../laboratory/agent-native/CAMPAIGN-003.md#coverage-and-computational-yield)
+
+## Campaign 005 baseline
+
+Campaign 005 pins graft-3 `6107d8e55616c37c2c842c9dc07ffff0812cddba` on isolated `codex/redown-campaign-005`. Build and protected-input checks matched the synchronized and request revisions. The historical source and installed-browser evidence retain their original revisions. [Evidence and plan](../laboratory/agent-native/CAMPAIGN-005.md)
+
+### Graft-3 census and verification gap
+
+The existing historical query uses a different runtime. Campaign 005 adds a graft-3 view with explicit stale rejection, source locators, typed relationships and separate unresolved counts. The baseline full and focused suites both failed the pre-existing historical workings coverage comparison at `tests/workings.test.mjs:11`; retain the unchanged regression check and require a separate reconciliation of that fixture.
+
+### Graft-3 operational access
+
+The reviewed route crosswalk preserves Basic and Local programmatic gaps without expanding trusted scope. Installed Chromium reports `UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR`. Existing controlled HTTP browser fixtures timed out during Shelf startup or settings navigation, before screenshot URL or artwork assertions. Preserve first attempts and separate component results. [Reference](../laboratory/agent-native/REFERENCE.md)
+
+### Screenshot operation admission after delayed presentation
+
+On graft-3 the runner awaits its notification callback in `src/screenshot/capture.mjs:47` and releases the active slot in `finally` at line 240. The controlled probe independently reopened both completed output files and found a third capture blocked with `SCREENSHOT_BUSY` until the first two callbacks settled. Installed transport reach and timing remain unknown. Any fix requires separate authorization and must preserve receipts, byte verification, native permissions and notification behavior.
+
+### Distinct capture delivery records
+
+The Local receipt is a Downloads record and a verified Queue job with archive admission disabled. In a mixed capture, the Basic delivery gets its own verified Queue job and retained History row, and is the only output retained in the cloud CURRENT result. The controlled probe reopened both output files and read both stores after completion. [Accounting receipt](../laboratory/agent-native/evidence/campaign-005/screenshot-accounting.json)
+
+## Campaign 006 — issue #22 baseline
+
+Two terminal screenshot receipts and reopened PNGs coexist with two occupied operation slots while the mixed result callback awaits a runtime reply. The third valid screenshot returns `SCREENSHOT_BUSY`. Both capture and retry call the same finish path. Preserve persisted truth, Shelf inline and connection-refresh events, and the two-live-operation cap while moving presentation and reply waits out of slot ownership. See the [source and impact register](../laboratory/P0-NOTIFICATION-BOUNDARY-REGISTER.json) and [pinned failing receipt](../laboratory/agent-native/evidence/campaign-006/baseline-isolation.json).
+
+The repaired boundary is checkpoint, release, then result message and optional quota offer. The result channel is still required for inline Shelf status and screenshot connection refresh. Controlled regression coverage exercises actual background capture, retry and read-only reconcile with a held result acknowledgement and independently verified PNGs. The existing true contention fixture remains in the focused suite.
+
+Campaign 006 reproduced similar edges in Basic and Local Upload independently. Basic already had two verified stored attempts but refused a third with RESOURCE_BUSY. A verified Local Upload step and authorized receipt download stalled on a held optional success acknowledgement. Remove those waits while preserving attempt publication, the durable receipt reservation and eventual diagnostic presentation evidence.
+
+Campaign 006 presentation changes target six source witnesses recorded in the ledger before editing. The save presenter needs a bound across discovery, delivery and queueing. A failed asset must end its occurrence. The optional Welcome browser modal currently makes other Shelf controls inert. Existing saved switches govern those presentation routes and retain the required consent and result channel owners.
+
+Holding a badge refresh, Shelf acknowledgement or OAuth connected callback reproduced a completion stall in the controlled boundary tests. The repaired paths preserve the original browser-open and authorization decisions and their durable state, while the existing result signals no longer wait on presentation replies. The focused attention/auth suite passed 24 tests. Installed sign-out with a deliberately hung Shelf recipient remains open.
+
+The exact 1.0.10 shipping checkpoint passed package reconciliation and left the inherited workings inventory failure visible. Controlled Chromium confirms the former True Remote modal affected the input boundary and the repaired notice preserves focus and navigation. The installed test stopped at an observed client block. Comparable Node and Chromium measurements are retained with observer controls; process peaks and sample fluctuations do not establish physical qualification.
+
+The post-handoff invalid data guard closes two additional edges. A null save-notice input is rejected before Chrome calls. A malformed Welcome Home quote array suppresses that optional greeting and records Shelf failure without interrupting verified login handling. Normal Classic timing/appearance and the stored Settings checks passed on the final packaged source in controlled replay. Resource attribution and physical installed acceptance remain open.
+
+
+### 1.0.10 — Local screenshot informational notice (owner follow-up)
+
+Baseline `9b90756c582835376d1b0220335735a84194ec66`. Owner reported the red-accented “Check Downloads for the screenshot status.” Shelf notice looked ominous even while Chrome showed completed downloads. `extension/screenshot-page.mjs` uses gentler copy and classifies Local pending/unknown result feedback as informational; `extension/app.mjs` uses that presentation-only classifier. Existing pending-popup suppression, Settings admission, durable Local success, partial-result severity, genuine failures, remote messages, output bytes, receipts and capture state remain unchanged. `tests/screenshot.test.mjs` adds a focused severity/copy guard. Predicted risks: falsely implying success, hiding genuine failures, altering priority over success, changing remote notices. Mitigation: no success claim, preserve failed/partial/remote severity, no operational edits. Static source review only; test/build and installed rendering NOT RUN at this documentation checkpoint. Preserve Campaign 006 historical receipts; this is an owner-directed post-qualification presentation change requiring fresh verification.
+
+
+### 1.0.10 — First True Remote welcome takes precedence (owner follow-up)
+
+Baseline `1f4aeb8ab5c183bf16e235be6dd901410ab6a877`. Owner requires the first Cloudflare onboarding to display Welcome to True Remote without a simultaneous returning-user Welcome Home greeting; subsequent returning logins retain the existing random greetings. `extension/app.mjs` records first-use presentation within the existing explicit login intent and gates only `showWelcomeHome` using `returningTrueRemoteGreeting` in `extension/welcome-home-notification.mjs`. Reuses `trueRemoteWelcome:<accountId>`; no new durable store, settings, timer, authorization change or operational wait. Either event order is covered in the focused helper test in `tests/shelf-notifications.test.mjs`: login reply before first welcome, first welcome dismissed before reply, then later returning login. Predicted regressions: a stale login reply shows greeting, first-use marker failure produces an incorrect returning greeting, multiple-account ambiguity creates overlap, duplicate greetings, or a presentation fault delays login. Mitigation: retain existing intent fence and consume once; conservatively suppress greeting when onboarding state is unknown or any returned account has not completed/consumed onboarding; existing notification eligibility remains authoritative. This does not change onboarding, actual auth, initialization, storage or save behavior. Browser verification and test execution NOT RUN; physical regression acceptance remains open.
+
+
+### 1.0.10 owner follow-up — First Cloud shared footprint
+
+Baseline `3a2d4ce0c35d5ac71febf1fff3199db71f76c74a`. Changed extension/app.css only for production: reuse existing notice rectangle, compact small tutorial, hide it while overlapping live capture/attention or Success is visible without dismissing it. Retain original tutorial state, keycaps, close action, saved settings and operational machinery. Added six size/position checks and reversible occlusion assertions in scripts/test-graft-2-browser.mjs (actual capture and simulated Success host). Predicted risks: content clipping, overlap and lost tutorial state; verify narrow viewport and keyboard behavior. Tests/build/installed rendering NOT RUN. Historical campaign evidence unchanged.
+
+
+### 1.0.10 owner follow-up — Direct Explorer search icon
+
+Baseline `e79034160eb30f51d967e0606690c830d3b7cfbc`. Owner requests a compact magnifier between Refresh and More opening existing filename search without dependence on a shortcut. `extension/app.mjs` changes the existing opener to a labeled inline SVG; `extension/app.css` sizes it like navigation buttons; `extension/explorer-layout.mjs` exposes it when the field cannot fit, with More fallback when even the compact icon cannot fit. Reuses `focusSearch` and one search form; no new command, API, shortcut, permissions or automatic query. Wide inline field and existing shortcut behavior retained. Added direct-click/focus/no-query coverage to `scripts/test-filename-search-browser.mjs`. Predicted risks: compact width/overflow, focus return, search field ownership, nested icon target. Static review only; build, browser and physical rendering NOT RUN. Preserve historical Campaign 006 evidence.
+
+
+### 1.0.10 owner follow-up — suppress generic setup retry text
+
+Baseline `5da8f5b8b1f0b970e33ff53562d7071f57bfb837`. Owner screenshot reports Connected card alongside persistent generic Cloudflare retry setup text. Two presentation paths in extension/app.mjs emitted the same generic message from retrying state; suppress both while retaining explicit inactive-R2 and non-retrying results, separate setup approval/review/worker diagnostics and canonical background retries. Shared presentation predicate in extension/cloudflare-setup-view.mjs; focused test in tests/cloudflare-setup-ui.test.mjs. No auth, retry, Worker, destination, receipt or readiness mutation. Connected does not prove native save readiness. Predicted risk: hide useful transient retry details; preserve specific terminal/explicit-action feedback, independent diagnostics and review controls. Static inspection only; tests/build/physical rendering not executed. Campaign 007 frozen assignment remains unchanged; integrate this follow-up deliberately rather than silently move its baseline.
+
+
+### Campaign 007 incorporation — setup retry presentation
+
+Owner authorized incorporation of 1.0.10 correction `761746444393465a97e02afbdc4145c0d57fc2ce` before execution. Exact production/test contents transplanted; original baseline ancestry and 26 decisions retained. Fifth owner-directed regression gate added. Presentation only: hide generic retry text, preserve setup retry machinery, readiness, explicit actions, errors and diagnostics. No new runtime changes beyond the transplanted correction. Build/tests/physical rendering not executed; independent qualification required.
+
+## Campaign 007 — ReDown 1.0.11 Alpha 1
+
+The Click2Cloud campaign delivered candidate changes on its dedicated branch. The starting source is `d82902fe4e1ab608644efc1b4fc0b64d471f9d0a` and the exact shipping qualification source is `db93a10e30e644edaf75bcc1150b6115d3d0ffce`. The first version commit exposed one additional active version consumer in the full suite, the reliability ratchet map. Its derived version and the active workings fingerprints were brought up to date. Historical evidence remains pinned.
+
+The campaign reproduced an oversized R2 stream reaching the output sink before mismatch detection, and a compact search opener displacing Refresh. It fenced excess bytes at the shared stream boundary and gave Refresh priority. Shelf uploads now record the requested and allocated keys before the existing non-replacing Worker publication, with a truthful conflict if an external writer wins the final slot. The owner decisions and original transfer proof remain auditable in the [change register](../laboratory/CAMPAIGN_007_ACCESS.json) and [behavior record](../laboratory/CAMPAIGN_007_BEHAVIOR.md).
+
+The owner approved the local PDF.js renderer after a controlled safety and resource evaluation. The package keeps the worker and display module local. The file size ceiling reflects the observed full set of 18 range reads before the first render. The image size error precedence initially regressed in the shared helper and was restored. [PDF evidence](../laboratory/CAMPAIGN_007_PDF.md)
+
+The minute-35 handoff was late. The installed Chromium restriction blocked actual MV3 acceptance in this environment. Controlled native, Chromium and workerd evidence, remaining filesystem and PDF gates, matched resource observations and exact reproduction commands are linked in the [handoff](../laboratory/CODEX_CAMPAIGN_007_HANDOFF.md) and [runbook](../laboratory/CODEX_CAMPAIGN_007_RUNBOOK.md).
+
+## 1.0.12 G12-A10 — OneDrive screenshot reconnect presentation
+Owner selected ani-lab Variant 1. See [G12-A10](../laboratory/GRAFT_1.0.12.md#g12-a10--onedrive-disconnected-screenshot-reconnect-owner-approved-variant-1) for exact trigger, protected boundaries and open verification. Existing provider Connect handler is reused; no transfer/auth change. Source-only connector checkpoint, build and installed tests OPEN.
+
+## 1.0.12 G12-A11 — Google Drive screenshot reconnect presentation
+Owner approved Ani Lab v1. See [G12-A11](../laboratory/GRAFT_1.0.12.md#g12-a11--google-drive-disconnected-screenshot-reconnect-owner-approved-ani-lab-v1). Presentation only; existing provider action and notification boundaries preserved. Source-only checkpoint; build and installed acceptance OPEN.
+
+
+## G12-A18 — That's ALOT! verified upload job expression
+Owner approved the deployed AniLab upload expression, including the intentional joke for even one file. Use the current transparent AniLab wow.png blob 3fd16d022cbdde68eb1270564bb9d4bc92aad827 byte-for-byte. One optional notice per fully verified upload job, irrespective of count/bytes, never per file, never for failed, partial, canceled, paused, skipped-only or unconfirmed jobs. Existing local-upload-batch finish/offerNotice and durable at-most-once journal remain authoritative; existing saveNotice.savedBatch is the sole emitter and carries a presentation discriminator on the existing verified-save channel. Existing settings (master, success, while-open, size, position, hover), window targeting, deduplication, bounded admission, acknowledgement and cleanup remain in place. Both Shelf and page use the existing renderer and packaged artwork, with AniLab scenery, text, entrance, mascot hop and subtitle reveal; reduced motion respected. Ordinary saves, screenshots, provider logins, transfer logic and receipts unchanged. No new runtime listener, API, polling or dependency.
+Files: src/chrome/save-notice.mjs, extension/console-save-notice.js, extension/manifest.json, extension/icons/wow.png, tests/upload-expression-notification.test.mjs. Source anchors and donor blob checked; tests added, execution/build/Windows visual and resource verification OPEN. Verify one-file/many-file/folder upload, completion only, cancellation/partial/failure, no repeat on restore, ON/OFF and while-open, other notification types unchanged. No Main merge or publication.
+
+## ReDown 1.0.13 Alpha 1
+
+The camera has one setting owner. A provider card requests the already-authorized screenshot choice through the same `select-default` operation as the Screenshots page. The saved requested location remains distinct from the existing effective fallback. Explorer's completion notice moves the existing receipt control with the verified counts, and its close button only dismisses that presentation. See the checkpoint evidence and known limits in [new-13 engineering delta](../delta.md).

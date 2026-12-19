@@ -5,7 +5,7 @@ import {historyMediaObject,mediaPreviewLimit,savedMediaType} from '../src/explor
 import {hashBlob,incrementalSHA256} from '../src/recorder/archive-stream.mjs';
 import {createImageReader,isImage,readPreviewBytes} from '../src/explorer/image-preview.mjs';
 import {mountLoadingVisual} from '../src/explorer/loading-visual.mjs';
-import {unavailableImageArtwork} from './history-preview-unavailable.mjs';
+import {unavailableImageArtwork,createUnavailableSceneBudget} from './history-preview-unavailable.mjs';
 import {withHistoryDownload} from '../src/queue/zip.mjs';
 import {safeHistoryURL} from '../src/history/model.mjs';
 import {wireHistoryDestinationUrls} from './history-destination-urls.mjs';
@@ -66,14 +66,26 @@ const errorMessage = (error, fallback) => ({
   PREVIEW_PROVIDER_UNAVAILABLE:'The provider could not return this file. Check Remotes and try again.',
   LOCAL_DISK_EXHAUSTED:'Free local storage before downloading.'
 })[error.code ?? error.message] ?? (error.name==='AbortError'?'Cancelled.':fallback);
-const previewAccessDenied=new Set(['AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_ACCOUNT_CHANGED','AUTH_REVOKED',
-  'PROVIDER_AUTH_REVOKED','PROVIDER_PERMISSION','AUTH_SCOPE_REQUIRED','RECONNECT_REQUIRED','REAUTH_REQUIRED',
-  'SCOPE_UNAUTHORIZED','R2_BUCKET_ACCESS_DENIED','INSUFFICIENT_PERMISSION','WRONG_ACCOUNT']);
+const previewReconnect=new Set(['AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_REVOKED','PROVIDER_AUTH_REVOKED','RECONNECT_REQUIRED','REAUTH_REQUIRED']);
+export function historyPreviewReconnectLabel(provider,code){
+  return previewReconnect.has(code)&&Object.hasOwn(historyV2Providers,provider)
+    ? 'Log Back Into '+historyV2Providers[provider] : '';
+}
+const previewAccessGuidance=new Map([
+  ['AUTH_ACCOUNT_CHANGED','Switch to the saved account.'],
+  ['WRONG_ACCOUNT','Switch to the saved account.'],
+  ['AUTH_SCOPE_REQUIRED','File access permission required.'],
+  ['PROVIDER_PERMISSION','The saved account lacks access.'],
+  ['SCOPE_UNAUTHORIZED','The saved account lacks access.'],
+  ['R2_BUCKET_ACCESS_DENIED','The saved account lacks access.'],
+  ['INSUFFICIENT_PERMISSION','The saved account lacks access.'],
+]);
 const previewMessage = error => ({
   AUTH_SIGNED_OUT:'Preview unavailable · Reconnect the saved account in Remotes.',
   REAUTH_REQUIRED:'Preview unavailable · Reconnect the saved account in Remotes.',
   AUTH_REQUIRED:'Sign in to the saved provider account in Remotes to preview this file.',
   AUTH_ACCOUNT_CHANGED:'The saved file belongs to another account or drive.',
+  WRONG_ACCOUNT:'The saved file belongs to another account or drive.',
   AUTH_CHANGED:'The provider connection changed. Open the preview again.',
   AUTH_CANCELLED:'Dropbox authorization was cancelled.',
   AUTH_REVOKED:'Reconnect the saved provider account in Remotes.',
@@ -135,8 +147,9 @@ function previewRetry(record,error,feedback,retry,isCurrent){
   return button;
 }
 
-export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed,loadingVisual,revealPreference,receiptFeedback=new Map()}) {
+export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed,loadingVisual,revealPreference,scrollArea,anchorContent,receiptFeedback=new Map()}) {
   const rows = [], names = new Map(), thumbnails = new WeakMap(), previews = new Map(), visible = new Set(), pending = new Map(), metadata = [];
+  const visibleArtwork=new Set();
   const reader = createImageReader(read,{maxBytes:12*1024*1024,maxEntries:2});
   const retryCache=createScreenshotRetryCache();
   const flags = historyPreset[preferences.preset] ?? historyPreset.full;
@@ -144,6 +157,38 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
   const deniedProviders=new Set();
   const reveals=new WeakMap();
   let previewDialog, previewAbort, previewUrl, immersive, imageIndex, originalFocus;
+  // The browser clamps scrollTop at the tail after a disclosure shrinks. Keep
+  // only the missing space for one disclosure and release it above that bound.
+  let disclosureAnchor,reserve=0;
+  function setReserve(size){
+    if(size===reserve)return;
+    reserve=size;
+    if(size)anchorContent.style.paddingBlockEnd=size+'px';
+    else anchorContent.style.removeProperty('padding-block-end');
+  }
+  const maxScroll=()=>scrollArea.scrollHeight-scrollArea.clientHeight;
+  function releaseUnusedReserve(){
+    if(reserve&&scrollArea.scrollTop<=maxScroll()-reserve)setReserve(0);
+  }
+  function restoreDisclosureAnchor(container){
+    if(disclosureAnchor?.container!==container)return;
+    const {card,top,height,scroll}=disclosureAnchor;
+    disclosureAnchor=undefined;
+    const rect=card.getBoundingClientRect(),limit=maxScroll(),current=scrollArea.scrollTop;
+    const delta=rect.height-height;
+    const clamp=value=>Math.max(0,Math.min(value,limit));
+    // A different scroll position can belong to a wheel, touch or key input
+    // between click and toggle. Accept only native clamping or anchoring.
+    if(Math.abs(current-clamp(scroll))>1&&Math.abs(current-clamp(scroll+delta))>1)return;
+    const target=Math.max(0,current+rect.top-top);
+    const natural=Math.max(0,limit-reserve);
+    const maximum=Math.max(reserve,Math.ceil(-delta));
+    setReserve(Math.min(maximum,Math.max(0,Math.ceil(target-natural))));
+    const next=Math.min(target,maxScroll());
+    if(Math.abs(scrollArea.scrollTop-next)>0.5)scrollArea.scrollTop=next;
+  }
+  const unavailableScenes=createUnavailableSceneBudget({signal,visible:visibleArtwork,scrollArea,blocked:()=>!!previewDialog,
+    onScroll:releaseUnusedReserve});
   async function read(params,signal) {
     return api('readFileChunk',params,{quiet:true,reconnect:false,readTimeout:25000,signal});
   }
@@ -275,6 +320,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     originalFocus?.focus({preventScroll:true});
     originalFocus = undefined;
     if (!signal.aborted){
+      if(wasOpen)unavailableScenes.pause();
       pump();
       if(wasOpen)onGalleryClosed?.();
     }
@@ -290,6 +336,10 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     dialog.querySelector('[data-gallery-preview-retry]')?.remove();
     image.hidden=true;
     dialog.removeAttribute('data-retained-preview');
+    dialog.removeAttribute('data-preview-unavailable');
+    const reconnectLabel=dialog.querySelector('[data-history-preview-reconnect]');
+    reconnectLabel.textContent='';reconnectLabel.hidden=true;
+    feedback.classList.remove('history-unavailable-access-detail');
     image.onload=image.onerror=null;
     image.removeAttribute('src');
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -298,7 +348,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     immersive.loading();
     dialog.querySelector('[data-prev]').disabled=index===0;
     dialog.querySelector('[data-next]').disabled=index===rows.length-1;
-    feedback.textContent='Loading image…';
+    feedback.replaceChildren(node('span','Loading image…','history-image-caption'));
     const frame=image.parentElement;
     let stopArtwork,loading=true;
     function cancelArtwork(){stopArtwork?.();stopArtwork=undefined;}
@@ -319,7 +369,9 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       local.throwIfAborted();
       loading=false;
       image.hidden=false;immersive.ready();
-      feedback.textContent=loaded.retained?'':loaded.label??'';
+      const caption=loaded.retained?'':loaded.label??'';
+      if(caption==='Live image from the provider')feedback.replaceChildren(node('span',caption,'history-image-caption'));
+      else feedback.textContent=caption;
       if(!thumbnail)revealImage(frame,image,{...revealPreference?.(),signal:local,disposeLoading:stopArtwork});
       else cancelArtwork();
     } catch(error) {
@@ -328,7 +380,14 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
         if(previewUrl)URL.revokeObjectURL(previewUrl);
         previewUrl=undefined;image.removeAttribute('src');
         immersive.unavailable();feedback.textContent=previewMessage(error);
-        const retry=previewRetry(record,error,feedback,()=>void showImage(index),()=>!local.aborted);
+        const code=error.code??error.message;
+        const consentRequired=code==='PREVIEW_READ_SCOPE_MISSING';
+        reconnectLabel.textContent=historyPreviewReconnectLabel(record.provider,code);
+        reconnectLabel.hidden=!reconnectLabel.textContent;
+        dialog.setAttribute('data-preview-unavailable','');
+        feedback.classList.toggle('history-unavailable-access-detail',
+          previewReconnect.has(code)||previewAccessGuidance.has(code)||consentRequired);
+        const retry=consentRequired?null:previewRetry(record,error,feedback,()=>void showImage(index),()=>!local.aborted);
         if(retry){retry.dataset.galleryPreviewRetry='';dialog.querySelector('.gallery-actions').prepend(retry);}
       }
     }
@@ -342,13 +401,14 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     dialog.dataset.filePreview='';
     dialog.setAttribute('aria-label','History image preview');
     dialog.innerHTML='<div class="dialog-head"><h2 data-preview-title></h2><button type="button" data-close>Close</button></div>'+
-      '<div class="dialog-body gallery-body"><p role="status"></p><div class="image-frame"><img class="preview" alt="" hidden></div>'+
+      '<div class="dialog-body gallery-body"><p role="status"></p><div class="image-frame"><img class="preview" alt="" hidden><span class="history-preview-unavailable-message"><span>Preview Unavailable</span><span data-history-preview-reconnect hidden></span></span></div>'+
       '<div class="gallery-controls"><button type="button" data-prev aria-label="Previous image">←</button><button type="button" data-next aria-label="Next image">→</button></div></div>'+
       '<div class="dialog-foot gallery-actions"><button type="button" data-enter-immersive disabled>Immersive View</button></div>'+
       '<button type="button" data-exit-immersive aria-label="Exit Immersive View">×</button>'+
       '<div class="immersive-controls"><label>Zoom <input type="range" min="100" max="400" value="100" disabled></label><output>100%</output><button type="button" disabled>Fit</button></div>';
     document.body.append(dialog);
     previewDialog=dialog;
+    unavailableScenes.sync();
     immersive=wireImmersiveView(dialog);
     dialog.querySelector('[data-close]').onclick=closeGallery;
     dialog.querySelector('[data-prev]').onclick=()=>void showImage(imageIndex-1);
@@ -366,6 +426,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     void showImage(rows.indexOf(record),thumbnails.get(record));
   }
   function releasePreview(slot) {
+    unavailableScenes.releaseSlot(slot);
     pending.get(slot)?.abort();
     reveals.get(slot)?.();reveals.delete(slot);
     const image = slot.querySelector('[data-history-preview-image]');
@@ -374,6 +435,13 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       thumbnails.delete(previews.get(slot));
       slot.replaceChildren();
     }
+  }
+  function removeUnavailableArtwork(slot){
+    const art=slot.querySelector('[data-places-between]');
+    if(!art)return;
+    observer.unobserve(art);
+    visibleArtwork.delete(art);
+    unavailableScenes.releaseSlot(slot);
   }
   async function decodePreview(blob, filename, signal) {
     signal.throwIfAborted();
@@ -409,21 +477,34 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     const feedback=node('span',previewMessage(error));
     const group=node('div',null,'history-preview-status');
     group.setAttribute('role','status');
-    if(previewAccessDenied.has(code)){
+    const provider=historyV2Providers[record?.provider];
+    const guidance=previewReconnect.has(code)?`Log in to ${provider??'your cloud account'}`:previewAccessGuidance.get(code);
+    let art;
+    if(guidance){
       group.classList.add('history-preview-unavailable');
-      group.append(unavailableImageArtwork());
+      art=unavailableImageArtwork(record?.provider);
+      group.append(art);
+      const caption=node('span','See You Soon','history-unavailable-login-title');
+      caption.setAttribute('aria-hidden','true');
+      group.append(caption);
+      group.append(node('span',guidance,'history-unavailable-login-subtitle'));
+      group.title=feedback.textContent;
+      feedback.classList.add('history-unavailable-access-detail');
       slot.dataset.accessUnavailable='';
     }
     group.append(feedback);
     const retry=previewRetry(record,error,feedback,()=>{
       delete slot.dataset.failed;
       delete slot.dataset.accessUnavailable;
+      removeUnavailableArtwork(slot);
       slot.replaceChildren();
       pump();
     },()=>!signal.aborted&&slot.isConnected);
     if(retry)group.append(retry);
+    removeUnavailableArtwork(slot);
     slot.replaceChildren(group);
     slot.dataset.failed='true';
+    if(art?.dataset.placesBetween)observer.observe(art);
   }
   function cloudflareAccessMissing(record){
     return record.provider==='cloudflare'&&!retainedScreenshot(record)&&canRead(record)===false;
@@ -434,6 +515,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     for(const [slot,record] of previews){
       if(record.provider!==provider||!affected(record)||retainedScreenshot(record)||thumbnails.get(record)?.retained)continue;
       releasePreview(slot);
+      removeUnavailableArtwork(slot);
       delete slot.dataset.failed;
       delete slot.dataset.accessUnavailable;
       slot.replaceChildren();
@@ -448,16 +530,25 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     pump();
   }
   const observer = new IntersectionObserver(entries=>{
+    let previewChanged=false;
     for(const entry of entries){
-      const slot=entry.target;
-      if(entry.isIntersecting) visible.add(slot);
+      const target=entry.target;
+      const intersects=target.isConnected&&entry.isIntersecting&&entry.intersectionRect.width>0&&entry.intersectionRect.height>0;
+      if(!previews.has(target)){
+        if(intersects)visibleArtwork.add(target);
+        else visibleArtwork.delete(target);
+        continue;
+      }
+      previewChanged=true;
+      if(intersects)visible.add(target);
       else {
-        visible.delete(slot);
-        releasePreview(slot);
+        visible.delete(target);
+        releasePreview(target);
       }
     }
-    pump();
-  });
+    if(previewChanged)pump();
+    else unavailableScenes.sync();
+  },{root:scrollArea??null,threshold:[0,0.001]});
   async function folderPreview(folder,signal){
     const selected=folder.folderUpload.representative;
     const candidates=selected?[selected]:folder.folderUpload.candidates??[];
@@ -488,6 +579,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     return null;
   }
   function pump() {
+    unavailableScenes.sync();
     if (signal.aborted || previewDialog) return;
     for(const slot of visible){
       if(pending.size>=2)break;
@@ -554,8 +646,10 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
   }
   signal.addEventListener('abort',()=>{
     observer.disconnect();
+    setReserve(0);disclosureAnchor=undefined;
     for(const slot of previews.keys())releasePreview(slot);
     visible.clear();
+    visibleArtwork.clear();
     reader.clear();
     closeGallery();
   },{once:true});
@@ -563,6 +657,31 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
   function setVisibility(next) {
     view = next;
     for (const update of metadata) update();
+  }
+
+  function observeThumbnail(container,slot,record){
+    previews.set(slot,record);
+    container.append(slot);
+    observer.observe(slot);
+    if(scrollArea&&anchorContent)container.firstElementChild.addEventListener('click',event=>{
+      if(event.defaultPrevented)return;
+      const card=container.closest('[data-record-id]');
+      const {top,height}=card.getBoundingClientRect();
+      disclosureAnchor={container,card,top,height,scroll:scrollArea.scrollTop};
+    },{signal});
+    let open=container.open;
+    container.addEventListener('toggle',()=>{
+      if(open!==container.open)unavailableScenes.pause();
+      open=container.open;
+      restoreDisclosureAnchor(container);
+      if(open){
+        if(!slot.hasAttribute('data-access-unavailable'))delete slot.dataset.failed;
+        pump();
+      }else{
+        releasePreview(slot);
+        unavailableScenes.sync();
+      }
+    });
   }
 
   function renderFolder(record){
@@ -589,13 +708,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     if(representative||record.folderUpload.candidates?.length){
       const slot=node('div',null,'history-preview history-preview-frame');
       slot.dataset.folderRepresentative='true';
-      previews.set(slot,record);
-      media.append(slot);
-      observer.observe(slot);
-      media.addEventListener('toggle',()=>{
-        if(media.open){if(!slot.hasAttribute('data-access-unavailable'))delete slot.dataset.failed;pump();}
-        else releasePreview(slot);
-      });
+      observeThumbnail(media,slot,record);
     }else{
       const fallback=node('span','Folder','muted');media.append(fallback);
     }
@@ -768,12 +881,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     };
     function thumbnail(container){
       const slot=node('div',null,'history-preview history-preview-frame');
-      previews.set(slot,record);
-      container.append(slot);observer.observe(slot);
-      container.addEventListener('toggle',()=>{
-        if(container.open){if(!slot.hasAttribute('data-access-unavailable'))delete slot.dataset.failed;pump();}
-        else releasePreview(slot);
-      });
+      observeThumbnail(container,slot,record);
     }
     if(!basic&&previewable){
       const media=disclosure('Media',preferences.previews==='all'||preferences.previews==='first'&&isFirstPage);

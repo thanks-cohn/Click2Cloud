@@ -1,0 +1,12 @@
+test_invalid_index_and_missing_fixture_evidence (__main__.CampaignII.test_invalid_index_and_missing_fixture_evidence) ... ok
+test_priority_routes (__main__.CampaignII.test_priority_routes) ... ok
+test_promoted_inventory_reconciles_git_and_outputs (__main__.CampaignII.test_promoted_inventory_reconciles_git_and_outputs) ... ok
+test_registry_evidence_and_historical_api_schema (__main__.CampaignII.test_registry_evidence_and_historical_api_schema) ... ok
+test_reverse_undo_is_exact_and_reciprocal (__main__.CampaignII.test_reverse_undo_is_exact_and_reciprocal) ... ok
+test_synthetic_incremental_update_and_generated_report (__main__.CampaignII.test_synthetic_incremental_update_and_generated_report) ... ok
+test_wrong_revision_missing_and_ambiguous (__main__.CampaignII.test_wrong_revision_missing_and_ambiguous) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.087s
+
+OK

@@ -1,0 +1,22 @@
+{
+  "joins": [],
+  "windowMs": 250,
+  "causality": "unknown",
+  "internalInputs": 0,
+  "unmatchedInternal": [],
+  "externalClock": {
+    "contexts": 1,
+    "gaps": []
+  },
+  "internalClock": {
+    "contexts": 0,
+    "gaps": []
+  },
+  "latencyMs": {},
+  "peakDecodedBytes": 0,
+  "codes": {},
+  "proof": {},
+  "originalSha256": "9a57c032df3060eac877195c6a1aa7755c5dc4335263f1cf37190fdf30116ef1",
+  "sessionComplete": true,
+  "caveat": "Independent clocks. Window includes possible unrelated activity. No verdict promotion."
+}

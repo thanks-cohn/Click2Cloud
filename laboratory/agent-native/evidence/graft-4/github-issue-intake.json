@@ -1,0 +1,128 @@
+{
+  "query": "repo:thanks-cohn/Click2Cloud is:issue",
+  "visible": [
+    {
+      "number": 22,
+      "state": "open",
+      "title": "[P0] Optional notification callbacks retain screenshot slots and block subsequent captures",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/22",
+      "createdAt": "2026-12-07T05:43:57Z",
+      "updatedAt": "2026-12-07T05:43:57Z"
+    },
+    {
+      "number": 20,
+      "state": "open",
+      "title": "[P1 UI] Shelf header More overlaps theme toggle after resize — Emerald Forest",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/20",
+      "createdAt": "2026-11-21T13:09:31Z",
+      "updatedAt": "2026-11-21T13:09:31Z"
+    },
+    {
+      "number": 19,
+      "state": "open",
+      "title": "[P0 CRITICAL] Native right-click menu missing — must work immediately after login/reconnect",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/19",
+      "createdAt": "2026-11-21T13:08:02Z",
+      "updatedAt": "2026-11-21T13:08:02Z"
+    },
+    {
+      "number": 17,
+      "state": "open",
+      "title": "[P0] Reported save success but file absent from selected destination; conflicting auth/native/source statuses",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/17",
+      "createdAt": "2026-11-17T17:23:29Z",
+      "updatedAt": "2026-11-17T17:23:29Z"
+    },
+    {
+      "number": 16,
+      "state": "open",
+      "title": "[P1] Custom Simple right-click destinations fail with WORKER_SETUP_REQUIRED even after Default/only-choice selection",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/16",
+      "createdAt": "2026-11-16T21:17:34Z",
+      "updatedAt": "2026-11-17T17:40:09Z"
+    },
+    {
+      "number": 15,
+      "state": "open",
+      "title": "[CRITICAL][UNRESOLVED] Branch 1 toolbar/Dashboard icon sometimes fails to open Shelf; reinstall temporarily recovers",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/15",
+      "createdAt": "2026-11-15T15:56:13Z",
+      "updatedAt": "2026-11-15T15:56:13Z"
+    },
+    {
+      "number": 14,
+      "state": "open",
+      "title": "P1: Explorer toolbar More popup hidden behind left file-tree pane",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/14",
+      "createdAt": "2026-11-15T14:03:47Z",
+      "updatedAt": "2026-11-15T14:03:47Z"
+    },
+    {
+      "number": 13,
+      "state": "open",
+      "title": "P1 OAuth persistence: diagnose repeated Cloudflare sign-in and target 7-day refresh continuity",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/13",
+      "createdAt": "2026-11-14T21:09:54Z",
+      "updatedAt": "2026-11-14T21:09:54Z"
+    },
+    {
+      "number": 12,
+      "state": "open",
+      "title": "P0 Depth: right-click destination entries clickable but no apparent save or feedback",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/12",
+      "createdAt": "2026-11-13T12:12:27Z",
+      "updatedAt": "2026-11-13T15:58:18Z"
+    },
+    {
+      "number": 11,
+      "state": "open",
+      "title": "P2 UI: Depth Destinations Show in Chrome checkboxes wrap unevenly",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/11",
+      "createdAt": "2026-11-13T12:10:48Z",
+      "updatedAt": "2026-11-13T12:10:48Z"
+    },
+    {
+      "number": 10,
+      "state": "open",
+      "title": "CRITICAL BUG: Cloudflare menu stays flat when Depth is the only selected option despite subdirectories",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/10",
+      "createdAt": "2026-11-12T10:06:46Z",
+      "updatedAt": "2026-11-12T10:06:46Z"
+    },
+    {
+      "number": 9,
+      "state": "open",
+      "title": "Bug: Cloudflare verification popup takes too long to appear or complete",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/9",
+      "createdAt": "2026-11-12T09:56:59Z",
+      "updatedAt": "2026-11-12T09:56:59Z"
+    },
+    {
+      "number": 4,
+      "state": "open",
+      "title": "P0 Codex — Zero-popup automatic redown first-use setup, preserve existing destinations (V1)",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/4",
+      "createdAt": "2026-11-07T12:46:06Z",
+      "updatedAt": "2026-11-07T12:46:06Z"
+    },
+    {
+      "number": 2,
+      "state": "open",
+      "title": "V3+1 Depth: full maximum-depth cloud index + daily/weekly JSON + recovery independent of Chrome",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/2",
+      "createdAt": "2026-11-03T17:22:01Z",
+      "updatedAt": "2026-11-03T17:22:01Z"
+    },
+    {
+      "number": 1,
+      "state": "open",
+      "title": "Feature: GitHub repository Download ZIP → verified direct-to-cloud save (free/premium quota)",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/1",
+      "createdAt": "2026-11-03T12:38:48Z",
+      "updatedAt": "2026-11-03T12:38:48Z"
+    }
+  ],
+  "closedQuery": "repo:thanks-cohn/Click2Cloud is:issue is:closed",
+  "closedVisible": 0,
+  "limitation": "Connector snapshot. No inaccessible, deleted, private, and comment-only records are implied absent."
+}

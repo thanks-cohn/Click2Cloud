@@ -1,0 +1,148 @@
+{
+  "revision": "b596c0b054c6ab96e2ea759d45a7d87fdf6fc8bb",
+  "release": {
+    "algorithm": "SHA-256",
+    "inventory_version": "2.0.0",
+    "canonical_photo_manifest_sha256": "c513ab80ca0e43a44f947041e59e862dd3e3f404c82d98c376158eceb120ffbd",
+    "photographs": 1040,
+    "technical_resources": 38,
+    "artifacts": [
+      {
+        "path": "inventory.json",
+        "size_bytes": 3342352,
+        "sha256": "8441b0c0d5d19b9df2d6a03d01b334b1e5b698a3eb7de48b3fee56d8ba518d83"
+      },
+      {
+        "path": "catalog.json",
+        "size_bytes": 1418836,
+        "sha256": "5f2aa28e00f9d03346e964c0f6a4a8726e7bd09d54c0b84dc82a3b590b2ed411"
+      },
+      {
+        "path": "semantic-ground-truth.json",
+        "size_bytes": 2435386,
+        "sha256": "fcd47fc812684b6eb81cd1588dab5f4007cf9133a41914dd933684a2ef1b769c"
+      },
+      {
+        "path": "search-contract.json",
+        "size_bytes": 171029,
+        "sha256": "2fff58d449627442bbd9741cfa1cab329dfafc8476679d9c2ff7eeeb59cc91c1"
+      },
+      {
+        "path": "search-tests.json",
+        "size_bytes": 169073,
+        "sha256": "7fd91542a8044b879ec17808b6b32bfa898a219c75bef0e4b580544bcd9a375c"
+      },
+      {
+        "path": "navigation.json",
+        "size_bytes": 1432,
+        "sha256": "900b78c0fcf3d82624e2d434f4c416d926eee637cafc4a81bf021369d1924629"
+      },
+      {
+        "path": "scenarios.json",
+        "size_bytes": 4113,
+        "sha256": "6e41c0661b6c5b3fde27d1e6d5926d7f457517287b80bbc5b8bdb6f1b3a7d3c8"
+      },
+      {
+        "path": "verification-input.json",
+        "size_bytes": 131757,
+        "sha256": "e93f645dca1c8662329490c06b9dda22c9b2cae53120e5efe735b910b1b94fa8"
+      },
+      {
+        "path": "checksums.json",
+        "size_bytes": 863615,
+        "sha256": "771e07bc0cbccd487aac662de79e6dbe0b30e7323204f64374ea6522591ef692"
+      },
+      {
+        "path": "retired-fixtures.json",
+        "size_bytes": 188680,
+        "sha256": "d3a763cb2489b0b38fefb0356b91a93bda44afd625c7c75c2b114a29097ff43b"
+      },
+      {
+        "path": "VERIFICATION.md",
+        "size_bytes": 3557,
+        "sha256": "aeac9e36e47c1667312ee05fb2d3dc5dc641b5a5771fa34f22d20f1fbab47180"
+      },
+      {
+        "path": "machine-vision-checksums.json",
+        "size_bytes": 1279,
+        "sha256": "404f92405e02b89d6c7952682ff4202e087c715cf8cf4c047a0aeb50d9010e70"
+      }
+    ]
+  },
+  "releaseSha256": "75457260472b703eb88c10c8adb20232d09c031ecffc8b7339f666c89c1cfe89",
+  "core": [
+    {
+      "path": "styles.css",
+      "size_bytes": 9921,
+      "sha256": "13e12e52c9656d243783ef2fca10658008b4f5dd8cd59ff84f0faf22e96c67b1"
+    },
+    {
+      "path": "search.js",
+      "size_bytes": 7441,
+      "sha256": "53f271a2ec1bf34ad945b05aa5880d95f5f97f1f10a3d1ea834f5d2115066d31"
+    },
+    {
+      "path": "loading.js",
+      "size_bytes": 291,
+      "sha256": "ef7c727fbf71fbaff16c74e731d0c0860227f84c0073402be4922479d9e77dad"
+    },
+    {
+      "path": "LIMITATIONS.md",
+      "size_bytes": 2348,
+      "sha256": "223a492d5ed97e2d6baa5d920d2a8113d9bb37cd2bbce01ebb1c42a00e642d0b"
+    },
+    {
+      "path": "app.js",
+      "size_bytes": 23954,
+      "sha256": "928de866ff3c5b8c4272eca8b6c7670191e5194c0e1567bf0face8fd4e4ccdfa"
+    },
+    {
+      "path": "index.html",
+      "size_bytes": 4476,
+      "sha256": "e9cb8d1f0f2efb77f9939b238a39838e1e1fbb72bc1ad5d6073f37c12ed2c2bf"
+    },
+    {
+      "path": "experiments.js",
+      "size_bytes": 9995,
+      "sha256": "4a853d1c1f4f0c951cf0bdf696cc46ab2072922df786436286f51360cc0ec228"
+    },
+    {
+      "path": "machine-vision.mjs",
+      "size_bytes": 1849,
+      "sha256": "4a38496895d54a8083dbd8b74ce1c012d4398cbed65f2d1eee05369bd3e34231"
+    },
+    {
+      "path": "machine-vision.css",
+      "size_bytes": 1693,
+      "sha256": "7c685711860efecff0d5c7917cd49f1877c26aa95cf67f1270e4b016700ff8a7"
+    },
+    {
+      "path": "MACHINE-VISION.md",
+      "size_bytes": 3465,
+      "sha256": "e5fcd00e9c8b3d0cb0b18fbf8bff0a90e70ec27f001a305572ec8a6c4be211c0"
+    },
+    {
+      "path": "search-worker.js",
+      "size_bytes": 360,
+      "sha256": "79f892851e7f50e0a0270680b8487e998d943e2876a1614ff5bcef7bedaafaf6"
+    },
+    {
+      "path": "imports.js",
+      "size_bytes": 8904,
+      "sha256": "b271502341348061495340695f1206fc632273b49cb0710f320ce4cbe45e80fa"
+    }
+  ],
+  "localDifferences": {
+    "inventory.json": {
+      "path": "inventory.json",
+      "size_bytes": 3342352,
+      "sha256": "5fbfdc90c9f92252b0065ac93f3f244f12e6bcff05bb67302671379942d7601a"
+    },
+    "checksums.json": {
+      "path": "checksums.json",
+      "size_bytes": 863615,
+      "sha256": "5cd3a730ad2ae91ffc65e3d7a97c276ab8a40101df0489ed81aab0c0633bf4cb"
+    }
+  },
+  "provenance": "expected from pinned build and owner hashes, not measured live"
+}

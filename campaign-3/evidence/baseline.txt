@@ -1,0 +1,111 @@
+PASS registered/disconnected auth, Local and Google routing, PNG guard, mocked native and screenshot verified vs uncertain
+✔ complete fixtures and every missing profile field (4.119525ms)
+✔ reject environment (0.426002ms)
+✔ reject mode (0.375838ms)
+✔ reject project (0.265554ms)
+✔ reject account (0.348348ms)
+✔ reject price (0.174068ms)
+✔ reject mixedProduct (0.249901ms)
+✔ reject archived (0.257842ms)
+✔ reject recurring (0.312193ms)
+✔ reject currency (0.487584ms)
+✔ reject amount (0.329499ms)
+✔ reject duplicate (0.24252ms)
+✔ reject endpoint (0.320536ms)
+✔ reject events (0.257703ms)
+✔ reject api (0.275438ms)
+✔ reject public (0.172455ms)
+✔ reject gate (0.246585ms)
+✔ reject issuer (0.174018ms)
+✔ reject signer (0.22895ms)
+✔ reject trust (0.212085ms)
+✔ reject secret (0.236632ms)
+✔ reject missingSecret (0.172907ms)
+✔ reject sender (0.18209ms)
+✔ private QA -> owner live -> QA -> live, rotation, late $1 after $6.99 and rollback (0.938353ms)
+✔ CLI fails without leaking unknown keys, secret values or invalid JSON (129.846844ms)
+✔ J34 J35 upload 401 preserves single submission and typed state (54.448948ms)
+✔ J34 J35 upload 403 preserves single submission and typed state (3.018871ms)
+✔ J34 J35 upload 404 preserves single submission and typed state (2.854927ms)
+✔ J34 J35 upload 409 preserves single submission and typed state (1.611211ms)
+✔ J34 J35 upload 429 preserves single submission and typed state (1.791319ms)
+✔ J34 J35 upload 500 preserves single submission and typed state (1.767804ms)
+✔ PKCE coalesces, persists, rotates on cold start and fences logout (59.844065ms)
+✔ late login cannot undo disconnect (2.785695ms)
+✔ DROPBOX_CALLBACK_INVALID (1.767123ms)
+✔ DROPBOX_CANCELLED (2.726717ms)
+✔ DROPBOX_SCOPE_REQUIRED (1.740769ms)
+✔ DROPBOX_ROOT_UNAVAILABLE (1.529941ms)
+✔ account drift blocks dispatch (6.449113ms)
+✔ root drift blocks dispatch (3.235327ms)
+✔ 401 renewal, missing folder repair, 4 MiB append cursors and independent checksum (1372.891023ms)
+✔ lost finish reply survives restart and is reconciled without replay (6.978378ms)
+✔ proof mismatch rev (5.580373ms)
+✔ proof mismatch content_hash (11.044363ms)
+✔ proof mismatch size (5.758889ms)
+✔ proof mismatch path_lower (5.910893ms)
+✔ proof mismatch id (9.936463ms)
+✔ definitive refusal 409 (10.730027ms)
+✔ definitive refusal 429 (6.235104ms)
+✔ native and screenshot ownership, v2 export and home fence (40.097015ms)
+✔ S256, scope normalization, cold refresh, rotation, single interactive window and disconnect (55.001106ms)
+✔ an in-flight callback cannot reverse logout (4.249288ms)
+✔ {"scope":"Files.ReadWrite"} (1.189456ms)
+✔ {"callback":"error=access_denied"} (0.703804ms)
+✔ {"callback":"code=a&state=b"} (0.859375ms)
+✔ {"callback":"code=a&code=b"} (1.013184ms)
+✔ {"configError":true} (1.471774ms)
+✔ account drift blocks silent and interactive replacement (9.932092ms)
+✔ drive drift blocks silent and interactive replacement (5.190174ms)
+✔ root drift blocks silent and interactive replacement (3.1932ms)
+✔ 401, ambiguous folder creation, sequential aligned ranges, rename, URL expiry, proof and privacy (1591.014738ms)
+✔ folder replacement refuses the old bound click (6.369745ms)
+✔ lost final reply reconciles by exact name after restart without a second write (9.48281ms)
+✔ uncertain readback {"changed":true} (4.651551ms)
+✔ uncertain readback {"corrupt":"wrong"} (8.045717ms)
+✔ uncertain readback {"corrupt":"bigger"} (4.788647ms)
+✔ uncertain readback {"status":206} (5.12665ms)
+✔ uncertain readback {"download":"https://example.com"} (3.331775ms)
+✔ uncertain readback {"mismatch":{"size":0}} (6.284978ms)
+✔ uncertain readback {"mismatch":{"id":"other"}} (6.461686ms)
+✔ uncertain readback {"mismatch":{"parentReference":{"id":"drive!root","driveId":"other"}}} (4.786034ms)
+✔ no final PUT {"sessionStatus":507} (2.802389ms)
+✔ no final PUT {"sessionStatus":429} (3.515358ms)
+✔ no final PUT {"sessionStatus":403} (3.741844ms)
+✔ no final PUT {"endpoint":"http://1drv.com/"} (5.149753ms)
+✔ no final PUT {"badRange":"5242880-x"} (580.823376ms)
+✔ endpoint validation (0.585419ms)
+✔ old choices, mixed projection, v2 drive binding, conversion, legacy exclusion and Undo (22.146732ms)
+✔ only a confirmed missing folder permits creation (2.213516ms)
+✔ OneDrive and other providers keep all eight menu leaves distinct (0.665718ms)
+ℹ tests 79
+ℹ suites 0
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2635.844769
+Check file:///workspace/Click2Cloud/campaign-2.5/supabase/functions/redown-v2/index.ts
+Check file:///workspace/Click2Cloud/campaign-2.5/supabase/functions/redown-certify/index.ts
+redown-mini-0.1.18.26-unpacked.zip: OK
+build-receipt.json: OK
+tests.txt: OK
+screens/free.png: OK
+screens/manage.png: OK
+screens/premium.png: OK
+screens/recovery.png: OK
+PASS 0.1.18.26 ajppphdiamdobknpamcheohmdbdbeoal unchanged permissions/OAuth/CSP, static script and import checks, 11 donor asset byte matches
+PASS registered/disconnected auth, Local and Google routing, PNG guard, mocked native and screenshot verified vs uncertain
+✔ packaged RPC, isolated profiles, signed checkout and fulfillment (2422.789127ms)
+✔ additive upgrade, restricted grants and legacy rollback (699.478765ms)
+✔ packaged UI with isolated service, ephemeral QA root and simulated payment (23410.692721ms)
+✔ Stripe checkout route and mode isolation (1.581958ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26657.00353

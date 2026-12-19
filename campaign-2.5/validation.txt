@@ -1,0 +1,101 @@
+PASS registered/disconnected auth, Local and Google routing, PNG guard, mocked native and screenshot verified vs uncertain
+✔ complete fixtures and every missing profile field (3.983167ms)
+✔ reject environment (0.398037ms)
+✔ reject mode (1.772554ms)
+✔ reject project (0.293353ms)
+✔ reject account (0.301084ms)
+✔ reject price (0.219173ms)
+✔ reject mixedProduct (0.250429ms)
+✔ reject archived (0.350157ms)
+✔ reject recurring (0.2442ms)
+✔ reject currency (0.668546ms)
+✔ reject amount (0.266363ms)
+✔ reject duplicate (0.205413ms)
+✔ reject endpoint (0.26446ms)
+✔ reject events (0.200286ms)
+✔ reject api (0.209259ms)
+✔ reject public (0.192184ms)
+✔ reject gate (0.228277ms)
+✔ reject issuer (0.218553ms)
+✔ reject signer (0.224281ms)
+✔ reject trust (0.283298ms)
+✔ reject secret (0.293793ms)
+✔ reject missingSecret (0.193525ms)
+✔ reject sender (0.180246ms)
+✔ private QA -> owner live -> QA -> live, rotation, late $1 after $6.99 and rollback (0.99661ms)
+✔ CLI fails without leaking unknown keys, secret values or invalid JSON (148.117457ms)
+✔ J34 J35 upload 401 preserves single submission and typed state (63.331273ms)
+✔ J34 J35 upload 403 preserves single submission and typed state (3.198689ms)
+✔ J34 J35 upload 404 preserves single submission and typed state (3.081576ms)
+✔ J34 J35 upload 409 preserves single submission and typed state (1.659287ms)
+✔ J34 J35 upload 429 preserves single submission and typed state (1.958038ms)
+✔ J34 J35 upload 500 preserves single submission and typed state (1.712806ms)
+✔ PKCE coalesces, persists, rotates on cold start and fences logout (46.052032ms)
+✔ late login cannot undo disconnect (4.038753ms)
+✔ DROPBOX_CALLBACK_INVALID (1.956987ms)
+✔ DROPBOX_CANCELLED (2.405799ms)
+✔ DROPBOX_SCOPE_REQUIRED (2.084615ms)
+✔ DROPBOX_ROOT_UNAVAILABLE (2.078357ms)
+✔ account drift blocks dispatch (7.15807ms)
+✔ root drift blocks dispatch (4.036735ms)
+✔ 401 renewal, missing folder repair, 4 MiB append cursors and independent checksum (1667.862174ms)
+✔ lost finish reply survives restart and is reconciled without replay (6.181008ms)
+✔ proof mismatch rev (3.872102ms)
+✔ proof mismatch content_hash (5.305722ms)
+✔ proof mismatch size (3.59301ms)
+✔ proof mismatch path_lower (3.285968ms)
+✔ proof mismatch id (4.242268ms)
+✔ definitive refusal 409 (4.303028ms)
+✔ definitive refusal 429 (3.045202ms)
+✔ native and screenshot ownership, v2 export and home fence (21.79317ms)
+✔ S256, scope normalization, cold refresh, rotation, single interactive window and disconnect (70.842929ms)
+✔ an in-flight callback cannot reverse logout (5.024362ms)
+✔ {"scope":"Files.ReadWrite"} (1.441237ms)
+✔ {"callback":"error=access_denied"} (0.752029ms)
+✔ {"callback":"code=a&state=b"} (0.807171ms)
+✔ {"callback":"code=a&code=b"} (2.141153ms)
+✔ {"configError":true} (1.594813ms)
+✔ account drift blocks silent and interactive replacement (7.934595ms)
+✔ drive drift blocks silent and interactive replacement (5.652198ms)
+✔ root drift blocks silent and interactive replacement (3.752776ms)
+✔ 401, ambiguous folder creation, sequential aligned ranges, rename, URL expiry, proof and privacy (1670.657284ms)
+✔ folder replacement refuses the old bound click (3.783061ms)
+✔ lost final reply reconciles by exact name after restart without a second write (4.716928ms)
+✔ uncertain readback {"changed":true} (3.801839ms)
+✔ uncertain readback {"corrupt":"wrong"} (3.577708ms)
+✔ uncertain readback {"corrupt":"bigger"} (2.829114ms)
+✔ uncertain readback {"status":206} (5.428048ms)
+✔ uncertain readback {"download":"https://example.com"} (2.774293ms)
+✔ uncertain readback {"mismatch":{"size":0}} (3.319587ms)
+✔ uncertain readback {"mismatch":{"id":"other"}} (2.595909ms)
+✔ uncertain readback {"mismatch":{"parentReference":{"id":"drive!root","driveId":"other"}}} (2.838727ms)
+✔ no final PUT {"sessionStatus":507} (2.019354ms)
+✔ no final PUT {"sessionStatus":429} (2.131925ms)
+✔ no final PUT {"sessionStatus":403} (2.445758ms)
+✔ no final PUT {"endpoint":"http://1drv.com/"} (2.125646ms)
+✔ no final PUT {"badRange":"5242880-x"} (430.517975ms)
+✔ endpoint validation (0.747343ms)
+✔ old choices, mixed projection, v2 drive binding, conversion, legacy exclusion and Undo (18.495786ms)
+✔ only a confirmed missing folder permits creation (1.434376ms)
+✔ OneDrive and other providers keep all eight menu leaves distinct (0.63707ms)
+ℹ tests 79
+ℹ suites 0
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2589.502626
+PASS 0.1.18.25 ajppphdiamdobknpamcheohmdbdbeoal unchanged permissions/OAuth/CSP, static script and import checks, 11 donor asset byte matches
+PASS registered/disconnected auth, Local and Google routing, PNG guard, mocked native and screenshot verified vs uncertain
+✔ packaged RPC, isolated profiles, signed checkout and fulfillment (2384.03121ms)
+✔ additive upgrade, restricted grants and legacy rollback (857.514473ms)
+✔ packaged UI with isolated service, ephemeral QA root and simulated payment (22348.940187ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25729.359357

@@ -1,0 +1,15 @@
+✔ independent intervals, eviction, restart, snapshot and entire-range Forget (3663.228988ms)
+✔ a failed write keeps the actual durable prefix and exposes the boundary (8.295061ms)
+✔ J20 J22 J23 J25 J26 J27 J29 light (71.73019ms)
+✔ J20 J22 J23 J25 J26 J27 J29 heavy (50.560355ms)
+✔ J21 J31 expiry, restart and settlement without new admission (2.205448ms)
+✔ J22 overload cannot silently pass (151.176704ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4164.779689
+{'phase': 'console', 'utc': '2026-12-14T08:13:40Z', 'seconds': 4.208, 'aggregate': 68.212, 'code': 0}

@@ -1,0 +1,76 @@
+{
+  "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+  "sourceRevision": "60ff319f78acb7a254275881d0c601f6acd35ad3",
+  "extensionVersion": "3.35.9",
+  "remoteCloudflareWrites": 0,
+  "checks": [
+    {
+      "name": "native invocation and extension sender fences",
+      "state": "PASS"
+    },
+    {
+      "name": "paired native socket, single use code, and capability negotiation",
+      "state": "PASS",
+      "protocol": "1.0.0"
+    },
+    {
+      "name": "paired CLI exports the shared sanitized startup stages and retains the first failure",
+      "state": "PASS"
+    },
+    {
+      "name": "scope escape, foreign bucket, budgets, pre-dispatch cancellation and transfer ID reuse",
+      "state": "PASS"
+    },
+    {
+      "name": "case-folded collision and changed source blocked",
+      "state": "PASS"
+    },
+    {
+      "name": "three mixed nested corpus objects per run, including zero bytes, and one R2 read per verified upload",
+      "state": "PASS",
+      "upstreamWrites": 9,
+      "independentReads": 9,
+      "verifiedBytes": 310004,
+      "example": {
+        "fixtureId": "file-ebdb0296e2a793069cac8820",
+        "sha256": "dfb8b376a931a2f49838eadefae72883d2ed02f1d303494cc82b475858d9ac30",
+        "uploadOnlySavedCopy": null,
+        "roundTripHash": "dfb8b376a931a2f49838eadefae72883d2ed02f1d303494cc82b475858d9ac30"
+      }
+    },
+    {
+      "name": "same manifest replay and changed retention compared by stable scenario",
+      "state": "PASS",
+      "same": {
+        "UNCHANGED_OUTCOME": 3
+      },
+      "changed": {
+        "WORKLOAD_CHANGED": 3
+      }
+    },
+    {
+      "name": "Comprehensive executes the same interpreter for 19 fixtures plus two preserved conflicts",
+      "state": "PASS",
+      "verifiedUploads": 19,
+      "conflicts": 2,
+      "metadata": 19,
+      "listing": 1,
+      "independentDownloads": 19,
+      "receiptDirectory": "[fixture path omitted]"
+    },
+    {
+      "name": "lost ACK recovered by a separate read-only grant without replay or overwrite",
+      "state": "PASS",
+      "before": "UNCERTAIN",
+      "after": "PASS",
+      "digestMismatch": "FROZEN_MANIFEST_DIGEST_MISMATCH",
+      "additionalWorkerWrites": 0
+    },
+    {
+      "name": "revocation removed native endpoint; unrelated object remained intact",
+      "state": "PASS"
+    }
+  ],
+  "state": "PASS",
+  "reviewedRuntimeRevision": "be70f58ff281bd06b69f342f80fae965db506c0d"
+}

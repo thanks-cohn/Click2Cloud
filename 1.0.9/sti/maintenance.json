@@ -1,0 +1,92 @@
+{
+  "from": "8fc00de12d087973428c065ea59d6c70a7d2adfa",
+  "to": "be70f58ff281bd06b69f342f80fae965db506c0d",
+  "changedPaths": [
+    "1.0.9/NOTIFICATIONS.md",
+    "1.0.9/evidence/graft-controlled.json",
+    "1.0.9/evidence/notification-browser.txt",
+    "11.2026/workings/right-click-workings.json",
+    "laboratory/LEDGER.md",
+    "reasons/thissucks.md",
+    "scripts/test-console-save-notice-browser.mjs",
+    "src/aesthetic/visual-feedback.mjs",
+    "src/chrome/save-notice.mjs"
+  ],
+  "directRecordsRequiringReview": [
+    {
+      "id": "C-ART",
+      "table": "conflicts"
+    },
+    {
+      "id": "C-HISTORY",
+      "table": "conflicts"
+    },
+    {
+      "id": "C-N07",
+      "table": "conflicts"
+    },
+    {
+      "id": "C-N08",
+      "table": "conflicts"
+    },
+    {
+      "id": "C-PAGER",
+      "table": "conflicts"
+    },
+    {
+      "id": "C-TIMING",
+      "table": "conflicts"
+    },
+    {
+      "id": "J06",
+      "table": "decision-rows"
+    },
+    {
+      "id": "N01",
+      "table": "decision-rows"
+    },
+    {
+      "id": "N03",
+      "table": "decision-rows"
+    },
+    {
+      "id": "N06",
+      "table": "decision-rows"
+    },
+    {
+      "id": "N08",
+      "table": "decision-rows"
+    },
+    {
+      "id": "N08",
+      "table": "provenance"
+    },
+    {
+      "id": "N09",
+      "table": "decision-rows"
+    },
+    {
+      "id": "N09",
+      "table": "provenance"
+    },
+    {
+      "id": "X01-L1",
+      "table": "provenance"
+    },
+    {
+      "id": "X01-L1",
+      "table": "transfers"
+    }
+  ],
+  "impactElapsedMs": 71.422,
+  "validationElapsedMs": 679.927,
+  "validatedTables": {
+    "decision-rows": 37,
+    "transfers": 17,
+    "api-methods": 82,
+    "conflicts": 8,
+    "provenance": 54,
+    "milestones": 89
+  },
+  "inventoryConstructionWallSeconds": 1017.9
+}

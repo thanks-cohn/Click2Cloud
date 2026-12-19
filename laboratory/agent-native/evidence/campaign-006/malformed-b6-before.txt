@@ -1,0 +1,20 @@
+✖ malformed optional notice input fails closed without a submission or a greeting error (4.009732ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.708167
+
+✖ failing tests:
+
+test at tests/graft-2-notification-settings.test.mjs:115:1
+✖ malformed optional notice input fails closed without a submission or a greeting error (4.009732ms)
+  TypeError [Error]: Cannot destructure property 'type' of 'object null' as it is null.
+      at Object.offer (file:///workspace/scratch/campaign-006/candidate/src/chrome/save-notice.mjs:244:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/campaign-006/candidate/tests/graft-2-notification-settings.test.mjs:122:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+Valid JSON with absent quote array throws at the presentation owner: TypeError Cannot read properties of null (reading 'filter')

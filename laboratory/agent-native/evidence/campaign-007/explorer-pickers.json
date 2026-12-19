@@ -1,0 +1,60 @@
+{
+  "result": "PASS",
+  "proof": "PACKAGED_UI_IN_CHROMIUM_WITH_SYNTHETIC_CHROME_AND_PROVIDER_PORTS",
+  "checks": [
+    {
+      "name": "File, single-folder and multi-folder pickers use durable production upload, with independent provider-byte checks",
+      "sha256": {
+        "projects/file-a.txt": "fd44aefa1f27f1290a2ded5d57b96e2d988b6808304176659e6d13d4f85eea5b",
+        "projects/file-b.txt": "2a6e8df6a66716d5af65815df73128541db6d0eeda78dcd6d578f95b816b4c13",
+        "projects/Single/旅行/nested.txt": "9a1c98408cdc901f1351ce02f320d76946a167dff71ff1b68ada99b54ca8c676",
+        "projects/First/same.txt": "500b182b67127d3c83f7af770c7ebbaaf86804e4ed290a8d643c32e3664f0ca3",
+        "projects/Second/same.txt": "e7640c32015e5123bad7eb152f47e73dc21854d8f0aa4fccfc5f3d92f1f1093b"
+      }
+    },
+    {
+      "name": "Single and numbered file saves plus selection and folder ZIPs through durable download and browser OPFS",
+      "files": [
+        {
+          "name": "file-a.txt",
+          "sha256": "fd44aefa1f27f1290a2ded5d57b96e2d988b6808304176659e6d13d4f85eea5b"
+        },
+        {
+          "name": "file-a (1).txt",
+          "sha256": "fd44aefa1f27f1290a2ded5d57b96e2d988b6808304176659e6d13d4f85eea5b"
+        },
+        {
+          "name": "file-a (2).txt",
+          "sha256": "fd44aefa1f27f1290a2ded5d57b96e2d988b6808304176659e6d13d4f85eea5b"
+        },
+        {
+          "name": "file-a (3).txt",
+          "sha256": "fd44aefa1f27f1290a2ded5d57b96e2d988b6808304176659e6d13d4f85eea5b"
+        }
+      ],
+      "archives": [
+        {
+          "name": "Selected files.zip",
+          "sha256": "8fc05e5765ca77bef4e6e0fa1bdbaa1661f5351a0e45cfda6b7f78b65364f543",
+          "members": {
+            "files/file-a.txt": "fd44aefa1f27f1290a2ded5d57b96e2d988b6808304176659e6d13d4f85eea5b",
+            "files/file-b.txt": "2a6e8df6a66716d5af65815df73128541db6d0eeda78dcd6d578f95b816b4c13"
+          },
+          "directoryReceipts": 0
+        },
+        {
+          "name": "Single.zip",
+          "sha256": "6726f59ef39f87de10c247098a818557c415a5589c214e1903b8b7e25c6d6ae1",
+          "members": {
+            "files/旅行/nested.txt": "9a1c98408cdc901f1351ce02f320d76946a167dff71ff1b68ada99b54ca8c676"
+          },
+          "directoryReceipts": 1
+        }
+      ]
+    }
+  ],
+  "screenshots": [],
+  "errors": [],
+  "chromium": "155.0.8059.79",
+  "shippingSourceRevision": "db93a10e30e644edaf75bcc1150b6115d3d0ffce"
+}

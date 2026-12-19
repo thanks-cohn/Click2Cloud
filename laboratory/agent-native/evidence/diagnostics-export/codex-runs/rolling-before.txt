@@ -1,0 +1,22 @@
+✖ a capped export snapshots the rolling range atomically while the producer continues (398.748362ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 533.325061
+
+✖ failing tests:
+
+test at console.test.mjs:94:1
+✖ a capped export snapshots the rolling range atomically while the producer continues (398.748362ms)
+  Error: REPORT_GAP
+      at range (file://redown-mini/src/recorder.mjs:542:47)
+      at async pages (file://redown-mini/src/recorder.mjs:560:13)
+      at async exportReport (file://redown-mini/src/recorder.mjs:650:22)
+      at async TestContext.<anonymous> (file://laboratory/agent-native/campaign13/console.test.mjs:107:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+{'phase': 'repair', 'utc': '2026-12-14T08:34:55Z', 'seconds': 0.616, 'aggregate': 509.984, 'code': 1}

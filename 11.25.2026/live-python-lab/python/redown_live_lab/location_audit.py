@@ -4,6 +4,7 @@ import time
 
 from .errors import LabError
 from .evidence import Journal
+from .inventory import name_key, relative_path
 from .manifest import digest, read_json
 
 
@@ -142,6 +143,12 @@ def load_plan(root):
             len({row['operationId'] for row in rows}) != len(rows) or
             any(row['expectedKey'] != plan['target']['prefix'] + row['remotePath'] for row in rows)):
         raise LabError('CAMPAIGN_EXPECTED_KEYS_INVALID')
+    if plan.get('selectionInventoryDigest'):
+        local = [relative_path(row.get('localPath', row['remotePath'])) for row in rows]
+        if len(set(map(name_key, local))) != len(local) or any(
+                path.rpartition('/')[0] != row['remotePath'].rpartition('/')[0]
+                for path, row in zip(local, rows)):
+            raise LabError('CAMPAIGN_LOCAL_PATHS_INVALID')
     return plan
 
 

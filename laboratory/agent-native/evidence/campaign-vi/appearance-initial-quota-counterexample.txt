@@ -1,0 +1,21 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'RECOVERY_COMPONENT_UNAVAILABLE'
+- 'RECOVERY_STORAGE_UNAVAILABLE'
+            ^
+
+    at file:///fixture/tests/campaign-vi-recovery.mjs:173:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'RECOVERY_COMPONENT_UNAVAILABLE',
+  expected: 'RECOVERY_STORAGE_UNAVAILABLE',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

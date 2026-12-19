@@ -1,0 +1,107 @@
+{
+  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+  "cases": [
+    {
+      "case": "optional PNG missing",
+      "mutatedPath": "extension/cluddy-outlines/cute.png",
+      "buildExitCode": 0,
+      "qualificationExitCode": 1,
+      "buildDiagnostics": [
+        "CLUDDY_AESTHETIC_DEGRADED: inspect cluddy-qualification.json; release qualification must fail"
+      ],
+      "qualificationDiagnostics": [
+        "if(report.state!=='PASS'||report.valid!==29||report.eligible!==16||report.failures.length)throw Error('CLUDDY_AESTHETIC_QUALIFICATION_FAILED: '+JSON.stringify(report));",
+        "Error: CLUDDY_AESTHETIC_QUALIFICATION_FAILED: {\"state\":\"DEGRADED\",\"valid\":28,\"eligible\":15,\"failures\":[\"cute\"]}"
+      ],
+      "report": {
+        "state": "DEGRADED",
+        "valid": 28,
+        "eligible": 15,
+        "failures": [
+          "cute"
+        ]
+      }
+    },
+    {
+      "case": "optional PNG corrupt",
+      "mutatedPath": "extension/cluddy-outlines/cute.png",
+      "buildExitCode": 0,
+      "qualificationExitCode": 1,
+      "buildDiagnostics": [
+        "CLUDDY_AESTHETIC_DEGRADED: inspect cluddy-qualification.json; release qualification must fail"
+      ],
+      "qualificationDiagnostics": [
+        "if(report.state!=='PASS'||report.valid!==29||report.eligible!==16||report.failures.length)throw Error('CLUDDY_AESTHETIC_QUALIFICATION_FAILED: '+JSON.stringify(report));",
+        "Error: CLUDDY_AESTHETIC_QUALIFICATION_FAILED: {\"state\":\"DEGRADED\",\"valid\":28,\"eligible\":15,\"failures\":[\"cute\"]}"
+      ],
+      "report": {
+        "state": "DEGRADED",
+        "valid": 28,
+        "eligible": 15,
+        "failures": [
+          "cute"
+        ]
+      }
+    },
+    {
+      "case": "optional stylesheet missing",
+      "mutatedPath": "extension/provider-cluddy.css",
+      "buildExitCode": 0,
+      "qualificationExitCode": 1,
+      "buildDiagnostics": [
+        "CLUDDY_AESTHETIC_DEGRADED: inspect cluddy-qualification.json; release qualification must fail"
+      ],
+      "qualificationDiagnostics": [
+        "if(report.state!=='PASS'||report.valid!==29||report.eligible!==16||report.failures.length)throw Error('CLUDDY_AESTHETIC_QUALIFICATION_FAILED: '+JSON.stringify(report));",
+        "Error: CLUDDY_AESTHETIC_QUALIFICATION_FAILED: {\"state\":\"DEGRADED\",\"valid\":0,\"eligible\":0,\"failures\":[\"CLUDDY_PROFILE_BUILD_FAILED\"]}"
+      ],
+      "report": {
+        "state": "DEGRADED",
+        "valid": 0,
+        "eligible": 0,
+        "failures": [
+          "CLUDDY_PROFILE_BUILD_FAILED"
+        ]
+      }
+    },
+    {
+      "case": "optional module missing",
+      "mutatedPath": "extension/provider-cluddy.mjs",
+      "buildExitCode": 0,
+      "qualificationExitCode": 1,
+      "buildDiagnostics": [
+        "CLUDDY_AESTHETIC_DEGRADED: inspect cluddy-qualification.json; release qualification must fail"
+      ],
+      "qualificationDiagnostics": [
+        "if(report.state!=='PASS'||report.valid!==29||report.eligible!==16||report.failures.length)throw Error('CLUDDY_AESTHETIC_QUALIFICATION_FAILED: '+JSON.stringify(report));",
+        "Error: CLUDDY_AESTHETIC_QUALIFICATION_FAILED: {\"state\":\"DEGRADED\",\"valid\":0,\"eligible\":0,\"failures\":[\"CLUDDY_PROFILE_BUILD_FAILED\"]}"
+      ],
+      "report": {
+        "state": "DEGRADED",
+        "valid": 0,
+        "eligible": 0,
+        "failures": [
+          "CLUDDY_PROFILE_BUILD_FAILED"
+        ]
+      }
+    },
+    {
+      "case": "core Depth styles corrupted",
+      "mutatedPath": "extension/depth-destinations.css",
+      "buildExitCode": 1,
+      "qualificationExitCode": null,
+      "buildDiagnostics": [
+        "if(!depthCss.includes('.depth-destinations')||!(await readFile(new URL('extension/app.html',output),'utf8')).includes('href=\"depth-destinations.css\"'))throw Error('DEPTH_STYLES_MISSING');",
+        "Error: DEPTH_STYLES_MISSING"
+      ],
+      "qualificationDiagnostics": [],
+      "report": null
+    }
+  ],
+  "restored": {
+    "gitStatus": "clean",
+    "buildExitCode": 0,
+    "qualificationExitCode": 0
+  },
+  "scope": "Loopback-independent local build and static mask policy only. No browser decode performed."
+}

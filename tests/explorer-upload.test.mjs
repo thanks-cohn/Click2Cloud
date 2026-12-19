@@ -77,6 +77,8 @@ test('local selection planning preserves Unicode paths, duplicate basenames, zer
   for(const path of ['../outside.txt','chosen//name.txt','/absolute.txt','chosen/.redown/../bad.txt','root/back\\slash.txt','root/'+ '旅'.repeat(343)+'.bin'])
     await assert.rejects(planLocalUpload({source,files:[file(path)],mode:'folder'}),{code:'UPLOAD_PATH_INVALID'});
   await assert.rejects(planLocalUpload({source,files:[files[0],files[0]],mode:'folder'}),{code:'UPLOAD_DUPLICATE_PATH'});
+  const duplicatePlan=await planLocalUpload({source,files:[files[0],files[0]],mode:'folder',numberCollisions:true});
+  assert.deepEqual(duplicatePlan.items.map((item)=>item.key),[plan.items[0].key,plan.items[0].key]);
   await assert.rejects(planLocalUpload({source,files:{length:maximumUploadFiles+1},mode:'folder'}),{code:'UPLOAD_BATCH_LIMIT'});
   const many=Array.from({length:400},(_,index)=>file('chosen/sub/'+index));
   let yields=0;
@@ -146,6 +148,51 @@ test('durable batch emits one success after the last verified file and resumes o
   assert.equal(receipt.notification.state,'rendered');
 });
 
+test('REDOWN-NOTICE-ISOLATION: a pending batch notice cannot hold a verified receipt download or batch slot', {timeout:4000},async()=>{
+  await import('fake-indexeddb/auto');
+  const {uploadBatchJournal:journal}=await import('../src/chrome/local-upload-files.mjs');
+  const {createLocalUploadBatches}=await import('../src/chrome/local-upload-batch.mjs');
+  const reports=[],downloads=[],objects=new Map();
+  let release,reached;
+  const held=new Promise(resolve=>{release=resolve;});
+  const pairReady=new Promise(resolve=>{reached=resolve;});
+  const service=createLocalUploadBatches({journal,checkDestination:async()=>({}),version:'3.35.12',
+    async dispatch({item,ticket}){
+      const bytes=Buffer.from('PNG');
+      assert.equal(bytes.length,item.size);
+      objects.set(ticket,bytes);
+      return {state:'completed',receipt:{key:item.key,size:bytes.length,etag:'fixture-etag',operationId:ticket}};
+    },
+    notify(id){reports.push(id);if(reports.length===2)reached();return held;},
+    receiptEnabled:async()=>true,
+    async downloadReceipt(receipt){downloads.push(receipt);return 'download-requested';}
+  });
+  const batches=Array.from({length:3},(_,index)=>({batchId:crypto.randomUUID(),ticket:crypto.randomUUID(),owner:{},
+    items:[{name:'proof-'+index+'.txt',size:3}]}));
+  async function run({batchId,ticket,owner,items}){
+    await service.begin({source,batchId,mode:'files',items},undefined,owner);
+    return service.step({source,batchId,index:0,ticket},new AbortController(),undefined,owner);
+  }
+  const first=batches.slice(0,2).map(run);
+  try{
+    await pairReady;
+    const completed=await Promise.all(first);
+    assert(completed.every(result=>result.batch.phase==='verified'));
+    for(const {batchId,ticket} of batches.slice(0,2)){
+      assert.equal((await journal.get(batchId)).phase,'verified');
+      assert.equal(downloads.find(receipt=>receipt.batchId===batchId).files[0].operationId,ticket);
+      assert.deepEqual(objects.get(ticket),Buffer.from('PNG'));
+    }
+    assert.equal((await run(batches[2])).batch.phase,'verified');
+    assert.equal(downloads.length,3);
+    assert.equal((await journal.get(batches[2].batchId)).notification.state,'suppressed-overload');
+    assert.equal(reports.length,2);
+  }finally{
+    release({state:'rendered'});
+    await Promise.allSettled(first);
+  }
+});
+
 test('receipt downloads are gated by the same active Debug opt-in and retain one JSON filename',async()=>{
   const {uploadReceiptPreferenceKey}=await import('../src/chrome/debug-preference.mjs');
   const {downloadUploadReceipt,uploadReceiptGate}=await import('../src/chrome/local-upload-receipt-download.mjs');
@@ -213,4 +260,19 @@ test('ordinary upload receipt qualification is opt-in and uses strict independen
   assert.equal(qualifyUploadReceipt(policy,'folder',selection(51,200_000_001)).qualifies,false);
   assert.equal(qualifyUploadReceipt({folders:true},'folder',selection(4_000,0)).reason,'category-enabled');
   assert.throws(()=>qualifyUploadReceipt({...policy,countEnabled:false,sizeEnabled:false},'files',selection(3,10)));
+});
+
+test('shared R2 download refuses excess streamed bytes before handing them to either local sink',async()=>{
+  const packets=[Uint8Array.of(1,2),Uint8Array.of(3,4)];
+  const consumed=[];
+  const api=createClick2CloudFileApi({send:async()=>assert.fail('unexpected provider operation'),http:{
+    boundedFetch:fetch,request:async()=>new Response(new ReadableStream({pull(controller){
+      if(packets.length)controller.enqueue(packets.shift());else controller.close();
+    }}),{headers:{etag:'"pinned"'}})
+  }});
+  const result=await api.run('readStream',{source,key,etag:'pinned',expectedSize:3},
+    {onChunk:async bytes=>consumed.push(...bytes)});
+  assert.equal(result.state,'failed');
+  assert.equal(result.code,'OBJECT_CHANGED');
+  assert.deepEqual(consumed,[1,2]);
 });

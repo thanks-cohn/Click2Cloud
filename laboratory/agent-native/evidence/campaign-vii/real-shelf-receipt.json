@@ -1,0 +1,31 @@
+{
+  "time": "2026-12-10T08:12:56.307Z",
+  "sourceRevision": "60fadf284a690db606868045a1b62736b7fc0c55",
+  "build": {
+    "extensionVersion": "3.35.19",
+    "productVersion": "1.0.19",
+    "releaseStage": "Alpha 1",
+    "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+    "sourceDigest": "4e5b9ab56ee528f4afe1b688e5be5ccbd387b4cef5e24354886b6d872ba015fa",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceClass": "REAL_UNPACKED_EXTENSION_GENUINE_SIDE_PANEL_REQUIRED",
+  "request": {
+    "channel": "engine",
+    "version": "3+1.1",
+    "method": "describeCapabilities",
+    "params": {}
+  },
+  "response": null,
+  "result": "FAIL",
+  "checks": [],
+  "policyBypassed": false,
+  "browser": "156.0.8078.79",
+  "platform": "linux",
+  "error": {
+    "code": "REAL_SHELF_ACCEPTANCE_FAILED",
+    "message": "browserContext.waitForEvent: Timeout 15000ms exceeded while waiting for event \"serviceworker\""
+  }
+}

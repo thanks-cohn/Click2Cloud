@@ -1,0 +1,21 @@
+P1 original FAIL
+page.waitForFunction: Timeout 8000ms exceeded.
+    at open (temporary.mjs:71:14)
+    at async file://temporary.mjs:74:2
+P1 MIME only FAIL
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'partial'
+- 'completed'
+
+    at file://temporary.mjs:112:9
+History original FAIL
+page.waitForFunction: Timeout 30000ms exceeded.
+    at temporary.mjs:11:114
+History MIME only FAIL
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.history-row').first() to be visible
+
+    at temporary.mjs:15:111

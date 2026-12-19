@@ -163,7 +163,7 @@ try{
  let app=await browser.newPage();await app.goto(c2c);
  app.on('pageerror',error=>console.error('App error',error.message));
  app.setDefaultTimeout(8000);
- await app.getByRole('button',{name:'Sign out'}).waitFor();
+ await app.getByRole('button',{name:'Log out of Cloudflare',exact:true}).waitFor();
  async function openShelfView(view){
   if(!await app.locator('header nav [data-view="'+view+'"]').count())await app.locator('#header-more').click();
   await app.locator('header [data-view="'+view+'"]').click();

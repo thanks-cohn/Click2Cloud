@@ -1,0 +1,27 @@
+{
+  "tables": {
+    "decision-rows": 37,
+    "transfers": 17,
+    "api-methods": 82,
+    "conflicts": 8,
+    "provenance": 54,
+    "milestones": 89
+  },
+  "linkedPaths": 84,
+  "decisionStatus": {
+    "matched": 34,
+    "blocked": 1,
+    "source": 1,
+    "conflict": 1
+  },
+  "transferStatus": {
+    "controlled": 15,
+    "controlled adapter": 1,
+    "unsupported": 1
+  },
+  "methodStatus": {
+    "source/schema": 65,
+    "controlled-test-linked": 16,
+    "controlled-adapter-linked": 1
+  }
+}

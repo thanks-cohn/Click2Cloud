@@ -1,12 +1,13 @@
 import {targetKey,normalizeTarget} from '../core/menu-identity.mjs';
 import {remoteDestination} from '../cloudflare/wire.mjs';
 import {fileOperationTarget} from '../cloudflare/file-transport.mjs';
-import {key as objectKey} from '../explorer/file-api.mjs';
+import {key as objectKey,matchesUploadReceipt} from '../explorer/file-api.mjs';
 import {createClick2CloudFileApi} from '../explorer/index.mjs';
 import {claimLocalUpload,releaseLocalUpload,takeLocalUpload} from './local-upload-files.mjs';
 import {localUploadKey,uploadError} from './local-upload-plan.mjs';
 
-export const uploadReadScopes = Object.freeze(['workers-r2.read','workers-r2.write','workers-r2-bucket-item.read','workers-r2-bucket-item.write']);
+export const r2ReadScopes = Object.freeze(['workers-r2.read','workers-r2-bucket-item.read']);
+export const uploadReadScopes = Object.freeze([...r2ReadScopes,'workers-r2.write','workers-r2-bucket-item.write']);
 export const uploadCode = (value, fallback) => /^[A-Z][A-Z0-9_]{1,79}$/.test(value??'') ? value : fallback;
 
 // Shared Cloudflare upload owner. Only the host supplies authenticated provider
@@ -65,7 +66,8 @@ export function createLocalUploadService({assertConnected,oauth,lookup,checkPrep
   });
   return uploader.run('upload',{source:target,key:destinationKey,file,stagingPrefix,
    retryStage:localBinding?.retryStage,recordStage:localBinding?.recordStage,
-   conflict:uploadMode==='files'?'keep':'skip'},options);
+   allocatedKey:localBinding?.allocatedKey,recordAllocation:localBinding?.recordAllocation,
+   conflict:localBinding?.recordAllocation?'numbered':uploadMode==='files'?'keep':'skip'},options);
  }
  const activeLocalUploads = new Map();
  const capacityWaiters = new Set();
@@ -95,11 +97,9 @@ export function createLocalUploadService({assertConnected,oauth,lookup,checkPrep
  }
  function uploadReceipt(job,result){
   const receipt=result?.receipt;
-  if(result?.state!=='completed'||result.completed!==1||receipt?.operationId!==job.id||
-     receipt.size!==job.size||!receipt.etag||!receipt.version||typeof receipt.key!=='string')return null;
-  const parent=job.key.slice(0,job.key.lastIndexOf('/')+1),leaf=job.key.slice(parent.length),dot=leaf.lastIndexOf('.');
-  const alternate=parent+(dot>0?leaf.slice(0,dot):leaf)+'-'+job.id+(dot>0?leaf.slice(dot):'');
-  if(receipt.key!==job.key&&(job.mode!=='files'||receipt.key!==alternate))return null;
+  if(result?.state!=='completed'||result.completed!==1||
+     !matchesUploadReceipt(receipt,job.allocatedKey??job.key,job.size,job.id,!job.allocatedKey&&job.mode==='files'))return null;
+  const parent=job.key.slice(0,job.key.lastIndexOf('/')+1);
   const expected=remoteDestination({...job.source,prefix:parent});
   const actual=receipt.destination;
   if(!actual||Object.keys(expected).some(field=>expected[field]!==actual[field]))return null;
@@ -120,6 +120,7 @@ export function createLocalUploadService({assertConnected,oauth,lookup,checkPrep
    await release(claimKey,job.id);
    return null;
   }
+  job=saved?.localUpload??job;
   const result=await remote.inspectOperation(job.workerTarget,job.id,options);
   const receipt=uploadReceipt(job,result);
   if(receipt){
@@ -164,10 +165,11 @@ export function createLocalUploadService({assertConnected,oauth,lookup,checkPrep
     ...(batch.sourceSha256?{sourceSha256:batch.sourceSha256}:{}),
     workerTarget:fileOperationTarget({...batch.target,prefix:staging},{...batch.target,prefix:parent})};
    const claimKey=localUploadClaimKey(batch.target,key);
-   const checkpoint=job.sourceSha256&&job.retryPrecommit?await current.readRemoteResult(job.id):null;
-   const retryStage=['pending','failed','cancelled'].includes(checkpoint?.state)&&
-    checkpoint.localUpload?.commitRequested===false&&sameLabUpload(checkpoint.localUpload,job)?
-    {proof:checkpoint.localUpload.stageProof}:undefined;
+   const checkpoint=job.retryPrecommit?await current.readRemoteResult(job.id):null;
+   const retrying=['pending','failed','cancelled'].includes(checkpoint?.state)&&
+    checkpoint.localUpload?.commitRequested===false&&sameLabUpload(checkpoint.localUpload,job);
+   if(retrying&&checkpoint.localUpload.allocatedKey)job.allocatedKey=checkpoint.localUpload.allocatedKey;
+   const retryStage=retrying&&(job.sourceSha256||job.allocatedKey)?{proof:checkpoint.localUpload.stageProof}:undefined;
    const previous=await claim(claimKey,job);
    const ownsPrecommitClaim=retryStage&&sameLabUpload(previous,job);
    if(previous&&!ownsPrecommitClaim){
@@ -200,15 +202,21 @@ export function createLocalUploadService({assertConnected,oauth,lookup,checkPrep
       throw uploadError('LOCAL_UPLOAD_RECONCILIATION_REQUIRED','Verify the previous upload before retrying.');
      job.stageProof=proof;
     }:undefined;
+    const recordAllocation=binding.mode!=='mixed'?async allocatedKey=>{
+     const row=await recordLocalUpload({...job,allocatedKey},'pending','LOCAL_UPLOAD_NAME_ALLOCATED');
+     if(row.state!=='pending'||row.localUpload?.allocatedKey!==allocatedKey)
+      throw uploadError('LOCAL_UPLOAD_RECONCILIATION_REQUIRED','Verify the previous upload before retrying.');
+     job.allocatedKey=allocatedKey;
+    }:undefined;
     outcome=await runFileUpload({source:batch.target,file:staged.file,key,uploadMode:binding.mode,
-     localBinding:{...batch,beforeCommit,retryStage,recordStage}},{...batch.timeouts,signal,onProgress,operationId:ticket});
+     localBinding:{...batch,beforeCommit,retryStage,recordStage,allocatedKey:job.allocatedKey,recordAllocation}},{...batch.timeouts,signal,onProgress,operationId:ticket});
     const receipt=uploadReceipt(job,outcome.data);
     if(receipt){
      await recordLocalUpload(job,'verified','LOCAL_UPLOAD_VERIFIED',receipt);
      await release(claimKey,ticket);
      return {state:'completed',code:'LOCAL_UPLOAD_VERIFIED',receipt};
     }
-    const conflict=['FILE_CONFLICT','FILES_SKIPPED'].includes(outcome.data?.code);
+    const conflict=['FILE_CONFLICT','FILES_SKIPPED'].includes(outcome.data?.code??outcome.code);
     const state=conflict?'failed':!job.commitRequested?(signal.aborted?'cancelled':'failed'):
      'uncertain';
     const code=uploadCode(outcome.code??outcome.data?.code,state==='cancelled'?'LOCAL_UPLOAD_CANCELLED':'LOCAL_UPLOAD_'+state.toUpperCase());

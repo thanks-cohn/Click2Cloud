@@ -1,0 +1,119 @@
+{
+  "current orient": {
+    "exit": 3,
+    "seconds": 0.6676,
+    "sha256": "9481c5953df5de996bf268b879a0dafd58136248319e8725d2ab02ee2761e71e",
+    "result": {
+      "errors": [
+        "Command '['git', 'ls-tree', '-rz', '1ba5066c28a98105995fab4bf67f164852eae62a']' returned non-zero exit status 128."
+      ],
+      "generatorVersion": 2,
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "status": "stale-or-invalid",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+    },
+    "stderr": ""
+  },
+  "current validate": {
+    "exit": 3,
+    "seconds": 0.611,
+    "sha256": "9481c5953df5de996bf268b879a0dafd58136248319e8725d2ab02ee2761e71e",
+    "result": {
+      "errors": [
+        "Command '['git', 'ls-tree', '-rz', '1ba5066c28a98105995fab4bf67f164852eae62a']' returned non-zero exit status 128."
+      ],
+      "generatorVersion": 2,
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "status": "stale-or-invalid",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+    },
+    "stderr": ""
+  },
+  "current related state:menuManifestState.undo --direction dependents": {
+    "exit": 3,
+    "seconds": 0.5928,
+    "sha256": "9481c5953df5de996bf268b879a0dafd58136248319e8725d2ab02ee2761e71e",
+    "result": {
+      "errors": [
+        "Command '['git', 'ls-tree', '-rz', '1ba5066c28a98105995fab4bf67f164852eae62a']' returned non-zero exit status 128."
+      ],
+      "generatorVersion": 2,
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "status": "stale-or-invalid",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+    },
+    "stderr": ""
+  },
+  "base-v4 validate": {
+    "exit": 3,
+    "seconds": 0.2399,
+    "sha256": "c24191ce6dabf8942ee4c83140a9d814b70cca03a533211ecf6519621255cbbf",
+    "result": {
+      "errors": [
+        "Command '['git', 'rev-parse', '--verify', '--end-of-options', '1ba5066c28a98105995fab4bf67f164852eae62a^{commit}']' returned non-zero exit status 128."
+      ],
+      "profile": "base-v4",
+      "scope": "historical source and recorded applicability",
+      "status": "stale-or-invalid",
+      "studiedRuntimeRevision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "tree": "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7"
+    },
+    "stderr": ""
+  },
+  "campaign-i validate": {
+    "exit": 3,
+    "seconds": 0.2382,
+    "sha256": "9a20c51fb25dedaa2bbbcbce2dd8625e28fc4a37248499a0bf040340dd7262fa",
+    "result": {
+      "errors": [
+        "Command '['git', 'rev-parse', '--verify', '--end-of-options', '1ba5066c28a98105995fab4bf67f164852eae62a^{commit}']' returned non-zero exit status 128."
+      ],
+      "profile": "campaign-i",
+      "scope": "historical source and recorded applicability",
+      "status": "stale-or-invalid",
+      "studiedRuntimeRevision": "964cd289e9df142099592e6313293e109e3cece3",
+      "tree": "e84e566ae782af1d3a4684f5c5baf524fe9804ab"
+    },
+    "stderr": ""
+  },
+  "current get previewMenuManifest --type api": {
+    "exit": 3,
+    "seconds": 0.5967,
+    "sha256": "9481c5953df5de996bf268b879a0dafd58136248319e8725d2ab02ee2761e71e",
+    "result": {
+      "errors": [
+        "Command '['git', 'ls-tree', '-rz', '1ba5066c28a98105995fab4bf67f164852eae62a']' returned non-zero exit status 128."
+      ],
+      "generatorVersion": 2,
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "status": "stale-or-invalid",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+    },
+    "stderr": ""
+  },
+  "current unresolved --path src/manifest/service.mjs --limit 3": {
+    "exit": 3,
+    "seconds": 0.6697,
+    "sha256": "9481c5953df5de996bf268b879a0dafd58136248319e8725d2ab02ee2761e71e",
+    "result": {
+      "errors": [
+        "Command '['git', 'ls-tree', '-rz', '1ba5066c28a98105995fab4bf67f164852eae62a']' returned non-zero exit status 128."
+      ],
+      "generatorVersion": 2,
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "status": "stale-or-invalid",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+    },
+    "stderr": ""
+  }
+}

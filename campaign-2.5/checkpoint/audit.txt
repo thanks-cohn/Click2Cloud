@@ -1,0 +1,27 @@
+Sandbox audit 2026-12-18T12:13:33.962Z
+PASS test mode, account and USD 6.99 one-time product/price
+PASS stripe-licensing-webhook-v1 version 9 gateway, exact source and enabled endpoint
+PASS redown-v2 version 1 gateway, exact source and enabled endpoint
+PASS temporary functions and certifier binding absent
+licenses { original: 10, missing_or_changed: 0 }
+activations { original: 12, missing_or_changed: 0 }
+checkout_attempts { original: 12, missing_or_changed: 0 }
+guest_lab_installations { original: 11, missing_or_changed: 0 }
+purchases { original: 10, missing_or_changed: 0 }
+leases { original: 14, missing_or_changed: 0 }
+price_bindings { original: 1, missing_or_changed: 0 }
+[
+  {
+    historical: 8,
+    new_orders: 0,
+    slots: 12,
+    admissions: 0,
+    events: 0,
+    outbox: 0
+  }
+]
+[
+  { jobname: 'redown-v2-expiry', status: 'succeeded', count: 5 },
+  { jobname: 'redown-v2-mail', status: 'succeeded', count: 5 }
+]
+pg_net status aggregate [ { status_code: 200, count: 8 } ]

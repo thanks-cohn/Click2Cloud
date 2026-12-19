@@ -1,0 +1,19 @@
+{
+  "command": [
+    "timeout",
+    "120",
+    "node",
+    "--test",
+    "--test-isolation=none",
+    "tests/oauth-v3p1.test.mjs",
+    "tests/basic-auth.test.mjs",
+    "tests/boot-login.test.mjs",
+    "tests/shelf-message-boundary.test.mjs"
+  ],
+  "exit": 0,
+  "wallMs": 8216.33,
+  "cpuMs": 544.006,
+  "peakRssKiB": 70168,
+  "stdoutBytes": 11352,
+  "stderrBytes": 0
+}

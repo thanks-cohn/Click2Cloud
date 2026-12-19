@@ -1,0 +1,21 @@
+{
+  "baseline": false,
+  "installed": false,
+  "checks": {
+    "notificationMasterCount": 1
+  },
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "build": {
+    "extensionVersion": "3.35.10",
+    "productVersion": "1.0.10",
+    "releaseStage": "Alpha 1",
+    "revision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+    "sourceDigest": "4426540ea649f0aad9106a6c9f2679f3288c16bc86ae0cfa72d37f384ae37c0c",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "result": "FAIL",
+  "failure": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#true-remote-welcome') to be visible\u001b[22m\n\n    at /workspace/scratch/campaign-006/candidate/scripts/test-graft-2-browser.mjs:201:23"
+}

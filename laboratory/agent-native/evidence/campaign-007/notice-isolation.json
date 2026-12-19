@@ -1,0 +1,78 @@
+{
+  "runtimeRevision": "8acf2a9a3719d5516a487be90525f939deafbef0",
+  "build": {
+    "extensionVersion": "3.35.11",
+    "productVersion": "1.0.11",
+    "releaseStage": "Alpha 1",
+    "revision": "8acf2a9a3719d5516a487be90525f939deafbef0",
+    "sourceDigest": "1b235228e07d44c8009db0aac4c42e29a69295c9fb2cbf7b8ee0d3c0e84c2172",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+  "cases": [
+    {
+      "name": "unavailable-default",
+      "status": "PASS",
+      "terminal": "confirmed",
+      "actualBytes": 290,
+      "actualSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    {
+      "name": "missing-artwork",
+      "status": "PASS",
+      "terminal": "confirmed",
+      "actualBytes": 290,
+      "actualSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    {
+      "name": "rejected-renderer",
+      "status": "PASS",
+      "terminal": "confirmed",
+      "actualBytes": 290,
+      "actualSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    {
+      "name": "invalid-quote-data",
+      "status": "PASS",
+      "terminal": "confirmed",
+      "actualBytes": 290,
+      "actualSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "fallbackQuote": "Yoink"
+    },
+    {
+      "name": "two-delayed-presentation-ports",
+      "status": "PASS",
+      "finishedEffects": [
+        {
+          "terminal": "confirmed",
+          "actualBytes": 290,
+          "actualSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+        },
+        {
+          "terminal": "confirmed",
+          "actualBytes": 290,
+          "actualSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+        }
+      ],
+      "thirdState": "confirmed",
+      "thirdEffect": {
+        "terminal": "confirmed",
+        "actualBytes": 290,
+        "actualSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      "settledBeforeRelease": 2,
+      "filesBeforeRelease": 3
+    },
+    {
+      "name": "after-release",
+      "status": "PASS",
+      "terminal": "confirmed",
+      "actualBytes": 290,
+      "actualSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    }
+  ],
+  "evidenceClass": "controlled screenshot runner and filesystem readback; synthetic Chrome and notification ports",
+  "status": "PASS"
+}
